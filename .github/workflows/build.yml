@@ -1,0 +1,47 @@
+name: Build R36S (aarch64 SDL2 + zip PortMaster)
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  teste-host:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Teste headless (stub SDL2, simulacao de luta)
+        run: make teste
+
+  build-aarch64:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Instalar cross-compiler aarch64 + SDL2 arm64
+        run: |
+          sudo dpkg --add-architecture arm64
+          # Fontes arm64 vem do ports.ubuntu.com
+          . /etc/os-release
+          echo "deb [arch=arm64] http://ports.ubuntu.com/ubuntu-ports $VERSION_CODENAME main universe" | sudo tee /etc/apt/sources.list.d/arm64.list
+          echo "deb [arch=arm64] http://ports.ubuntu.com/ubuntu-ports $VERSION_CODENAME-updates main universe" | sudo tee -a /etc/apt/sources.list.d/arm64.list
+          # Restringe as fontes padrao a amd64 para nao quebrar o apt
+          sudo sed -i 's/^deb /deb [arch=amd64] /' /etc/apt/sources.list || true
+          sudo apt-get update
+          sudo apt-get install -y gcc-aarch64-linux-gnu libsdl2-dev:arm64 zip file
+      - name: Compilar binario aarch64
+        run: |
+          export SDL2_CONFIG=/usr/lib/aarch64-linux-gnu/sdl2-config
+          make aarch64 CROSS_COMPILE=aarch64-linux-gnu- SDL2_CONFIG=$SDL2_CONFIG
+          file gamedata/aquela-galera
+      - name: Montar zip PortMaster
+        run: |
+          rm -rf dist && mkdir -p dist/aquela-galera
+          cp "Aquela Galera.sh" port.json dist/
+          cp -r gamedata README.md dist/aquela-galera/
+          chmod +x "dist/Aquela Galera.sh" dist/aquela-galera/gamedata/aquela-galera
+          cd dist && zip -r ../aquela-galera-portmaster.zip "Aquela Galera.sh" port.json aquela-galera
+          ls -lh ../aquela-galera-portmaster.zip
+          unzip -l ../aquela-galera-portmaster.zip | head -n 30
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aquela-galera-portmaster
+          path: aquela-galera-portmaster.zip

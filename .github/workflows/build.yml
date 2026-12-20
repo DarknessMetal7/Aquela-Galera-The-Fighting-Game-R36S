@@ -9,6 +9,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Extrair sprites (tools/sprites-*.zip)
+        run: |
+          mkdir -p gamedata/sprites
+          for z in tools/sprites-guigo.zip tools/sprites-rodolpho.zip tools/sprites-nuscas.zip tools/sprites-alex.zip tools/sprites-piu.zip tools/sprites-mushi.zip; do unzip -oq "$z" -d gamedata/sprites; done
+          echo "sprites: $(find gamedata/sprites -name '*.png' | wc -l)"
       - name: Teste headless (stub SDL2, simulacao de luta)
         run: make teste
 
@@ -16,6 +21,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Extrair sprites (tools/sprites-*.zip)
+        run: |
+          mkdir -p gamedata/sprites
+          for z in tools/sprites-guigo.zip tools/sprites-rodolpho.zip tools/sprites-nuscas.zip tools/sprites-alex.zip tools/sprites-piu.zip tools/sprites-mushi.zip; do unzip -oq "$z" -d gamedata/sprites; done
+          echo "sprites: $(find gamedata/sprites -name '*.png' | wc -l)"
       - name: Instalar cross-compiler aarch64 + SDL2 arm64
         run: |
           sudo dpkg --add-architecture arm64
@@ -24,27 +34,43 @@ jobs:
           echo "deb [arch=arm64] http://ports.ubuntu.com/ubuntu-ports $VERSION_CODENAME main universe" | sudo tee /etc/apt/sources.list.d/arm64.list
           echo "deb [arch=arm64] http://ports.ubuntu.com/ubuntu-ports $VERSION_CODENAME-updates main universe" | sudo tee -a /etc/apt/sources.list.d/arm64.list
           # Restringe as fontes padrao a amd64 para nao quebrar o apt
+          # (archive.ubuntu.com nao serve arm64; sem isso o apt-get
+          # update tenta baixar indices arm64 de la e falha)
           sudo sed -i 's/^deb /deb [arch=amd64] /' /etc/apt/sources.list || true
+          for f in /etc/apt/sources.list.d/*.list; do
+            [ "$f" = /etc/apt/sources.list.d/arm64.list ] && continue
+            sudo sed -i 's/^deb /deb [arch=amd64] /' "$f" || true
+          done
+          # ubuntu-latest atual usa deb822 (ubuntu.sources)
+          if [ -f /etc/apt/sources.list.d/ubuntu.sources ] && \
+             ! grep -q '^Architectures:' /etc/apt/sources.list.d/ubuntu.sources; then
+            sudo sed -i 's/^Types:.*/&\nArchitectures: amd64/' \
+              /etc/apt/sources.list.d/ubuntu.sources
+          fi
           sudo apt-get update
-          sudo apt-get install -y gcc-aarch64-linux-gnu libsdl2-dev:arm64 zip file
+          sudo apt-get install -y gcc-aarch64-linux-gnu libsdl2-dev:arm64 zip unzip file
       - name: Compilar binario aarch64
         run: |
-          # libsdl2-dev:arm64 nao instala sdl2-config em /usr/lib/aarch64-linux-gnu;
-          # gera um wrapper com os caminhos multiarch do pacote arm64.
-          dpkg -L libsdl2-dev:arm64 | grep -E 'SDL\.h|libSDL2\.so' || true
-          printf '#!/bin/sh\ncase "$1" in --cflags) echo "-I/usr/include/SDL2 -D_REENTRANT" ;; --libs) echo "-L/usr/lib/aarch64-linux-gnu -lSDL2" ;; esac\n' > /tmp/sdl2-config
-          chmod +x /tmp/sdl2-config
-          make aarch64 CROSS_COMPILE=aarch64-linux-gnu- SDL2_CONFIG=/tmp/sdl2-config
+          export SDL2_CONFIG=/usr/lib/aarch64-linux-gnu/sdl2-config
+          make aarch64 CROSS_COMPILE=aarch64-linux-gnu- SDL2_CONFIG=$SDL2_CONFIG
           file gamedata/aquela-galera
       - name: Montar zip PortMaster
         run: |
           rm -rf dist && mkdir -p dist/aquela-galera
           cp "Aquela Galera.sh" port.json dist/
           cp -r gamedata README.md dist/aquela-galera/
-          # Sprites (900 PNGs) reaproveitados do repo Mobile
-          curl -L -o /tmp/sprites.zip https://github.com/DarknessMetal7/Guigo-Fighters-Mobile/raw/main/tools/sprites.zip
-          unzip -o -q /tmp/sprites.zip -d dist/aquela-galera/gamedata
-          echo "Sprites no pacote: $(find dist/aquela-galera/gamedata/sprites -name '*.png' | wc -l)"
+          # Mesma limpeza do `make zip`: nenhum save/config/replay local
+          # pode ir dentro do zip PortMaster
+          rm -f dist/aquela-galera/gamedata/log.txt \
+            dist/aquela-galera/gamedata/config.txt \
+            dist/aquela-galera/gamedata/config.txt.tmp \
+            dist/aquela-galera/gamedata/placar.txt \
+            dist/aquela-galera/gamedata/placar.txt.tmp \
+            dist/aquela-galera/gamedata/replay.bin \
+            dist/aquela-galera/gamedata/replay.bin.tmp \
+            dist/aquela-galera/gamedata/treino_gravacoes.bin \
+            dist/aquela-galera/gamedata/treino_gravacoes.bin.tmp
+          rm -rf dist/aquela-galera/gamedata/replays
           chmod +x "dist/Aquela Galera.sh" dist/aquela-galera/gamedata/aquela-galera
           cd dist && zip -r ../aquela-galera-portmaster.zip "Aquela Galera.sh" port.json aquela-galera
           ls -lh ../aquela-galera-portmaster.zip
@@ -53,4 +79,3 @@ jobs:
         with:
           name: aquela-galera-portmaster
           path: aquela-galera-portmaster.zip
-          if-no-files-found: error

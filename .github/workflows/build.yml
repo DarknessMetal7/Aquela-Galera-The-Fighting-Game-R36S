@@ -48,10 +48,10 @@ jobs:
               /etc/apt/sources.list.d/ubuntu.sources
           fi
           sudo apt-get update
-          sudo apt-get install -y --allow-downgrades gcc-aarch64-linux-gnu libsdl2-dev:arm64 zip unzip file
+          sudo apt-get install -y --allow-downgrades gcc-aarch64-linux-gnu libsdl2-dev:arm64 zip unzip file pkg-config
       - name: Compilar binario aarch64
         run: |
-          export SDL2_CONFIG=/usr/lib/aarch64-linux-gnu/sdl2-config
+          export PKG_CONFIG_LIBDIR=/usr/lib/aarch64-linux-gnu/pkgconfig:/usr/share/pkgconfig; export SDL2_CONFIG="$(command -v sdl2-config || echo 'pkg-config sdl2')"; echo "SDL2_CONFIG=$SDL2_CONFIG"
           make aarch64 CROSS_COMPILE=aarch64-linux-gnu- SDL2_CONFIG=$SDL2_CONFIG
           file gamedata/aquela-galera
       - name: Montar zip PortMaster

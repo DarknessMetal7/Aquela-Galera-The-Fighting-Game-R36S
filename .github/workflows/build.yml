@@ -64,8 +64,9 @@ jobs:
           sudo apt-get install -y --allow-downgrades gcc-aarch64-linux-gnu libsdl2-dev:arm64 zip unzip file
       - name: Compilar binario aarch64
         run: |
-          export SDL2_CONFIG=/usr/lib/aarch64-linux-gnu/sdl2-config
-          make aarch64 CROSS_COMPILE=aarch64-linux-gnu- SDL2_CONFIG=$SDL2_CONFIG
+          export SDL2_CONFIG=$(command -v sdl2-config || find /usr -name sdl2-config 2>/dev/null | head -1)
+          echo SDL2_CONFIG=$SDL2_CONFIG; $SDL2_CONFIG --cflags --libs || true
+          make aarch64 CROSS_COMPILE=aarch64-linux-gnu- SDL2_CONFIG="$SDL2_CONFIG"
           file gamedata/aquela-galera
       - name: Montar zip PortMaster
         run: |

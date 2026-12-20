@@ -4,7 +4,7 @@
 #include <string.h>
 static Uint8 keys[SDL_NUM_SCANCODES];
 static Uint32 ticks;
-int SDL_Init(Uint32 f){(void)f;return 0;}
+static Uint32 inited; int SDL_Init(Uint32 f){inited|=f;return 0;} int SDL_InitSubSystem(Uint32 f){inited|=f;return 0;} Uint32 SDL_WasInit(Uint32 f){return f?(inited&f):inited;}
 void SDL_Quit(void){}
 const char* SDL_GetError(void){return "stub";}
 SDL_Window* SDL_CreateWindow(const char*t,int x,int y,int w,int h,Uint32 f){

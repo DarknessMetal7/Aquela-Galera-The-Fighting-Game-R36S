@@ -2,7 +2,144 @@
    Motor SDL2 novo, luta estilo KOF (1v1 e Equipe 3v3 por eliminacao):
    chao, frente/tras, corrida, pulo curto/alto, combo, barra de
    energia e musica metal original sintetizada (riff proprio, sem
-   arquivo e sem asset de fora). 2.31.0:
+   arquivo e sem asset de fora). 2.37.0:
+   CORPO2 VIRAR/DASH/ESQUIVA/TONTO +
+   CHUTE3 (um personagem por vez, na
+   ordem Darkness D, Batuta D, Nuscas
+   D, Alex D, Piu C cordao reto, Mushi
+   E, Sombra D): as folhas corpo2 ja
+   existentes viram 12 quadros
+   distintos novos (virar costas/
+   perfil, dash impulso/voo/queda/
+   pouso, esquiva entrada/bola/saida,
+   tonto tras/baixa/oscila) ligados
+   nos clips genericos e dos 6 nos
+   MESMOS ticks/transformacoes;
+   chute3 e follow-through DERIVADO
+   do chute ativo aprovado (a perna
+   estendida nao existe nas folhas de
+   assinatura), nos ticks finais do
+   ativo. Sombra ganha as 12 poses de
+   corpo dos paineis D (alguns
+   intermediarios por deformacao) e
+   segue copiando o chute3 do estilo.
+   71 sprites/personagem, 58 proprias
+   da Sombra, 484 no total; cache teto
+   116->142 (2x71 residentes exatos,
+   memoria provada em medir_cache.py).
+   Timing/hitboxes/dano/gameplay/save/
+   replay 3380/PvP/Praca da Roldao/
+   narrador pt-BR/Sombra/3 slots/
+   autosave intocados. Virar em
+   postura (agachado/guarda/correndo)
+   segue transformacao sobre a pose
+   viva, declarado. 2.36.0:
+   AUDITORIA + NARRADOR DE COMBO EM
+   PORTUGUES: o contador lateral era
+   "%d ACERTOS!" e a fonte vetorial
+   trocava acento MAIUSCULO por espaco
+   (PUNHO SISMICO/PRAÇA DA ROLDAO e
+   RECUPERACAO/EMPURRAO saiam com
+   buraco: so minuscula e Ç mapeavam).
+   Agora o narrador anuncia
+   "COMBINAÇÃO DE 5 GOLPES!" (2, 3, 10,
+   15...), com chamada sonora propria
+   nos marcos de 5 em 5, e a fonte
+   mapeia À-Ü/à-ü pra letra base.
+   Harness novo zera o Arcade 3x pelo
+   motor (Darkness 7 etapas espelho,
+   Batuta/Nuscas 6, Darkness penultimo,
+   Sombra chefao, final/creditos,
+   autosave ao voltar ao menu, slot
+   1 carrega, slot 2 vazio nao relocka).
+   Frame data/dano/caixas/super 70,
+   folhas aprovadas, cache 116,
+   snapshot 3380, logo/HUD/letterbox
+   intocados. 2.34.0:
+   PARIDADE FINA TAUNT/VITORIA (espelho
+   Mobile 0.158.0, auditoria 3DS 0.151.0):
+   telas/menus, 3 slots + autosave +
+   Carregar jogo salvo, Sombra D liberada
+   uma vez e fica e super 70 ja iguais.
+   O resto medido: taunt/taunt15 (247px)
+   e vitoria/vitoria15 (261px) dos 7
+   eram a unica familia em pe fora dos
+   440px das irmas taunt2/25/vitoria2/25
+   e borravam ao lado delas. Normalizadas
+   pra 440px (Lanczos premultiplicado +
+   unsharp suave no interior do alfa,
+   nitidez na exibicao +50-80% medida);
+   tabelas *_W/DARK_H escalam junto e
+   larguraPose/ancora/POSE_ALT nao mudam.
+   Reescala declarada de pose aprovada,
+   sem sprite novo: cache teto 116,
+   frame data/dano/caixas/super 70/save
+   slots/replay 3380/logo/HUD/letterbox/
+   Corredor do Terror intocados. 2.33.0:
+   AUDITORIA QUADRO A QUADRO DOS 7 +
+   CHUTE RESTANTE NA PALETA APROVADA:
+   depois das folhas de assinatura e
+   de corpo, o chute era a unica
+   familia no desenho antigo (Nuscas
+   ja tinha o giro D; Sombra herda o
+   golpe do copiado por desenho).
+   Darkness/Batuta chute15/2/25 e
+   chute ativo do Darkness/Piu/Mushi/
+   Alex harmonizados pra folha
+   aprovada de cada um (medido sat/
+   luma; Alex jeans azul, Mushi luz
+   de borda dourada dentro do alfa),
+   chute15 recolhe e chute25 retorno
+   do Darkness/Batuta diferenciados
+   por deformacao localizada (antes
+   quase o mesmo joelho repetido).
+   Mesmo canvas/alfa/silhueta, sem
+   sprite novo: cache teto 116,
+   frame data 9/5/30, dano/caixas/
+   super 70/save/replay 3380/logo/
+   HUD/letterbox/Corredor do Terror
+   intocados. Virar/dash/esquiva/
+   tonto seguem clips de
+   transformacao (sem slot novo).
+   Folhas geradas + derivados, nao
+   desenho a mao KOF 2002. 2.32.0:
+   DESENHO NOVO DA SOMBRA NA OPCAO D
+   aprovada pelo Guigo em 2026-12-20
+   (capuz pontudo, olhos vermelhos,
+   magrinho, maos em garra, manto
+   rasgado): 46 poses proprias de
+   corpo inteiro + assinatura em
+   sprites/sombra/skin1 (folha D +
+   folhas de corpo geradas e
+   conferidas andar/pular/apanhar/
+   cair e correr/agachar/bloquear/
+   assinatura; intermediarios por
+   deformacao declarados). No golpe
+   (soco/chute/especial/super, 12
+   poses) continua a silhueta tingida
+   do estilo copiado -- copiar o
+   golpe dos outros e a identidade
+   dela, e leitura/caixas/frame data
+   ficam. Taunt/vitoria agora sao a
+   assinatura D dela (nao mais o
+   taunt herdado duplicado do
+   copiado); especial segue herdado
+   por desenho. Virar/dash/esquiva/
+   tonto sao clips de transformacao
+   sobre as bases novas. Troca de
+   estilo ganha clip de transicao de
+   18f (aperto/esticada/ghost roxo,
+   so desenho, fora do Fighter).
+   Cache teto 116 igual: Sombra usa
+   46 proprias + 12 do copiado = 58,
+   luta continua 2x58 residentes.
+   Frame data/dano/caixas/custos/
+   super 70/save slots/desbloqueio/
+   replay 3380/logo/HUD retrato A
+   (retrato agora e o rosto D dela)/
+   letterbox/Corredor do Terror
+   intocados. Folhas geradas, nao
+   desenho a mao KOF 2002. 2.31.0:
    SOMBRA TROCA DE ESTILO NA LUTA
    (paridade Mobile/3DS, auditoria:
    aqui ela ficava no estilo inicial
@@ -3666,8 +3803,8 @@
 #define PASSADA_ANDAR 72.0f   /* 1.24.0 px por ciclo de 8 tempos */
 #define PASSADA_CORRER 120.0f /* 1.24.0 px por ciclo de 8 tempos */
 #define NCHAR 6
-#define NPOSE 58
-#define VERSAO "2.31.0"
+#define NPOSE 71
+#define VERSAO "2.37.0"
 #define MODO_MAX_CUSTO 50   /* 1.21.0 energia do MODO MAX */
 #define MODO_MAX_FRAMES 480 /* 1.21.0 duracao: 8s a 60fps */
 #define SOMBRA_TROCA_FRAMES 480 /* 2.31.0 troca de estilo: ~8s */
@@ -3855,7 +3992,10 @@ static float clampf(float v,float a,float b){ return v<a?a:(v>b?b:v); }
 static int clampi(int v,int a,int b){ return v<a?a:(v>b?b:v); }
 
 /* ---------- elenco ---------- */
-static const char* CHAR_DIR[NCHAR]  = {"guigo","rodolpho","nuscas","piu","mushi","alex"};
+/* 2.32.0 indice 6 = sprites proprios da Sombra (so desenho;
+   o elenco jogavel continua NCHAR=6, ch dela e o copiado) */
+#define CH_SOMBRA 6
+static const char* CHAR_DIR[NCHAR+1]  = {"guigo","rodolpho","nuscas","piu","mushi","alex","sombra"};
 static const char* CHAR_NAME[NCHAR] = {"DARKNESS","BATUTA","NUSCAS","PIU","MUSHI","ALEX"};
 static const char* CHAR_FULL[NCHAR] = {"DARKNESS OF THE MOON","BATUTA, O BARBUDO",
   "NUSCAS SAMAMBAIA","PIU POI PANGUA","MUSHI SALES MUSHIMBA","ALEX FREIRE"};
@@ -3934,7 +4074,14 @@ enum { POSE_IDLE,POSE_IDLE2,POSE_IDLE3,POSE_ANDAR,POSE_ANDAR2,POSE_ANDAR3,
   /* 1.39.0 taunt/vitoria (indices 54-55, aprovados intactos) */
   POSE_TAUNT15,POSE_VITORIA15,
   /* 1.41.0 volta do gesto (indices 56-57, aprovados intactos) */
-  POSE_TAUNT25,POSE_VITORIA25 };
+  POSE_TAUNT25,POSE_VITORIA25,
+  /* 2.37.0 corpo2 (indices 58-70, aprovados intactos):
+     virar costas/perfil, dash impulso/voo/queda/pouso,
+     esquiva entrada/bola/saida, tonto tras/baixa/oscila,
+     chute3 follow-through derivado do chute aprovado */
+  POSE_VIRAR,POSE_VIRAR2,POSE_DASH,POSE_DASH2,POSE_DASH3,
+  POSE_DASH4,POSE_ESQUIVA,POSE_ESQUIVA2,POSE_ESQUIVA3,
+  POSE_TONTO,POSE_TONTO2,POSE_TONTO3,POSE_CHUTE3 };
 static const char* POSE_NAME[NPOSE] = {"idle","idle2","idle3","andar","andar2",
   "andar3","correr","correr2","correr3","pular","pular2","soco2","soco",
   "chute2","chute","especial2","especial","hit2","hit","bloquear","bloquear2",
@@ -3944,7 +4091,10 @@ static const char* POSE_NAME[NPOSE] = {"idle","idle2","idle3","andar","andar2",
   "chute15","chute25","especial15","especial25","pular15",
   "pular25","agachar25","hit15","hit25","bloquear25",
   "cair15","cair25","levantar15","levantar25","taunt15",
-  "vitoria15","taunt25","vitoria25"};
+  "vitoria15","taunt25","vitoria25",
+  "virar","virar2","dash","dash2","dash3","dash4",
+  "esquiva","esquiva2","esquiva3","tonto","tonto2",
+  "tonto3","chute3"};
 /* Escala/ancora por pose (o conserto do "personagem bugado"): as poses
    de origem tem zooms diferentes (bloquear 244px, bloquear2 440px,
    agachar 204px, cair 78px...). Esticar tudo pra mesma altura fazia
@@ -3960,32 +4110,36 @@ static const int POSE_ALT[NPOSE] = {216,216,216,212,212,212,
   216,216,212,212,198,208,132,200,
   214,214,210,210,214,214,180,194,142,
   212,212,200,154,154,120,120,208,222,
-  214,218}; /* 1.41.0 origem taunt2/vitoria2 */
+  214,218,
+  216,216,170,150,180,150,150,130,170,216,200,200,206 }; /* 1.41.0 origem taunt2/vitoria2 */
 static const int POSE_ANC[NPOSE] = {50,50,50, 48,48,48,
   48,48,48, 44,46, 50,43,44,37, 46,41, 50,50, 48,48,
   48,47, 48,52, 50, 45,47, 46,50,
   50,50, 48,48, 48,48, 48,48,
   50,50, 44,44, 46,46, 44,46, 47,
   50,50, 48, 52,52, 50,50, 45,46,
-  47,50}; /* 1.41.0 origem taunt2/vitoria2 */
+  47,50,
+  56,40,58,54,70,66,65,47,64,41,62,63,37 }; /* 1.41.0 origem taunt2/vitoria2 */
 static int alturaPose(int ch,int pose,int altura){
   return alturaPersonagem(ch,POSE_ALT[pose]*altura/216); }
 /* Canvas do Darkness por pose (skin1, a unica): e a
    proporcao de referencia de TODOS os lutadores. */
-static const int DARK_W[NPOSE] = {201,200,199, 234,289,283,
-  258,366,404, 207,287, 350,325,243,303, 376,370, 290,297, 171,274,
-  170,327, 281,320, 181, 143,304, 170,204,
-  201,199, 234,289, 258,366, 170,171,
-  350,350, 243,243, 376,376, 207,287, 327,
-  290,290, 171, 320,320, 181,181, 143,170,
-  304,204}; /* 1.41.0 canvas taunt2/vitoria2 do Darkness */
-static const int DARK_H[NPOSE] = {440,440,440, 422,440,440,
-  360,440,440, 307,380, 440,381,440,383, 440,418, 440,480, 244,440,
-  204,360, 78,300, 171, 247,440, 261,440,
-  440,440, 422,440, 360,440, 204,244,
-  440,440, 440,440, 440,440, 307,380, 360,
-  440,440, 244, 300,300, 171,171, 247,261,
-  440,440}; /* 1.41.0 canvas taunt2/vitoria2 do Darkness */
+static const int DARK_W[NPOSE] = {
+  201,200,199,234,289,283,258,366,404,207,
+  287,350,325,243,303,376,370,290,297,171,
+  274,170,327,281,320,181,255,304,287,204,
+  201,199,234,289,258,366,170,171,350,350,
+  243,243,376,376,207,287,327,290,290,171,
+  320,320,181,181,255,287,304,204,
+  221,268,452,419,356,270,277,242,239,235,260,257,303 }; /* 1.41.0 canvas taunt2/vitoria2 do Darkness */
+static const int DARK_H[NPOSE] = {
+  440,440,440,422,440,440,360,440,440,307,
+  380,440,381,440,383,440,418,440,480,244,
+  440,204,360,78,300,171,440,440,440,440,
+  440,440,422,440,360,440,204,244,440,440,
+  440,440,440,440,307,380,360,440,440,244,
+  300,300,171,171,440,440,440,440,
+  440,440,360,300,360,300,300,260,340,440,400,400,383 }; /* 1.41.0 canvas taunt2/vitoria2 do Darkness */
 /* Largura exibida da pose: a do Darkness, pra qualquer lutador
    (ch ignorado de proposito, igual a alturaPersonagem). */
 /* 2.08.0 desenho D do Darkness: canvas mais largo SO nas poses
@@ -3993,79 +4147,87 @@ static const int DARK_H[NPOSE] = {440,440,440, 422,440,440,
    corpo mantem altura e magreza; quem abre e casaco/garras.
    Os outros 5 continuam na proporcao de referencia de sempre
    (DARK_W/H), com exibicao identica a de antes. */
-static const int DARKD_W[NPOSE] = {0,324,343,246,260,263,
-  258,338,383,207,237,343,500,0,0,364,574,262,335,165,276,
-  164,325,192,283,206,0,364,0,0,
-  324,343,230,236,266,338,170,166,
-  343,364,0,0,364,364,208,239,368,
-  316,329,171,315,275,167,188,182,0,
-  343,0};
+static const int DARKD_W[NPOSE] = {
+  0,324,343,246,260,263,258,338,383,207,
+  237,343,500,0,0,364,574,262,335,165,
+  276,164,325,192,283,206,0,364,0,0,
+  324,343,230,236,266,338,170,166,343,364,
+  0,0,364,364,208,239,368,316,329,171,
+  315,275,167,188,324,0,343,0,
+  221,268,452,419,356,270,277,242,239,235,260,257,0 };
 static const int DARKD_ANC[NPOSE] = {0,53,54,52,52,52,
   56,56,59,47,56,54,59,0,0,55,59,44,46,61,61,
   67,62,45,42,47,50,55,52,52,
   53,54,51,52,59,56,65,55,
   54,55,0,0,55,55,44,54,69,
   46,65,65,44,46,45,46,53,52,
-  54,52};
+  54,52,
+  56,40,58,54,70,66,65,47,64,41,62,63,0 };
 /* 2.17.0 desenho D do Batuta: canvas natural da folha so nas
    poses redesenhadas dele (0 = canvas comum). BATD_W ja traz a
    compressao magrinha de sempre (0,74 guarda, 0,85-0,88 carga/
    punho): corpo na mesma altura e proporcao, quem abre e a
    base larga/poeira/rachadura da folha. Outros 5 e o Darkness
    com exibicao identica. */
-static const int BATD_W[NPOSE] = {228,221,235,239,263,267,
-  257,301,340,133,188,369,422,0,0,369,445,231,310,136,249,
-  126,247,188,290,190,132,235,137,221,
-  228,221,127,181,225,300,119,133,
-  369,412,0,0,369,412,126,154,225,
-  235,265,140,329,279,195,173,141,132,
-  221,228};
+static const int BATD_W[NPOSE] = {
+  228,221,235,239,263,267,257,301,340,133,
+  188,369,422,0,0,369,445,231,310,136,
+  249,126,247,188,290,190,235,235,231,221,
+  228,221,127,181,225,300,119,133,369,412,
+  0,0,369,412,126,154,225,235,265,140,
+  329,279,195,173,251,223,221,228,
+  175,219,386,338,271,197,243,243,200,194,203,211,0 };
 static const int BATD_ANC[NPOSE] = {52,51,55,54,57,59,
   64,64,66,57,62,54,47,0,0,54,47,39,37,55,56,
   62,60,44,45,69,51,55,52,51,
   52,51,53,55,62,63,56,61,
   54,43,0,0,54,43,53,49,60,
   33,53,49,43,45,41,67,55,51,
-  51,52};
+  51,52,
+  53,46,67,66,69,66,54,46,56,40,51,52,0 };
 /* 2.19.0 desenho D do Nuscas: canvas natural da folha so nas
    poses redesenhadas dele (0 = canvas comum). NUSD_W ja traz a
    compressao magrinha de sempre (0,74 guarda/assinatura, 0,85-
    0,88 giro): corpo na mesma altura e proporcao, quem abre e
    o anel de folhas do giro. Outros 5 com exibicao identica. */
-static const int NUSD_W[NPOSE] = {199,301,204,217,244,235,
-  283,277,410,152,187,204,281,204,407,204,444,243,399,149,276,
-  152,265,203,286,161,98,175,104,175,
-  199,301,184,231,287,325,131,150,
-  199,199,448,301,448,301,153,180,298,
-  269,285,158,336,220,170,146,98,104,
-  199,199};
+static const int NUSD_W[NPOSE] = {
+  199,301,204,217,244,235,283,277,410,152,
+  187,204,281,204,407,204,444,243,399,149,
+  276,152,265,203,286,161,175,175,175,175,
+  199,301,184,231,287,325,131,150,199,199,
+  448,301,448,301,153,180,298,269,285,158,
+  336,220,170,146,175,175,199,199,
+  235,243,424,365,285,333,212,243,187,210,222,222,407 };
 static const int NUSD_ANC[NPOSE] = {52,40,48,51,50,51,
   66,58,69,55,58,48,40,48,36,48,36,39,25,60,57,
   58,62,49,44,48,42,42,42,42,
   52,40,52,50,65,64,54,58,
   52,52,34,40,48,40,50,59,58,
   30,57,41,45,50,42,46,42,42,
-  52,52};
+  52,52,
+  50,48,68,64,74,68,53,44,57,41,54,46,36 };
 /* 2.21.0 desenho D do Alex: canvas natural da folha so nas
    poses redesenhadas dele (0 = canvas comum). ALEXD_W ja traz
    a compressao magrinha (0,56 guarda/retorno/preparacao -- a
    folha tem base larga --, 0,62 assinatura, 0,85-0,88 avanco/
    corte): corpo na mesma altura e proporcao, quem abre e o
    arco do corte/os fantasmas. Outros 5 com exibicao identica. */
-static const int ALEXD_W[NPOSE] = {218,225,176,226,218,239,
-  295,316,425,151,219,176,229,176,0,176,444,270,283,143,263,
-  133,249,189,351,219,136,242,144,242,
-  218,225,194,220,287,318,129,160,
-  218,218,490,225,490,225,154,178,240,
-  231,261,151,425,239,182,200,136,
-  144,218,218};
+static const int ALEXD_W[NPOSE] = {
+  218,225,176,226,218,239,295,316,425,151,
+  219,176,229,176,0,176,444,270,283,143,
+  263,133,249,189,351,219,242,242,243,242,
+  218,225,194,220,287,318,129,160,218,218,
+  490,225,490,225,154,178,240,231,261,151,
+  425,239,182,200,242,243,218,218,
+  266,257,446,369,319,350,187,163,351,230,210,207,0 };
 static const int ALEXD_ANC[NPOSE] = {52,45,42,50,50,48,
   65,62,59,56,66,42,45,42,0,42,34,40,38,58,56,
   61,59,46,50,63,32,32,32,32,
   52,45,48,48,63,63,59,65,
   52,52,60,45,60,45,49,55,63,
   31,59,62,48,49,44,62,32,
-  32,52,52};
+  32,52,52,
+  48,44,67,62,68,72,57,43,55,46,54,43,0 };
 /* 2.23.0 desenho C do Piu: canvas natural da folha so nas
    poses redesenhadas dele (0 = canvas comum). PIUC_W ja traz
    a compressao magrinha (0,60 guarda/retorno/preparacao -- a
@@ -4073,40 +4235,69 @@ static const int ALEXD_ANC[NPOSE] = {52,45,42,50,50,48,
    nota/rastro): corpo na mesma altura e proporcao, quem abre
    e o braco do golpe e as notas. Outros 5 com exibicao
    identica. */
-static const int PIUC_W[NPOSE] = {217,190,197,217,246,237,
-  253,378,432,153,194,197,452,197,0,197,530,289,406,130,238,
-  141,262,221,266,174,122,218,129,218,
-  217,190,200,237,268,364,150,146,
-  197,190,511,190,511,190,152,197,285,
-  232,271,141,418,288,211,157,122,129,
-  217,217};
+static const int PIUC_W[NPOSE] = {
+  217,190,197,217,246,237,253,378,432,153,
+  194,197,452,197,0,197,530,289,406,130,
+  238,141,262,221,266,174,217,218,217,218,
+  217,190,200,237,268,364,150,146,197,190,
+  511,190,511,190,152,197,285,232,271,141,
+  418,288,211,157,217,217,217,217,
+  173,176,372,326,277,187,262,247,253,264,248,248,0 };
 static const int PIUC_ANC[NPOSE] = {46,45,40,45,54,54,
   60,61,63,52,58,40,29,40,0,40,30,60,67,58,53,
   62,62,50,44,57,32,32,32,32,
   46,45,51,55,60,62,61,57,
   40,45,29,45,29,45,48,55,63,
   35,59,49,47,51,43,56,32,32,
-  46,46};
+  46,46,
+  48,48,68,68,73,66,54,51,64,61,56,53,0 };
 /* 2.25.0 desenho E do Mushi: canvas natural da folha so nas
    poses redesenhadas dele (0 = canvas comum). MUSHIE_W ja traz
    a compressao magrinha (0,60 guarda/retorno/preparacao -- a
    folha tem base larga --, 0,62 assinatura, 0,80 pegada, 0,85
    empurrao): corpo na mesma altura e proporcao, quem abre e
    a base larga/o braco do empurrao. Outros 5 identicos. */
-static const int MUSHIE_W[NPOSE] = {226,275,266,205,221,228,
-  278,385,412,160,234,235,411,235,0,235,460,245,392,179,316,
-  156,278,219,290,165,131,234,138,234,
-  226,275,163,216,275,374,130,162,
-  235,275,235,275,352,275,162,184,318,
-  247,264,148,451,412,259,151,131,138,
-  266,266};
+static const int MUSHIE_W[NPOSE] = {
+  226,275,266,205,221,228,278,385,412,160,
+  234,235,411,235,0,235,460,245,392,179,
+  316,156,278,219,290,165,233,234,233,234,
+  226,275,163,216,275,374,130,162,235,275,
+  235,275,352,275,162,184,318,247,264,148,
+  451,412,259,151,233,233,266,266,
+  214,222,454,522,378,253,316,302,185,241,247,201,0 };
 static const int MUSHIE_ANC[NPOSE] = {42,46,55,53,55,54,
   64,62,67,53,57,42,40,42,0,42,40,37,30,61,59,
   64,63,50,46,70,42,42,42,42,
   42,46,44,51,60,64,60,62,
   42,46,42,46,55,46,48,55,56,
   32,57,47,47,51,46,69,42,42,
-  55,55};
+  55,55,
+  54,46,68,62,73,67,55,51,55,41,55,52,0 };
+/* 2.32.0 desenho D da Sombra: canvas natural das folhas
+   (compressao magrinha ja no SOMBRAD_W) nas 46 poses de
+   corpo/assinatura; 0 = pose de golpe (soco/chute/
+   especial), que veste a silhueta tingida do copiado. */
+static const int SOMBRAD_W[NPOSE] = {
+  207,196,289,207,234,236,218,351,338,201,
+  253,0,0,0,0,0,0,265,352,140,
+  244,125,276,191,281,171,248,291,227,228,
+  204,195,236,263,255,298,133,121,0,0,
+  0,0,0,0,197,269,302,293,287,139,
+  275,211,158,165,244,227,286,222,
+  187,193,162,139,167,139,139,183,157,192,150,150,0 };
+static const int SOMBRAD_ANC[NPOSE] = {54,54,56,52,51,56,60,55,57,55,
+  59,0,0,0,0,0,0,53,62,54,
+  51,58,57,50,52,61,50,48,55,55,
+  50,58,54,53,59,56,59,63,0,0,
+  0,0,0,0,53,56,63,57,59,56,
+  52,49,52,60,50,56,49,49,
+  43,48,52,49,50,50,49,52,55,45,55,55,0 };
+static int posePropriaSombra(int pose){
+  return pose>=0&&pose<NPOSE&&SOMBRAD_W[pose]!=0; }
+/* quem desenha a pose: Sombra em pose de corpo/assinatura
+   usa o sprite D dela (CH_SOMBRA); no golpe, o copiado */
+static int chDesenhoSombra(int shadow,int ch,int pose){
+  return shadow&&posePropriaSombra(pose)?CH_SOMBRA:ch; }
 /* 2.27.0 desenho novo de correr/agachar/bloquear dos seis:
    tabelas *_W/ancora ganham canvas natural das folhas
    corpo-correr-agachar-bloquear-guarda nas 13 poses de cada
@@ -4125,6 +4316,8 @@ static int larguraPose(int ch,int pose,int dh){
   if(ch==3&&PIUC_W[pose]) return PIUC_W[pose]*dh/DARK_H[pose];
   if(ch==4&&MUSHIE_W[pose]) return MUSHIE_W[pose]*dh/DARK_H[pose];
   if(ch==5&&ALEXD_W[pose]) return ALEXD_W[pose]*dh/DARK_H[pose];
+  if(ch==CH_SOMBRA&&SOMBRAD_W[pose])
+    return SOMBRAD_W[pose]*dh/DARK_H[pose];
   return DARK_W[pose]*dh/DARK_H[pose]; }
 /* Ancora horizontal da pose. Excecao medida (1.6.2): o chute2 do
    Piu tem canvas 516x440 com as notas soltas na direita e o CORPO
@@ -4139,6 +4332,7 @@ static int ancoraPose(int ch,int pose){
   if(ch==3&&PIUC_ANC[pose]) return PIUC_ANC[pose];
   if(ch==4&&MUSHIE_ANC[pose]) return MUSHIE_ANC[pose];
   if(ch==5&&ALEXD_ANC[pose]) return ALEXD_ANC[pose];
+  if(ch==CH_SOMBRA&&SOMBRAD_ANC[pose]) return SOMBRAD_ANC[pose];
   if(ch==3&&(pose==POSE_CHUTE2||pose==POSE_CHUTE15||
              pose==POSE_CHUTE25)) return 24; /* 1.36.0 mesmo canvas */
   return POSE_ANC[pose]; }
@@ -4196,6 +4390,34 @@ static void pontoGrade(char p,int x,int y,int s,int*ox,int*oy){
   int gy=(p=='A'||p=='B'||p=='C')?0:(p=='D'||p=='E'||p=='F')?3:6;
   *ox=x+gx*s; *oy=y+gy*s;
 }
+/* 2.36.0 letra base de acento UTF-8 (2o byte, faixa C3):
+   MAIUSCULA (0x80-0x9F) e minuscula (0xA0-0xBF). Antes so
+   minuscula e Ç mapeavam: Í/Ã/Õ/Ô/É viravam ESPACO na tela
+   (PUNHO S SMICO, PRAÇA DA ROLD O, RECUPERAÇ O, EMPURR O). */
+static char letraBaseAcento(unsigned char n){
+  if(n==0x87||n==0xA7) return 'C';            /* Ç ç */
+  if(n<=0x86||(n>=0xA0&&n<=0xA6)) return 'A';/* À-Æ à-æ */
+  if((n>=0x88&&n<=0x8B)||(n>=0xA8&&n<=0xAB)) return 'E';
+  if((n>=0x8C&&n<=0x8F)||(n>=0xAC&&n<=0xAF)) return 'I';
+  if(n==0x90||n==0xB0) return 'D';            /* Ð ð */
+  if(n==0x91||n==0xB1) return 'N';            /* Ñ ñ */
+  if((n>=0x92&&n<=0x96)||n==0x98||
+     (n>=0xB2&&n<=0xB6)||n==0xB8) return 'O';/* Ò-Ö Ø ò-ö ø */
+  if((n>=0x99&&n<=0x9C)||(n>=0xB9&&n<=0xBC)) return 'U';
+  if(n==0x9D||n==0xBD||n==0xBF) return 'Y';   /* Ý ý ÿ */
+  if(n==0x9F) return 'S';                     /* ß */
+  return ' ';
+}
+/* 2.36.0 narrador de combo em portugues: a frase que o
+   Guigo pediu ("combinação de 5 golpes"), pra qualquer
+   contagem a partir de 2. Marco sonoro de 5 em 5. */
+static void textoComboNarrador(char*buf,int tam,int golpes){
+  if(golpes<2){ if(tam>0) buf[0]=0; }
+  else snprintf(buf,tam,"COMBINAÇÃO DE %d GOLPES!",golpes);
+}
+static int comboNarradorMarco(int golpes){
+  return golpes>=5&&(golpes%5)==0;
+}
 static int textoLarg(const char*t,int s){ /* caracteres, nao bytes UTF-8 */
   int i,n=0; for(i=0;t[i];i++)
     if(((unsigned char)t[i]&0xC0)!=0x80) n++;
@@ -4205,9 +4427,7 @@ static void texto(int x,int y,int s,const char*t){
     char c=t[i]; const char*g;
     if(c>='a'&&c<='z') c=(char)(c-'a'+'A');
     if((unsigned char)c>=0xC0){ /* acento UTF-8 vira letra base (aprox.) */
-      unsigned char n=(unsigned char)t[i+1];
-      c = (n==0xA7||n==0x87)?'C':(n>=0xA0&&n<=0xA5)?'A':(n>=0xA8&&n<=0xAB)?'E':
-          (n>=0xAC&&n<=0xAF)?'I':(n>=0xB2&&n<=0xB6)?'O':(n>=0xB9&&n<=0xBC)?'U':' ';
+      c=letraBaseAcento((unsigned char)t[i+1]); /* 2.36.0 */
       i++;
     }
     g=glifo(c);
@@ -4533,6 +4753,17 @@ static void somVS(void){ /* tela VS: baque + subida metal */
   somTom(150,45,320,10000,1); somTom(392,784,340,5200,0); }
 static void somLutem(void){ /* LUTEM!: dois golpes secos */
   somTom(220,70,140,9000,1); somTom(880,1320,180,5600,0); }
+/* 2.36.0 chamada do narrador de combo: 3 notas subindo
+   (mais agudas a cada marco de 5), por cima do impacto e
+   sem voz generica imitada - a frase em portugues vai na
+   tela (textoComboNarrador), igual aos outros avisos. */
+static void somNarradorCombo(int golpes){
+  int marco=golpes/5; if(marco<1) marco=1; if(marco>4) marco=4;
+  { float base=587.0f+(marco-1)*110.0f;
+    somTomAtraso(base,base,130,4800,0,0);
+    somTomAtraso(base*1.25f,base*1.25f,130,4800,0,90);
+    somTomAtraso(base*1.5f,base*1.5f,220,5400,0,180); }
+}
 static void somVitoria(void){ /* fim da partida: frase subindo
    em Mi menor (mi-sol-si-mi), original, sem voz */
   somTom(659,659,420,5400,0); somTom(784,784,420,4800,0);
@@ -5142,10 +5373,10 @@ static void somEscolheuEstilo(int ch){
    duplicando no SDL streaming, ~133 MB num aparelho de
    1 GB. Reacesso LRU simulado da pior dupla: 200 voltas
    x 116 poses, 23200/23200 acertos, 0 descartes. */
-#define TEX_MAX 116
-static SDL_Texture* texCache[NCHAR][NPOSE];
-static int texW[NCHAR][NPOSE], texH[NCHAR][NPOSE];
-static int texUso[NCHAR][NPOSE]; /* ordem do ultimo uso */
+#define TEX_MAX 142
+static SDL_Texture* texCache[NCHAR+1][NPOSE];
+static int texW[NCHAR+1][NPOSE], texH[NCHAR+1][NPOSE];
+static int texUso[NCHAR+1][NPOSE]; /* ordem do ultimo uso */
 static int texTotal, texRelogio;
 /* 1.29.0 contadores do cache (harness de performance/memoria):
    bytes RGBA vivos no cache, cargas/descartes/falhas e acessos.
@@ -5153,13 +5384,13 @@ static int texTotal, texRelogio;
    idle de reserva) NAO tenta abrir/decodificar o PNG de novo a
    cada frame desenhado - antes um sprite faltando custava 2
    aberturas de arquivo por frame, pra sempre. */
-static int texFalhou[NCHAR][NPOSE];
+static int texFalhou[NCHAR+1][NPOSE];
 static long texBytes, texCargas, texDescartes, texFalhas;
 static long texAcessos, texAcertosCache;
 /* Vitima do LRU: textura carregada com o uso mais antigo. */
 static int escolheVitimaTex(int*vc,int*vp){
   int c,p,melhor=-1;
-  for(c=0;c<NCHAR;c++) for(p=0;p<NPOSE;p++)
+  for(c=0;c<=NCHAR;c++) for(p=0;p<NPOSE;p++) /* 2.32.0 +Sombra */
     if(texCache[c][p]&&(melhor<0||texUso[c][p]<melhor)){
       melhor=texUso[c][p]; *vc=c; *vp=p; }
   return melhor>=0;
@@ -5226,7 +5457,7 @@ static SDL_Texture* carregaPNG(const char*path,int*ow,int*oh){
 static SDL_Texture* spriteTex(int ch,int pose,int*w,int*h){
   /* 1.55.0 indice fora nunca indexa o cache (defesa em
      profundidade: replay saneado ja recusa pose fora) */
-  if(ch<0||ch>=NCHAR||pose<0||pose>=NPOSE){
+  if(ch<0||ch>CH_SOMBRA||pose<0||pose>=NPOSE){ /* 2.32.0 */
     if(w) *w=0;
     if(h) *h=0;
     return NULL; }
@@ -5650,9 +5881,15 @@ static int sombraTrocaT[2]={SOMBRA_TROCA_FRAMES,
                             SOMBRA_TROCA_FRAMES};
 static int sombraLimiares[2]={0,0};
 static int sombraAvisoT[2]={0,0};
+/* 2.32.0 clip de transicao da troca de estilo: 18f de
+   aperto/esticada/ghost roxo sobre o corpo D (so desenho,
+   fora do Fighter -- snapshot 3380 intacto) */
+#define SOMBRA_TRANS_FRAMES 18
+static int sombraTransT[2]={0,0};
 static void sombraTrocaReseta(void){ int p;
   for(p=0;p<2;p++){ sombraTrocaT[p]=SOMBRA_TROCA_FRAMES;
-    sombraLimiares[p]=0; sombraAvisoT[p]=0; } }
+    sombraLimiares[p]=0; sombraAvisoT[p]=0;
+    sombraTransT[p]=0; } }
 /* 1.45.0 PRIMEIRO GOLPE (first strike, paridade Mobile/3DS):
    primeiro acerto LIMPO de cada round (defendido/chip/
    armadura nao contam; agarrao conta) = aviso + som + 300
@@ -6037,7 +6274,7 @@ enum { CEN_USINA,CEN_PRACA,CEN_PRATICA };
 static int cenarioAtual;   /* 0 Usina, 1 Praca, 2 Pratica */
 static int cenarioOpcao;   /* 0 aleat., 1 Usina, 2 Praca, 3 Pratica */
 static const char*CENARIO_NOME[3]={"USINA DO METAL",
-                                   "PRACA DA TURMA",
+                                   "PRAÇA DA ROLDÃO",
                                    "SALA DE PRATICA"};
 static int cenarioArcade(int etapa,int total){
   int doFim;
@@ -7470,6 +7707,7 @@ static void atualizaSombraTroca(void){
   for(p=0;p<2;p++){ Fighter*f=&F[p]; int porVida,novo;
     if(!f->shadow) continue;
     if(sombraAvisoT[p]>0) sombraAvisoT[p]--;
+    if(sombraTransT[p]>0) sombraTransT[p]--; /* 2.32.0 clip */
     if(f->hp<=0) continue;
     porVida=(sombraLimiares[p]<1&&f->hp<=f->maxhp*2/3)||
             (sombraLimiares[p]<2&&f->hp<=f->maxhp/3);
@@ -7483,6 +7721,7 @@ static void atualizaSombraTroca(void){
     sombraTrocaT[p]=SOMBRA_TROCA_FRAMES;
     if(porVida) sombraLimiares[p]=f->hp<=f->maxhp/3?2:1;
     sombraAvisoT[p]=170; /* 3DS: aviso de 170 frames */
+    sombraTransT[p]=SOMBRA_TRANS_FRAMES; /* 2.32.0 clip */
     fxEstilo(f->x,(float)FLOOR_Y-118,f->facing,novo,1);
     fxEstilo(f->x,(float)FLOOR_Y-184,f->facing,novo,0);
     somEscolheuEstilo(novo);
@@ -9881,6 +10120,8 @@ static void aplicaDanoEx(int atk,int def,int dmg,int hitstun,int blockstun,
        pra guarda quebrada depois; medidor nao drena no acerto */
     a->combo = continuaCombo? a->combo+1 : 1; /* 1.49.0 */
     a->comboT=50;
+    if(comboNarradorMarco(a->combo))
+      somNarradorCombo(a->combo); /* 2.36.0 5, 10, 15... */
     if(etapaSuper<=1)
       desafioRegistraAcerto(atk,ehProjetil); /* 1.47/1.49 um passo */
     treinoRegistraContato(atk,altura,THIST_LIMPO,dmg,
@@ -12398,7 +12639,7 @@ static void desenhaFundoPraca(int escuro,float cam){
     ret(cx-10,164,20,9); /* pinaculo */
     cor(18,8,36,242); ret(cx-118,266,236,30); /* faixa */
     cor(250,204,21,255); moldura(cx-118,266,236,30,2);
-    textoCSombra(cx,273,2,"PRACA DA TURMA",255,255,255);
+    textoCSombra(cx,273,2,"PRAÇA DA ROLDÃO",255,255,255);
     /* lampadas do beiral perseguindo */
     for(i=0;i<15;i++){ int x=cx-168+i*24;
       int acesa=((cenaFrame/10)+i)%3==0;
@@ -12776,6 +13017,10 @@ static int familiaPose(int pose){
   if(pose<=POSE_CAIR2) return 7;
   if(pose==POSE_LEVANTAR) return 8;
   if(pose<=POSE_TAUNT2) return 9;
+  if(pose>=POSE_VIRAR&&pose<=POSE_DASH4) return 1;
+  if(pose>=POSE_ESQUIVA&&pose<=POSE_ESQUIVA3) return 7;
+  if(pose>=POSE_TONTO&&pose<=POSE_TONTO3) return 4;
+  if(pose==POSE_CHUTE3) return 3;
   return 10;
 }
 /* 1.24.0 INBETWEEN EM TODA TROCA DE POSE (antes so trocando de
@@ -12811,31 +13056,31 @@ static int familiaPose(int pose){
 typedef struct { int pose; float dy,escX,escY,rot,ghost,dx; }
   QuadroEsquiva;
 static const QuadroEsquiva CLIP_ESQUIVA[ESQUIVA_FRAMES]={
-  {POSE_IDLE2,   0.000f,1.0000f,1.0000f,   0.000f,0.040f,0.0f},
-  {POSE_AGACH2, -1.105f,1.0048f,0.9928f,  -9.733f,0.052f,0.0f},
-  {POSE_AGACH2, -2.517f,1.0096f,0.9856f, -19.704f,0.064f,0.0f},
-  {POSE_CAIR2,  -4.035f,1.0142f,0.9787f, -30.140f,0.075f,0.0f},
-  {POSE_CAIR2,  -5.582f,1.0186f,0.9721f, -41.239f,0.086f,0.0f},
-  {POSE_AGACH2, -7.102f,1.0227f,0.9659f, -53.159f,0.097f,0.0f},
-  {POSE_AGACH2, -8.551f,1.0265f,0.9602f, -66.014f,0.106f,0.0f},
-  {POSE_AGACH2, -9.889f,1.0299f,0.9551f, -79.860f,0.115f,0.0f},
-  {POSE_AGACH2,-11.081f,1.0329f,0.9506f, -94.697f,0.122f,0.0f},
-  {POSE_AGACH2,-12.098f,1.0354f,0.9469f,-110.469f,0.129f,0.0f},
-  {POSE_LEVANTAR,-12.915f,1.0374f,0.9439f,-127.063f,0.134f,0.0f},
-  {POSE_LEVANTAR,-13.513f,1.0388f,0.9417f,-144.320f,0.137f,0.0f},
-  {POSE_LEVANTAR,-13.878f,1.0397f,0.9404f,-162.040f,0.139f,0.0f},
-  {POSE_LEVANTAR,-14.000f,1.0400f,0.9400f,-180.000f,0.140f,0.0f},
-  {POSE_LEVANTAR,-13.878f,1.0397f,0.9404f,-197.960f,0.139f,0.0f},
-  {POSE_AGACH2,-13.513f,1.0388f,0.9417f,-215.680f,0.137f,0.0f},
-  {POSE_AGACH2,-12.915f,1.0374f,0.9439f,-232.937f,0.134f,0.0f},
-  {POSE_AGACH2,-12.098f,1.0354f,0.9469f,-249.531f,0.129f,0.0f},
-  {POSE_AGACH2,-11.081f,1.0329f,0.9506f,-265.303f,0.122f,0.0f},
-  {POSE_AGACH2, -9.889f,1.0299f,0.9551f,-280.140f,0.115f,0.0f},
-  {POSE_LEVANTAR, -8.551f,1.0265f,0.9602f,-293.986f,0.106f,0.0f},
-  {POSE_LEVANTAR, -7.102f,1.0227f,0.9659f,-306.841f,0.097f,0.0f},
-  {POSE_LEVANTAR, -5.582f,1.0186f,0.9721f,-318.761f,0.086f,0.0f},
-  {POSE_LEVANTAR, -4.035f,1.0142f,0.9787f,-329.860f,0.075f,0.0f},
-  {POSE_IDLE2,  -2.517f,1.0096f,0.9856f,-340.296f,0.064f,0.0f},
+  {POSE_ESQUIVA,   0.000f,1.0000f,1.0000f,   0.000f,0.040f,0.0f},
+  {POSE_ESQUIVA, -1.105f,1.0048f,0.9928f,  -9.733f,0.052f,0.0f},
+  {POSE_ESQUIVA, -2.517f,1.0096f,0.9856f, -19.704f,0.064f,0.0f},
+  {POSE_ESQUIVA2,  -4.035f,1.0142f,0.9787f, -30.140f,0.075f,0.0f},
+  {POSE_ESQUIVA2,  -5.582f,1.0186f,0.9721f, -41.239f,0.086f,0.0f},
+  {POSE_ESQUIVA2, -7.102f,1.0227f,0.9659f, -53.159f,0.097f,0.0f},
+  {POSE_ESQUIVA2, -8.551f,1.0265f,0.9602f, -66.014f,0.106f,0.0f},
+  {POSE_ESQUIVA2, -9.889f,1.0299f,0.9551f, -79.860f,0.115f,0.0f},
+  {POSE_ESQUIVA2,-11.081f,1.0329f,0.9506f, -94.697f,0.122f,0.0f},
+  {POSE_ESQUIVA2,-12.098f,1.0354f,0.9469f,-110.469f,0.129f,0.0f},
+  {POSE_ESQUIVA2,-12.915f,1.0374f,0.9439f,-127.063f,0.134f,0.0f},
+  {POSE_ESQUIVA2,-13.513f,1.0388f,0.9417f,-144.320f,0.137f,0.0f},
+  {POSE_ESQUIVA2,-13.878f,1.0397f,0.9404f,-162.040f,0.139f,0.0f},
+  {POSE_ESQUIVA2,-14.000f,1.0400f,0.9400f,-180.000f,0.140f,0.0f},
+  {POSE_ESQUIVA2,-13.878f,1.0397f,0.9404f,-197.960f,0.139f,0.0f},
+  {POSE_ESQUIVA2,-13.513f,1.0388f,0.9417f,-215.680f,0.137f,0.0f},
+  {POSE_ESQUIVA2,-12.915f,1.0374f,0.9439f,-232.937f,0.134f,0.0f},
+  {POSE_ESQUIVA2,-12.098f,1.0354f,0.9469f,-249.531f,0.129f,0.0f},
+  {POSE_ESQUIVA2,-11.081f,1.0329f,0.9506f,-265.303f,0.122f,0.0f},
+  {POSE_ESQUIVA2, -9.889f,1.0299f,0.9551f,-280.140f,0.115f,0.0f},
+  {POSE_ESQUIVA2, -8.551f,1.0265f,0.9602f,-293.986f,0.106f,0.0f},
+  {POSE_ESQUIVA3, -7.102f,1.0227f,0.9659f,-306.841f,0.097f,0.0f},
+  {POSE_ESQUIVA3, -5.582f,1.0186f,0.9721f,-318.761f,0.086f,0.0f},
+  {POSE_ESQUIVA3, -4.035f,1.0142f,0.9787f,-329.860f,0.075f,0.0f},
+  {POSE_ESQUIVA3,  -2.517f,1.0096f,0.9856f,-340.296f,0.064f,0.0f},
   {POSE_IDLE2,  -1.105f,1.0048f,0.9928f,-350.267f,0.052f,0.0f},
   {POSE_IDLE2,   0.000f,1.0000f,1.0000f,-360.000f,0.040f,0.0f} };
 /* Tick visivel da esquiva: actT 0 (frame do comando)
@@ -12901,22 +13146,22 @@ static float anguloEsquiva(Fighter*f){
 typedef QuadroEsquiva QuadroClip;
 static const QuadroClip CLIP_DASH_TRAS[DASH_TRAS_FRAMES]={
   {POSE_IDLE2,    0.0f,1.000f,1.000f, 0.0f,0.04f,0.0f},
-  {POSE_AGACH2,   1.5f,1.010f,0.980f,-1.0f,0.05f,0.0f},
-  {POSE_AGACH2,   2.0f,1.015f,0.970f,-2.0f,0.06f,0.0f},
-  {POSE_LEVANTAR,-3.0f,1.008f,0.985f,-4.0f,0.07f,0.0f},
-  {POSE_CAIR2,   -8.0f,1.000f,1.000f,-6.0f,0.09f,0.0f},
-  {POSE_CAIR2,  -12.0f,0.995f,1.010f,-7.0f,0.10f,0.0f},
-  {POSE_CAIR2,  -15.0f,0.990f,1.015f,-8.0f,0.11f,0.0f},
-  {POSE_CAIR2,  -16.0f,0.990f,1.015f,-8.0f,0.12f,0.0f},
-  {POSE_PULAR2, -14.0f,0.995f,1.010f,-7.0f,0.11f,0.0f},
-  {POSE_PULAR2,  -9.0f,1.000f,1.005f,-5.0f,0.09f,0.0f},
-  {POSE_AGACH2,  -3.0f,1.010f,0.980f,-3.0f,0.07f,0.0f},
-  {POSE_AGACH2,   1.0f,1.005f,0.990f,-1.0f,0.05f,0.0f},
+  {POSE_DASH4 ,   1.5f,1.010f,0.980f,-1.0f,0.05f,0.0f},
+  {POSE_DASH4 ,   2.0f,1.015f,0.970f,-2.0f,0.06f,0.0f},
+  {POSE_DASH3   ,-3.0f,1.008f,0.985f,-4.0f,0.07f,0.0f},
+  {POSE_DASH3,   -8.0f,1.000f,1.000f,-6.0f,0.09f,0.0f},
+  {POSE_DASH3,  -12.0f,0.995f,1.010f,-7.0f,0.10f,0.0f},
+  {POSE_DASH3,  -15.0f,0.990f,1.015f,-8.0f,0.11f,0.0f},
+  {POSE_DASH3,  -16.0f,0.990f,1.015f,-8.0f,0.12f,0.0f},
+  {POSE_DASH3 , -14.0f,0.995f,1.010f,-7.0f,0.11f,0.0f},
+  {POSE_DASH4 ,  -9.0f,1.000f,1.005f,-5.0f,0.09f,0.0f},
+  {POSE_DASH4 ,  -3.0f,1.010f,0.980f,-3.0f,0.07f,0.0f},
+  {POSE_DASH4 ,   1.0f,1.005f,0.990f,-1.0f,0.05f,0.0f},
   {POSE_IDLE2,    0.0f,1.000f,1.000f, 0.0f,0.04f,0.0f} };
 static const QuadroClip CLIP_FREIO[FREIO_FRAMES]={
-  {POSE_ANDAR3,  0.0f,1.020f,0.980f,2.0f,0.08f,0.0f},
-  {POSE_ANDAR3, -1.0f,1.025f,0.975f,4.0f,0.09f,0.0f},
-  {POSE_ANDAR3, -2.0f,1.030f,0.970f,6.0f,0.10f,0.0f},
+  {POSE_DASH4 ,  0.0f,1.020f,0.980f,2.0f,0.08f,0.0f},
+  {POSE_DASH4 , -1.0f,1.025f,0.975f,4.0f,0.09f,0.0f},
+  {POSE_DASH4 , -2.0f,1.030f,0.970f,6.0f,0.10f,0.0f},
   {POSE_ANDAR25,-2.0f,1.030f,0.970f,7.0f,0.10f,0.0f},
   {POSE_ANDAR25,-1.0f,1.025f,0.975f,8.0f,0.09f,0.0f},
   {POSE_ANDAR2, -1.0f,1.020f,0.980f,8.0f,0.08f,0.0f},
@@ -13124,13 +13369,13 @@ static int bloqAgachadoNaTela(Fighter*f){
    quadro KOF 2002; agachar<->em pe ainda sem
    clip proprio. */
 static const QuadroClip CLIP_VIRAR[VIRAR_FRAMES]={
-  {POSE_ANDAR2,  0.0f,0.980f,1.000f,0.0f,0.251f,0.0f},
-  {POSE_ANDAR25, 0.0f,0.955f,1.000f,0.0f,0.212f,0.0f},
-  {POSE_ANDAR25, 0.0f,0.930f,1.000f,0.0f,0.173f,0.0f},
-  {POSE_ANDAR,   0.0f,0.915f,1.000f,0.0f,0.134f,0.0f},
-  {POSE_ANDAR15, 0.0f,0.920f,1.000f,0.0f,0.095f,0.0f},
-  {POSE_ANDAR15, 0.0f,0.940f,1.000f,0.0f,0.059f,0.0f},
-  {POSE_IDLE3,   0.0f,0.965f,1.000f,0.0f,0.032f,0.0f},
+  {POSE_VIRAR2,  0.0f,0.980f,1.000f,0.0f,0.251f,0.0f},
+  {POSE_VIRAR2 , 0.0f,0.955f,1.000f,0.0f,0.212f,0.0f},
+  {POSE_VIRAR  , 0.0f,0.930f,1.000f,0.0f,0.173f,0.0f},
+  {POSE_VIRAR,   0.0f,0.915f,1.000f,0.0f,0.134f,0.0f},
+  {POSE_VIRAR  , 0.0f,0.920f,1.000f,0.0f,0.095f,0.0f},
+  {POSE_VIRAR2 , 0.0f,0.940f,1.000f,0.0f,0.059f,0.0f},
+  {POSE_VIRAR2,   0.0f,0.965f,1.000f,0.0f,0.032f,0.0f},
   {POSE_IDLE25,  0.0f,0.985f,1.000f,0.0f,0.000f,0.0f},
   {POSE_IDLE2,   0.0f,1.000f,1.000f,0.0f,0.000f,0.0f} };
 /* Subquadro do virar pelo viraT (0 = tick da
@@ -13414,13 +13659,13 @@ static int pousoNaTela(Fighter*f); /* def. junto do freioNaTela */
    quadro a quadro KOF 2002. */
 static const QuadroClip CLIP_DASH_FRENTE[DASH_FRENTE_FRAMES]={
   {POSE_IDLE2,   0.0f,1.000f,1.000f,0.0f,0.04f,0.0f},
-  {POSE_ANDAR3, -1.0f,0.998f,0.990f,3.0f,0.07f,0.0f},
-  {POSE_CORRER, -2.0f,0.994f,0.995f,6.0f,0.10f,0.0f},
-  {POSE_CORRER3,-5.0f,0.990f,1.000f,8.0f,0.15f,0.0f},
-  {POSE_CORRER2,-8.0f,0.987f,1.005f,9.0f,0.17f,0.0f},
-  {POSE_CORRER2,-9.0f,0.986f,1.008f,8.6f,0.16f,0.0f},
-  {POSE_CORRER3,-6.0f,0.989f,1.005f,7.6f,0.14f,0.0f},
-  {POSE_CORRER, -3.0f,0.992f,1.002f,6.2f,0.11f,0.0f},
+  {POSE_DASH  , -1.0f,0.998f,0.990f,3.0f,0.07f,0.0f},
+  {POSE_DASH  , -2.0f,0.994f,0.995f,6.0f,0.10f,0.0f},
+  {POSE_DASH2  ,-5.0f,0.990f,1.000f,8.0f,0.15f,0.0f},
+  {POSE_DASH2  ,-8.0f,0.987f,1.005f,9.0f,0.17f,0.0f},
+  {POSE_DASH2  ,-9.0f,0.986f,1.008f,8.6f,0.16f,0.0f},
+  {POSE_DASH2  ,-6.0f,0.989f,1.005f,7.6f,0.14f,0.0f},
+  {POSE_DASH2 , -3.0f,0.992f,1.002f,6.2f,0.11f,0.0f},
   {POSE_CORRER3,-4.0f,0.995f,1.000f,4.6f,0.09f,0.0f},
   {POSE_CORRER2,-5.0f,0.997f,0.998f,3.0f,0.07f,0.0f},
   {POSE_CORRER3,-1.0f,0.999f,0.997f,0.8f,0.05f,0.0f} };
@@ -13554,20 +13799,20 @@ static const QuadroClip CLIP_CAIR_CHAO[CAIR_CHAO_FRAMES]={
   {POSE_LEVANTAR,  0.000f,1.000f,1.000f,  0.00f,0.010f,0.0f} };
 
 static const QuadroClip CLIP_ROLAMENTO[ROLAMENTO_FRAMES]={
-  {POSE_CAIR2,  0.000f,1.000f,0.990f,  0.00f,0.140f,0.0f},
-  {POSE_CAIR2, -1.000f,0.990f,0.985f, -4.00f,0.126f,0.0f},
-  {POSE_CAIR15, -2.000f,0.975f,0.980f, -8.00f,0.120f,0.0f},
-  {POSE_CAIR15, -3.000f,0.960f,0.975f,-12.00f,0.108f,0.0f},
-  {POSE_CAIR, -4.000f,0.945f,0.970f,-15.00f,0.100f,0.0f},
-  {POSE_CAIR, -5.000f,0.940f,0.972f,-16.00f,0.090f,0.0f},
-  {POSE_CAIR25, -5.500f,0.945f,0.978f,-15.00f,0.090f,0.0f},
-  {POSE_CAIR25, -4.500f,0.955f,0.985f,-12.00f,0.081f,0.0f},
-  {POSE_CAIR2, -3.500f,0.970f,0.992f, -8.00f,0.080f,0.0f},
-  {POSE_CAIR2, -2.500f,0.980f,0.997f, -5.00f,0.072f,0.0f},
-  {POSE_CAIR15, -1.500f,0.990f,1.000f, -2.00f,0.070f,0.0f},
-  {POSE_CAIR15, -0.500f,0.995f,1.003f,  0.00f,0.063f,0.0f},
-  {POSE_LEVANTAR15,  0.000f,1.000f,1.006f,  1.00f,0.060f,0.0f},
-  {POSE_LEVANTAR15, -0.300f,1.002f,1.008f,  1.50f,0.054f,0.0f},
+  {POSE_ESQUIVA,  0.000f,1.000f,0.990f,  0.00f,0.140f,0.0f},
+  {POSE_ESQUIVA, -1.000f,0.990f,0.985f, -4.00f,0.126f,0.0f},
+  {POSE_ESQUIVA2, -2.000f,0.975f,0.980f, -8.00f,0.120f,0.0f},
+  {POSE_ESQUIVA2, -3.000f,0.960f,0.975f,-12.00f,0.108f,0.0f},
+  {POSE_ESQUIVA2, -4.000f,0.945f,0.970f,-15.00f,0.100f,0.0f},
+  {POSE_ESQUIVA2, -5.000f,0.940f,0.972f,-16.00f,0.090f,0.0f},
+  {POSE_ESQUIVA2, -5.500f,0.945f,0.978f,-15.00f,0.090f,0.0f},
+  {POSE_ESQUIVA2, -4.500f,0.955f,0.985f,-12.00f,0.081f,0.0f},
+  {POSE_ESQUIVA2, -3.500f,0.970f,0.992f, -8.00f,0.080f,0.0f},
+  {POSE_ESQUIVA2, -2.500f,0.980f,0.997f, -5.00f,0.072f,0.0f},
+  {POSE_ESQUIVA2, -1.500f,0.990f,1.000f, -2.00f,0.070f,0.0f},
+  {POSE_ESQUIVA2, -0.500f,0.995f,1.003f,  0.00f,0.063f,0.0f},
+  {POSE_ESQUIVA3  ,  0.000f,1.000f,1.006f,  1.00f,0.060f,0.0f},
+  {POSE_ESQUIVA3  , -0.300f,1.002f,1.008f,  1.50f,0.054f,0.0f},
   {POSE_LEVANTAR, -0.600f,1.001f,1.006f,  1.00f,0.050f,0.0f},
   {POSE_LEVANTAR, -0.900f,1.000f,1.003f,  0.50f,0.045f,0.0f} };
 
@@ -14866,9 +15111,9 @@ static const QuadroClip CLIP_CHUTE_NUSCAS[CHUTE_NUSCAS_FRAMES]={
   {POSE_CHUTE2,    3.213f,1.010f,0.985f,  -3.25f,0.108f, -2.0f},
   {POSE_CHUTE,   -5.294f,0.982f,1.021f,   4.55f,0.160f,  3.0f},
   {POSE_CHUTE,   -4.944f,0.983f,1.020f,   4.32f,0.141f,  2.8f},
-  {POSE_CHUTE,   -4.174f,0.986f,1.016f,   3.80f,0.124f,  2.5f},
-  {POSE_CHUTE,   -3.404f,0.989f,1.013f,   3.28f,0.109f,  2.1f},
-  {POSE_CHUTE,   -3.054f,0.990f,1.012f,   3.05f,0.096f,  1.9f},
+  {POSE_CHUTE3,   -4.174f,0.986f,1.016f,   3.80f,0.124f,  2.5f},
+  {POSE_CHUTE3,   -3.404f,0.989f,1.013f,   3.28f,0.109f,  2.1f},
+  {POSE_CHUTE3,   -3.054f,0.990f,1.012f,   3.05f,0.096f,  1.9f},
   {POSE_CHUTE25,   -2.679f,0.992f,1.010f,   2.75f,0.140f,  1.7f},
   {POSE_CHUTE25,   -2.267f,0.993f,1.009f,   2.45f,0.123f,  1.5f},
   {POSE_CHUTE2,   -2.074f,0.994f,1.008f,   2.28f,0.140f,  1.4f},
@@ -14935,8 +15180,8 @@ static const QuadroClip CLIP_CD_NUSCAS[CD_NUSCAS_FRAMES]={
   {POSE_CHUTE2,    3.885f,1.011f,0.982f,  -4.05f,0.095f, -2.6f},
   {POSE_CHUTE,   -6.158f,0.980f,1.024f,   5.15f,0.160f,  3.5f},
   {POSE_CHUTE,   -5.564f,0.982f,1.022f,   4.81f,0.141f,  3.3f},
-  {POSE_CHUTE,   -4.461f,0.986f,1.017f,   4.19f,0.124f,  2.8f},
-  {POSE_CHUTE,   -3.867f,0.988f,1.015f,   3.85f,0.109f,  2.6f},
+  {POSE_CHUTE3,   -4.461f,0.986f,1.017f,   4.19f,0.124f,  2.8f},
+  {POSE_CHUTE3,   -3.867f,0.988f,1.015f,   3.85f,0.109f,  2.6f},
   {POSE_CHUTE25,   -3.620f,0.989f,1.014f,   3.64f,0.140f,  2.4f},
   {POSE_CHUTE25,   -3.075f,0.991f,1.012f,   3.26f,0.123f,  2.2f},
   {POSE_CHUTE25,   -2.782f,0.992f,1.011f,   3.05f,0.108f,  2.0f},
@@ -15548,42 +15793,42 @@ static const QuadroClip CLIP_BLOQUEAR_BAIXO_NUSCAS[BLOQUEAR_BAIXO_NUSCAS_QUADROS
   {POSE_AGACH2   ,   0.396f,1.001f,0.997f,  -1.86f,0.000f, -2.10f},
   {POSE_AGACH2   ,   0.256f,1.001f,0.998f,  -1.76f,0.000f, -1.99f} };
 static const QuadroClip CLIP_TONTO_NUSCAS[TONTO_NUSCAS_FRAMES]={
-  {POSE_HIT2     ,   4.984f,1.008f,0.976f,  -5.75f,0.140f, -3.64f},
-  {POSE_HIT2     ,   4.874f,1.007f,0.977f,  -5.58f,0.080f, -3.51f},
-  {POSE_HIT2     ,   4.548f,1.007f,0.978f,  -5.12f,0.050f, -3.12f},
-  {POSE_HIT2     ,   4.169f,1.007f,0.980f,  -4.58f,0.040f, -2.73f},
-  {POSE_HIT2     ,   3.883f,1.006f,0.981f,  -4.14f,0.040f, -2.47f},
-  {POSE_HIT15    ,   3.775f,1.006f,0.981f,  -4.00f,0.140f, -2.34f},
-  {POSE_HIT15    ,   3.972f,1.006f,0.980f,  -4.26f,0.080f, -2.47f},
-  {POSE_HIT15    ,   4.430f,1.007f,0.979f,  -4.88f,0.050f, -2.99f},
-  {POSE_HIT15    ,   4.945f,1.007f,0.976f,  -5.58f,0.040f, -3.38f},
-  {POSE_HIT      ,   5.282f,1.008f,0.975f,  -6.10f,0.140f, -3.77f},
-  {POSE_HIT      ,   5.363f,1.008f,0.974f,  -6.23f,0.080f, -3.90f},
-  {POSE_HIT      ,   4.905f,1.007f,0.976f,  -5.58f,0.050f, -3.51f},
-  {POSE_HIT      ,   3.989f,1.006f,0.980f,  -4.25f,0.040f, -2.60f},
-  {POSE_HIT      ,   2.956f,1.005f,0.985f,  -2.78f,0.040f, -1.56f},
-  {POSE_HIT25    ,   2.253f,1.004f,0.987f,  -1.74f,0.140f, -0.91f},
-  {POSE_HIT25    ,   2.076f,1.004f,0.988f,  -1.45f,0.080f, -0.78f},
-  {POSE_HIT25    ,   1.829f,1.004f,0.989f,  -0.68f,0.050f, -0.26f},
-  {POSE_HIT25    ,   1.371f,1.003f,0.991f,   0.76f,0.040f,  0.52f},
-  {POSE_IDLE3    ,   0.904f,1.002f,0.992f,   2.30f,0.140f,  1.43f},
-  {POSE_IDLE3    ,   0.567f,1.002f,0.993f,   3.31f,0.080f,  1.95f},
-  {POSE_IDLE3    ,   0.560f,1.002f,0.993f,   3.39f,0.050f,  1.95f},
-  {POSE_IDLE3    ,   1.101f,1.003f,0.991f,   2.23f,0.040f,  1.30f},
-  {POSE_IDLE3    ,   2.059f,1.004f,0.987f,   0.24f,0.040f,  0.13f},
-  {POSE_HIT15    ,   2.991f,1.005f,0.984f,  -1.80f,0.140f, -1.17f},
-  {POSE_HIT15    ,   3.583f,1.006f,0.981f,  -3.08f,0.080f, -1.95f},
-  {POSE_HIT15    ,   3.699f,1.006f,0.981f,  -3.30f,0.050f, -2.08f},
-  {POSE_HIT15    ,   3.871f,1.006f,0.980f,  -3.67f,0.040f, -2.34f},
-  {POSE_HIT      ,   4.098f,1.007f,0.980f,  -4.29f,0.140f, -2.60f},
-  {POSE_HIT      ,   4.378f,1.007f,0.979f,  -4.88f,0.080f, -2.86f},
-  {POSE_HIT      ,   4.531f,1.007f,0.978f,  -5.21f,0.050f, -3.12f},
-  {POSE_HIT      ,   4.438f,1.007f,0.979f,  -5.05f,0.040f, -2.99f},
-  {POSE_HIT      ,   3.750f,1.006f,0.981f,  -3.89f,0.040f, -2.47f},
-  {POSE_IDLE25   ,   2.763f,1.004f,0.986f,  -2.03f,0.140f, -1.56f},
-  {POSE_IDLE25   ,   1.582f,1.003f,0.992f,  -0.05f,0.080f, -0.52f},
-  {POSE_IDLE25   ,   0.675f,1.002f,0.995f,   1.45f,0.050f,  0.26f},
-  {POSE_IDLE25   ,   0.351f,1.001f,0.997f,   2.00f,0.040f,  0.52f} };
+  {POSE_TONTO    ,   4.984f,1.008f,0.976f,  -5.75f,0.140f, -3.64f},
+  {POSE_TONTO    ,   4.874f,1.007f,0.977f,  -5.58f,0.080f, -3.51f},
+  {POSE_TONTO    ,   4.548f,1.007f,0.978f,  -5.12f,0.050f, -3.12f},
+  {POSE_TONTO    ,   4.169f,1.007f,0.980f,  -4.58f,0.040f, -2.73f},
+  {POSE_TONTO    ,   3.883f,1.006f,0.981f,  -4.14f,0.040f, -2.47f},
+  {POSE_TONTO3   ,   3.775f,1.006f,0.981f,  -4.00f,0.140f, -2.34f},
+  {POSE_TONTO3   ,   3.972f,1.006f,0.980f,  -4.26f,0.080f, -2.47f},
+  {POSE_TONTO3   ,   4.430f,1.007f,0.979f,  -4.88f,0.050f, -2.99f},
+  {POSE_TONTO3   ,   4.945f,1.007f,0.976f,  -5.58f,0.040f, -3.38f},
+  {POSE_TONTO    ,   5.282f,1.008f,0.975f,  -6.10f,0.140f, -3.77f},
+  {POSE_TONTO    ,   5.363f,1.008f,0.974f,  -6.23f,0.080f, -3.90f},
+  {POSE_TONTO    ,   4.905f,1.007f,0.976f,  -5.58f,0.050f, -3.51f},
+  {POSE_TONTO    ,   3.989f,1.006f,0.980f,  -4.25f,0.040f, -2.60f},
+  {POSE_TONTO    ,   2.956f,1.005f,0.985f,  -2.78f,0.040f, -1.56f},
+  {POSE_TONTO2   ,   2.253f,1.004f,0.987f,  -1.74f,0.140f, -0.91f},
+  {POSE_TONTO2   ,   2.076f,1.004f,0.988f,  -1.45f,0.080f, -0.78f},
+  {POSE_TONTO2   ,   1.829f,1.004f,0.989f,  -0.68f,0.050f, -0.26f},
+  {POSE_TONTO2   ,   1.371f,1.003f,0.991f,   0.76f,0.040f,  0.52f},
+  {POSE_TONTO3   ,   0.904f,1.002f,0.992f,   2.30f,0.140f,  1.43f},
+  {POSE_TONTO3   ,   0.567f,1.002f,0.993f,   3.31f,0.080f,  1.95f},
+  {POSE_TONTO3   ,   0.560f,1.002f,0.993f,   3.39f,0.050f,  1.95f},
+  {POSE_TONTO3   ,   1.101f,1.003f,0.991f,   2.23f,0.040f,  1.30f},
+  {POSE_TONTO3   ,   2.059f,1.004f,0.987f,   0.24f,0.040f,  0.13f},
+  {POSE_TONTO3   ,   2.991f,1.005f,0.984f,  -1.80f,0.140f, -1.17f},
+  {POSE_TONTO3   ,   3.583f,1.006f,0.981f,  -3.08f,0.080f, -1.95f},
+  {POSE_TONTO3   ,   3.699f,1.006f,0.981f,  -3.30f,0.050f, -2.08f},
+  {POSE_TONTO3   ,   3.871f,1.006f,0.980f,  -3.67f,0.040f, -2.34f},
+  {POSE_TONTO    ,   4.098f,1.007f,0.980f,  -4.29f,0.140f, -2.60f},
+  {POSE_TONTO    ,   4.378f,1.007f,0.979f,  -4.88f,0.080f, -2.86f},
+  {POSE_TONTO    ,   4.531f,1.007f,0.978f,  -5.21f,0.050f, -3.12f},
+  {POSE_TONTO    ,   4.438f,1.007f,0.979f,  -5.05f,0.040f, -2.99f},
+  {POSE_TONTO    ,   3.750f,1.006f,0.981f,  -3.89f,0.040f, -2.47f},
+  {POSE_TONTO2   ,   2.763f,1.004f,0.986f,  -2.03f,0.140f, -1.56f},
+  {POSE_TONTO2   ,   1.582f,1.003f,0.992f,  -0.05f,0.080f, -0.52f},
+  {POSE_TONTO2   ,   0.675f,1.002f,0.995f,   1.45f,0.050f,  0.26f},
+  {POSE_TONTO2   ,   0.351f,1.001f,0.997f,   2.00f,0.040f,  0.52f} };
 static const QuadroClip CLIP_TAUNT_NUSCAS[TAUNT_NUSCAS_FRAMES]={
   {POSE_TAUNT    ,   0.000f,1.000f,1.000f,   0.00f,0.120f,  0.00f},
   {POSE_TAUNT    ,  -0.374f,1.000f,1.001f,  -0.30f,0.060f, -0.12f},
@@ -15844,53 +16089,53 @@ static int freioNaTela(Fighter*f);
 static int guardaNaTela(Fighter*f);
 static int assentaNaTela(Fighter*f);
 static const QuadroClip CLIP_ESQUIVA_NUSCAS[ESQUIVA_FRAMES]={
-  {POSE_IDLE2     ,  0.000f,1.000f,1.000f,    0.00f,0.040f, 0.00f},
-  {POSE_AGACH2    , -1.182f,1.001f,0.996f,  -16.75f,0.052f, 0.00f},
-  {POSE_AGACH2    , -2.693f,1.003f,0.991f,  -33.19f,0.064f, 0.00f},
-  {POSE_CAIR2     , -4.317f,1.004f,0.987f,  -49.30f,0.075f, 0.00f},
-  {POSE_CAIR2     , -5.973f,1.005f,0.983f,  -65.07f,0.086f, 0.00f},
-  {POSE_AGACH2    , -7.599f,1.006f,0.979f,  -80.45f,0.097f, 0.00f},
-  {POSE_AGACH2    , -9.150f,1.007f,0.975f,  -95.42f,0.106f, 0.00f},
-  {POSE_AGACH2    ,-10.581f,1.008f,0.972f, -109.92f,0.115f, 0.00f},
-  {POSE_AGACH2    ,-11.857f,1.009f,0.969f, -123.89f,0.122f, 0.00f},
-  {POSE_AGACH2    ,-12.945f,1.010f,0.967f, -137.27f,0.129f, 0.00f},
-  {POSE_LEVANTAR  ,-13.819f,1.010f,0.965f, -149.92f,0.134f, 0.00f},
-  {POSE_LEVANTAR  ,-14.459f,1.010f,0.964f, -161.65f,0.137f, 0.00f},
-  {POSE_LEVANTAR  ,-14.849f,1.010f,0.963f, -172.12f,0.139f, 0.00f},
-  {POSE_LEVANTAR  ,-14.980f,1.010f,0.963f, -180.00f,0.140f, 0.00f},
-  {POSE_LEVANTAR  ,-14.849f,1.010f,0.963f, -196.75f,0.139f, 0.00f},
-  {POSE_AGACH2    ,-14.459f,1.010f,0.964f, -213.19f,0.137f, 0.00f},
-  {POSE_AGACH2    ,-13.819f,1.010f,0.965f, -229.30f,0.134f, 0.00f},
-  {POSE_AGACH2    ,-12.945f,1.010f,0.967f, -245.07f,0.129f, 0.00f},
-  {POSE_AGACH2    ,-11.857f,1.009f,0.969f, -260.45f,0.122f, 0.00f},
-  {POSE_AGACH2    ,-10.581f,1.008f,0.972f, -275.42f,0.115f, 0.00f},
-  {POSE_LEVANTAR  , -9.150f,1.007f,0.975f, -289.92f,0.106f, 0.00f},
-  {POSE_LEVANTAR  , -7.599f,1.006f,0.979f, -303.89f,0.097f, 0.00f},
-  {POSE_LEVANTAR  , -5.973f,1.005f,0.983f, -317.27f,0.086f, 0.00f},
-  {POSE_LEVANTAR  , -4.317f,1.004f,0.987f, -329.92f,0.075f, 0.00f},
-  {POSE_IDLE2     , -2.693f,1.003f,0.991f, -341.65f,0.064f, 0.00f},
+  {POSE_ESQUIVA   ,  0.000f,1.000f,1.000f,    0.00f,0.040f, 0.00f},
+  {POSE_ESQUIVA   , -1.182f,1.001f,0.996f,  -16.75f,0.052f, 0.00f},
+  {POSE_ESQUIVA   , -2.693f,1.003f,0.991f,  -33.19f,0.064f, 0.00f},
+  {POSE_ESQUIVA2  , -4.317f,1.004f,0.987f,  -49.30f,0.075f, 0.00f},
+  {POSE_ESQUIVA2  , -5.973f,1.005f,0.983f,  -65.07f,0.086f, 0.00f},
+  {POSE_ESQUIVA2  , -7.599f,1.006f,0.979f,  -80.45f,0.097f, 0.00f},
+  {POSE_ESQUIVA2  , -9.150f,1.007f,0.975f,  -95.42f,0.106f, 0.00f},
+  {POSE_ESQUIVA2  ,-10.581f,1.008f,0.972f, -109.92f,0.115f, 0.00f},
+  {POSE_ESQUIVA2  ,-11.857f,1.009f,0.969f, -123.89f,0.122f, 0.00f},
+  {POSE_ESQUIVA2  ,-12.945f,1.010f,0.967f, -137.27f,0.129f, 0.00f},
+  {POSE_ESQUIVA2  ,-13.819f,1.010f,0.965f, -149.92f,0.134f, 0.00f},
+  {POSE_ESQUIVA2  ,-14.459f,1.010f,0.964f, -161.65f,0.137f, 0.00f},
+  {POSE_ESQUIVA2  ,-14.849f,1.010f,0.963f, -172.12f,0.139f, 0.00f},
+  {POSE_ESQUIVA2  ,-14.980f,1.010f,0.963f, -180.00f,0.140f, 0.00f},
+  {POSE_ESQUIVA2  ,-14.849f,1.010f,0.963f, -196.75f,0.139f, 0.00f},
+  {POSE_ESQUIVA2  ,-14.459f,1.010f,0.964f, -213.19f,0.137f, 0.00f},
+  {POSE_ESQUIVA2  ,-13.819f,1.010f,0.965f, -229.30f,0.134f, 0.00f},
+  {POSE_ESQUIVA2  ,-12.945f,1.010f,0.967f, -245.07f,0.129f, 0.00f},
+  {POSE_ESQUIVA2  ,-11.857f,1.009f,0.969f, -260.45f,0.122f, 0.00f},
+  {POSE_ESQUIVA2  ,-10.581f,1.008f,0.972f, -275.42f,0.115f, 0.00f},
+  {POSE_ESQUIVA2  , -9.150f,1.007f,0.975f, -289.92f,0.106f, 0.00f},
+  {POSE_ESQUIVA3  , -7.599f,1.006f,0.979f, -303.89f,0.097f, 0.00f},
+  {POSE_ESQUIVA3  , -5.973f,1.005f,0.983f, -317.27f,0.086f, 0.00f},
+  {POSE_ESQUIVA3  , -4.317f,1.004f,0.987f, -329.92f,0.075f, 0.00f},
+  {POSE_ESQUIVA3  , -2.693f,1.003f,0.991f, -341.65f,0.064f, 0.00f},
   {POSE_IDLE2     , -1.182f,1.001f,0.996f, -352.12f,0.052f, 0.00f},
   {POSE_IDLE2     ,  0.000f,1.000f,1.000f, -360.00f,0.040f, 0.00f} };
 
 static const QuadroClip CLIP_DASH_TRAS_NUSCAS[DASH_TRAS_FRAMES]={
   {POSE_IDLE2     ,  0.000f,1.000f,1.000f,    0.00f,0.040f, 0.00f},
-  {POSE_AGACH2    ,  1.770f,1.003f,0.988f,   -1.25f,0.050f, 0.00f},
-  {POSE_AGACH2    ,  2.360f,1.004f,0.981f,   -2.50f,0.060f, 0.00f},
-  {POSE_LEVANTAR  , -3.540f,1.002f,0.991f,   -5.00f,0.070f, 0.00f},
-  {POSE_CAIR2     , -9.440f,1.000f,1.000f,   -7.50f,0.090f, 0.00f},
-  {POSE_CAIR2     ,-14.160f,0.994f,1.012f,   -8.75f,0.100f, 0.00f},
-  {POSE_CAIR2     ,-17.700f,0.988f,1.018f,  -10.00f,0.110f, 0.00f},
-  {POSE_CAIR2     ,-18.880f,0.988f,1.018f,  -10.00f,0.120f, 0.00f},
-  {POSE_PULAR2    ,-16.520f,0.994f,1.012f,   -8.75f,0.110f, 0.00f},
-  {POSE_PULAR2    ,-10.620f,1.000f,1.006f,   -6.25f,0.090f, 0.00f},
-  {POSE_AGACH2    , -3.540f,1.003f,0.988f,   -3.75f,0.070f, 0.00f},
-  {POSE_AGACH2    ,  1.180f,1.001f,0.994f,   -1.25f,0.050f, 0.00f},
+  {POSE_DASH4     ,  1.770f,1.003f,0.988f,   -1.25f,0.050f, 0.00f},
+  {POSE_DASH4     ,  2.360f,1.004f,0.981f,   -2.50f,0.060f, 0.00f},
+  {POSE_DASH3     , -3.540f,1.002f,0.991f,   -5.00f,0.070f, 0.00f},
+  {POSE_DASH3     , -9.440f,1.000f,1.000f,   -7.50f,0.090f, 0.00f},
+  {POSE_DASH3     ,-14.160f,0.994f,1.012f,   -8.75f,0.100f, 0.00f},
+  {POSE_DASH3     ,-17.700f,0.988f,1.018f,  -10.00f,0.110f, 0.00f},
+  {POSE_DASH3     ,-18.880f,0.988f,1.018f,  -10.00f,0.120f, 0.00f},
+  {POSE_DASH3     ,-16.520f,0.994f,1.012f,   -8.75f,0.110f, 0.00f},
+  {POSE_DASH4     ,-10.620f,1.000f,1.006f,   -6.25f,0.090f, 0.00f},
+  {POSE_DASH4     , -3.540f,1.003f,0.988f,   -3.75f,0.070f, 0.00f},
+  {POSE_DASH4     ,  1.180f,1.001f,0.994f,   -1.25f,0.050f, 0.00f},
   {POSE_IDLE2     ,  0.000f,1.000f,1.000f,    0.00f,0.040f, 0.00f} };
 
 static const QuadroClip CLIP_FREIO_NUSCAS[FREIO_FRAMES]={
-  {POSE_ANDAR3    , -1.208f,1.006f,0.988f,    2.40f,0.080f, 0.00f},
-  {POSE_ANDAR3    , -2.595f,1.007f,0.984f,    4.80f,0.090f, 0.00f},
-  {POSE_ANDAR3    , -3.975f,1.008f,0.981f,    7.20f,0.100f, 0.00f},
+  {POSE_DASH4     , -1.208f,1.006f,0.988f,    2.40f,0.080f, 0.00f},
+  {POSE_DASH4     , -2.595f,1.007f,0.984f,    4.80f,0.090f, 0.00f},
+  {POSE_DASH4     , -3.975f,1.008f,0.981f,    7.20f,0.100f, 0.00f},
   {POSE_ANDAR25   , -4.039f,1.008f,0.981f,    8.40f,0.100f, 0.00f},
   {POSE_ANDAR25   , -2.783f,1.007f,0.984f,    9.60f,0.090f, 0.00f},
   {POSE_ANDAR2    , -2.505f,1.006f,0.988f,    9.60f,0.080f, 0.00f},
@@ -15902,13 +16147,13 @@ static const QuadroClip CLIP_FREIO_NUSCAS[FREIO_FRAMES]={
   {POSE_IDLE2     ,  0.000f,1.000f,1.000f,    0.00f,0.030f, 0.00f} };
 
 static const QuadroClip CLIP_VIRAR_NUSCAS[VIRAR_FRAMES]={
-  {POSE_ANDAR2    ,  0.000f,0.977f,1.000f,    0.00f,0.251f, 0.00f},
-  {POSE_ANDAR25   , -0.344f,0.948f,1.000f,    1.01f,0.212f, 0.00f},
-  {POSE_ANDAR25   , -0.636f,0.919f,1.000f,    1.87f,0.173f, 0.00f},
-  {POSE_ANDAR     , -0.831f,0.901f,1.000f,    2.44f,0.134f, 0.00f},
-  {POSE_ANDAR15   , -0.900f,0.907f,1.000f,    2.64f,0.095f, 0.00f},
-  {POSE_ANDAR15   , -0.831f,0.930f,1.000f,    2.44f,0.059f, 0.00f},
-  {POSE_IDLE3     , -0.636f,0.959f,1.000f,    1.87f,0.032f, 0.00f},
+  {POSE_VIRAR2    ,  0.000f,0.977f,1.000f,    0.00f,0.251f, 0.00f},
+  {POSE_VIRAR2    , -0.344f,0.948f,1.000f,    1.01f,0.212f, 0.00f},
+  {POSE_VIRAR     , -0.636f,0.919f,1.000f,    1.87f,0.173f, 0.00f},
+  {POSE_VIRAR     , -0.831f,0.901f,1.000f,    2.44f,0.134f, 0.00f},
+  {POSE_VIRAR     , -0.900f,0.907f,1.000f,    2.64f,0.095f, 0.00f},
+  {POSE_VIRAR2    , -0.831f,0.930f,1.000f,    2.44f,0.059f, 0.00f},
+  {POSE_VIRAR2    , -0.636f,0.959f,1.000f,    1.87f,0.032f, 0.00f},
   {POSE_IDLE25    , -0.344f,0.983f,1.000f,    1.01f,0.000f, 0.00f},
   {POSE_IDLE2     ,  0.000f,1.000f,1.000f,    0.00f,0.000f, 0.00f} };
 
@@ -15967,13 +16212,13 @@ static const QuadroClip CLIP_VIRAR_CORRER_NUSCAS[VIRAR_FRAMES]={
 
 static const QuadroClip CLIP_DASH_FRENTE_NUSCAS[DASH_FRENTE_FRAMES]={
   {POSE_IDLE2     ,  0.000f,1.000f,1.000f,    0.00f,0.040f, 0.00f},
-  {POSE_ANDAR3    , -1.220f,0.998f,0.994f,    3.66f,0.070f, 0.00f},
-  {POSE_CORRER    , -2.440f,0.993f,0.997f,    7.32f,0.100f, 0.00f},
-  {POSE_CORRER3   , -6.100f,0.988f,1.000f,    9.76f,0.150f, 0.00f},
-  {POSE_CORRER2   , -9.760f,0.985f,1.006f,   10.98f,0.170f, 0.00f},
-  {POSE_CORRER2   ,-10.980f,0.984f,1.009f,   10.49f,0.160f, 0.00f},
-  {POSE_CORRER3   , -7.320f,0.987f,1.006f,    9.27f,0.140f, 0.00f},
-  {POSE_CORRER    , -3.660f,0.991f,1.002f,    7.56f,0.110f, 0.00f},
+  {POSE_DASH      , -1.220f,0.998f,0.994f,    3.66f,0.070f, 0.00f},
+  {POSE_DASH      , -2.440f,0.993f,0.997f,    7.32f,0.100f, 0.00f},
+  {POSE_DASH2     , -6.100f,0.988f,1.000f,    9.76f,0.150f, 0.00f},
+  {POSE_DASH2     , -9.760f,0.985f,1.006f,   10.98f,0.170f, 0.00f},
+  {POSE_DASH2     ,-10.980f,0.984f,1.009f,   10.49f,0.160f, 0.00f},
+  {POSE_DASH2     , -7.320f,0.987f,1.006f,    9.27f,0.140f, 0.00f},
+  {POSE_DASH2     , -3.660f,0.991f,1.002f,    7.56f,0.110f, 0.00f},
   {POSE_CORRER3   , -4.880f,0.994f,1.000f,    5.61f,0.090f, 0.00f},
   {POSE_CORRER2   , -6.100f,0.997f,0.999f,    3.66f,0.070f, 0.00f},
   {POSE_CORRER3   , -1.220f,0.999f,0.998f,    0.98f,0.050f, 0.00f} };
@@ -16033,20 +16278,20 @@ static const QuadroClip CLIP_CAIR_CHAO_NUSCAS[CAIR_CHAO_FRAMES]={
   {POSE_LEVANTAR  ,  0.000f,1.000f,1.000f,    0.00f,0.010f, 0.00f} };
 
 static const QuadroClip CLIP_ROLAMENTO_NUSCAS[ROLAMENTO_FRAMES]={
-  {POSE_CAIR2     ,  0.000f,1.000f,0.994f,    0.00f,0.140f, 0.00f},
-  {POSE_CAIR2     , -1.250f,0.988f,0.991f,   -4.88f,0.126f, 0.00f},
-  {POSE_CAIR15    , -2.500f,0.971f,0.988f,   -9.76f,0.120f, 0.00f},
-  {POSE_CAIR15    , -3.750f,0.954f,0.984f,  -14.64f,0.108f, 0.00f},
-  {POSE_CAIR      , -5.000f,0.936f,0.981f,  -18.30f,0.100f, 0.00f},
-  {POSE_CAIR      , -6.250f,0.930f,0.983f,  -19.52f,0.090f, 0.00f},
-  {POSE_CAIR25    , -6.875f,0.936f,0.986f,  -18.30f,0.090f, 0.00f},
-  {POSE_CAIR25    , -5.625f,0.948f,0.991f,  -14.64f,0.081f, 0.00f},
-  {POSE_CAIR2     , -4.375f,0.965f,0.995f,   -9.76f,0.080f, 0.00f},
-  {POSE_CAIR2     , -3.125f,0.977f,0.998f,   -6.10f,0.072f, 0.00f},
-  {POSE_CAIR15    , -1.875f,0.988f,1.000f,   -2.44f,0.070f, 0.00f},
-  {POSE_CAIR15    , -0.625f,0.994f,1.004f,    0.00f,0.063f, 0.00f},
-  {POSE_LEVANTAR15,  0.000f,1.000f,1.007f,    1.22f,0.060f, 0.00f},
-  {POSE_LEVANTAR15, -0.375f,1.001f,1.009f,    1.83f,0.054f, 0.00f},
+  {POSE_ESQUIVA   ,  0.000f,1.000f,0.994f,    0.00f,0.140f, 0.00f},
+  {POSE_ESQUIVA   , -1.250f,0.988f,0.991f,   -4.88f,0.126f, 0.00f},
+  {POSE_ESQUIVA2  , -2.500f,0.971f,0.988f,   -9.76f,0.120f, 0.00f},
+  {POSE_ESQUIVA2  , -3.750f,0.954f,0.984f,  -14.64f,0.108f, 0.00f},
+  {POSE_ESQUIVA2  , -5.000f,0.936f,0.981f,  -18.30f,0.100f, 0.00f},
+  {POSE_ESQUIVA2  , -6.250f,0.930f,0.983f,  -19.52f,0.090f, 0.00f},
+  {POSE_ESQUIVA2  , -6.875f,0.936f,0.986f,  -18.30f,0.090f, 0.00f},
+  {POSE_ESQUIVA2  , -5.625f,0.948f,0.991f,  -14.64f,0.081f, 0.00f},
+  {POSE_ESQUIVA2  , -4.375f,0.965f,0.995f,   -9.76f,0.080f, 0.00f},
+  {POSE_ESQUIVA2  , -3.125f,0.977f,0.998f,   -6.10f,0.072f, 0.00f},
+  {POSE_ESQUIVA2  , -1.875f,0.988f,1.000f,   -2.44f,0.070f, 0.00f},
+  {POSE_ESQUIVA2  , -0.625f,0.994f,1.004f,    0.00f,0.063f, 0.00f},
+  {POSE_ESQUIVA3  ,  0.000f,1.000f,1.007f,    1.22f,0.060f, 0.00f},
+  {POSE_ESQUIVA3  , -0.375f,1.001f,1.009f,    1.83f,0.054f, 0.00f},
   {POSE_LEVANTAR  , -0.750f,1.000f,1.007f,    1.22f,0.050f, 0.00f},
   {POSE_LEVANTAR  , -1.125f,1.000f,1.004f,    0.61f,0.045f, 0.00f} };
 
@@ -17466,9 +17711,9 @@ static const QuadroClip CLIP_CHUTE_MUSHI[CHUTE_MUSHI_FRAMES]={
 {POSE_CHUTE2 ,   4.725f,0.986f,0.970f,  -3.80f,0.116f, -3.20f},
 {POSE_CHUTE  ,  -6.090f,0.992f,1.020f,   5.20f,0.160f,  4.60f},
 {POSE_CHUTE  ,  -6.599f,0.991f,1.022f,   5.60f,0.128f,  4.90f},
-{POSE_CHUTE  ,  -5.381f,0.993f,1.018f,   5.00f,0.116f,  4.70f},
-{POSE_CHUTE  ,  -4.163f,0.994f,1.014f,   4.40f,0.104f,  4.30f},
-{POSE_CHUTE  ,  -2.945f,0.995f,1.010f,   3.80f,0.092f,  3.90f},
+{POSE_CHUTE3 ,  -5.381f,0.993f,1.018f,   5.00f,0.116f,  4.70f},
+{POSE_CHUTE3 ,  -4.163f,0.994f,1.014f,   4.40f,0.104f,  4.30f},
+{POSE_CHUTE3 ,  -2.945f,0.995f,1.010f,   3.80f,0.092f,  3.90f},
 {POSE_CHUTE25,  -2.131f,0.996f,1.007f,   3.05f,0.140f,  3.35f},
 {POSE_CHUTE25,  -1.287f,0.997f,1.005f,   2.30f,0.128f,  2.80f},
 {POSE_CHUTE2 ,  -0.722f,0.998f,1.003f,   1.75f,0.140f,  2.35f},
@@ -17535,8 +17780,8 @@ static const QuadroClip CLIP_CD_MUSHI[CD_MUSHI_FRAMES]={
 {POSE_CHUTE2 ,   5.355f,0.982f,0.966f,  -4.60f,0.104f, -3.80f},
 {POSE_CHUTE  ,  -7.108f,0.990f,1.024f,   6.20f,0.160f,  5.20f},
 {POSE_CHUTE  ,  -7.617f,0.989f,1.026f,   6.60f,0.128f,  5.50f},
-{POSE_CHUTE  ,  -6.144f,0.991f,1.021f,   5.90f,0.116f,  5.20f},
-{POSE_CHUTE  ,  -4.672f,0.992f,1.016f,   5.10f,0.104f,  4.80f},
+{POSE_CHUTE3 ,  -6.144f,0.991f,1.021f,   5.90f,0.116f,  5.20f},
+{POSE_CHUTE3 ,  -4.672f,0.992f,1.016f,   5.10f,0.104f,  4.80f},
 {POSE_CHUTE25,  -3.569f,0.994f,1.012f,   4.25f,0.140f,  4.30f},
 {POSE_CHUTE25,  -2.417f,0.995f,1.009f,   3.40f,0.128f,  3.80f},
 {POSE_CHUTE25,  -1.674f,0.996f,1.006f,   2.70f,0.116f,  3.30f},
@@ -18166,42 +18411,42 @@ static const QuadroClip CLIP_BLOQUEAR_BAIXO_MUSHI[BLOQUEAR_BAIXO_MUSHI_QUADROS]=
 {POSE_AGACH2  ,   0.661f,0.995f,0.994f,  -1.72f,0.000f, -1.69f},
 {POSE_AGACH2  ,   0.659f,0.995f,0.994f,  -1.65f,0.000f, -1.65f} };
 static const QuadroClip CLIP_TONTO_MUSHI[TONTO_MUSHI_FRAMES]={
-{POSE_HIT2    ,   5.738f,0.992f,0.968f,  -6.55f,0.140f, -3.65f},
-{POSE_HIT2    ,   5.744f,0.992f,0.968f,  -6.40f,0.080f, -3.66f},
-{POSE_HIT2    ,   5.918f,0.992f,0.967f,  -6.06f,0.050f, -3.68f},
-{POSE_HIT2    ,   5.940f,0.992f,0.967f,  -5.64f,0.040f, -3.71f},
-{POSE_HIT2    ,   6.126f,0.992f,0.966f,  -5.30f,0.040f, -3.76f},
-{POSE_HIT15   ,   6.156f,0.992f,0.966f,  -5.15f,0.140f, -3.80f},
-{POSE_HIT15   ,   6.345f,0.991f,0.965f,  -5.38f,0.080f, -3.84f},
-{POSE_HIT15   ,   6.531f,0.991f,0.964f,  -5.94f,0.050f, -3.89f},
-{POSE_HIT15   ,   6.553f,0.991f,0.964f,  -6.61f,0.040f, -3.92f},
-{POSE_HIT     ,   6.616f,0.991f,0.963f,  -7.17f,0.140f, -3.94f},
-{POSE_HIT     ,   6.622f,0.991f,0.963f,  -7.40f,0.080f, -3.95f},
-{POSE_HIT     ,   6.446f,0.991f,0.964f,  -6.85f,0.050f, -3.78f},
-{POSE_HIT     ,   6.081f,0.991f,0.966f,  -5.62f,0.040f, -3.34f},
-{POSE_HIT     ,   5.535f,0.992f,0.969f,  -4.40f,0.040f, -2.68f},
-{POSE_HIT25   ,   5.056f,0.992f,0.972f,  -3.85f,0.140f, -1.87f},
-{POSE_HIT25   ,   4.316f,0.993f,0.976f,  -2.99f,0.080f, -1.00f},
-{POSE_HIT25   ,   3.576f,0.994f,0.980f,  -1.10f,0.050f, -0.13f},
-{POSE_HIT25   ,   3.004f,0.994f,0.983f,   0.79f,0.040f,  0.68f},
-{POSE_IDLE3   ,   2.491f,0.995f,0.986f,   1.65f,0.140f,  1.34f},
-{POSE_IDLE3   ,   2.114f,0.995f,0.988f,   2.62f,0.080f,  1.78f},
-{POSE_IDLE3   ,   1.932f,0.995f,0.989f,   3.60f,0.050f,  1.95f},
-{POSE_IDLE3   ,   2.093f,0.995f,0.988f,   2.37f,0.040f,  1.71f},
-{POSE_IDLE3   ,   2.575f,0.995f,0.985f,   0.08f,0.040f,  1.10f},
-{POSE_HIT15   ,   3.002f,0.995f,0.982f,  -1.15f,0.140f,  0.26f},
-{POSE_HIT15   ,   3.789f,0.995f,0.977f,  -1.88f,0.080f, -0.66f},
-{POSE_HIT15   ,   4.258f,0.995f,0.974f,  -3.50f,0.050f, -1.50f},
-{POSE_HIT15   ,   4.726f,0.995f,0.971f,  -5.12f,0.040f, -2.11f},
-{POSE_HIT     ,   4.785f,0.995f,0.970f,  -5.85f,0.140f, -2.35f},
-{POSE_HIT     ,   4.619f,0.996f,0.971f,  -5.48f,0.080f, -2.23f},
-{POSE_HIT     ,   4.141f,0.996f,0.974f,  -4.58f,0.050f, -1.90f},
-{POSE_HIT     ,   3.508f,0.996f,0.978f,  -3.52f,0.040f, -1.43f},
-{POSE_HIT     ,   2.876f,0.996f,0.982f,  -2.62f,0.040f, -0.90f},
-{POSE_IDLE25  ,   2.328f,0.996f,0.986f,  -2.25f,0.140f, -0.37f},
-{POSE_IDLE25  ,   1.675f,0.996f,0.990f,  -1.11f,0.080f,  0.10f},
-{POSE_IDLE25  ,   1.185f,0.996f,0.993f,   1.01f,0.050f,  0.43f},
-{POSE_IDLE25  ,   1.022f,0.996f,0.994f,   2.15f,0.040f,  0.55f} };
+{POSE_TONTO   ,   5.738f,0.992f,0.968f,  -6.55f,0.140f, -3.65f},
+{POSE_TONTO   ,   5.744f,0.992f,0.968f,  -6.40f,0.080f, -3.66f},
+{POSE_TONTO   ,   5.918f,0.992f,0.967f,  -6.06f,0.050f, -3.68f},
+{POSE_TONTO   ,   5.940f,0.992f,0.967f,  -5.64f,0.040f, -3.71f},
+{POSE_TONTO   ,   6.126f,0.992f,0.966f,  -5.30f,0.040f, -3.76f},
+{POSE_TONTO3  ,   6.156f,0.992f,0.966f,  -5.15f,0.140f, -3.80f},
+{POSE_TONTO3  ,   6.345f,0.991f,0.965f,  -5.38f,0.080f, -3.84f},
+{POSE_TONTO3  ,   6.531f,0.991f,0.964f,  -5.94f,0.050f, -3.89f},
+{POSE_TONTO3  ,   6.553f,0.991f,0.964f,  -6.61f,0.040f, -3.92f},
+{POSE_TONTO   ,   6.616f,0.991f,0.963f,  -7.17f,0.140f, -3.94f},
+{POSE_TONTO   ,   6.622f,0.991f,0.963f,  -7.40f,0.080f, -3.95f},
+{POSE_TONTO   ,   6.446f,0.991f,0.964f,  -6.85f,0.050f, -3.78f},
+{POSE_TONTO   ,   6.081f,0.991f,0.966f,  -5.62f,0.040f, -3.34f},
+{POSE_TONTO   ,   5.535f,0.992f,0.969f,  -4.40f,0.040f, -2.68f},
+{POSE_TONTO2  ,   5.056f,0.992f,0.972f,  -3.85f,0.140f, -1.87f},
+{POSE_TONTO2  ,   4.316f,0.993f,0.976f,  -2.99f,0.080f, -1.00f},
+{POSE_TONTO2  ,   3.576f,0.994f,0.980f,  -1.10f,0.050f, -0.13f},
+{POSE_TONTO2  ,   3.004f,0.994f,0.983f,   0.79f,0.040f,  0.68f},
+{POSE_TONTO3  ,   2.491f,0.995f,0.986f,   1.65f,0.140f,  1.34f},
+{POSE_TONTO3  ,   2.114f,0.995f,0.988f,   2.62f,0.080f,  1.78f},
+{POSE_TONTO3  ,   1.932f,0.995f,0.989f,   3.60f,0.050f,  1.95f},
+{POSE_TONTO3  ,   2.093f,0.995f,0.988f,   2.37f,0.040f,  1.71f},
+{POSE_TONTO3  ,   2.575f,0.995f,0.985f,   0.08f,0.040f,  1.10f},
+{POSE_TONTO3  ,   3.002f,0.995f,0.982f,  -1.15f,0.140f,  0.26f},
+{POSE_TONTO3  ,   3.789f,0.995f,0.977f,  -1.88f,0.080f, -0.66f},
+{POSE_TONTO3  ,   4.258f,0.995f,0.974f,  -3.50f,0.050f, -1.50f},
+{POSE_TONTO3  ,   4.726f,0.995f,0.971f,  -5.12f,0.040f, -2.11f},
+{POSE_TONTO   ,   4.785f,0.995f,0.970f,  -5.85f,0.140f, -2.35f},
+{POSE_TONTO   ,   4.619f,0.996f,0.971f,  -5.48f,0.080f, -2.23f},
+{POSE_TONTO   ,   4.141f,0.996f,0.974f,  -4.58f,0.050f, -1.90f},
+{POSE_TONTO   ,   3.508f,0.996f,0.978f,  -3.52f,0.040f, -1.43f},
+{POSE_TONTO   ,   2.876f,0.996f,0.982f,  -2.62f,0.040f, -0.90f},
+{POSE_TONTO2  ,   2.328f,0.996f,0.986f,  -2.25f,0.140f, -0.37f},
+{POSE_TONTO2  ,   1.675f,0.996f,0.990f,  -1.11f,0.080f,  0.10f},
+{POSE_TONTO2  ,   1.185f,0.996f,0.993f,   1.01f,0.050f,  0.43f},
+{POSE_TONTO2  ,   1.022f,0.996f,0.994f,   2.15f,0.040f,  0.55f} };
 static const QuadroClip CLIP_TAUNT_MUSHI[TAUNT_MUSHI_FRAMES]={
 {POSE_TAUNT   ,   0.000f,0.998f,1.000f,   0.00f,0.120f,  0.00f},
 {POSE_TAUNT   ,  -0.061f,0.998f,1.000f,  -0.32f,0.060f, -0.05f},
@@ -18473,53 +18718,53 @@ static int reacaoMushiNaTela(Fighter*f){
    poses aprovadas, nao desenho a mao
    quadro a quadro KOF 2002. */
 static const QuadroClip CLIP_ESQUIVA_MUSHI[ESQUIVA_FRAMES]={
-  {POSE_IDLE2     ,   0.000f,1.000f,1.000f,    0.00f,0.040f,  0.00f},
-  {POSE_AGACH2    ,  -0.938f,0.998f,0.993f,   -8.64f,0.052f,  0.00f},
-  {POSE_AGACH2    ,  -2.209f,0.996f,0.987f,  -17.57f,0.064f,  0.00f},
-  {POSE_CAIR2     ,  -3.612f,0.994f,0.980f,  -27.10f,0.075f,  0.00f},
-  {POSE_CAIR2     ,  -5.065f,0.992f,0.974f,  -37.47f,0.086f,  0.00f},
-  {POSE_AGACH2    ,  -6.510f,0.990f,0.968f,  -48.87f,0.097f,  0.00f},
-  {POSE_AGACH2    ,  -7.899f,0.988f,0.963f,  -61.46f,0.106f,  0.00f},
-  {POSE_AGACH2    ,  -9.190f,0.987f,0.958f,  -75.31f,0.115f,  0.00f},
-  {POSE_AGACH2    , -10.347f,0.985f,0.954f,  -90.41f,0.122f,  0.00f},
-  {POSE_AGACH2    , -11.338f,0.984f,0.950f, -106.70f,0.129f,  0.00f},
-  {POSE_LEVANTAR  , -12.137f,0.983f,0.948f, -124.02f,0.134f,  0.00f},
-  {POSE_LEVANTAR  , -12.722f,0.983f,0.946f, -142.19f,0.137f,  0.00f},
-  {POSE_LEVANTAR  , -13.080f,0.982f,0.944f, -160.94f,0.139f,  0.00f},
-  {POSE_LEVANTAR  , -13.200f,0.982f,0.944f, -180.00f,0.140f,  0.00f},
-  {POSE_LEVANTAR  , -13.080f,0.982f,0.944f, -199.06f,0.139f,  0.00f},
-  {POSE_AGACH2    , -12.722f,0.983f,0.946f, -217.81f,0.137f,  0.00f},
-  {POSE_AGACH2    , -12.137f,0.983f,0.948f, -235.98f,0.134f,  0.00f},
-  {POSE_AGACH2    , -11.338f,0.984f,0.950f, -253.30f,0.129f,  0.00f},
-  {POSE_AGACH2    , -10.347f,0.985f,0.954f, -269.59f,0.122f,  0.00f},
-  {POSE_AGACH2    ,  -9.190f,0.987f,0.958f, -284.69f,0.115f,  0.00f},
-  {POSE_LEVANTAR  ,  -7.899f,0.988f,0.963f, -298.54f,0.106f,  0.00f},
-  {POSE_LEVANTAR  ,  -6.510f,0.990f,0.968f, -311.13f,0.097f,  0.00f},
-  {POSE_LEVANTAR  ,  -5.065f,0.992f,0.974f, -322.53f,0.086f,  0.00f},
-  {POSE_LEVANTAR  ,  -3.612f,0.994f,0.980f, -332.90f,0.075f,  0.00f},
-  {POSE_IDLE2     ,  -2.209f,0.996f,0.987f, -342.43f,0.064f,  0.00f},
+  {POSE_ESQUIVA   ,   0.000f,1.000f,1.000f,    0.00f,0.040f,  0.00f},
+  {POSE_ESQUIVA   ,  -0.938f,0.998f,0.993f,   -8.64f,0.052f,  0.00f},
+  {POSE_ESQUIVA   ,  -2.209f,0.996f,0.987f,  -17.57f,0.064f,  0.00f},
+  {POSE_ESQUIVA2  ,  -3.612f,0.994f,0.980f,  -27.10f,0.075f,  0.00f},
+  {POSE_ESQUIVA2  ,  -5.065f,0.992f,0.974f,  -37.47f,0.086f,  0.00f},
+  {POSE_ESQUIVA2  ,  -6.510f,0.990f,0.968f,  -48.87f,0.097f,  0.00f},
+  {POSE_ESQUIVA2  ,  -7.899f,0.988f,0.963f,  -61.46f,0.106f,  0.00f},
+  {POSE_ESQUIVA2  ,  -9.190f,0.987f,0.958f,  -75.31f,0.115f,  0.00f},
+  {POSE_ESQUIVA2  , -10.347f,0.985f,0.954f,  -90.41f,0.122f,  0.00f},
+  {POSE_ESQUIVA2  , -11.338f,0.984f,0.950f, -106.70f,0.129f,  0.00f},
+  {POSE_ESQUIVA2  , -12.137f,0.983f,0.948f, -124.02f,0.134f,  0.00f},
+  {POSE_ESQUIVA2  , -12.722f,0.983f,0.946f, -142.19f,0.137f,  0.00f},
+  {POSE_ESQUIVA2  , -13.080f,0.982f,0.944f, -160.94f,0.139f,  0.00f},
+  {POSE_ESQUIVA2  , -13.200f,0.982f,0.944f, -180.00f,0.140f,  0.00f},
+  {POSE_ESQUIVA2  , -13.080f,0.982f,0.944f, -199.06f,0.139f,  0.00f},
+  {POSE_ESQUIVA2  , -12.722f,0.983f,0.946f, -217.81f,0.137f,  0.00f},
+  {POSE_ESQUIVA2  , -12.137f,0.983f,0.948f, -235.98f,0.134f,  0.00f},
+  {POSE_ESQUIVA2  , -11.338f,0.984f,0.950f, -253.30f,0.129f,  0.00f},
+  {POSE_ESQUIVA2  , -10.347f,0.985f,0.954f, -269.59f,0.122f,  0.00f},
+  {POSE_ESQUIVA2  ,  -9.190f,0.987f,0.958f, -284.69f,0.115f,  0.00f},
+  {POSE_ESQUIVA2  ,  -7.899f,0.988f,0.963f, -298.54f,0.106f,  0.00f},
+  {POSE_ESQUIVA3  ,  -6.510f,0.990f,0.968f, -311.13f,0.097f,  0.00f},
+  {POSE_ESQUIVA3  ,  -5.065f,0.992f,0.974f, -322.53f,0.086f,  0.00f},
+  {POSE_ESQUIVA3  ,  -3.612f,0.994f,0.980f, -332.90f,0.075f,  0.00f},
+  {POSE_ESQUIVA3  ,  -2.209f,0.996f,0.987f, -342.43f,0.064f,  0.00f},
   {POSE_IDLE2     ,  -0.938f,0.998f,0.993f, -351.36f,0.052f,  0.00f},
   {POSE_IDLE2     ,   0.000f,1.000f,1.000f, -360.00f,0.040f,  0.00f} };
 
 static const QuadroClip CLIP_DASH_TRAS_MUSHI[DASH_TRAS_FRAMES]={
   {POSE_IDLE2     ,   0.000f,1.000f,1.000f,    0.00f,0.040f,  0.00f},
-  {POSE_AGACH2    ,   1.883f,1.000f,0.975f,   -0.95f,0.050f,  0.00f},
-  {POSE_AGACH2    ,   2.599f,1.000f,0.962f,   -1.90f,0.060f,  0.00f},
-  {POSE_LEVANTAR  ,  -2.362f,1.000f,0.981f,   -3.80f,0.070f,  0.00f},
-  {POSE_CAIR2     ,  -7.200f,1.000f,1.000f,   -5.70f,0.090f,  0.00f},
-  {POSE_CAIR2     , -11.089f,0.996f,1.012f,   -6.65f,0.100f,  0.00f},
-  {POSE_CAIR2     , -13.385f,0.992f,1.014f,   -7.60f,0.110f,  0.00f},
-  {POSE_CAIR2     , -14.285f,0.992f,1.014f,   -7.60f,0.120f,  0.00f},
-  {POSE_PULAR2    , -12.964f,0.996f,1.012f,   -6.65f,0.110f,  0.00f},
-  {POSE_PULAR2    ,  -8.282f,1.000f,1.006f,   -4.75f,0.090f,  0.00f},
-  {POSE_AGACH2    ,  -2.167f,1.000f,0.975f,   -2.85f,0.070f,  0.00f},
-  {POSE_AGACH2    ,   1.166f,1.000f,0.988f,   -0.95f,0.050f,  0.00f},
+  {POSE_DASH4     ,   1.883f,1.000f,0.975f,   -0.95f,0.050f,  0.00f},
+  {POSE_DASH4     ,   2.599f,1.000f,0.962f,   -1.90f,0.060f,  0.00f},
+  {POSE_DASH3     ,  -2.362f,1.000f,0.981f,   -3.80f,0.070f,  0.00f},
+  {POSE_DASH3     ,  -7.200f,1.000f,1.000f,   -5.70f,0.090f,  0.00f},
+  {POSE_DASH3     , -11.089f,0.996f,1.012f,   -6.65f,0.100f,  0.00f},
+  {POSE_DASH3     , -13.385f,0.992f,1.014f,   -7.60f,0.110f,  0.00f},
+  {POSE_DASH3     , -14.285f,0.992f,1.014f,   -7.60f,0.120f,  0.00f},
+  {POSE_DASH3     , -12.964f,0.996f,1.012f,   -6.65f,0.110f,  0.00f},
+  {POSE_DASH4     ,  -8.282f,1.000f,1.006f,   -4.75f,0.090f,  0.00f},
+  {POSE_DASH4     ,  -2.167f,1.000f,0.975f,   -2.85f,0.070f,  0.00f},
+  {POSE_DASH4     ,   1.166f,1.000f,0.988f,   -0.95f,0.050f,  0.00f},
   {POSE_IDLE2     ,   0.000f,1.000f,1.000f,    0.00f,0.040f,  0.00f} };
 
 static const QuadroClip CLIP_FREIO_MUSHI[FREIO_FRAMES]={
-  {POSE_ANDAR3    ,   0.859f,0.989f,0.975f,    1.80f,0.080f,  0.00f},
-  {POSE_ANDAR3    ,   0.373f,0.986f,0.968f,    3.60f,0.090f,  0.00f},
-  {POSE_ANDAR3    ,  -0.112f,0.984f,0.962f,    5.40f,0.100f,  0.00f},
+  {POSE_DASH4     ,   0.859f,0.989f,0.975f,    1.80f,0.080f,  0.00f},
+  {POSE_DASH4     ,   0.373f,0.986f,0.968f,    3.60f,0.090f,  0.00f},
+  {POSE_DASH4     ,  -0.112f,0.984f,0.962f,    5.40f,0.100f,  0.00f},
   {POSE_ANDAR25   ,  -0.112f,0.984f,0.962f,    6.30f,0.100f,  0.00f},
   {POSE_ANDAR25   ,   0.373f,0.986f,0.968f,    7.20f,0.090f,  0.00f},
   {POSE_ANDAR2    ,   0.159f,0.989f,0.975f,    7.20f,0.080f,  0.00f},
@@ -18531,13 +18776,13 @@ static const QuadroClip CLIP_FREIO_MUSHI[FREIO_FRAMES]={
   {POSE_IDLE2     ,   0.000f,1.000f,1.000f,    0.00f,0.030f,  0.00f} };
 
 static const QuadroClip CLIP_VIRAR_MUSHI[VIRAR_FRAMES]={
-  {POSE_ANDAR2    ,   0.000f,0.981f,1.000f,    0.33f,0.251f,  0.00f},
-  {POSE_ANDAR25   ,  -0.122f,0.958f,1.001f,    0.82f,0.212f,  0.00f},
-  {POSE_ANDAR25   ,  -0.225f,0.934f,1.001f,    1.39f,0.173f,  0.00f},
-  {POSE_ANDAR     ,  -0.294f,0.920f,1.002f,    1.80f,0.134f,  0.00f},
-  {POSE_ANDAR15   ,  -0.318f,0.925f,1.002f,    1.64f,0.095f,  0.00f},
-  {POSE_ANDAR15   ,  -0.294f,0.944f,1.002f,    1.23f,0.059f,  0.00f},
-  {POSE_IDLE3     ,  -0.229f,0.967f,1.001f,    0.74f,0.032f,  0.00f},
+  {POSE_VIRAR2    ,   0.000f,0.981f,1.000f,    0.33f,0.251f,  0.00f},
+  {POSE_VIRAR2    ,  -0.122f,0.958f,1.001f,    0.82f,0.212f,  0.00f},
+  {POSE_VIRAR     ,  -0.225f,0.934f,1.001f,    1.39f,0.173f,  0.00f},
+  {POSE_VIRAR     ,  -0.294f,0.920f,1.002f,    1.80f,0.134f,  0.00f},
+  {POSE_VIRAR     ,  -0.318f,0.925f,1.002f,    1.64f,0.095f,  0.00f},
+  {POSE_VIRAR2    ,  -0.294f,0.944f,1.002f,    1.23f,0.059f,  0.00f},
+  {POSE_VIRAR2    ,  -0.229f,0.967f,1.001f,    0.74f,0.032f,  0.00f},
   {POSE_IDLE25    ,  -0.124f,0.986f,1.001f,    0.33f,0.000f,  0.00f},
   {POSE_IDLE2     ,   0.000f,1.000f,1.000f,    0.00f,0.000f,  0.00f} };
 
@@ -18596,13 +18841,13 @@ static const QuadroClip CLIP_VIRAR_CORRER_MUSHI[VIRAR_FRAMES]={
 
 static const QuadroClip CLIP_DASH_FRENTE_MUSHI[DASH_FRENTE_FRAMES]={
   {POSE_IDLE2     ,   0.000f,1.000f,1.000f,    0.00f,0.040f,  0.00f},
-  {POSE_ANDAR3    ,  -1.059f,0.998f,0.991f,    2.70f,0.070f,  0.00f},
-  {POSE_CORRER    ,  -1.874f,0.993f,0.996f,    5.40f,0.100f,  0.00f},
-  {POSE_CORRER3   ,  -4.500f,0.989f,1.000f,    7.20f,0.150f,  0.00f},
-  {POSE_CORRER2   ,  -7.122f,0.986f,1.004f,    8.10f,0.170f,  0.00f},
-  {POSE_CORRER2   ,  -7.975f,0.985f,1.007f,    7.74f,0.160f,  0.00f},
-  {POSE_CORRER3   ,  -5.322f,0.988f,1.004f,    6.84f,0.140f,  0.00f},
-  {POSE_CORRER    ,  -2.670f,0.991f,1.002f,    5.58f,0.110f,  0.00f},
+  {POSE_DASH      ,  -1.059f,0.998f,0.991f,    2.70f,0.070f,  0.00f},
+  {POSE_DASH      ,  -1.874f,0.993f,0.996f,    5.40f,0.100f,  0.00f},
+  {POSE_DASH2     ,  -4.500f,0.989f,1.000f,    7.20f,0.150f,  0.00f},
+  {POSE_DASH2     ,  -7.122f,0.986f,1.004f,    8.10f,0.170f,  0.00f},
+  {POSE_DASH2     ,  -7.975f,0.985f,1.007f,    7.74f,0.160f,  0.00f},
+  {POSE_DASH2     ,  -5.322f,0.988f,1.004f,    6.84f,0.140f,  0.00f},
+  {POSE_DASH2     ,  -2.670f,0.991f,1.002f,    5.58f,0.110f,  0.00f},
   {POSE_CORRER3   ,  -3.600f,0.994f,1.000f,    4.14f,0.090f,  0.00f},
   {POSE_CORRER2   ,  -4.531f,0.997f,0.998f,    2.70f,0.070f,  0.00f},
   {POSE_CORRER3   ,  -0.947f,0.999f,0.997f,    0.72f,0.050f,  0.00f} };
@@ -18662,20 +18907,20 @@ static const QuadroClip CLIP_CAIR_CHAO_MUSHI[CAIR_CHAO_FRAMES]={
   {POSE_LEVANTAR  ,   0.000f,1.000f,1.000f,    0.00f,0.010f,  0.00f} };
 
 static const QuadroClip CLIP_ROLAMENTO_MUSHI[ROLAMENTO_FRAMES]={
-  {POSE_CAIR2     ,   0.116f,1.000f,0.989f,    0.00f,0.140f,  0.00f},
-  {POSE_CAIR2     ,  -0.737f,0.991f,0.984f,   -3.80f,0.126f,  0.00f},
-  {POSE_CAIR15    ,  -1.589f,0.977f,0.978f,   -7.60f,0.120f,  0.00f},
-  {POSE_CAIR15    ,  -2.441f,0.963f,0.972f,  -11.40f,0.108f,  0.00f},
-  {POSE_CAIR      ,  -3.537f,0.949f,0.967f,  -14.25f,0.100f,  0.00f},
-  {POSE_CAIR      ,  -4.453f,0.945f,0.969f,  -15.20f,0.090f,  0.00f},
-  {POSE_CAIR25    ,  -4.751f,0.949f,0.976f,  -14.25f,0.090f,  0.00f},
-  {POSE_CAIR25    ,  -3.922f,0.959f,0.984f,  -11.40f,0.081f,  0.00f},
-  {POSE_CAIR2     ,  -3.093f,0.972f,0.991f,   -7.60f,0.080f,  0.00f},
-  {POSE_CAIR2     ,  -2.240f,0.982f,0.997f,   -4.75f,0.072f,  0.00f},
-  {POSE_CAIR15    ,  -1.365f,0.991f,1.000f,   -1.90f,0.070f,  0.00f},
-  {POSE_CAIR15    ,  -0.490f,0.995f,1.003f,    0.00f,0.063f,  0.00f},
-  {POSE_LEVANTAR15,  -0.054f,1.000f,1.007f,    0.95f,0.060f,  0.00f},
-  {POSE_LEVANTAR15,  -0.345f,1.000f,1.009f,    1.42f,0.054f,  0.00f},
+  {POSE_ESQUIVA   ,   0.116f,1.000f,0.989f,    0.00f,0.140f,  0.00f},
+  {POSE_ESQUIVA   ,  -0.737f,0.991f,0.984f,   -3.80f,0.126f,  0.00f},
+  {POSE_ESQUIVA2  ,  -1.589f,0.977f,0.978f,   -7.60f,0.120f,  0.00f},
+  {POSE_ESQUIVA2  ,  -2.441f,0.963f,0.972f,  -11.40f,0.108f,  0.00f},
+  {POSE_ESQUIVA2  ,  -3.537f,0.949f,0.967f,  -14.25f,0.100f,  0.00f},
+  {POSE_ESQUIVA2  ,  -4.453f,0.945f,0.969f,  -15.20f,0.090f,  0.00f},
+  {POSE_ESQUIVA2  ,  -4.751f,0.949f,0.976f,  -14.25f,0.090f,  0.00f},
+  {POSE_ESQUIVA2  ,  -3.922f,0.959f,0.984f,  -11.40f,0.081f,  0.00f},
+  {POSE_ESQUIVA2  ,  -3.093f,0.972f,0.991f,   -7.60f,0.080f,  0.00f},
+  {POSE_ESQUIVA2  ,  -2.240f,0.982f,0.997f,   -4.75f,0.072f,  0.00f},
+  {POSE_ESQUIVA2  ,  -1.365f,0.991f,1.000f,   -1.90f,0.070f,  0.00f},
+  {POSE_ESQUIVA2  ,  -0.490f,0.995f,1.003f,    0.00f,0.063f,  0.00f},
+  {POSE_ESQUIVA3  ,  -0.054f,1.000f,1.007f,    0.95f,0.060f,  0.00f},
+  {POSE_ESQUIVA3  ,  -0.345f,1.000f,1.009f,    1.42f,0.054f,  0.00f},
   {POSE_LEVANTAR  ,  -0.600f,1.000f,1.007f,    0.95f,0.050f,  0.00f},
   {POSE_LEVANTAR  ,  -0.846f,1.000f,1.003f,    0.47f,0.045f,  0.00f} };
 
@@ -19232,9 +19477,9 @@ static const QuadroClip CLIP_CHUTE_PIU[CHUTE_PIU_FRAMES]={
 {POSE_PULAR,    3.400f,0.986f,0.980f,  -3.90f,0.116f, -3.0f},
 {POSE_CHUTE,   -6.090f,0.993f,1.020f,   5.40f,0.160f,  4.4f},
 {POSE_CHUTE,   -6.599f,0.992f,1.022f,   5.80f,0.148f,  4.7f},
-{POSE_CHUTE,   -5.735f,0.993f,1.019f,   5.20f,0.136f,  4.5f},
-{POSE_CHUTE,   -4.772f,0.994f,1.016f,   4.60f,0.124f,  4.2f},
-{POSE_CHUTE,   -3.654f,0.995f,1.012f,   3.90f,0.112f,  3.8f},
+{POSE_CHUTE3,   -5.735f,0.993f,1.019f,   5.20f,0.136f,  4.5f},
+{POSE_CHUTE3,   -4.772f,0.994f,1.016f,   4.60f,0.124f,  4.2f},
+{POSE_CHUTE3,   -3.654f,0.995f,1.012f,   3.90f,0.112f,  3.8f},
 {POSE_PULAR25,   -2.364f,0.996f,1.008f,   3.00f,0.140f,  3.2f},
 {POSE_PULAR25,   -1.527f,0.997f,1.005f,   2.30f,0.128f,  2.7f},
 {POSE_PULAR,   -0.905f,0.998f,1.003f,   1.70f,0.140f,  2.2f},
@@ -19301,8 +19546,8 @@ static const QuadroClip CLIP_CD_PIU[CD_PIU_FRAMES]={
 {POSE_PULAR,    3.770f,0.984f,0.978f,  -4.80f,0.104f, -3.6f},
 {POSE_CHUTE,   -7.108f,0.992f,1.024f,   6.40f,0.160f,  5.0f},
 {POSE_CHUTE,   -7.617f,0.991f,1.026f,   6.80f,0.148f,  5.3f},
-{POSE_CHUTE,   -6.499f,0.992f,1.022f,   6.10f,0.136f,  5.0f},
-{POSE_CHUTE,   -5.381f,0.993f,1.018f,   5.30f,0.124f,  4.6f},
+{POSE_CHUTE3,   -6.499f,0.992f,1.022f,   6.10f,0.136f,  5.0f},
+{POSE_CHUTE3,   -5.381f,0.993f,1.018f,   5.30f,0.124f,  4.6f},
 {POSE_PULAR25,   -3.891f,0.994f,1.013f,   4.30f,0.140f,  4.0f},
 {POSE_PULAR25,   -2.709f,0.995f,1.009f,   3.50f,0.128f,  3.5f},
 {POSE_PULAR25,   -1.873f,0.996f,1.006f,   2.80f,0.116f,  3.0f},
@@ -19921,42 +20166,42 @@ static const QuadroClip CLIP_BLOQUEAR_BAIXO_PIU[BLOQUEAR_BAIXO_PIU_QUADROS]={
 {POSE_AGACH2,   0.428f,0.993f,0.997f,  -1.91f,0.000f, -1.93f},
 {POSE_AGACH2,   0.277f,0.993f,0.998f,  -1.80f,0.000f, -1.83f} };
 static const QuadroClip CLIP_TONTO_PIU[TONTO_PIU_FRAMES]={
-{POSE_HIT2,   6.943f,0.990f,0.965f,  -8.05f,0.140f, -4.40f},
-{POSE_HIT2,   6.809f,0.991f,0.966f,  -7.81f,0.080f, -4.24f},
-{POSE_HIT2,   6.270f,0.991f,0.969f,  -7.17f,0.050f, -3.77f},
-{POSE_HIT2,   5.808f,0.991f,0.971f,  -6.41f,0.040f, -3.30f},
-{POSE_HIT2,   5.460f,0.991f,0.972f,  -5.79f,0.040f, -2.98f},
-{POSE_HIT15,   5.330f,0.991f,0.972f,  -5.60f,0.140f, -2.82f},
-{POSE_HIT15,   5.569f,0.991f,0.971f,  -5.96f,0.080f, -2.98f},
-{POSE_HIT15,   6.125f,0.991f,0.970f,  -6.83f,0.050f, -3.61f},
-{POSE_HIT15,   6.896f,0.991f,0.965f,  -7.81f,0.040f, -4.08f},
-{POSE_HIT,   7.288f,0.990f,0.964f,  -8.53f,0.140f, -4.56f},
-{POSE_HIT,   7.388f,0.990f,0.963f,  -8.72f,0.080f, -4.70f},
-{POSE_HIT,   6.831f,0.991f,0.965f,  -7.81f,0.050f, -4.24f},
-{POSE_HIT,   5.576f,0.991f,0.971f,  -5.95f,0.040f, -3.14f},
-{POSE_HIT,   4.178f,0.991f,0.978f,  -3.89f,0.040f, -1.88f},
-{POSE_HIT25,   3.176f,0.992f,0.981f,  -2.43f,0.140f, -1.10f},
-{POSE_HIT25,   2.976f,0.992f,0.983f,  -2.03f,0.080f, -0.95f},
-{POSE_HIT25,   2.676f,0.992f,0.984f,  -0.95f,0.050f, -0.32f},
-{POSE_HIT25,   1.959f,0.992f,0.987f,   1.06f,0.040f,  0.63f},
-{POSE_IDLE3,   1.398f,0.993f,0.988f,   3.23f,0.140f,  1.72f},
-{POSE_IDLE3,   1.005f,0.993f,0.990f,   4.64f,0.080f,  2.35f},
-{POSE_IDLE3,   0.996f,0.993f,0.990f,   4.75f,0.050f,  2.35f},
-{POSE_IDLE3,   1.638f,0.992f,0.987f,   3.12f,0.040f,  1.56f},
-{POSE_IDLE3,   2.950f,0.992f,0.981f,   0.34f,0.040f,  0.16f},
-{POSE_HIT15,   4.232f,0.991f,0.977f,  -2.52f,0.140f, -1.42f},
-{POSE_HIT15,   5.097f,0.991f,0.972f,  -4.31f,0.080f, -2.35f},
-{POSE_HIT15,   5.237f,0.991f,0.972f,  -4.61f,0.050f, -2.51f},
-{POSE_HIT15,   5.447f,0.991f,0.971f,  -5.14f,0.040f, -2.82f},
-{POSE_HIT,   5.708f,0.991f,0.971f,  -6.00f,0.140f, -3.14f},
-{POSE_HIT,   6.047f,0.991f,0.970f,  -6.83f,0.080f, -3.45f},
-{POSE_HIT,   6.234f,0.991f,0.969f,  -7.29f,0.050f, -3.77f},
-{POSE_HIT,   6.120f,0.991f,0.970f,  -7.07f,0.040f, -3.61f},
-{POSE_HIT,   5.284f,0.991f,0.972f,  -5.44f,0.040f, -2.98f},
-{POSE_IDLE25,   3.803f,0.992f,0.980f,  -2.84f,0.140f, -1.88f},
-{POSE_IDLE25,   2.219f,0.992f,0.988f,  -0.07f,0.080f, -0.63f},
-{POSE_IDLE25,   0.971f,0.993f,0.993f,   2.03f,0.050f,  0.32f},
-{POSE_IDLE25,   0.576f,0.993f,0.995f,   2.80f,0.040f,  0.63f} };
+{POSE_TONTO,   6.943f,0.990f,0.965f,  -8.05f,0.140f, -4.40f},
+{POSE_TONTO,   6.809f,0.991f,0.966f,  -7.81f,0.080f, -4.24f},
+{POSE_TONTO,   6.270f,0.991f,0.969f,  -7.17f,0.050f, -3.77f},
+{POSE_TONTO,   5.808f,0.991f,0.971f,  -6.41f,0.040f, -3.30f},
+{POSE_TONTO,   5.460f,0.991f,0.972f,  -5.79f,0.040f, -2.98f},
+{POSE_TONTO3,   5.330f,0.991f,0.972f,  -5.60f,0.140f, -2.82f},
+{POSE_TONTO3,   5.569f,0.991f,0.971f,  -5.96f,0.080f, -2.98f},
+{POSE_TONTO3,   6.125f,0.991f,0.970f,  -6.83f,0.050f, -3.61f},
+{POSE_TONTO3,   6.896f,0.991f,0.965f,  -7.81f,0.040f, -4.08f},
+{POSE_TONTO,   7.288f,0.990f,0.964f,  -8.53f,0.140f, -4.56f},
+{POSE_TONTO,   7.388f,0.990f,0.963f,  -8.72f,0.080f, -4.70f},
+{POSE_TONTO,   6.831f,0.991f,0.965f,  -7.81f,0.050f, -4.24f},
+{POSE_TONTO,   5.576f,0.991f,0.971f,  -5.95f,0.040f, -3.14f},
+{POSE_TONTO,   4.178f,0.991f,0.978f,  -3.89f,0.040f, -1.88f},
+{POSE_TONTO2,   3.176f,0.992f,0.981f,  -2.43f,0.140f, -1.10f},
+{POSE_TONTO2,   2.976f,0.992f,0.983f,  -2.03f,0.080f, -0.95f},
+{POSE_TONTO2,   2.676f,0.992f,0.984f,  -0.95f,0.050f, -0.32f},
+{POSE_TONTO2,   1.959f,0.992f,0.987f,   1.06f,0.040f,  0.63f},
+{POSE_TONTO3,   1.398f,0.993f,0.988f,   3.23f,0.140f,  1.72f},
+{POSE_TONTO3,   1.005f,0.993f,0.990f,   4.64f,0.080f,  2.35f},
+{POSE_TONTO3,   0.996f,0.993f,0.990f,   4.75f,0.050f,  2.35f},
+{POSE_TONTO3,   1.638f,0.992f,0.987f,   3.12f,0.040f,  1.56f},
+{POSE_TONTO3,   2.950f,0.992f,0.981f,   0.34f,0.040f,  0.16f},
+{POSE_TONTO3,   4.232f,0.991f,0.977f,  -2.52f,0.140f, -1.42f},
+{POSE_TONTO3,   5.097f,0.991f,0.972f,  -4.31f,0.080f, -2.35f},
+{POSE_TONTO3,   5.237f,0.991f,0.972f,  -4.61f,0.050f, -2.51f},
+{POSE_TONTO3,   5.447f,0.991f,0.971f,  -5.14f,0.040f, -2.82f},
+{POSE_TONTO,   5.708f,0.991f,0.971f,  -6.00f,0.140f, -3.14f},
+{POSE_TONTO,   6.047f,0.991f,0.970f,  -6.83f,0.080f, -3.45f},
+{POSE_TONTO,   6.234f,0.991f,0.969f,  -7.29f,0.050f, -3.77f},
+{POSE_TONTO,   6.120f,0.991f,0.970f,  -7.07f,0.040f, -3.61f},
+{POSE_TONTO,   5.284f,0.991f,0.972f,  -5.44f,0.040f, -2.98f},
+{POSE_TONTO2,   3.803f,0.992f,0.980f,  -2.84f,0.140f, -1.88f},
+{POSE_TONTO2,   2.219f,0.992f,0.988f,  -0.07f,0.080f, -0.63f},
+{POSE_TONTO2,   0.971f,0.993f,0.993f,   2.03f,0.050f,  0.32f},
+{POSE_TONTO2,   0.576f,0.993f,0.995f,   2.80f,0.040f,  0.63f} };
 static const QuadroClip CLIP_TAUNT_PIU[TAUNT_PIU_FRAMES]={
 {POSE_TAUNT,   0.000f,0.994f,1.000f,   0.00f,0.120f,  0.00f},
 {POSE_TAUNT,  -0.424f,0.994f,1.001f,  -0.38f,0.060f, -0.14f},
@@ -20227,53 +20472,53 @@ static int reacaoPiuNaTela(Fighter*f){
    poses aprovadas, nao desenho a mao
    quadro a quadro KOF 2002. */
 static const QuadroClip CLIP_ESQUIVA_PIU[ESQUIVA_FRAMES]={
-  {POSE_IDLE2     ,   0.000f,1.000f,1.000f,    0.00f,0.040f,  0.00f},
-  {POSE_AGACH2    ,  -1.220f,0.997f,0.992f,  -10.57f,0.052f,  0.00f},
-  {POSE_AGACH2    ,  -2.736f,0.995f,0.985f,  -22.48f,0.064f,  0.00f},
-  {POSE_CAIR2     ,  -4.336f,0.992f,0.978f,  -35.75f,0.075f,  0.00f},
-  {POSE_CAIR2     ,  -5.965f,0.990f,0.971f,  -50.26f,0.086f,  0.00f},
-  {POSE_AGACH2    ,  -7.572f,0.987f,0.965f,  -65.74f,0.097f,  0.00f},
-  {POSE_AGACH2    ,  -9.085f,0.986f,0.959f,  -81.84f,0.106f,  0.00f},
-  {POSE_AGACH2    , -10.486f,0.984f,0.954f,  -98.16f,0.115f,  0.00f},
-  {POSE_AGACH2    , -11.729f,0.982f,0.950f, -114.26f,0.122f,  0.00f},
-  {POSE_AGACH2    , -12.785f,0.980f,0.945f, -129.74f,0.129f,  0.00f},
-  {POSE_LEVANTAR  , -13.667f,0.980f,0.942f, -144.25f,0.134f,  0.00f},
-  {POSE_LEVANTAR  , -14.290f,0.979f,0.940f, -157.52f,0.137f,  0.00f},
-  {POSE_LEVANTAR  , -14.670f,0.978f,0.938f, -169.43f,0.139f,  0.00f},
-  {POSE_LEVANTAR  , -14.798f,0.978f,0.938f, -180.00f,0.140f,  0.00f},
-  {POSE_LEVANTAR  , -14.670f,0.978f,0.938f, -190.57f,0.139f,  0.00f},
-  {POSE_AGACH2    , -14.254f,0.979f,0.940f, -202.48f,0.137f,  0.00f},
-  {POSE_AGACH2    , -13.633f,0.980f,0.942f, -215.75f,0.134f,  0.00f},
-  {POSE_AGACH2    , -12.785f,0.980f,0.945f, -230.26f,0.129f,  0.00f},
-  {POSE_AGACH2    , -11.729f,0.982f,0.950f, -245.74f,0.122f,  0.00f},
-  {POSE_AGACH2    , -10.486f,0.984f,0.954f, -261.84f,0.115f,  0.00f},
-  {POSE_LEVANTAR  ,  -9.110f,0.986f,0.959f, -278.16f,0.106f,  0.00f},
-  {POSE_LEVANTAR  ,  -7.593f,0.987f,0.965f, -294.26f,0.097f,  0.00f},
-  {POSE_LEVANTAR  ,  -5.992f,0.990f,0.971f, -309.74f,0.086f,  0.00f},
-  {POSE_LEVANTAR  ,  -4.356f,0.992f,0.978f, -324.25f,0.075f,  0.00f},
-  {POSE_IDLE2     ,  -2.707f,0.995f,0.985f, -337.52f,0.064f,  0.00f},
+  {POSE_ESQUIVA   ,   0.000f,1.000f,1.000f,    0.00f,0.040f,  0.00f},
+  {POSE_ESQUIVA   ,  -1.220f,0.997f,0.992f,  -10.57f,0.052f,  0.00f},
+  {POSE_ESQUIVA   ,  -2.736f,0.995f,0.985f,  -22.48f,0.064f,  0.00f},
+  {POSE_ESQUIVA2  ,  -4.336f,0.992f,0.978f,  -35.75f,0.075f,  0.00f},
+  {POSE_ESQUIVA2  ,  -5.965f,0.990f,0.971f,  -50.26f,0.086f,  0.00f},
+  {POSE_ESQUIVA2  ,  -7.572f,0.987f,0.965f,  -65.74f,0.097f,  0.00f},
+  {POSE_ESQUIVA2  ,  -9.085f,0.986f,0.959f,  -81.84f,0.106f,  0.00f},
+  {POSE_ESQUIVA2  , -10.486f,0.984f,0.954f,  -98.16f,0.115f,  0.00f},
+  {POSE_ESQUIVA2  , -11.729f,0.982f,0.950f, -114.26f,0.122f,  0.00f},
+  {POSE_ESQUIVA2  , -12.785f,0.980f,0.945f, -129.74f,0.129f,  0.00f},
+  {POSE_ESQUIVA2  , -13.667f,0.980f,0.942f, -144.25f,0.134f,  0.00f},
+  {POSE_ESQUIVA2  , -14.290f,0.979f,0.940f, -157.52f,0.137f,  0.00f},
+  {POSE_ESQUIVA2  , -14.670f,0.978f,0.938f, -169.43f,0.139f,  0.00f},
+  {POSE_ESQUIVA2  , -14.798f,0.978f,0.938f, -180.00f,0.140f,  0.00f},
+  {POSE_ESQUIVA2  , -14.670f,0.978f,0.938f, -190.57f,0.139f,  0.00f},
+  {POSE_ESQUIVA2  , -14.254f,0.979f,0.940f, -202.48f,0.137f,  0.00f},
+  {POSE_ESQUIVA2  , -13.633f,0.980f,0.942f, -215.75f,0.134f,  0.00f},
+  {POSE_ESQUIVA2  , -12.785f,0.980f,0.945f, -230.26f,0.129f,  0.00f},
+  {POSE_ESQUIVA2  , -11.729f,0.982f,0.950f, -245.74f,0.122f,  0.00f},
+  {POSE_ESQUIVA2  , -10.486f,0.984f,0.954f, -261.84f,0.115f,  0.00f},
+  {POSE_ESQUIVA2  ,  -9.110f,0.986f,0.959f, -278.16f,0.106f,  0.00f},
+  {POSE_ESQUIVA3  ,  -7.593f,0.987f,0.965f, -294.26f,0.097f,  0.00f},
+  {POSE_ESQUIVA3  ,  -5.992f,0.990f,0.971f, -309.74f,0.086f,  0.00f},
+  {POSE_ESQUIVA3  ,  -4.356f,0.992f,0.978f, -324.25f,0.075f,  0.00f},
+  {POSE_ESQUIVA3  ,  -2.707f,0.995f,0.985f, -337.52f,0.064f,  0.00f},
   {POSE_IDLE2     ,  -1.205f,0.997f,0.992f, -349.43f,0.052f,  0.00f},
   {POSE_IDLE2     ,   0.000f,1.000f,1.000f, -360.00f,0.040f,  0.00f} };
 
 static const QuadroClip CLIP_DASH_TRAS_PIU[DASH_TRAS_FRAMES]={
   {POSE_IDLE2     ,   0.000f,1.000f,1.000f,    0.00f,0.040f,  0.00f},
-  {POSE_AGACH2    ,   1.851f,0.995f,0.971f,   -1.03f,0.050f,  0.00f},
-  {POSE_AGACH2    ,   2.267f,0.992f,0.957f,   -2.07f,0.060f,  0.00f},
-  {POSE_LEVANTAR  ,  -4.021f,0.996f,0.979f,   -4.40f,0.070f,  0.00f},
-  {POSE_CAIR2     ,  -9.655f,1.000f,1.000f,   -6.78f,0.090f,  0.00f},
-  {POSE_CAIR2     , -14.067f,0.995f,1.010f,   -7.95f,0.100f,  0.00f},
-  {POSE_CAIR2     , -17.257f,0.990f,1.016f,   -9.18f,0.110f,  0.00f},
-  {POSE_CAIR2     , -18.208f,0.990f,1.016f,   -9.21f,0.120f,  0.00f},
-  {POSE_PULAR2    , -15.960f,0.995f,1.010f,   -8.04f,0.110f,  0.00f},
-  {POSE_PULAR2    , -10.497f,1.000f,1.005f,   -5.66f,0.090f,  0.00f},
-  {POSE_AGACH2    ,  -3.467f,0.995f,0.971f,   -3.33f,0.070f,  0.00f},
-  {POSE_AGACH2    ,   1.000f,0.997f,0.986f,   -1.03f,0.050f,  0.00f},
+  {POSE_DASH4     ,   1.851f,0.995f,0.971f,   -1.03f,0.050f,  0.00f},
+  {POSE_DASH4     ,   2.267f,0.992f,0.957f,   -2.07f,0.060f,  0.00f},
+  {POSE_DASH3     ,  -4.021f,0.996f,0.979f,   -4.40f,0.070f,  0.00f},
+  {POSE_DASH3     ,  -9.655f,1.000f,1.000f,   -6.78f,0.090f,  0.00f},
+  {POSE_DASH3     , -14.067f,0.995f,1.010f,   -7.95f,0.100f,  0.00f},
+  {POSE_DASH3     , -17.257f,0.990f,1.016f,   -9.18f,0.110f,  0.00f},
+  {POSE_DASH3     , -18.208f,0.990f,1.016f,   -9.21f,0.120f,  0.00f},
+  {POSE_DASH3     , -15.960f,0.995f,1.010f,   -8.04f,0.110f,  0.00f},
+  {POSE_DASH4     , -10.497f,1.000f,1.005f,   -5.66f,0.090f,  0.00f},
+  {POSE_DASH4     ,  -3.467f,0.995f,0.971f,   -3.33f,0.070f,  0.00f},
+  {POSE_DASH4     ,   1.000f,0.997f,0.986f,   -1.03f,0.050f,  0.00f},
   {POSE_IDLE2     ,   0.000f,1.000f,1.000f,    0.00f,0.040f,  0.00f} };
 
 static const QuadroClip CLIP_FREIO_PIU[FREIO_FRAMES]={
-  {POSE_ANDAR3    ,   1.351f,0.989f,0.971f,    2.38f,0.080f,  0.00f},
-  {POSE_ANDAR3    ,  -0.642f,0.986f,0.970f,    4.44f,0.090f,  0.00f},
-  {POSE_ANDAR3    ,  -0.365f,0.983f,0.956f,    6.53f,0.100f,  0.00f},
+  {POSE_DASH4     ,   1.351f,0.989f,0.971f,    2.38f,0.080f,  0.00f},
+  {POSE_DASH4     ,  -0.642f,0.986f,0.970f,    4.44f,0.090f,  0.00f},
+  {POSE_DASH4     ,  -0.365f,0.983f,0.956f,    6.53f,0.100f,  0.00f},
   {POSE_ANDAR25   ,  -0.259f,0.983f,0.953f,    7.48f,0.100f,  0.00f},
   {POSE_ANDAR25   ,  -0.833f,0.986f,0.965f,    8.50f,0.090f,  0.00f},
   {POSE_ANDAR2    ,  -1.407f,0.989f,0.974f,    8.42f,0.080f,  0.00f},
@@ -20285,13 +20530,13 @@ static const QuadroClip CLIP_FREIO_PIU[FREIO_FRAMES]={
   {POSE_IDLE2     ,   0.021f,1.000f,1.000f,    0.00f,0.030f,  0.00f} };
 
 static const QuadroClip CLIP_VIRAR_PIU[VIRAR_FRAMES]={
-  {POSE_ANDAR2    ,   0.000f,0.980f,1.000f,    0.00f,0.251f,  0.00f},
-  {POSE_ANDAR25   ,  -2.164f,0.955f,1.005f,    1.46f,0.212f,  0.00f},
-  {POSE_ANDAR25   ,  -3.958f,0.929f,1.008f,    2.79f,0.173f,  0.00f},
-  {POSE_ANDAR     ,  -5.205f,0.915f,1.012f,    3.48f,0.134f,  0.00f},
-  {POSE_ANDAR15   ,  -5.625f,0.920f,1.013f,    3.40f,0.095f,  0.00f},
-  {POSE_ANDAR15   ,  -5.205f,0.940f,1.012f,    2.70f,0.059f,  0.00f},
-  {POSE_IDLE3     ,  -3.980f,0.965f,1.008f,    1.69f,0.032f,  0.00f},
+  {POSE_VIRAR2    ,   0.000f,0.980f,1.000f,    0.00f,0.251f,  0.00f},
+  {POSE_VIRAR2    ,  -2.164f,0.955f,1.005f,    1.46f,0.212f,  0.00f},
+  {POSE_VIRAR     ,  -3.958f,0.929f,1.008f,    2.79f,0.173f,  0.00f},
+  {POSE_VIRAR     ,  -5.205f,0.915f,1.012f,    3.48f,0.134f,  0.00f},
+  {POSE_VIRAR     ,  -5.625f,0.920f,1.013f,    3.40f,0.095f,  0.00f},
+  {POSE_VIRAR2    ,  -5.205f,0.940f,1.012f,    2.70f,0.059f,  0.00f},
+  {POSE_VIRAR2    ,  -3.980f,0.965f,1.008f,    1.69f,0.032f,  0.00f},
   {POSE_IDLE25    ,  -2.177f,0.985f,1.005f,    0.68f,0.000f,  0.00f},
   {POSE_IDLE2     ,   0.000f,1.000f,1.000f,    0.00f,0.000f,  0.00f} };
 
@@ -20350,13 +20595,13 @@ static const QuadroClip CLIP_VIRAR_CORRER_PIU[VIRAR_FRAMES]={
 
 static const QuadroClip CLIP_DASH_FRENTE_PIU[DASH_FRENTE_FRAMES]={
   {POSE_IDLE2     ,   0.000f,1.000f,1.000f,    0.00f,0.040f,  0.00f},
-  {POSE_ANDAR3    ,  -1.082f,0.998f,0.986f,    3.70f,0.070f,  0.00f},
-  {POSE_CORRER    ,  -2.688f,0.994f,0.992f,    7.38f,0.100f,  0.00f},
-  {POSE_CORRER3   ,  -6.154f,0.990f,1.000f,    9.86f,0.150f,  0.00f},
-  {POSE_CORRER2   ,  -9.435f,0.987f,1.005f,   11.13f,0.170f,  0.00f},
-  {POSE_CORRER2   , -10.554f,0.986f,1.008f,   10.71f,0.160f,  0.00f},
-  {POSE_CORRER3   ,  -7.491f,0.989f,1.005f,    9.52f,0.140f,  0.00f},
-  {POSE_CORRER    ,  -4.276f,0.992f,1.003f,    7.79f,0.110f,  0.00f},
+  {POSE_DASH      ,  -1.082f,0.998f,0.986f,    3.70f,0.070f,  0.00f},
+  {POSE_DASH      ,  -2.688f,0.994f,0.992f,    7.38f,0.100f,  0.00f},
+  {POSE_DASH2     ,  -6.154f,0.990f,1.000f,    9.86f,0.150f,  0.00f},
+  {POSE_DASH2     ,  -9.435f,0.987f,1.005f,   11.13f,0.170f,  0.00f},
+  {POSE_DASH2     , -10.554f,0.986f,1.008f,   10.71f,0.160f,  0.00f},
+  {POSE_DASH2     ,  -7.491f,0.989f,1.005f,    9.52f,0.140f,  0.00f},
+  {POSE_DASH2     ,  -4.276f,0.992f,1.003f,    7.79f,0.110f,  0.00f},
   {POSE_CORRER3   ,  -4.828f,0.995f,1.000f,    5.77f,0.090f,  0.00f},
   {POSE_CORRER2   ,  -5.286f,0.997f,0.997f,    3.70f,0.070f,  0.00f},
   {POSE_CORRER3   ,  -0.869f,0.999f,0.996f,    0.92f,0.050f,  0.00f} };
@@ -20416,20 +20661,20 @@ static const QuadroClip CLIP_CAIR_CHAO_PIU[CAIR_CHAO_FRAMES]={
   {POSE_LEVANTAR  ,   0.000f,1.000f,1.000f,    0.00f,0.010f,  0.00f} };
 
 static const QuadroClip CLIP_ROLAMENTO_PIU[ROLAMENTO_FRAMES]={
-  {POSE_CAIR2     ,   0.280f,1.000f,0.986f,    0.00f,0.140f,  0.00f},
-  {POSE_CAIR2     ,  -0.877f,0.990f,0.979f,   -4.64f,0.126f,  0.00f},
-  {POSE_CAIR15    ,  -1.995f,0.974f,0.971f,   -9.29f,0.120f,  0.00f},
-  {POSE_CAIR15    ,  -3.086f,0.960f,0.964f,  -13.96f,0.108f,  0.00f},
-  {POSE_CAIR      ,  -4.752f,0.945f,0.957f,  -17.44f,0.100f,  0.00f},
-  {POSE_CAIR      ,  -5.924f,0.940f,0.960f,  -18.50f,0.090f,  0.00f},
-  {POSE_CAIR25    ,  -6.163f,0.945f,0.969f,  -17.15f,0.090f,  0.00f},
-  {POSE_CAIR25    ,  -5.459f,0.955f,0.979f,  -13.39f,0.081f,  0.00f},
-  {POSE_CAIR2     ,  -4.665f,0.970f,0.988f,   -8.46f,0.080f,  0.00f},
-  {POSE_CAIR2     ,  -3.780f,0.980f,0.996f,   -4.83f,0.072f,  0.00f},
-  {POSE_CAIR15    ,  -2.757f,0.990f,1.000f,   -1.25f,0.070f,  0.00f},
-  {POSE_CAIR15    ,  -1.652f,0.995f,1.003f,    1.04f,0.063f,  0.00f},
-  {POSE_LEVANTAR15,  -0.981f,1.000f,1.006f,    2.05f,0.060f,  0.00f},
-  {POSE_LEVANTAR15,  -1.021f,0.999f,1.008f,    2.42f,0.054f,  0.00f},
+  {POSE_ESQUIVA   ,   0.280f,1.000f,0.986f,    0.00f,0.140f,  0.00f},
+  {POSE_ESQUIVA   ,  -0.877f,0.990f,0.979f,   -4.64f,0.126f,  0.00f},
+  {POSE_ESQUIVA2  ,  -1.995f,0.974f,0.971f,   -9.29f,0.120f,  0.00f},
+  {POSE_ESQUIVA2  ,  -3.086f,0.960f,0.964f,  -13.96f,0.108f,  0.00f},
+  {POSE_ESQUIVA2  ,  -4.752f,0.945f,0.957f,  -17.44f,0.100f,  0.00f},
+  {POSE_ESQUIVA2  ,  -5.924f,0.940f,0.960f,  -18.50f,0.090f,  0.00f},
+  {POSE_ESQUIVA2  ,  -6.163f,0.945f,0.969f,  -17.15f,0.090f,  0.00f},
+  {POSE_ESQUIVA2  ,  -5.459f,0.955f,0.979f,  -13.39f,0.081f,  0.00f},
+  {POSE_ESQUIVA2  ,  -4.665f,0.970f,0.988f,   -8.46f,0.080f,  0.00f},
+  {POSE_ESQUIVA2  ,  -3.780f,0.980f,0.996f,   -4.83f,0.072f,  0.00f},
+  {POSE_ESQUIVA2  ,  -2.757f,0.990f,1.000f,   -1.25f,0.070f,  0.00f},
+  {POSE_ESQUIVA2  ,  -1.652f,0.995f,1.003f,    1.04f,0.063f,  0.00f},
+  {POSE_ESQUIVA3  ,  -0.981f,1.000f,1.006f,    2.05f,0.060f,  0.00f},
+  {POSE_ESQUIVA3  ,  -1.021f,0.999f,1.008f,    2.42f,0.054f,  0.00f},
   {POSE_LEVANTAR  ,  -0.994f,0.999f,1.006f,    1.52f,0.050f,  0.00f},
   {POSE_LEVANTAR  ,  -0.914f,1.000f,1.003f,    0.62f,0.045f,  0.00f} };
 
@@ -20983,9 +21228,9 @@ static const QuadroClip CLIP_CHUTE_ALEX[CHUTE_ALEX_FRAMES]={
 {POSE_CHUTE2,     3.535f,0.952f,0.982f,  -3.80f,0.108f,  -3.0f},
 {POSE_CHUTE,     -5.890f,0.964f,1.020f,   5.40f,0.160f,   4.4f},
 {POSE_CHUTE,     -5.458f,0.959f,1.018f,   4.80f,0.141f,   4.3f},
-{POSE_CHUTE,     -5.026f,0.954f,1.017f,   4.20f,0.124f,   4.2f},
-{POSE_CHUTE,     -4.461f,0.958f,1.015f,   3.86f,0.109f,   3.9f},
-{POSE_CHUTE,     -3.411f,0.964f,1.012f,   3.24f,0.096f,   3.4f},
+{POSE_CHUTE3,     -5.026f,0.954f,1.017f,   4.20f,0.124f,   4.2f},
+{POSE_CHUTE3,     -4.461f,0.958f,1.015f,   3.86f,0.109f,   3.9f},
+{POSE_CHUTE3,     -3.411f,0.964f,1.012f,   3.24f,0.096f,   3.4f},
 {POSE_CHUTE25,   -2.875f,0.968f,1.010f,   2.90f,0.140f,   3.1f},
 {POSE_CHUTE25,   -2.627f,0.970f,1.009f,   2.70f,0.123f,   2.9f},
 {POSE_CHUTE2,    -2.081f,0.974f,1.007f,   2.25f,0.140f,   2.5f},
@@ -21052,8 +21297,8 @@ static const QuadroClip CLIP_CD_ALEX[CD_ALEX_FRAMES]={
 {POSE_CHUTE2,     4.265f,0.946f,0.978f,  -4.60f,0.095f,  -3.6f},
 {POSE_CHUTE,     -7.108f,0.962f,1.024f,   6.20f,0.160f,   5.0f},
 {POSE_CHUTE,     -6.549f,0.957f,1.022f,   5.50f,0.141f,   4.9f},
-{POSE_CHUTE,     -5.990f,0.952f,1.020f,   4.80f,0.124f,   4.8f},
-{POSE_CHUTE,     -5.424f,0.956f,1.018f,   4.44f,0.109f,   4.5f},
+{POSE_CHUTE3,     -5.990f,0.952f,1.020f,   4.80f,0.124f,   4.8f},
+{POSE_CHUTE3,     -5.424f,0.956f,1.018f,   4.44f,0.109f,   4.5f},
 {POSE_CHUTE25,   -4.419f,0.962f,1.015f,   3.76f,0.140f,   4.1f},
 {POSE_CHUTE25,   -3.847f,0.966f,1.013f,   3.40f,0.123f,   3.8f},
 {POSE_CHUTE25,   -3.645f,0.967f,1.012f,   3.24f,0.108f,   3.7f},
@@ -21676,42 +21921,42 @@ static const QuadroClip CLIP_BLOQUEAR_BAIXO_ALEX[BLOQUEAR_BAIXO_ALEX_QUADROS]={
 {POSE_AGACH2,   0.277f,0.982f,0.998f,  -1.90f,0.000f, -1.89f} };
 
 static const QuadroClip CLIP_TONTO_ALEX[TONTO_ALEX_FRAMES]={
-{POSE_HIT2,   5.864f,0.974f,0.971f,  -7.19f,0.140f, -4.19f},
-{POSE_HIT2,   5.727f,0.976f,0.972f,  -6.97f,0.080f, -4.04f},
-{POSE_HIT2,   5.353f,0.976f,0.974f,  -6.40f,0.050f, -3.59f},
-{POSE_HIT2,   4.904f,0.976f,0.976f,  -5.72f,0.040f, -3.14f},
-{POSE_HIT2,   4.573f,0.977f,0.977f,  -5.17f,0.040f, -2.84f},
-{POSE_HIT15,   4.455f,0.977f,0.977f,  -5.00f,0.140f, -2.69f},
-{POSE_HIT15,   4.687f,0.977f,0.976f,  -5.32f,0.080f, -2.84f},
-{POSE_HIT15,   5.207f,0.976f,0.975f,  -6.10f,0.050f, -3.44f},
-{POSE_HIT15,   5.821f,0.976f,0.971f,  -6.97f,0.040f, -3.89f},
-{POSE_HIT,   6.200f,0.974f,0.970f,  -7.62f,0.140f, -4.34f},
-{POSE_HIT,   6.305f,0.974f,0.969f,  -7.79f,0.080f, -4.48f},
-{POSE_HIT,   5.770f,0.976f,0.971f,  -6.97f,0.050f, -4.04f},
-{POSE_HIT,   4.700f,0.977f,0.976f,  -5.31f,0.040f, -2.99f},
-{POSE_HIT,   3.486f,0.978f,0.982f,  -3.47f,0.040f, -1.79f},
-{POSE_HIT25,   2.685f,0.979f,0.984f,  -2.17f,0.140f, -1.05f},
-{POSE_HIT25,   2.474f,0.979f,0.986f,  -1.81f,0.080f, -0.90f},
-{POSE_HIT25,   2.187f,0.979f,0.987f,  -0.85f,0.050f, -0.30f},
-{POSE_HIT25,   1.651f,0.980f,0.989f,   0.95f,0.040f,  0.60f},
-{POSE_IDLE3,   1.124f,0.982f,0.990f,   2.88f,0.140f,  1.64f},
-{POSE_IDLE3,   0.737f,0.982f,0.992f,   4.14f,0.080f,  2.24f},
-{POSE_IDLE3,   0.729f,0.982f,0.992f,   4.24f,0.050f,  2.24f},
-{POSE_IDLE3,   1.357f,0.980f,0.989f,   2.79f,0.040f,  1.49f},
-{POSE_IDLE3,   2.476f,0.979f,0.984f,   0.30f,0.040f,  0.15f},
-{POSE_HIT15,   3.544f,0.978f,0.981f,  -2.25f,0.140f, -1.35f},
-{POSE_HIT15,   4.243f,0.977f,0.977f,  -3.85f,0.080f, -2.24f},
-{POSE_HIT15,   4.371f,0.977f,0.977f,  -4.12f,0.050f, -2.39f},
-{POSE_HIT15,   4.576f,0.977f,0.976f,  -4.59f,0.040f, -2.69f},
-{POSE_HIT,   4.820f,0.976f,0.976f,  -5.36f,0.140f, -2.99f},
-{POSE_HIT,   5.143f,0.976f,0.975f,  -6.10f,0.080f, -3.29f},
-{POSE_HIT,   5.327f,0.976f,0.974f,  -6.51f,0.050f, -3.59f},
-{POSE_HIT,   5.209f,0.976f,0.975f,  -6.31f,0.040f, -3.44f},
-{POSE_HIT,   4.421f,0.977f,0.977f,  -4.86f,0.040f, -2.84f},
-{POSE_IDLE25,   3.266f,0.979f,0.983f,  -2.54f,0.140f, -1.79f},
-{POSE_IDLE25,   1.870f,0.980f,0.990f,  -0.06f,0.080f, -0.60f},
-{POSE_IDLE25,   0.824f,0.982f,0.994f,   1.81f,0.050f,  0.30f},
-{POSE_IDLE25,   0.435f,0.983f,0.996f,   2.50f,0.040f,  0.60f} };
+{POSE_TONTO,   5.864f,0.974f,0.971f,  -7.19f,0.140f, -4.19f},
+{POSE_TONTO,   5.727f,0.976f,0.972f,  -6.97f,0.080f, -4.04f},
+{POSE_TONTO,   5.353f,0.976f,0.974f,  -6.40f,0.050f, -3.59f},
+{POSE_TONTO,   4.904f,0.976f,0.976f,  -5.72f,0.040f, -3.14f},
+{POSE_TONTO,   4.573f,0.977f,0.977f,  -5.17f,0.040f, -2.84f},
+{POSE_TONTO3,   4.455f,0.977f,0.977f,  -5.00f,0.140f, -2.69f},
+{POSE_TONTO3,   4.687f,0.977f,0.976f,  -5.32f,0.080f, -2.84f},
+{POSE_TONTO3,   5.207f,0.976f,0.975f,  -6.10f,0.050f, -3.44f},
+{POSE_TONTO3,   5.821f,0.976f,0.971f,  -6.97f,0.040f, -3.89f},
+{POSE_TONTO,   6.200f,0.974f,0.970f,  -7.62f,0.140f, -4.34f},
+{POSE_TONTO,   6.305f,0.974f,0.969f,  -7.79f,0.080f, -4.48f},
+{POSE_TONTO,   5.770f,0.976f,0.971f,  -6.97f,0.050f, -4.04f},
+{POSE_TONTO,   4.700f,0.977f,0.976f,  -5.31f,0.040f, -2.99f},
+{POSE_TONTO,   3.486f,0.978f,0.982f,  -3.47f,0.040f, -1.79f},
+{POSE_TONTO2,   2.685f,0.979f,0.984f,  -2.17f,0.140f, -1.05f},
+{POSE_TONTO2,   2.474f,0.979f,0.986f,  -1.81f,0.080f, -0.90f},
+{POSE_TONTO2,   2.187f,0.979f,0.987f,  -0.85f,0.050f, -0.30f},
+{POSE_TONTO2,   1.651f,0.980f,0.989f,   0.95f,0.040f,  0.60f},
+{POSE_TONTO3,   1.124f,0.982f,0.990f,   2.88f,0.140f,  1.64f},
+{POSE_TONTO3,   0.737f,0.982f,0.992f,   4.14f,0.080f,  2.24f},
+{POSE_TONTO3,   0.729f,0.982f,0.992f,   4.24f,0.050f,  2.24f},
+{POSE_TONTO3,   1.357f,0.980f,0.989f,   2.79f,0.040f,  1.49f},
+{POSE_TONTO3,   2.476f,0.979f,0.984f,   0.30f,0.040f,  0.15f},
+{POSE_TONTO3,   3.544f,0.978f,0.981f,  -2.25f,0.140f, -1.35f},
+{POSE_TONTO3,   4.243f,0.977f,0.977f,  -3.85f,0.080f, -2.24f},
+{POSE_TONTO3,   4.371f,0.977f,0.977f,  -4.12f,0.050f, -2.39f},
+{POSE_TONTO3,   4.576f,0.977f,0.976f,  -4.59f,0.040f, -2.69f},
+{POSE_TONTO,   4.820f,0.976f,0.976f,  -5.36f,0.140f, -2.99f},
+{POSE_TONTO,   5.143f,0.976f,0.975f,  -6.10f,0.080f, -3.29f},
+{POSE_TONTO,   5.327f,0.976f,0.974f,  -6.51f,0.050f, -3.59f},
+{POSE_TONTO,   5.209f,0.976f,0.975f,  -6.31f,0.040f, -3.44f},
+{POSE_TONTO,   4.421f,0.977f,0.977f,  -4.86f,0.040f, -2.84f},
+{POSE_TONTO2,   3.266f,0.979f,0.983f,  -2.54f,0.140f, -1.79f},
+{POSE_TONTO2,   1.870f,0.980f,0.990f,  -0.06f,0.080f, -0.60f},
+{POSE_TONTO2,   0.824f,0.982f,0.994f,   1.81f,0.050f,  0.30f},
+{POSE_TONTO2,   0.435f,0.983f,0.996f,   2.50f,0.040f,  0.60f} };
 
 static const QuadroClip CLIP_TAUNT_ALEX[TAUNT_ALEX_FRAMES]={
 {POSE_TAUNT,   0.000f,0.986f,1.000f,   0.00f,0.120f,  0.00f},
@@ -21983,53 +22228,53 @@ static int reacaoAlexNaTela(Fighter*f){
    sobre poses aprovadas, nao desenho a mao
    quadro a quadro KOF 2002. */
 static const QuadroClip CLIP_ESQUIVA_ALEX[ESQUIVA_FRAMES]={
-  {POSE_IDLE2     ,   0.000f,1.000f,1.000f,    0.00f,0.040f,  0.00f},
-  {POSE_AGACH2    ,  -0.979f,0.997f,0.993f,  -20.36f,0.052f,  0.00f},
-  {POSE_AGACH2    ,  -2.230f,0.994f,0.987f,  -39.90f,0.064f,  0.00f},
-  {POSE_CAIR2     ,  -3.575f,0.991f,0.980f,  -58.56f,0.075f,  0.00f},
-  {POSE_CAIR2     ,  -4.946f,0.988f,0.974f,  -76.31f,0.086f,  0.00f},
-  {POSE_AGACH2    ,  -6.292f,0.985f,0.969f,  -93.11f,0.097f,  0.00f},
-  {POSE_AGACH2    ,  -7.576f,0.983f,0.963f, -108.88f,0.106f,  0.00f},
-  {POSE_AGACH2    ,  -8.762f,0.981f,0.959f, -123.56f,0.115f,  0.00f},
-  {POSE_AGACH2    ,  -9.818f,0.979f,0.955f, -137.06f,0.122f,  0.00f},
-  {POSE_AGACH2    , -10.719f,0.977f,0.951f, -149.28f,0.129f,  0.00f},
-  {POSE_LEVANTAR  , -11.443f,0.976f,0.948f, -160.05f,0.134f,  0.00f},
-  {POSE_LEVANTAR  , -11.973f,0.975f,0.946f, -169.14f,0.137f,  0.00f},
-  {POSE_LEVANTAR  , -12.296f,0.974f,0.945f, -176.16f,0.139f,  0.00f},
-  {POSE_LEVANTAR  , -12.404f,0.974f,0.945f, -180.00f,0.140f,  0.00f},
-  {POSE_LEVANTAR  , -12.296f,0.974f,0.945f, -200.36f,0.139f,  0.00f},
-  {POSE_AGACH2    , -11.973f,0.975f,0.946f, -219.90f,0.137f,  0.00f},
-  {POSE_AGACH2    , -11.443f,0.976f,0.948f, -238.56f,0.134f,  0.00f},
-  {POSE_AGACH2    , -10.719f,0.977f,0.951f, -256.31f,0.129f,  0.00f},
-  {POSE_AGACH2    ,  -9.818f,0.979f,0.955f, -273.11f,0.122f,  0.00f},
-  {POSE_AGACH2    ,  -8.762f,0.981f,0.959f, -288.88f,0.115f,  0.00f},
-  {POSE_LEVANTAR  ,  -7.576f,0.983f,0.963f, -303.56f,0.106f,  0.00f},
-  {POSE_LEVANTAR  ,  -6.292f,0.985f,0.969f, -317.06f,0.097f,  0.00f},
-  {POSE_LEVANTAR  ,  -4.946f,0.988f,0.974f, -329.28f,0.086f,  0.00f},
-  {POSE_LEVANTAR  ,  -3.575f,0.991f,0.980f, -340.05f,0.075f,  0.00f},
-  {POSE_IDLE2     ,  -2.230f,0.994f,0.987f, -349.14f,0.064f,  0.00f},
+  {POSE_ESQUIVA   ,   0.000f,1.000f,1.000f,    0.00f,0.040f,  0.00f},
+  {POSE_ESQUIVA   ,  -0.979f,0.997f,0.993f,  -20.36f,0.052f,  0.00f},
+  {POSE_ESQUIVA   ,  -2.230f,0.994f,0.987f,  -39.90f,0.064f,  0.00f},
+  {POSE_ESQUIVA2  ,  -3.575f,0.991f,0.980f,  -58.56f,0.075f,  0.00f},
+  {POSE_ESQUIVA2  ,  -4.946f,0.988f,0.974f,  -76.31f,0.086f,  0.00f},
+  {POSE_ESQUIVA2  ,  -6.292f,0.985f,0.969f,  -93.11f,0.097f,  0.00f},
+  {POSE_ESQUIVA2  ,  -7.576f,0.983f,0.963f, -108.88f,0.106f,  0.00f},
+  {POSE_ESQUIVA2  ,  -8.762f,0.981f,0.959f, -123.56f,0.115f,  0.00f},
+  {POSE_ESQUIVA2  ,  -9.818f,0.979f,0.955f, -137.06f,0.122f,  0.00f},
+  {POSE_ESQUIVA2  , -10.719f,0.977f,0.951f, -149.28f,0.129f,  0.00f},
+  {POSE_ESQUIVA2  , -11.443f,0.976f,0.948f, -160.05f,0.134f,  0.00f},
+  {POSE_ESQUIVA2  , -11.973f,0.975f,0.946f, -169.14f,0.137f,  0.00f},
+  {POSE_ESQUIVA2  , -12.296f,0.974f,0.945f, -176.16f,0.139f,  0.00f},
+  {POSE_ESQUIVA2  , -12.404f,0.974f,0.945f, -180.00f,0.140f,  0.00f},
+  {POSE_ESQUIVA2  , -12.296f,0.974f,0.945f, -200.36f,0.139f,  0.00f},
+  {POSE_ESQUIVA2  , -11.973f,0.975f,0.946f, -219.90f,0.137f,  0.00f},
+  {POSE_ESQUIVA2  , -11.443f,0.976f,0.948f, -238.56f,0.134f,  0.00f},
+  {POSE_ESQUIVA2  , -10.719f,0.977f,0.951f, -256.31f,0.129f,  0.00f},
+  {POSE_ESQUIVA2  ,  -9.818f,0.979f,0.955f, -273.11f,0.122f,  0.00f},
+  {POSE_ESQUIVA2  ,  -8.762f,0.981f,0.959f, -288.88f,0.115f,  0.00f},
+  {POSE_ESQUIVA2  ,  -7.576f,0.983f,0.963f, -303.56f,0.106f,  0.00f},
+  {POSE_ESQUIVA3  ,  -6.292f,0.985f,0.969f, -317.06f,0.097f,  0.00f},
+  {POSE_ESQUIVA3  ,  -4.946f,0.988f,0.974f, -329.28f,0.086f,  0.00f},
+  {POSE_ESQUIVA3  ,  -3.575f,0.991f,0.980f, -340.05f,0.075f,  0.00f},
+  {POSE_ESQUIVA3  ,  -2.230f,0.994f,0.987f, -349.14f,0.064f,  0.00f},
   {POSE_IDLE2     ,  -0.979f,0.997f,0.993f, -356.16f,0.052f,  0.00f},
   {POSE_IDLE2     ,   0.000f,1.000f,1.000f, -360.00f,0.040f,  0.00f} };
 
 static const QuadroClip CLIP_DASH_TRAS_ALEX[DASH_TRAS_FRAMES]={
   {POSE_IDLE2     ,   0.000f,1.000f,1.000f,    0.00f,0.040f,  0.00f},
-  {POSE_AGACH2    ,   1.680f,0.994f,0.978f,   -1.40f,0.050f,  0.00f},
-  {POSE_AGACH2    ,   2.240f,0.990f,0.967f,   -2.80f,0.060f,  0.00f},
-  {POSE_LEVANTAR  ,  -2.760f,0.995f,0.984f,   -5.60f,0.070f,  0.00f},
-  {POSE_CAIR2     ,  -7.360f,1.000f,1.000f,   -8.40f,0.090f,  0.00f},
-  {POSE_CAIR2     , -11.040f,0.994f,1.008f,   -9.80f,0.100f,  0.00f},
-  {POSE_CAIR2     , -13.800f,0.988f,1.012f,  -11.20f,0.110f,  0.00f},
-  {POSE_CAIR2     , -14.720f,0.988f,1.012f,  -11.20f,0.120f,  0.00f},
-  {POSE_PULAR2    , -12.880f,0.994f,1.008f,   -9.80f,0.110f,  0.00f},
-  {POSE_PULAR2    ,  -8.280f,1.000f,1.004f,   -7.00f,0.090f,  0.00f},
-  {POSE_AGACH2    ,  -2.760f,0.994f,0.978f,   -4.20f,0.070f,  0.00f},
-  {POSE_AGACH2    ,   1.120f,0.997f,0.989f,   -1.40f,0.050f,  0.00f},
+  {POSE_DASH4     ,   1.680f,0.994f,0.978f,   -1.40f,0.050f,  0.00f},
+  {POSE_DASH4     ,   2.240f,0.990f,0.967f,   -2.80f,0.060f,  0.00f},
+  {POSE_DASH3     ,  -2.760f,0.995f,0.984f,   -5.60f,0.070f,  0.00f},
+  {POSE_DASH3     ,  -7.360f,1.000f,1.000f,   -8.40f,0.090f,  0.00f},
+  {POSE_DASH3     , -11.040f,0.994f,1.008f,   -9.80f,0.100f,  0.00f},
+  {POSE_DASH3     , -13.800f,0.988f,1.012f,  -11.20f,0.110f,  0.00f},
+  {POSE_DASH3     , -14.720f,0.988f,1.012f,  -11.20f,0.120f,  0.00f},
+  {POSE_DASH3     , -12.880f,0.994f,1.008f,   -9.80f,0.110f,  0.00f},
+  {POSE_DASH4     ,  -8.280f,1.000f,1.004f,   -7.00f,0.090f,  0.00f},
+  {POSE_DASH4     ,  -2.760f,0.994f,0.978f,   -4.20f,0.070f,  0.00f},
+  {POSE_DASH4     ,   1.120f,0.997f,0.989f,   -1.40f,0.050f,  0.00f},
   {POSE_IDLE2     ,   0.000f,1.000f,1.000f,    0.00f,0.040f,  0.00f} };
 
 static const QuadroClip CLIP_FREIO_ALEX[FREIO_FRAMES]={
-  {POSE_ANDAR3    ,   0.302f,0.987f,0.978f,    2.64f,0.080f,  0.00f},
-  {POSE_ANDAR3    ,  -0.522f,0.984f,0.972f,    5.28f,0.090f,  0.00f},
-  {POSE_ANDAR3    ,  -1.346f,0.980f,0.967f,    7.92f,0.100f,  0.00f},
+  {POSE_DASH4     ,   0.302f,0.987f,0.978f,    2.64f,0.080f,  0.00f},
+  {POSE_DASH4     ,  -0.522f,0.984f,0.972f,    5.28f,0.090f,  0.00f},
+  {POSE_DASH4     ,  -1.346f,0.980f,0.967f,    7.92f,0.100f,  0.00f},
   {POSE_ANDAR25   ,  -1.346f,0.980f,0.967f,    9.24f,0.100f,  0.00f},
   {POSE_ANDAR25   ,  -0.522f,0.984f,0.972f,   10.56f,0.090f,  0.00f},
   {POSE_ANDAR2    ,  -0.598f,0.987f,0.978f,   10.56f,0.080f,  0.00f},
@@ -22041,13 +22286,13 @@ static const QuadroClip CLIP_FREIO_ALEX[FREIO_FRAMES]={
   {POSE_IDLE2     ,   0.000f,1.000f,1.000f,    0.00f,0.030f,  0.00f} };
 
 static const QuadroClip CLIP_VIRAR_ALEX[VIRAR_FRAMES]={
-  {POSE_ANDAR2    ,   0.000f,0.976f,1.000f,    0.00f,0.251f,  0.00f},
-  {POSE_ANDAR25   ,  -0.207f,0.947f,1.001f,    0.91f,0.212f,  0.00f},
-  {POSE_ANDAR25   ,  -0.382f,0.917f,1.001f,    1.90f,0.173f,  0.00f},
-  {POSE_ANDAR     ,  -0.499f,0.900f,1.002f,    2.62f,0.134f,  0.00f},
-  {POSE_ANDAR15   ,  -0.540f,0.906f,1.002f,    2.88f,0.095f,  0.00f},
-  {POSE_ANDAR15   ,  -0.499f,0.929f,1.002f,    2.62f,0.059f,  0.00f},
-  {POSE_IDLE3     ,  -0.382f,0.959f,1.001f,    1.90f,0.032f,  0.00f},
+  {POSE_VIRAR2    ,   0.000f,0.976f,1.000f,    0.00f,0.251f,  0.00f},
+  {POSE_VIRAR2    ,  -0.207f,0.947f,1.001f,    0.91f,0.212f,  0.00f},
+  {POSE_VIRAR     ,  -0.382f,0.917f,1.001f,    1.90f,0.173f,  0.00f},
+  {POSE_VIRAR     ,  -0.499f,0.900f,1.002f,    2.62f,0.134f,  0.00f},
+  {POSE_VIRAR     ,  -0.540f,0.906f,1.002f,    2.88f,0.095f,  0.00f},
+  {POSE_VIRAR2    ,  -0.499f,0.929f,1.002f,    2.62f,0.059f,  0.00f},
+  {POSE_VIRAR2    ,  -0.382f,0.959f,1.001f,    1.90f,0.032f,  0.00f},
   {POSE_IDLE25    ,  -0.207f,0.982f,1.001f,    0.91f,0.000f,  0.00f},
   {POSE_IDLE2     ,   0.000f,1.000f,1.000f,    0.00f,0.000f,  0.00f} };
 
@@ -22106,13 +22351,13 @@ static const QuadroClip CLIP_VIRAR_CORRER_ALEX[VIRAR_FRAMES]={
 
 static const QuadroClip CLIP_DASH_FRENTE_ALEX[DASH_FRENTE_FRAMES]={
   {POSE_IDLE2     ,   0.000f,1.000f,1.000f,    0.00f,0.040f,  0.00f},
-  {POSE_ANDAR3    ,  -0.900f,0.998f,0.989f,    3.84f,0.070f,  0.00f},
-  {POSE_CORRER    ,  -1.800f,0.993f,0.994f,    7.68f,0.100f,  0.00f},
-  {POSE_CORRER3   ,  -4.500f,0.988f,1.000f,   10.24f,0.150f,  0.00f},
-  {POSE_CORRER2   ,  -7.200f,0.985f,1.004f,   11.52f,0.170f,  0.00f},
-  {POSE_CORRER2   ,  -8.100f,0.983f,1.006f,   11.01f,0.160f,  0.00f},
-  {POSE_CORRER3   ,  -5.400f,0.987f,1.004f,    9.73f,0.140f,  0.00f},
-  {POSE_CORRER    ,  -2.700f,0.991f,1.002f,    7.94f,0.110f,  0.00f},
+  {POSE_DASH      ,  -0.900f,0.998f,0.989f,    3.84f,0.070f,  0.00f},
+  {POSE_DASH      ,  -1.800f,0.993f,0.994f,    7.68f,0.100f,  0.00f},
+  {POSE_DASH2     ,  -4.500f,0.988f,1.000f,   10.24f,0.150f,  0.00f},
+  {POSE_DASH2     ,  -7.200f,0.985f,1.004f,   11.52f,0.170f,  0.00f},
+  {POSE_DASH2     ,  -8.100f,0.983f,1.006f,   11.01f,0.160f,  0.00f},
+  {POSE_DASH2     ,  -5.400f,0.987f,1.004f,    9.73f,0.140f,  0.00f},
+  {POSE_DASH2     ,  -2.700f,0.991f,1.002f,    7.94f,0.110f,  0.00f},
   {POSE_CORRER3   ,  -3.600f,0.994f,1.000f,    5.89f,0.090f,  0.00f},
   {POSE_CORRER2   ,  -4.500f,0.996f,0.998f,    3.84f,0.070f,  0.00f},
   {POSE_CORRER3   ,  -0.900f,0.999f,0.997f,    1.02f,0.050f,  0.00f} };
@@ -22172,20 +22417,20 @@ static const QuadroClip CLIP_CAIR_CHAO_ALEX[CAIR_CHAO_FRAMES]={
   {POSE_LEVANTAR  ,   0.000f,1.000f,1.000f,    0.00f,0.010f,  0.00f} };
 
 static const QuadroClip CLIP_ROLAMENTO_ALEX[ROLAMENTO_FRAMES]={
-  {POSE_CAIR2     ,   0.000f,1.000f,0.989f,    0.00f,0.140f,  0.00f},
-  {POSE_CAIR2     ,  -0.900f,0.988f,0.984f,   -5.60f,0.126f,  0.00f},
-  {POSE_CAIR15    ,  -1.800f,0.970f,0.978f,  -11.20f,0.120f,  0.00f},
-  {POSE_CAIR15    ,  -2.700f,0.953f,0.972f,  -16.80f,0.108f,  0.00f},
-  {POSE_CAIR      ,  -3.600f,0.935f,0.967f,  -21.00f,0.100f,  0.00f},
-  {POSE_CAIR      ,  -4.500f,0.929f,0.969f,  -22.40f,0.090f,  0.00f},
-  {POSE_CAIR25    ,  -4.950f,0.935f,0.976f,  -21.00f,0.090f,  0.00f},
-  {POSE_CAIR25    ,  -4.050f,0.947f,0.984f,  -16.80f,0.081f,  0.00f},
-  {POSE_CAIR2     ,  -3.150f,0.965f,0.991f,  -11.20f,0.080f,  0.00f},
-  {POSE_CAIR2     ,  -2.250f,0.976f,0.997f,   -7.00f,0.072f,  0.00f},
-  {POSE_CAIR15    ,  -1.350f,0.988f,1.000f,   -2.80f,0.070f,  0.00f},
-  {POSE_CAIR15    ,  -0.450f,0.994f,1.002f,    0.00f,0.063f,  0.00f},
-  {POSE_LEVANTAR15,   0.000f,1.000f,1.005f,    1.40f,0.060f,  0.00f},
-  {POSE_LEVANTAR15,  -0.270f,0.999f,1.006f,    2.10f,0.054f,  0.00f},
+  {POSE_ESQUIVA   ,   0.000f,1.000f,0.989f,    0.00f,0.140f,  0.00f},
+  {POSE_ESQUIVA   ,  -0.900f,0.988f,0.984f,   -5.60f,0.126f,  0.00f},
+  {POSE_ESQUIVA2  ,  -1.800f,0.970f,0.978f,  -11.20f,0.120f,  0.00f},
+  {POSE_ESQUIVA2  ,  -2.700f,0.953f,0.972f,  -16.80f,0.108f,  0.00f},
+  {POSE_ESQUIVA2  ,  -3.600f,0.935f,0.967f,  -21.00f,0.100f,  0.00f},
+  {POSE_ESQUIVA2  ,  -4.500f,0.929f,0.969f,  -22.40f,0.090f,  0.00f},
+  {POSE_ESQUIVA2  ,  -4.950f,0.935f,0.976f,  -21.00f,0.090f,  0.00f},
+  {POSE_ESQUIVA2  ,  -4.050f,0.947f,0.984f,  -16.80f,0.081f,  0.00f},
+  {POSE_ESQUIVA2  ,  -3.150f,0.965f,0.991f,  -11.20f,0.080f,  0.00f},
+  {POSE_ESQUIVA2  ,  -2.250f,0.976f,0.997f,   -7.00f,0.072f,  0.00f},
+  {POSE_ESQUIVA2  ,  -1.350f,0.988f,1.000f,   -2.80f,0.070f,  0.00f},
+  {POSE_ESQUIVA2  ,  -0.450f,0.994f,1.002f,    0.00f,0.063f,  0.00f},
+  {POSE_ESQUIVA3  ,   0.000f,1.000f,1.005f,    1.40f,0.060f,  0.00f},
+  {POSE_ESQUIVA3  ,  -0.270f,0.999f,1.006f,    2.10f,0.054f,  0.00f},
   {POSE_LEVANTAR  ,  -0.540f,0.999f,1.005f,    1.40f,0.050f,  0.00f},
   {POSE_LEVANTAR  ,  -0.810f,1.000f,1.002f,    0.70f,0.045f,  0.00f} };
 
@@ -22721,9 +22966,9 @@ static const QuadroClip CLIP_CHUTE_BATUTA[CHUTE_BATUTA_FRAMES]={
   {POSE_CHUTE2,     3.937f,1.012f,0.982f,  -3.45f,0.108f,  -2.1f},
   {POSE_CHUTE,     -6.405f,0.990f,1.025f,   4.83f,0.160f,   3.1f},
   {POSE_CHUTE,     -6.032f,0.991f,1.024f,   4.61f,0.141f,   2.8f},
-  {POSE_CHUTE,     -5.181f,0.992f,1.020f,   4.14f,0.124f,   2.5f},
-  {POSE_CHUTE,     -4.330f,0.994f,1.015f,   3.67f,0.109f,   2.1f},
-  {POSE_CHUTE,     -3.957f,0.995f,1.014f,   3.45f,0.096f,   1.9f},
+  {POSE_CHUTE3,     -5.181f,0.992f,1.020f,   4.14f,0.124f,   2.5f},
+  {POSE_CHUTE3,     -4.330f,0.994f,1.015f,   3.67f,0.109f,   2.1f},
+  {POSE_CHUTE3,     -3.957f,0.995f,1.014f,   3.45f,0.096f,   1.9f},
   {POSE_CHUTE25,   -3.869f,0.995f,1.014f,   3.33f,0.140f,   1.8f},
   {POSE_CHUTE25,   -3.495f,0.996f,1.013f,   3.04f,0.123f,   1.7f},
   {POSE_CHUTE2,    -2.959f,0.996f,1.010f,   2.63f,0.140f,   1.4f},
@@ -22790,8 +23035,8 @@ static const QuadroClip CLIP_CD_BATUTA[CD_BATUTA_FRAMES]={
   {POSE_CHUTE2,     4.883f,1.016f,0.978f,  -4.26f,0.095f,  -2.8f},
   {POSE_CHUTE,     -7.472f,0.989f,1.029f,   5.49f,0.160f,   3.7f},
   {POSE_CHUTE,     -6.934f,0.990f,1.027f,   5.23f,0.141f,   3.4f},
-  {POSE_CHUTE,     -5.960f,0.992f,1.022f,   4.74f,0.124f,   3.0f},
-  {POSE_CHUTE,     -5.420f,0.992f,1.020f,   4.48f,0.109f,   2.8f},
+  {POSE_CHUTE3,     -5.960f,0.992f,1.022f,   4.74f,0.124f,   3.0f},
+  {POSE_CHUTE3,     -5.420f,0.992f,1.020f,   4.48f,0.109f,   2.8f},
   {POSE_CHUTE25,   -5.374f,0.992f,1.020f,   4.39f,0.140f,   2.6f},
   {POSE_CHUTE25,   -5.053f,0.993f,1.018f,   4.14f,0.123f,   2.5f},
   {POSE_CHUTE25,   -4.606f,0.994f,1.017f,   3.79f,0.108f,   2.3f},
@@ -23450,42 +23695,42 @@ static const QuadroClip CLIP_BLOQUEAR_BAIXO_BATUTA[BLOQUEAR_BAIXO_BATUTA_QUADROS
   {POSE_AGACH2,      0.400f,1.001f,0.996f,  -1.36f,0.000f, -1.63f} };
 
 static const QuadroClip CLIP_TONTO_BATUTA[TONTO_BATUTA_FRAMES]={
-  {POSE_HIT2,        6.080f,1.014f,0.968f,  -2.94f,0.140f, -1.82f},
-  {POSE_HIT2,        5.917f,1.013f,0.969f,  -2.85f,0.080f, -1.76f},
-  {POSE_HIT2,        5.581f,1.013f,0.970f,  -2.62f,0.050f, -1.56f},
-  {POSE_HIT2,        5.128f,1.012f,0.972f,  -2.34f,0.040f, -1.37f},
-  {POSE_HIT2,        4.751f,1.011f,0.975f,  -2.12f,0.040f, -1.23f},
-  {POSE_HIT15,       4.664f,1.011f,0.975f,  -2.05f,0.140f, -1.17f},
-  {POSE_HIT15,       4.897f,1.011f,0.974f,  -2.18f,0.080f, -1.23f},
-  {POSE_HIT15,       5.412f,1.012f,0.971f,  -2.50f,0.050f, -1.49f},
-  {POSE_HIT15,       6.049f,1.013f,0.968f,  -2.85f,0.040f, -1.69f},
-  {POSE_HIT,         6.352f,1.014f,0.967f,  -3.12f,0.140f, -1.89f},
-  {POSE_HIT,         6.490f,1.014f,0.966f,  -3.19f,0.080f, -1.95f},
-  {POSE_HIT,         5.977f,1.013f,0.968f,  -2.85f,0.050f, -1.76f},
-  {POSE_HIT,         4.877f,1.011f,0.974f,  -2.18f,0.040f, -1.30f},
-  {POSE_HIT,         3.684f,1.009f,0.979f,  -1.42f,0.040f, -0.78f},
-  {POSE_HIT25,       2.924f,1.008f,0.983f,  -0.89f,0.140f, -0.45f},
-  {POSE_HIT25,       2.707f,1.007f,0.984f,  -0.74f,0.080f, -0.39f},
-  {POSE_HIT25,       2.435f,1.007f,0.985f,  -0.35f,0.050f, -0.13f},
-  {POSE_HIT25,       1.919f,1.005f,0.987f,   0.39f,0.040f,  0.26f},
-  {POSE_IDLE3,       1.409f,1.004f,0.990f,   1.18f,0.140f,  0.72f},
-  {POSE_IDLE3,       1.062f,1.004f,0.991f,   1.70f,0.080f,  0.98f},
-  {POSE_IDLE3,       1.057f,1.004f,0.991f,   1.73f,0.050f,  0.98f},
-  {POSE_IDLE3,       1.718f,1.005f,0.987f,   1.14f,0.040f,  0.65f},
-  {POSE_IDLE3,       2.789f,1.008f,0.983f,   0.12f,0.040f,  0.07f},
-  {POSE_HIT15,       3.813f,1.010f,0.978f,  -0.92f,0.140f, -0.59f},
-  {POSE_HIT15,       4.511f,1.011f,0.975f,  -1.57f,0.080f, -0.98f},
-  {POSE_HIT15,       4.603f,1.011f,0.975f,  -1.69f,0.050f, -1.04f},
-  {POSE_HIT15,       4.816f,1.011f,0.974f,  -1.88f,0.040f, -1.17f},
-  {POSE_HIT,         5.038f,1.012f,0.972f,  -2.20f,0.140f, -1.30f},
-  {POSE_HIT,         5.335f,1.012f,0.971f,  -2.50f,0.080f, -1.43f},
-  {POSE_HIT,         5.531f,1.013f,0.970f,  -2.67f,0.050f, -1.56f},
-  {POSE_HIT,         5.383f,1.012f,0.971f,  -2.59f,0.040f, -1.49f},
-  {POSE_HIT,         4.613f,1.011f,0.975f,  -1.99f,0.040f, -1.23f},
-  {POSE_IDLE25,      3.429f,1.008f,0.982f,  -1.04f,0.140f, -0.78f},
-  {POSE_IDLE25,      2.027f,1.005f,0.989f,  -0.03f,0.080f, -0.26f},
-  {POSE_IDLE25,      0.997f,1.003f,0.993f,   0.74f,0.050f,  0.13f},
-  {POSE_IDLE25,      0.585f,1.002f,0.995f,   1.02f,0.040f,  0.26f} };
+  {POSE_TONTO,        6.080f,1.014f,0.968f,  -2.94f,0.140f, -1.82f},
+  {POSE_TONTO,        5.917f,1.013f,0.969f,  -2.85f,0.080f, -1.76f},
+  {POSE_TONTO,        5.581f,1.013f,0.970f,  -2.62f,0.050f, -1.56f},
+  {POSE_TONTO,        5.128f,1.012f,0.972f,  -2.34f,0.040f, -1.37f},
+  {POSE_TONTO,        4.751f,1.011f,0.975f,  -2.12f,0.040f, -1.23f},
+  {POSE_TONTO3,       4.664f,1.011f,0.975f,  -2.05f,0.140f, -1.17f},
+  {POSE_TONTO3,       4.897f,1.011f,0.974f,  -2.18f,0.080f, -1.23f},
+  {POSE_TONTO3,       5.412f,1.012f,0.971f,  -2.50f,0.050f, -1.49f},
+  {POSE_TONTO3,       6.049f,1.013f,0.968f,  -2.85f,0.040f, -1.69f},
+  {POSE_TONTO,         6.352f,1.014f,0.967f,  -3.12f,0.140f, -1.89f},
+  {POSE_TONTO,         6.490f,1.014f,0.966f,  -3.19f,0.080f, -1.95f},
+  {POSE_TONTO,         5.977f,1.013f,0.968f,  -2.85f,0.050f, -1.76f},
+  {POSE_TONTO,         4.877f,1.011f,0.974f,  -2.18f,0.040f, -1.30f},
+  {POSE_TONTO,         3.684f,1.009f,0.979f,  -1.42f,0.040f, -0.78f},
+  {POSE_TONTO2,       2.924f,1.008f,0.983f,  -0.89f,0.140f, -0.45f},
+  {POSE_TONTO2,       2.707f,1.007f,0.984f,  -0.74f,0.080f, -0.39f},
+  {POSE_TONTO2,       2.435f,1.007f,0.985f,  -0.35f,0.050f, -0.13f},
+  {POSE_TONTO2,       1.919f,1.005f,0.987f,   0.39f,0.040f,  0.26f},
+  {POSE_TONTO3,       1.409f,1.004f,0.990f,   1.18f,0.140f,  0.72f},
+  {POSE_TONTO3,       1.062f,1.004f,0.991f,   1.70f,0.080f,  0.98f},
+  {POSE_TONTO3,       1.057f,1.004f,0.991f,   1.73f,0.050f,  0.98f},
+  {POSE_TONTO3,       1.718f,1.005f,0.987f,   1.14f,0.040f,  0.65f},
+  {POSE_TONTO3,       2.789f,1.008f,0.983f,   0.12f,0.040f,  0.07f},
+  {POSE_TONTO3,       3.813f,1.010f,0.978f,  -0.92f,0.140f, -0.59f},
+  {POSE_TONTO3,       4.511f,1.011f,0.975f,  -1.57f,0.080f, -0.98f},
+  {POSE_TONTO3,       4.603f,1.011f,0.975f,  -1.69f,0.050f, -1.04f},
+  {POSE_TONTO3,       4.816f,1.011f,0.974f,  -1.88f,0.040f, -1.17f},
+  {POSE_TONTO,         5.038f,1.012f,0.972f,  -2.20f,0.140f, -1.30f},
+  {POSE_TONTO,         5.335f,1.012f,0.971f,  -2.50f,0.080f, -1.43f},
+  {POSE_TONTO,         5.531f,1.013f,0.970f,  -2.67f,0.050f, -1.56f},
+  {POSE_TONTO,         5.383f,1.012f,0.971f,  -2.59f,0.040f, -1.49f},
+  {POSE_TONTO,         4.613f,1.011f,0.975f,  -1.99f,0.040f, -1.23f},
+  {POSE_TONTO2,      3.429f,1.008f,0.982f,  -1.04f,0.140f, -0.78f},
+  {POSE_TONTO2,      2.027f,1.005f,0.989f,  -0.03f,0.080f, -0.26f},
+  {POSE_TONTO2,      0.997f,1.003f,0.993f,   0.74f,0.050f,  0.13f},
+  {POSE_TONTO2,      0.585f,1.002f,0.995f,   1.02f,0.040f,  0.26f} };
 
 static const QuadroClip CLIP_TAUNT_BATUTA[TAUNT_BATUTA_FRAMES]={
   {POSE_TAUNT,       0.000f,1.000f,1.000f,   0.00f,0.120f,  0.00f},
@@ -23753,53 +23998,53 @@ static int freioNaTela(Fighter*f);
 static int guardaNaTela(Fighter*f);
 static int assentaNaTela(Fighter*f);
 static const QuadroClip CLIP_ESQUIVA_BATUTA[ESQUIVA_FRAMES]={
-  {POSE_IDLE2    ,  0.000f,1.000f,1.000f,    0.00f,0.040f,  0.0f},
-  {POSE_AGACH2   , -0.995f,1.003f,0.992f,   -8.18f,0.052f,  0.0f},
-  {POSE_AGACH2   , -2.279f,1.006f,0.985f,  -16.61f,0.064f,  0.0f},
-  {POSE_CAIR2    , -3.654f,1.009f,0.977f,  -25.54f,0.075f,  0.0f},
-  {POSE_CAIR2    , -5.065f,1.012f,0.970f,  -35.20f,0.086f,  0.0f},
-  {POSE_AGACH2   , -6.471f,1.014f,0.964f,  -45.82f,0.097f,  0.0f},
-  {POSE_AGACH2   , -7.799f,1.016f,0.958f,  -57.64f,0.106f,  0.0f},
-  {POSE_AGACH2   , -9.026f,1.019f,0.952f,  -70.84f,0.115f,  0.0f},
-  {POSE_AGACH2   ,-10.119f,1.020f,0.948f,  -85.56f,0.122f,  0.0f},
-  {POSE_AGACH2   ,-11.053f,1.022f,0.944f, -101.88f,0.129f,  0.0f},
-  {POSE_LEVANTAR ,-11.855f,1.023f,0.941f, -119.75f,0.134f,  0.0f},
-  {POSE_LEVANTAR ,-12.406f,1.024f,0.938f, -138.97f,0.137f,  0.0f},
-  {POSE_LEVANTAR ,-12.743f,1.025f,0.937f, -159.21f,0.139f,  0.0f},
-  {POSE_LEVANTAR ,-12.855f,1.025f,0.936f, -180.00f,0.140f,  0.0f},
-  {POSE_LEVANTAR ,-12.743f,1.025f,0.937f, -200.79f,0.139f,  0.0f},
-  {POSE_AGACH2   ,-12.352f,1.024f,0.938f, -221.03f,0.137f,  0.0f},
-  {POSE_AGACH2   ,-11.803f,1.023f,0.941f, -240.25f,0.134f,  0.0f},
-  {POSE_AGACH2   ,-11.053f,1.022f,0.944f, -258.12f,0.129f,  0.0f},
-  {POSE_AGACH2   ,-10.119f,1.020f,0.948f, -274.44f,0.122f,  0.0f},
-  {POSE_AGACH2   , -9.026f,1.019f,0.952f, -289.16f,0.115f,  0.0f},
-  {POSE_LEVANTAR , -7.836f,1.016f,0.958f, -302.36f,0.106f,  0.0f},
-  {POSE_LEVANTAR , -6.503f,1.014f,0.964f, -314.18f,0.097f,  0.0f},
-  {POSE_LEVANTAR , -5.105f,1.012f,0.970f, -324.80f,0.086f,  0.0f},
-  {POSE_LEVANTAR , -3.685f,1.009f,0.977f, -334.46f,0.075f,  0.0f},
-  {POSE_IDLE2    , -2.234f,1.006f,0.985f, -343.39f,0.064f,  0.0f},
+  {POSE_ESQUIVA  ,  0.000f,1.000f,1.000f,    0.00f,0.040f,  0.0f},
+  {POSE_ESQUIVA  , -0.995f,1.003f,0.992f,   -8.18f,0.052f,  0.0f},
+  {POSE_ESQUIVA  , -2.279f,1.006f,0.985f,  -16.61f,0.064f,  0.0f},
+  {POSE_ESQUIVA2 , -3.654f,1.009f,0.977f,  -25.54f,0.075f,  0.0f},
+  {POSE_ESQUIVA2 , -5.065f,1.012f,0.970f,  -35.20f,0.086f,  0.0f},
+  {POSE_ESQUIVA2 , -6.471f,1.014f,0.964f,  -45.82f,0.097f,  0.0f},
+  {POSE_ESQUIVA2 , -7.799f,1.016f,0.958f,  -57.64f,0.106f,  0.0f},
+  {POSE_ESQUIVA2 , -9.026f,1.019f,0.952f,  -70.84f,0.115f,  0.0f},
+  {POSE_ESQUIVA2 ,-10.119f,1.020f,0.948f,  -85.56f,0.122f,  0.0f},
+  {POSE_ESQUIVA2 ,-11.053f,1.022f,0.944f, -101.88f,0.129f,  0.0f},
+  {POSE_ESQUIVA2 ,-11.855f,1.023f,0.941f, -119.75f,0.134f,  0.0f},
+  {POSE_ESQUIVA2 ,-12.406f,1.024f,0.938f, -138.97f,0.137f,  0.0f},
+  {POSE_ESQUIVA2 ,-12.743f,1.025f,0.937f, -159.21f,0.139f,  0.0f},
+  {POSE_ESQUIVA2 ,-12.855f,1.025f,0.936f, -180.00f,0.140f,  0.0f},
+  {POSE_ESQUIVA2 ,-12.743f,1.025f,0.937f, -200.79f,0.139f,  0.0f},
+  {POSE_ESQUIVA2 ,-12.352f,1.024f,0.938f, -221.03f,0.137f,  0.0f},
+  {POSE_ESQUIVA2 ,-11.803f,1.023f,0.941f, -240.25f,0.134f,  0.0f},
+  {POSE_ESQUIVA2 ,-11.053f,1.022f,0.944f, -258.12f,0.129f,  0.0f},
+  {POSE_ESQUIVA2 ,-10.119f,1.020f,0.948f, -274.44f,0.122f,  0.0f},
+  {POSE_ESQUIVA2 , -9.026f,1.019f,0.952f, -289.16f,0.115f,  0.0f},
+  {POSE_ESQUIVA2 , -7.836f,1.016f,0.958f, -302.36f,0.106f,  0.0f},
+  {POSE_ESQUIVA3 , -6.503f,1.014f,0.964f, -314.18f,0.097f,  0.0f},
+  {POSE_ESQUIVA3 , -5.105f,1.012f,0.970f, -324.80f,0.086f,  0.0f},
+  {POSE_ESQUIVA3 , -3.685f,1.009f,0.977f, -334.46f,0.075f,  0.0f},
+  {POSE_ESQUIVA3 , -2.234f,1.006f,0.985f, -343.39f,0.064f,  0.0f},
   {POSE_IDLE2    , -0.973f,1.003f,0.992f, -351.82f,0.052f,  0.0f},
   {POSE_IDLE2    ,  0.000f,1.000f,1.000f, -360.00f,0.040f,  0.0f} };
 
 static const QuadroClip CLIP_DASH_TRAS_BATUTA[DASH_TRAS_FRAMES]={
   {POSE_IDLE2    ,  0.000f,1.000f,1.000f,    0.00f,0.040f,  0.0f},
-  {POSE_AGACH2   ,  1.883f,1.006f,0.976f,   -0.80f,0.050f,  0.0f},
-  {POSE_AGACH2   ,  2.575f,1.009f,0.965f,   -1.60f,0.060f,  0.0f},
-  {POSE_LEVANTAR , -2.426f,1.005f,0.982f,   -3.20f,0.070f,  0.0f},
-  {POSE_CAIR2    , -7.040f,1.000f,1.000f,   -4.80f,0.090f,  0.0f},
-  {POSE_CAIR2    ,-10.275f,0.996f,1.007f,   -5.60f,0.100f,  0.0f},
-  {POSE_CAIR2    ,-12.773f,0.992f,1.011f,   -6.40f,0.110f,  0.0f},
-  {POSE_CAIR2    ,-13.653f,0.992f,1.011f,   -6.40f,0.120f,  0.0f},
-  {POSE_PULAR2   ,-11.961f,0.996f,1.007f,   -5.60f,0.110f,  0.0f},
-  {POSE_PULAR2   , -7.741f,1.000f,1.004f,   -4.00f,0.090f,  0.0f},
-  {POSE_AGACH2   , -2.303f,1.006f,0.976f,   -2.40f,0.070f,  0.0f},
-  {POSE_AGACH2   ,  1.192f,1.003f,0.988f,   -0.80f,0.050f,  0.0f},
+  {POSE_DASH4    ,  1.883f,1.006f,0.976f,   -0.80f,0.050f,  0.0f},
+  {POSE_DASH4    ,  2.575f,1.009f,0.965f,   -1.60f,0.060f,  0.0f},
+  {POSE_DASH3    , -2.426f,1.005f,0.982f,   -3.20f,0.070f,  0.0f},
+  {POSE_DASH3    , -7.040f,1.000f,1.000f,   -4.80f,0.090f,  0.0f},
+  {POSE_DASH3    ,-10.275f,0.996f,1.007f,   -5.60f,0.100f,  0.0f},
+  {POSE_DASH3    ,-12.773f,0.992f,1.011f,   -6.40f,0.110f,  0.0f},
+  {POSE_DASH3    ,-13.653f,0.992f,1.011f,   -6.40f,0.120f,  0.0f},
+  {POSE_DASH3    ,-11.961f,0.996f,1.007f,   -5.60f,0.110f,  0.0f},
+  {POSE_DASH4    , -7.741f,1.000f,1.004f,   -4.00f,0.090f,  0.0f},
+  {POSE_DASH4    , -2.303f,1.006f,0.976f,   -2.40f,0.070f,  0.0f},
+  {POSE_DASH4    ,  1.192f,1.003f,0.988f,   -0.80f,0.050f,  0.0f},
   {POSE_IDLE2    ,  0.000f,1.000f,1.000f,    0.00f,0.040f,  0.0f} };
 
 static const QuadroClip CLIP_FREIO_BATUTA[FREIO_FRAMES]={
-  {POSE_ANDAR3   ,  0.572f,1.012f,0.976f,    1.70f,0.080f,  0.0f},
-  {POSE_ANDAR3   , -0.284f,1.015f,0.970f,    3.40f,0.090f,  0.0f},
-  {POSE_ANDAR3   , -1.141f,1.019f,0.965f,    5.10f,0.100f,  0.0f},
+  {POSE_DASH4    ,  0.572f,1.012f,0.976f,    1.70f,0.080f,  0.0f},
+  {POSE_DASH4    , -0.284f,1.015f,0.970f,    3.40f,0.090f,  0.0f},
+  {POSE_DASH4    , -1.141f,1.019f,0.965f,    5.10f,0.100f,  0.0f},
   {POSE_ANDAR25  , -1.141f,1.019f,0.965f,    5.95f,0.100f,  0.0f},
   {POSE_ANDAR25  , -0.284f,1.015f,0.970f,    6.80f,0.090f,  0.0f},
   {POSE_ANDAR2   , -0.428f,1.012f,0.976f,    6.80f,0.080f,  0.0f},
@@ -23811,13 +24056,13 @@ static const QuadroClip CLIP_FREIO_BATUTA[FREIO_FRAMES]={
   {POSE_IDLE2    ,  0.000f,1.000f,1.000f,    0.00f,0.030f,  0.0f} };
 
 static const QuadroClip CLIP_VIRAR_BATUTA[VIRAR_FRAMES]={
-  {POSE_ANDAR2   ,  0.000f,0.984f,1.000f,    0.00f,0.251f,  0.0f},
-  {POSE_ANDAR25  ,  0.013f,0.963f,1.001f,    0.55f,0.212f,  0.0f},
-  {POSE_ANDAR25  , -0.032f,0.943f,1.002f,    1.01f,0.173f,  0.0f},
-  {POSE_ANDAR    , -0.035f,0.930f,1.002f,    1.32f,0.134f,  0.0f},
-  {POSE_ANDAR15  , -0.064f,0.934f,1.002f,    1.43f,0.095f,  0.0f},
-  {POSE_ANDAR15  , -0.035f,0.951f,1.002f,    1.32f,0.059f,  0.0f},
-  {POSE_IDLE3    , -0.032f,0.971f,1.002f,    1.01f,0.032f,  0.0f},
+  {POSE_VIRAR2   ,  0.000f,0.984f,1.000f,    0.00f,0.251f,  0.0f},
+  {POSE_VIRAR2   ,  0.013f,0.963f,1.001f,    0.55f,0.212f,  0.0f},
+  {POSE_VIRAR    , -0.032f,0.943f,1.002f,    1.01f,0.173f,  0.0f},
+  {POSE_VIRAR    , -0.035f,0.930f,1.002f,    1.32f,0.134f,  0.0f},
+  {POSE_VIRAR    , -0.064f,0.934f,1.002f,    1.43f,0.095f,  0.0f},
+  {POSE_VIRAR2   , -0.035f,0.951f,1.002f,    1.32f,0.059f,  0.0f},
+  {POSE_VIRAR2   , -0.032f,0.971f,1.002f,    1.01f,0.032f,  0.0f},
   {POSE_IDLE25   ,  0.013f,0.988f,1.001f,    0.55f,0.000f,  0.0f},
   {POSE_IDLE2    ,  0.000f,1.000f,1.000f,    0.00f,0.000f,  0.0f} };
 
@@ -23876,13 +24121,13 @@ static const QuadroClip CLIP_VIRAR_CORRER_BATUTA[VIRAR_FRAMES]={
 
 static const QuadroClip CLIP_DASH_FRENTE_BATUTA[DASH_FRENTE_FRAMES]={
   {POSE_IDLE2    ,  0.000f,1.000f,1.000f,    0.00f,0.040f,  0.0f},
-  {POSE_ANDAR3   , -0.642f,0.998f,0.988f,    2.46f,0.070f,  0.0f},
-  {POSE_CORRER   , -1.680f,0.995f,0.994f,    4.92f,0.100f,  0.0f},
-  {POSE_CORRER3  , -4.500f,0.992f,1.000f,    6.56f,0.150f,  0.0f},
-  {POSE_CORRER2  , -7.003f,0.990f,1.004f,    7.38f,0.170f,  0.0f},
-  {POSE_CORRER2  , -7.786f,0.989f,1.006f,    7.05f,0.160f,  0.0f},
-  {POSE_CORRER3  , -5.203f,0.991f,1.004f,    6.23f,0.140f,  0.0f},
-  {POSE_CORRER   , -2.625f,0.994f,1.001f,    5.08f,0.110f,  0.0f},
+  {POSE_DASH     , -0.642f,0.998f,0.988f,    2.46f,0.070f,  0.0f},
+  {POSE_DASH     , -1.680f,0.995f,0.994f,    4.92f,0.100f,  0.0f},
+  {POSE_DASH2    , -4.500f,0.992f,1.000f,    6.56f,0.150f,  0.0f},
+  {POSE_DASH2    , -7.003f,0.990f,1.004f,    7.38f,0.170f,  0.0f},
+  {POSE_DASH2    , -7.786f,0.989f,1.006f,    7.05f,0.160f,  0.0f},
+  {POSE_DASH2    , -5.203f,0.991f,1.004f,    6.23f,0.140f,  0.0f},
+  {POSE_DASH2    , -2.625f,0.994f,1.001f,    5.08f,0.110f,  0.0f},
   {POSE_CORRER3  , -3.600f,0.996f,1.000f,    3.77f,0.090f,  0.0f},
   {POSE_CORRER2  , -4.449f,0.998f,0.998f,    2.46f,0.070f,  0.0f},
   {POSE_CORRER3  , -0.824f,0.999f,0.996f,    0.66f,0.050f,  0.0f} };
@@ -23942,20 +24187,20 @@ static const QuadroClip CLIP_CAIR_CHAO_BATUTA[CAIR_CHAO_FRAMES]={
   {POSE_LEVANTAR ,  0.000f,1.000f,1.000f,    0.00f,0.010f,  0.0f} };
 
 static const QuadroClip CLIP_ROLAMENTO_BATUTA[ROLAMENTO_FRAMES]={
-  {POSE_CAIR2    ,  0.208f,1.000f,0.988f,    0.00f,0.140f,  0.0f},
-  {POSE_CAIR2    , -0.647f,0.992f,0.982f,   -3.40f,0.126f,  0.0f},
-  {POSE_CAIR15   , -1.489f,0.980f,0.976f,   -6.80f,0.120f,  0.0f},
-  {POSE_CAIR15   , -2.331f,0.968f,0.970f,  -10.20f,0.108f,  0.0f},
-  {POSE_CAIR     , -3.585f,0.956f,0.965f,  -12.75f,0.100f,  0.0f},
-  {POSE_CAIR     , -4.537f,0.952f,0.967f,  -13.60f,0.090f,  0.0f},
-  {POSE_CAIR25   , -4.740f,0.956f,0.974f,  -12.75f,0.090f,  0.0f},
-  {POSE_CAIR25   , -3.937f,0.964f,0.982f,  -10.20f,0.081f,  0.0f},
-  {POSE_CAIR2    , -3.134f,0.976f,0.991f,   -6.80f,0.080f,  0.0f},
-  {POSE_CAIR2    , -2.291f,0.984f,0.996f,   -4.25f,0.072f,  0.0f},
-  {POSE_CAIR15   , -1.410f,0.992f,1.000f,   -1.70f,0.070f,  0.0f},
-  {POSE_CAIR15   , -0.379f,0.996f,1.002f,    0.00f,0.063f,  0.0f},
-  {POSE_LEVANTAR15,  0.151f,1.000f,1.004f,    0.85f,0.060f,  0.0f},
-  {POSE_LEVANTAR15, -0.092f,1.001f,1.006f,    1.27f,0.054f,  0.0f},
+  {POSE_ESQUIVA  ,  0.208f,1.000f,0.988f,    0.00f,0.140f,  0.0f},
+  {POSE_ESQUIVA  , -0.647f,0.992f,0.982f,   -3.40f,0.126f,  0.0f},
+  {POSE_ESQUIVA2 , -1.489f,0.980f,0.976f,   -6.80f,0.120f,  0.0f},
+  {POSE_ESQUIVA2 , -2.331f,0.968f,0.970f,  -10.20f,0.108f,  0.0f},
+  {POSE_ESQUIVA2 , -3.585f,0.956f,0.965f,  -12.75f,0.100f,  0.0f},
+  {POSE_ESQUIVA2 , -4.537f,0.952f,0.967f,  -13.60f,0.090f,  0.0f},
+  {POSE_ESQUIVA2 , -4.740f,0.956f,0.974f,  -12.75f,0.090f,  0.0f},
+  {POSE_ESQUIVA2 , -3.937f,0.964f,0.982f,  -10.20f,0.081f,  0.0f},
+  {POSE_ESQUIVA2 , -3.134f,0.976f,0.991f,   -6.80f,0.080f,  0.0f},
+  {POSE_ESQUIVA2 , -2.291f,0.984f,0.996f,   -4.25f,0.072f,  0.0f},
+  {POSE_ESQUIVA2 , -1.410f,0.992f,1.000f,   -1.70f,0.070f,  0.0f},
+  {POSE_ESQUIVA2 , -0.379f,0.996f,1.002f,    0.00f,0.063f,  0.0f},
+  {POSE_ESQUIVA3  ,  0.151f,1.000f,1.004f,    0.85f,0.060f,  0.0f},
+  {POSE_ESQUIVA3  , -0.092f,1.001f,1.006f,    1.27f,0.054f,  0.0f},
   {POSE_LEVANTAR , -0.422f,1.001f,1.004f,    0.85f,0.050f,  0.0f},
   {POSE_LEVANTAR , -0.775f,1.000f,1.002f,    0.42f,0.045f,  0.0f} };
 
@@ -24484,9 +24729,9 @@ static const QuadroClip CLIP_CHUTE_DARK[CHUTE_DARK_FRAMES]= {
   {POSE_CHUTE2,    2.978f,1.009f,0.987f, -3.00f,0.108f, -1.8f},
   {POSE_CHUTE,    -4.965f,0.987f,1.018f,  4.20f,0.160f,  2.6f},
   {POSE_CHUTE,    -4.674f,0.988f,1.017f,  4.01f,0.141f,  2.4f},
-  {POSE_CHUTE,    -4.035f,0.990f,1.014f,  3.60f,0.124f,  2.1f},
-  {POSE_CHUTE,    -3.396f,0.992f,1.011f,  3.19f,0.109f,  1.8f},
-  {POSE_CHUTE,    -3.105f,0.993f,1.010f,  3.00f,0.096f,  1.6f},
+  {POSE_CHUTE3,    -4.035f,0.990f,1.014f,  3.60f,0.124f,  2.1f},
+  {POSE_CHUTE3,    -3.396f,0.992f,1.011f,  3.19f,0.109f,  1.8f},
+  {POSE_CHUTE3,    -3.105f,0.993f,1.010f,  3.00f,0.096f,  1.6f},
   {POSE_CHUTE25,  -3.022f,0.993f,1.010f,  2.90f,0.140f,  1.5f},
   {POSE_CHUTE25,  -2.731f,0.994f,1.009f,  2.64f,0.123f,  1.4f},
   {POSE_CHUTE2,   -2.333f,0.995f,1.007f,  2.29f,0.140f,  1.2f},
@@ -24553,8 +24798,8 @@ static const QuadroClip CLIP_CD_DARK[CD_DARK_FRAMES]= {
   {POSE_CHUTE2,    3.698f,1.012f,0.984f, -3.80f,0.095f, -2.4f},
   {POSE_CHUTE,    -5.792f,0.985f,1.021f,  4.90f,0.160f,  3.2f},
   {POSE_CHUTE,    -5.391f,0.986f,1.019f,  4.67f,0.141f,  3.0f},
-  {POSE_CHUTE,    -4.645f,0.989f,1.016f,  4.23f,0.124f,  2.6f},
-  {POSE_CHUTE,    -4.243f,0.990f,1.014f,  4.00f,0.109f,  2.4f},
+  {POSE_CHUTE3,    -4.645f,0.989f,1.016f,  4.23f,0.124f,  2.6f},
+  {POSE_CHUTE3,    -4.243f,0.990f,1.014f,  4.00f,0.109f,  2.4f},
   {POSE_CHUTE25,  -4.194f,0.990f,1.014f,  3.92f,0.140f,  2.3f},
   {POSE_CHUTE25,  -3.949f,0.991f,1.013f,  3.70f,0.123f,  2.2f},
   {POSE_CHUTE25,  -3.594f,0.992f,1.012f,  3.38f,0.108f,  2.0f},
@@ -25191,42 +25436,42 @@ static const QuadroClip CLIP_BLOQUEAR_BAIXO_DARK[BLOQUEAR_BAIXO_DARK_QUADROS]={
   {POSE_AGACH2,     0.320f,1.001f,0.997f,  -1.60f,0.000f,  -1.9f} };
 
 static const QuadroClip CLIP_TONTO_DARK[TONTO_DARK_FRAMES]={
-  {POSE_HIT2,       5.652f,1.013f,0.972f,  -4.60f,0.140f,  -2.8f},
-  {POSE_HIT2,       5.518f,1.012f,0.973f,  -4.46f,0.080f,  -2.7f},
-  {POSE_HIT2,       5.168f,1.012f,0.974f,  -4.10f,0.050f,  -2.4f},
-  {POSE_HIT2,       4.741f,1.011f,0.976f,  -3.66f,0.040f,  -2.1f},
-  {POSE_HIT2,       4.408f,1.010f,0.978f,  -3.31f,0.040f,  -1.9f},
-  {POSE_HIT15,      4.300f,1.010f,0.978f,  -3.20f,0.140f,  -1.8f},
-  {POSE_HIT15,      4.521f,1.010f,0.977f,  -3.41f,0.080f,  -1.9f},
-  {POSE_HIT15,      5.026f,1.011f,0.975f,  -3.90f,0.050f,  -2.3f},
-  {POSE_HIT15,      5.613f,1.012f,0.972f,  -4.46f,0.040f,  -2.6f},
-  {POSE_HIT,        5.961f,1.013f,0.971f,  -4.88f,0.140f,  -2.9f},
-  {POSE_HIT,        6.065f,1.013f,0.970f,  -4.98f,0.080f,  -3.0f},
-  {POSE_HIT,        5.560f,1.012f,0.972f,  -4.46f,0.050f,  -2.7f},
-  {POSE_HIT,        4.527f,1.010f,0.977f,  -3.40f,0.040f,  -2.0f},
-  {POSE_HIT,        3.377f,1.008f,0.982f,  -2.22f,0.040f,  -1.2f},
-  {POSE_HIT25,      2.611f,1.007f,0.985f,  -1.39f,0.140f,  -0.7f},
-  {POSE_HIT25,      2.410f,1.006f,0.986f,  -1.16f,0.080f,  -0.6f},
-  {POSE_HIT25,      2.139f,1.006f,0.987f,  -0.54f,0.050f,  -0.2f},
-  {POSE_HIT25,      1.633f,1.005f,0.989f,   0.61f,0.040f,   0.4f},
-  {POSE_IDLE3,      1.123f,1.004f,0.991f,   1.84f,0.140f,   1.1f},
-  {POSE_IDLE3,      0.761f,1.004f,0.992f,   2.65f,0.080f,   1.5f},
-  {POSE_IDLE3,      0.754f,1.004f,0.992f,   2.71f,0.050f,   1.5f},
-  {POSE_IDLE3,      1.368f,1.005f,0.989f,   1.78f,0.040f,   1.0f},
-  {POSE_IDLE3,      2.423f,1.007f,0.985f,   0.19f,0.040f,   0.1f},
-  {POSE_HIT15,      3.444f,1.009f,0.981f,  -1.44f,0.140f,  -0.9f},
-  {POSE_HIT15,      4.108f,1.010f,0.978f,  -2.46f,0.080f,  -1.5f},
-  {POSE_HIT15,      4.224f,1.010f,0.978f,  -2.64f,0.050f,  -1.6f},
-  {POSE_HIT15,      4.420f,1.010f,0.977f,  -2.94f,0.040f,  -1.8f},
-  {POSE_HIT,        4.660f,1.011f,0.976f,  -3.43f,0.140f,  -2.0f},
-  {POSE_HIT,        4.963f,1.011f,0.975f,  -3.90f,0.080f,  -2.2f},
-  {POSE_HIT,        5.139f,1.012f,0.974f,  -4.17f,0.050f,  -2.4f},
-  {POSE_HIT,        5.023f,1.011f,0.975f,  -4.04f,0.040f,  -2.3f},
-  {POSE_HIT,        4.265f,1.010f,0.978f,  -3.11f,0.040f,  -1.9f},
-  {POSE_IDLE25,     3.152f,1.007f,0.984f,  -1.62f,0.140f,  -1.2f},
-  {POSE_IDLE25,     1.825f,1.005f,0.990f,  -0.04f,0.080f,  -0.4f},
-  {POSE_IDLE25,     0.821f,1.003f,0.994f,   1.16f,0.050f,   0.2f},
-  {POSE_IDLE25,     0.448f,1.002f,0.996f,   1.60f,0.040f,   0.4f} };
+  {POSE_TONTO,       5.652f,1.013f,0.972f,  -4.60f,0.140f,  -2.8f},
+  {POSE_TONTO,       5.518f,1.012f,0.973f,  -4.46f,0.080f,  -2.7f},
+  {POSE_TONTO,       5.168f,1.012f,0.974f,  -4.10f,0.050f,  -2.4f},
+  {POSE_TONTO,       4.741f,1.011f,0.976f,  -3.66f,0.040f,  -2.1f},
+  {POSE_TONTO,       4.408f,1.010f,0.978f,  -3.31f,0.040f,  -1.9f},
+  {POSE_TONTO3,      4.300f,1.010f,0.978f,  -3.20f,0.140f,  -1.8f},
+  {POSE_TONTO3,      4.521f,1.010f,0.977f,  -3.41f,0.080f,  -1.9f},
+  {POSE_TONTO3,      5.026f,1.011f,0.975f,  -3.90f,0.050f,  -2.3f},
+  {POSE_TONTO3,      5.613f,1.012f,0.972f,  -4.46f,0.040f,  -2.6f},
+  {POSE_TONTO,        5.961f,1.013f,0.971f,  -4.88f,0.140f,  -2.9f},
+  {POSE_TONTO,        6.065f,1.013f,0.970f,  -4.98f,0.080f,  -3.0f},
+  {POSE_TONTO,        5.560f,1.012f,0.972f,  -4.46f,0.050f,  -2.7f},
+  {POSE_TONTO,        4.527f,1.010f,0.977f,  -3.40f,0.040f,  -2.0f},
+  {POSE_TONTO,        3.377f,1.008f,0.982f,  -2.22f,0.040f,  -1.2f},
+  {POSE_TONTO2,      2.611f,1.007f,0.985f,  -1.39f,0.140f,  -0.7f},
+  {POSE_TONTO2,      2.410f,1.006f,0.986f,  -1.16f,0.080f,  -0.6f},
+  {POSE_TONTO2,      2.139f,1.006f,0.987f,  -0.54f,0.050f,  -0.2f},
+  {POSE_TONTO2,      1.633f,1.005f,0.989f,   0.61f,0.040f,   0.4f},
+  {POSE_TONTO3,      1.123f,1.004f,0.991f,   1.84f,0.140f,   1.1f},
+  {POSE_TONTO3,      0.761f,1.004f,0.992f,   2.65f,0.080f,   1.5f},
+  {POSE_TONTO3,      0.754f,1.004f,0.992f,   2.71f,0.050f,   1.5f},
+  {POSE_TONTO3,      1.368f,1.005f,0.989f,   1.78f,0.040f,   1.0f},
+  {POSE_TONTO3,      2.423f,1.007f,0.985f,   0.19f,0.040f,   0.1f},
+  {POSE_TONTO3,      3.444f,1.009f,0.981f,  -1.44f,0.140f,  -0.9f},
+  {POSE_TONTO3,      4.108f,1.010f,0.978f,  -2.46f,0.080f,  -1.5f},
+  {POSE_TONTO3,      4.224f,1.010f,0.978f,  -2.64f,0.050f,  -1.6f},
+  {POSE_TONTO3,      4.420f,1.010f,0.977f,  -2.94f,0.040f,  -1.8f},
+  {POSE_TONTO,        4.660f,1.011f,0.976f,  -3.43f,0.140f,  -2.0f},
+  {POSE_TONTO,        4.963f,1.011f,0.975f,  -3.90f,0.080f,  -2.2f},
+  {POSE_TONTO,        5.139f,1.012f,0.974f,  -4.17f,0.050f,  -2.4f},
+  {POSE_TONTO,        5.023f,1.011f,0.975f,  -4.04f,0.040f,  -2.3f},
+  {POSE_TONTO,        4.265f,1.010f,0.978f,  -3.11f,0.040f,  -1.9f},
+  {POSE_TONTO2,     3.152f,1.007f,0.984f,  -1.62f,0.140f,  -1.2f},
+  {POSE_TONTO2,     1.825f,1.005f,0.990f,  -0.04f,0.080f,  -0.4f},
+  {POSE_TONTO2,     0.821f,1.003f,0.994f,   1.16f,0.050f,   0.2f},
+  {POSE_TONTO2,     0.448f,1.002f,0.996f,   1.60f,0.040f,   0.4f} };
 
 static const QuadroClip CLIP_TAUNT_DARK[TAUNT_DARK_FRAMES]={
   {POSE_TAUNT,      0.000f,1.000f,1.000f,   0.00f,0.120f,   0.0f},
@@ -25482,53 +25727,53 @@ static int freioNaTela(Fighter*f);
 static int dashFrenteNaTela(Fighter*f);
 static int freadaSaidaNaTela(Fighter*f);
 static const QuadroClip CLIP_ESQUIVA_DARK[ESQUIVA_FRAMES]={
-  {POSE_IDLE2    , 0.000f,1.000f,1.000f, 0.00f,0.040f, 0.0f},
-  {POSE_AGACH2   ,-1.078f,1.006f,0.992f,-11.44f,0.052f, 0.0f},
-  {POSE_AGACH2   ,-2.488f,1.011f,0.983f,-23.10f,0.064f, 0.0f},
-  {POSE_CAIR2    ,-3.989f,1.016f,0.976f,-35.20f,0.075f, 0.0f},
-  {POSE_CAIR2    ,-5.545f,1.021f,0.968f,-47.88f,0.086f, 0.0f},
-  {POSE_AGACH2   ,-7.125f,1.026f,0.961f,-61.23f,0.097f, 0.0f},
-  {POSE_AGACH2   ,-8.599f,1.030f,0.954f,-75.22f,0.106f, 0.0f},
-  {POSE_AGACH2   ,-9.963f,1.034f,0.948f,-89.78f,0.115f, 0.0f},
-  {POSE_AGACH2   ,-11.178f,1.038f,0.943f,-104.74f,0.122f, 0.0f},
-  {POSE_AGACH2   ,-12.218f,1.041f,0.939f,-119.91f,0.129f, 0.0f},
-  {POSE_LEVANTAR ,-13.191f,1.043f,0.935f,-135.11f,0.134f, 0.0f},
-  {POSE_LEVANTAR ,-13.807f,1.045f,0.933f,-150.20f,0.137f, 0.0f},
-  {POSE_LEVANTAR ,-14.184f,1.046f,0.931f,-165.15f,0.139f, 0.0f},
-  {POSE_LEVANTAR ,-14.310f,1.046f,0.931f,-180.00f,0.140f, 0.0f},
-  {POSE_LEVANTAR ,-14.184f,1.046f,0.931f,-194.85f,0.139f, 0.0f},
-  {POSE_AGACH2   ,-13.663f,1.045f,0.933f,-209.80f,0.137f, 0.0f},
-  {POSE_AGACH2   ,-13.052f,1.043f,0.935f,-224.89f,0.134f, 0.0f},
-  {POSE_AGACH2   ,-12.218f,1.041f,0.939f,-240.09f,0.129f, 0.0f},
-  {POSE_AGACH2   ,-11.178f,1.038f,0.943f,-255.26f,0.122f, 0.0f},
-  {POSE_AGACH2   ,-9.963f,1.034f,0.948f,-270.22f,0.115f, 0.0f},
-  {POSE_LEVANTAR ,-8.698f,1.030f,0.954f,-284.78f,0.106f, 0.0f},
-  {POSE_LEVANTAR ,-7.210f,1.026f,0.961f,-298.77f,0.097f, 0.0f},
-  {POSE_LEVANTAR ,-5.652f,1.021f,0.968f,-312.12f,0.086f, 0.0f},
-  {POSE_LEVANTAR ,-4.070f,1.016f,0.976f,-324.80f,0.075f, 0.0f},
-  {POSE_IDLE2    ,-2.368f,1.011f,0.983f,-336.90f,0.064f, 0.0f},
+  {POSE_ESQUIVA  , 0.000f,1.000f,1.000f, 0.00f,0.040f, 0.0f},
+  {POSE_ESQUIVA  ,-1.078f,1.006f,0.992f,-11.44f,0.052f, 0.0f},
+  {POSE_ESQUIVA  ,-2.488f,1.011f,0.983f,-23.10f,0.064f, 0.0f},
+  {POSE_ESQUIVA2 ,-3.989f,1.016f,0.976f,-35.20f,0.075f, 0.0f},
+  {POSE_ESQUIVA2 ,-5.545f,1.021f,0.968f,-47.88f,0.086f, 0.0f},
+  {POSE_ESQUIVA2 ,-7.125f,1.026f,0.961f,-61.23f,0.097f, 0.0f},
+  {POSE_ESQUIVA2 ,-8.599f,1.030f,0.954f,-75.22f,0.106f, 0.0f},
+  {POSE_ESQUIVA2 ,-9.963f,1.034f,0.948f,-89.78f,0.115f, 0.0f},
+  {POSE_ESQUIVA2 ,-11.178f,1.038f,0.943f,-104.74f,0.122f, 0.0f},
+  {POSE_ESQUIVA2 ,-12.218f,1.041f,0.939f,-119.91f,0.129f, 0.0f},
+  {POSE_ESQUIVA2 ,-13.191f,1.043f,0.935f,-135.11f,0.134f, 0.0f},
+  {POSE_ESQUIVA2 ,-13.807f,1.045f,0.933f,-150.20f,0.137f, 0.0f},
+  {POSE_ESQUIVA2 ,-14.184f,1.046f,0.931f,-165.15f,0.139f, 0.0f},
+  {POSE_ESQUIVA2 ,-14.310f,1.046f,0.931f,-180.00f,0.140f, 0.0f},
+  {POSE_ESQUIVA2 ,-14.184f,1.046f,0.931f,-194.85f,0.139f, 0.0f},
+  {POSE_ESQUIVA2 ,-13.663f,1.045f,0.933f,-209.80f,0.137f, 0.0f},
+  {POSE_ESQUIVA2 ,-13.052f,1.043f,0.935f,-224.89f,0.134f, 0.0f},
+  {POSE_ESQUIVA2 ,-12.218f,1.041f,0.939f,-240.09f,0.129f, 0.0f},
+  {POSE_ESQUIVA2 ,-11.178f,1.038f,0.943f,-255.26f,0.122f, 0.0f},
+  {POSE_ESQUIVA2 ,-9.963f,1.034f,0.948f,-270.22f,0.115f, 0.0f},
+  {POSE_ESQUIVA2 ,-8.698f,1.030f,0.954f,-284.78f,0.106f, 0.0f},
+  {POSE_ESQUIVA3 ,-7.210f,1.026f,0.961f,-298.77f,0.097f, 0.0f},
+  {POSE_ESQUIVA3 ,-5.652f,1.021f,0.968f,-312.12f,0.086f, 0.0f},
+  {POSE_ESQUIVA3 ,-4.070f,1.016f,0.976f,-324.80f,0.075f, 0.0f},
+  {POSE_ESQUIVA3 ,-2.368f,1.011f,0.983f,-336.90f,0.064f, 0.0f},
   {POSE_IDLE2    ,-1.018f,1.006f,0.992f,-348.56f,0.052f, 0.0f},
   {POSE_IDLE2    , 0.000f,1.000f,1.000f,-360.00f,0.040f, 0.0f} };
 
 static const QuadroClip CLIP_DASH_TRAS_DARK[DASH_TRAS_FRAMES]={
   {POSE_IDLE2    , 0.000f,1.000f,1.000f, 0.00f,0.040f, 0.0f},
-  {POSE_AGACH2   , 1.906f,1.011f,0.978f,-1.18f,0.050f, 0.0f},
-  {POSE_AGACH2   , 2.583f,1.017f,0.966f,-2.36f,0.060f, 0.0f},
-  {POSE_LEVANTAR ,-3.138f,1.009f,0.983f,-4.72f,0.070f, 0.0f},
-  {POSE_CAIR2    ,-8.800f,1.000f,1.000f,-7.08f,0.090f, 0.0f},
-  {POSE_CAIR2    ,-13.339f,0.994f,1.011f,-8.26f,0.100f, 0.0f},
-  {POSE_CAIR2    ,-16.708f,0.989f,1.017f,-9.44f,0.110f, 0.0f},
-  {POSE_CAIR2    ,-17.808f,0.989f,1.017f,-9.44f,0.120f, 0.0f},
-  {POSE_PULAR2   ,-15.575f,0.994f,1.011f,-8.26f,0.110f, 0.0f},
-  {POSE_PULAR2   ,-9.987f,1.000f,1.006f,-5.90f,0.090f, 0.0f},
-  {POSE_AGACH2   ,-3.044f,1.011f,0.978f,-3.54f,0.070f, 0.0f},
-  {POSE_AGACH2   , 1.228f,1.006f,0.989f,-1.18f,0.050f, 0.0f},
+  {POSE_DASH4    , 1.906f,1.011f,0.978f,-1.18f,0.050f, 0.0f},
+  {POSE_DASH4    , 2.583f,1.017f,0.966f,-2.36f,0.060f, 0.0f},
+  {POSE_DASH3    ,-3.138f,1.009f,0.983f,-4.72f,0.070f, 0.0f},
+  {POSE_DASH3    ,-8.800f,1.000f,1.000f,-7.08f,0.090f, 0.0f},
+  {POSE_DASH3    ,-13.339f,0.994f,1.011f,-8.26f,0.100f, 0.0f},
+  {POSE_DASH3    ,-16.708f,0.989f,1.017f,-9.44f,0.110f, 0.0f},
+  {POSE_DASH3    ,-17.808f,0.989f,1.017f,-9.44f,0.120f, 0.0f},
+  {POSE_DASH3    ,-15.575f,0.994f,1.011f,-8.26f,0.110f, 0.0f},
+  {POSE_DASH4    ,-9.987f,1.000f,1.006f,-5.90f,0.090f, 0.0f},
+  {POSE_DASH4    ,-3.044f,1.011f,0.978f,-3.54f,0.070f, 0.0f},
+  {POSE_DASH4    , 1.228f,1.006f,0.989f,-1.18f,0.050f, 0.0f},
   {POSE_IDLE2    , 0.000f,1.000f,1.000f, 0.00f,0.040f, 0.0f} };
 
 static const QuadroClip CLIP_FREIO_DARK[FREIO_FRAMES]={
-  {POSE_ANDAR3   , 0.318f,1.022f,0.978f, 2.24f,0.080f, 0.0f},
-  {POSE_ANDAR3   ,-0.602f,1.027f,0.972f, 4.48f,0.090f, 0.0f},
-  {POSE_ANDAR3   ,-1.523f,1.033f,0.967f, 6.72f,0.100f, 0.0f},
+  {POSE_DASH4    , 0.318f,1.022f,0.978f, 2.24f,0.080f, 0.0f},
+  {POSE_DASH4    ,-0.602f,1.027f,0.972f, 4.48f,0.090f, 0.0f},
+  {POSE_DASH4    ,-1.523f,1.033f,0.967f, 6.72f,0.100f, 0.0f},
   {POSE_ANDAR25  ,-1.523f,1.033f,0.967f, 7.84f,0.100f, 0.0f},
   {POSE_ANDAR25  ,-0.602f,1.027f,0.972f, 8.96f,0.090f, 0.0f},
   {POSE_ANDAR2   ,-0.682f,1.022f,0.978f, 8.96f,0.080f, 0.0f},
@@ -25540,13 +25785,13 @@ static const QuadroClip CLIP_FREIO_DARK[FREIO_FRAMES]={
   {POSE_IDLE2    , 0.000f,1.000f,1.000f, 0.00f,0.030f, 0.0f} };
 
 static const QuadroClip CLIP_VIRAR_DARK[VIRAR_FRAMES]={
-  {POSE_ANDAR2   , 0.000f,0.976f,1.000f, 0.00f,0.251f, 0.0f},
-  {POSE_ANDAR25  ,-0.243f,0.947f,1.002f, 0.84f,0.212f, 0.0f},
-  {POSE_ANDAR25  ,-0.450f,0.917f,1.003f, 1.56f,0.173f, 0.0f},
-  {POSE_ANDAR    ,-0.588f,0.900f,1.004f, 2.03f,0.134f, 0.0f},
-  {POSE_ANDAR15  ,-0.636f,0.906f,1.004f, 2.20f,0.095f, 0.0f},
-  {POSE_ANDAR15  ,-0.588f,0.929f,1.004f, 2.03f,0.059f, 0.0f},
-  {POSE_IDLE3    ,-0.458f,0.959f,1.003f, 1.56f,0.032f, 0.0f},
+  {POSE_VIRAR2   , 0.000f,0.976f,1.000f, 0.00f,0.251f, 0.0f},
+  {POSE_VIRAR2   ,-0.243f,0.947f,1.002f, 0.84f,0.212f, 0.0f},
+  {POSE_VIRAR    ,-0.450f,0.917f,1.003f, 1.56f,0.173f, 0.0f},
+  {POSE_VIRAR    ,-0.588f,0.900f,1.004f, 2.03f,0.134f, 0.0f},
+  {POSE_VIRAR    ,-0.636f,0.906f,1.004f, 2.20f,0.095f, 0.0f},
+  {POSE_VIRAR2   ,-0.588f,0.929f,1.004f, 2.03f,0.059f, 0.0f},
+  {POSE_VIRAR2   ,-0.458f,0.959f,1.003f, 1.56f,0.032f, 0.0f},
   {POSE_IDLE25   ,-0.248f,0.982f,1.002f, 0.84f,0.000f, 0.0f},
   {POSE_IDLE2    , 0.000f,1.000f,1.000f, 0.00f,0.000f, 0.0f} };
 
@@ -25618,13 +25863,13 @@ static const QuadroClip CLIP_POUSO_DARK[POUSO_FRAMES]={
 
 static const QuadroClip CLIP_DASH_FRENTE_DARK[DASH_FRENTE_FRAMES]={
   {POSE_IDLE2    , 0.000f,1.000f,1.000f, 0.00f,0.040f, 0.0f},
-  {POSE_ANDAR3   ,-0.961f,0.998f,0.989f, 3.30f,0.070f, 0.0f},
-  {POSE_CORRER   ,-2.166f,0.993f,0.994f, 6.60f,0.100f, 0.0f},
-  {POSE_CORRER3  ,-5.600f,0.989f,1.000f, 8.80f,0.150f, 0.0f},
-  {POSE_CORRER2  ,-9.038f,0.986f,1.005f, 9.90f,0.170f, 0.0f},
-  {POSE_CORRER2  ,-10.205f,0.985f,1.009f, 9.46f,0.160f, 0.0f},
-  {POSE_CORRER3  ,-6.798f,0.988f,1.005f, 8.36f,0.140f, 0.0f},
-  {POSE_CORRER   ,-3.390f,0.991f,1.002f, 6.82f,0.110f, 0.0f},
+  {POSE_DASH     ,-0.961f,0.998f,0.989f, 3.30f,0.070f, 0.0f},
+  {POSE_DASH     ,-2.166f,0.993f,0.994f, 6.60f,0.100f, 0.0f},
+  {POSE_DASH2    ,-5.600f,0.989f,1.000f, 8.80f,0.150f, 0.0f},
+  {POSE_DASH2    ,-9.038f,0.986f,1.005f, 9.90f,0.170f, 0.0f},
+  {POSE_DASH2    ,-10.205f,0.985f,1.009f, 9.46f,0.160f, 0.0f},
+  {POSE_DASH2    ,-6.798f,0.988f,1.005f, 8.36f,0.140f, 0.0f},
+  {POSE_DASH2    ,-3.390f,0.991f,1.002f, 6.82f,0.110f, 0.0f},
   {POSE_CORRER3  ,-4.480f,0.994f,1.000f, 5.06f,0.090f, 0.0f},
   {POSE_CORRER2  ,-5.569f,0.997f,0.998f, 3.30f,0.070f, 0.0f},
   {POSE_CORRER3  ,-1.073f,0.999f,0.997f, 0.88f,0.050f, 0.0f} };
@@ -25684,20 +25929,20 @@ static const QuadroClip CLIP_CAIR_CHAO_DARK[CAIR_CHAO_FRAMES]={
   {POSE_LEVANTAR , 0.000f,1.000f,1.000f, 0.00f,0.010f, 0.0f} };
 
 static const QuadroClip CLIP_ROLAMENTO_DARK[ROLAMENTO_FRAMES]={
-  {POSE_CAIR2    , 0.116f,1.000f,0.989f, 0.00f,0.140f, 0.0f},
-  {POSE_CAIR2    ,-0.907f,0.989f,0.984f,-4.48f,0.126f, 0.0f},
-  {POSE_CAIR15   ,-1.929f,0.972f,0.978f,-8.96f,0.120f, 0.0f},
-  {POSE_CAIR15   ,-2.951f,0.956f,0.972f,-13.44f,0.108f, 0.0f},
-  {POSE_CAIR     ,-4.216f,0.939f,0.967f,-16.80f,0.100f, 0.0f},
-  {POSE_CAIR     ,-5.303f,0.934f,0.969f,-17.92f,0.090f, 0.0f},
-  {POSE_CAIR25   ,-5.686f,0.939f,0.976f,-16.80f,0.090f, 0.0f},
-  {POSE_CAIR25   ,-4.687f,0.950f,0.984f,-13.44f,0.081f, 0.0f},
-  {POSE_CAIR2    ,-3.688f,0.967f,0.991f,-8.96f,0.080f, 0.0f},
-  {POSE_CAIR2    ,-2.665f,0.978f,0.997f,-5.60f,0.072f, 0.0f},
-  {POSE_CAIR15   ,-1.620f,0.989f,1.000f,-2.24f,0.070f, 0.0f},
-  {POSE_CAIR15   ,-0.575f,0.994f,1.003f, 0.00f,0.063f, 0.0f},
-  {POSE_LEVANTAR15,-0.054f,1.000f,1.007f, 1.12f,0.060f, 0.0f},
-  {POSE_LEVANTAR15,-0.396f,1.002f,1.009f, 1.68f,0.054f, 0.0f},
+  {POSE_ESQUIVA  , 0.116f,1.000f,0.989f, 0.00f,0.140f, 0.0f},
+  {POSE_ESQUIVA  ,-0.907f,0.989f,0.984f,-4.48f,0.126f, 0.0f},
+  {POSE_ESQUIVA2 ,-1.929f,0.972f,0.978f,-8.96f,0.120f, 0.0f},
+  {POSE_ESQUIVA2 ,-2.951f,0.956f,0.972f,-13.44f,0.108f, 0.0f},
+  {POSE_ESQUIVA2 ,-4.216f,0.939f,0.967f,-16.80f,0.100f, 0.0f},
+  {POSE_ESQUIVA2 ,-5.303f,0.934f,0.969f,-17.92f,0.090f, 0.0f},
+  {POSE_ESQUIVA2 ,-5.686f,0.939f,0.976f,-16.80f,0.090f, 0.0f},
+  {POSE_ESQUIVA2 ,-4.687f,0.950f,0.984f,-13.44f,0.081f, 0.0f},
+  {POSE_ESQUIVA2 ,-3.688f,0.967f,0.991f,-8.96f,0.080f, 0.0f},
+  {POSE_ESQUIVA2 ,-2.665f,0.978f,0.997f,-5.60f,0.072f, 0.0f},
+  {POSE_ESQUIVA2 ,-1.620f,0.989f,1.000f,-2.24f,0.070f, 0.0f},
+  {POSE_ESQUIVA2 ,-0.575f,0.994f,1.003f, 0.00f,0.063f, 0.0f},
+  {POSE_ESQUIVA3  ,-0.054f,1.000f,1.007f, 1.12f,0.060f, 0.0f},
+  {POSE_ESQUIVA3  ,-0.396f,1.002f,1.009f, 1.68f,0.054f, 0.0f},
   {POSE_LEVANTAR ,-0.702f,1.001f,1.007f, 1.12f,0.050f, 0.0f},
   {POSE_LEVANTAR ,-0.999f,1.000f,1.003f, 0.56f,0.045f, 0.0f} };
 
@@ -26622,7 +26867,8 @@ static int poseAtual(Fighter*f){
          f->actT<6?POSE_IDLE3:
          f->actT<10?POSE_CHUTE15:
          f->actT<14?POSE_CHUTE2:
-         f->actT<18?POSE_CHUTE:
+         f->actT<16?POSE_CHUTE:
+         f->actT<18?POSE_CHUTE3:
          f->actT<21?POSE_CHUTE25:
          f->actT<24?POSE_CHUTE2:
          f->actT<27?POSE_CHUTE15:
@@ -26631,7 +26877,8 @@ static int poseAtual(Fighter*f){
          f->actT<3?POSE_IDLE3:
          f->actT<6?POSE_CHUTE15:
          f->actT<9?POSE_CHUTE2:
-         f->actT<14?POSE_CHUTE:
+         f->actT<12?POSE_CHUTE:
+         f->actT<14?POSE_CHUTE3:
          f->actT<16?POSE_CHUTE25:
          f->actT<18?POSE_CHUTE2:
          f->actT<20?POSE_CHUTE15:
@@ -26824,8 +27071,8 @@ static int poseAtual(Fighter*f){
       if(f->ch==5) return quadroReacaoAlex(f)->pose;
       if(f->ch==3) return quadroReacaoPiu(f)->pose;
       if(f->ch==4) return quadroReacaoMushi(f)->pose;
-      static const int SEQ[8]={POSE_HIT2,POSE_HIT15,POSE_HIT,
-        POSE_HIT25,POSE_IDLE3,POSE_HIT15,POSE_HIT,POSE_IDLE25};
+      static const int SEQ[8]={POSE_TONTO,POSE_TONTO3,POSE_TONTO,
+        POSE_TONTO2,POSE_TONTO3,POSE_TONTO3,POSE_TONTO,POSE_TONTO2};
       static const int FIM[8]={5,9,14,18,23,27,32,36};
       int tt=((f->actT%36)+36)%36,i;
       for(i=0;i<8;i++) if(tt<FIM[i]) return SEQ[i];
@@ -27263,6 +27510,11 @@ static int poseAtual(Fighter*f){
       590,640,700,750,840,890,950};
     static const int LIM_CORRER[15]={60,100,150,190,350,390,440,500,
       560,600,650,690,850,890,940};
+    /* 2.37.0 arranque do dash pra frente com quadro
+       distinto (dash impulso -> dash2 voo) nos mesmos
+       11 ticks; depois o ciclo vivo da corrida volta */
+    if(dashFrenteNaTela(f))
+      return quadroDashFrente(f)->pose;
     /* 1.72.0 Darkness: clips proprios do andar/
        correr (32 subquadros, 2/tempo da passada),
        mesmas poses por fase de antes */
@@ -27757,23 +28009,53 @@ static int tauntNaTela(Fighter*f){
 static int vitoriaNaTela(Fighter*f){
   return fase==FASE_FIM&&vencedor>=0&&
          f==&F[vencedor]&&f->act==ACT_NONE; }
+/* 2.32.0 CLIP DE TRANSICAO DA TROCA DE ESTILO da Sombra:
+   18 quadros, 1 por tick -- o corpo D aperta de perfil
+   (escX 1->0,72), estica um fio, ghost roxo dos dois
+   lados e assenta na guarda do estilo novo. So desenho:
+   pose/frame data/caixas nao leem nada daqui, comando
+   passa no meio (nenhuma trava nova). */
+static const float CLIP_SOMBRA_TRANS[SOMBRA_TRANS_FRAMES][3]={
+  /* escX, escY, ghost */
+  {1.000f,1.000f,0.00f},{0.965f,1.008f,0.10f},
+  {0.915f,1.018f,0.20f},{0.855f,1.028f,0.30f},
+  {0.795f,1.038f,0.38f},{0.750f,1.045f,0.44f},
+  {0.725f,1.050f,0.48f},{0.720f,1.052f,0.50f},
+  {0.730f,1.050f,0.48f},{0.755f,1.045f,0.44f},
+  {0.795f,1.038f,0.38f},{0.845f,1.030f,0.32f},
+  {0.890f,1.022f,0.26f},{0.925f,1.015f,0.20f},
+  {0.955f,1.009f,0.14f},{0.978f,1.005f,0.09f},
+  {0.992f,1.002f,0.04f},{1.000f,1.000f,0.00f} };
+static const float* quadroSombraTrans(Fighter*f){
+  int e=SOMBRA_TRANS_FRAMES-sombraTransT[f==&F[1]?1:0];
+  if(e<0) e=0;
+  if(e>SOMBRA_TRANS_FRAMES-1) e=SOMBRA_TRANS_FRAMES-1;
+  return CLIP_SOMBRA_TRANS[e]; }
+static int sombraTransNaTela(Fighter*f){
+  return f->shadow&&sombraTransT[f==&F[1]?1:0]>0; }
 static void desenhaLutador(Fighter*f,int altura){
   int w=0,h=0,pose=poseAtual(f);
   if(f->ch==5&&((f->act==ACT_SPECIAL&&f->actT>=2&&f->actT<13)||
      (f->act==ACT_SUPER&&f->actT>=2&&f->actT<14)))
     return; /* Alex sumido: so a fumaca (particulas) aparece */
-  SDL_Texture*t=spriteTex(f->ch,pose,&w,&h);
+  /* 2.32.0 corpo D proprio nas poses de corpo/assinatura;
+     no golpe, silhueta tingida do copiado (identidade) */
+  int propria=f->shadow&&posePropriaSombra(pose);
+  int propriaAnt=f->shadow&&posePropriaSombra(f->poseAnt);
+  int chD=chDesenhoSombra(f->shadow,f->ch,pose);
+  int chDAnt=chDesenhoSombra(f->shadow,f->ch,f->poseAnt);
+  SDL_Texture*t=spriteTex(chD,pose,&w,&h);
   int dw,dh=alturaPose(f->ch,pose,altura),dx,dy,anc;
   if(!t||h<=0){ /* reserva: silhueta simples, nunca tela vazia */
     cor(f->shadow?10:120,20,160,255);
     ret((int)f->x-24,FLOOR_Y-170+(int)f->y,48,170); return;
   }
-  dw=larguraPose(f->ch,pose,dh); /* 1.6.3: proporcao do Darkness */
+  dw=larguraPose(chD,pose,dh); /* 1.6.3: proporcao do Darkness */
   /* 1.34.0 pouso SEM achatar o sprite aprovado (antes dw/dh
      deformavam 9%): o amortecimento e a sequencia de poses
      de 4 tempos + inbetween, pes pregados no chao. */
   /* ancora no centro do corpo: o membro estendido nao desloca o tronco */
-  anc=ancoraPose(f->ch,pose);
+  anc=ancoraPose(chD,pose);
   dx=f->facing>0? (int)f->x-dw*anc/100 : (int)f->x-dw*(100-anc)/100;
   dy=FLOOR_Y-dh+(int)f->y;   /* pes no chao (pose caida rente ao chao) */
   /* 1.72.0 no andar/correr do Darkness (1.78.0
@@ -27960,6 +28242,12 @@ static void desenhaLutador(Fighter*f,int altura){
     dy=cy-dh/2+(int)(q->dy*altura/324.0f);
     angEsq=anguloClip(f,q);
   }
+  if(sombraTransNaTela(f)){ /* 2.32.0 clip da troca:
+       aperta/estica em torno do centro, pe plantado */
+    const float*q=quadroSombraTrans(f);
+    int cx=dx+dw/2, pe=dy+dh;
+    dw=(int)(dw*q[0]+0.5f); dh=(int)(dh*q[1]+0.5f);
+    dx=cx-dw/2; dy=pe-dh; }
   /* reflexo no chao de metal (1.3.0): sprite espelhado, achatado e
      bem transparente; no pulo ele desce e some, como reflexo de
      verdade. Um blit a mais por lutador, custo baixo no R36S. */
@@ -28043,6 +28331,17 @@ static void desenhaLutador(Fighter*f,int altura){
       for(k=0;k<5;k++) ret((int)f->x-62+k*28,base-2,18,2);
     }
   }
+  if(sombraTransNaTela(f)){ /* 2.32.0 ghost roxo dos dois
+       lados do corpo apertando (atras, sem cobrir o rosto) */
+    const float*q=quadroSombraTrans(f);
+    int g; SDL_SetTextureColorMod(t,150,80,255);
+    SDL_SetTextureAlphaMod(t,(Uint8)(q[2]*160.0f));
+    for(g=-1;g<=1;g+=2){ SDL_Rect dst={dx+g*7+cenaDX,
+        dy+cenaDY,dw,dh};
+      SDL_RenderCopyEx(ren,t,NULL,&dst,angEsq,NULL,
+        f->facing<0?SDL_FLIP_HORIZONTAL:SDL_FLIP_NONE); }
+    SDL_SetTextureAlphaMod(t,255);
+    SDL_SetTextureColorMod(t,255,255,255); }
   /* 1.24.0 inbetween em TODA troca de pose (dentro do ciclo
      tambem): a pose anterior some por tras da nova com o alfa
      baixo de alfaInbetween (snap do golpe = 0, impacto seco).
@@ -28062,10 +28361,10 @@ static void desenhaLutador(Fighter*f,int altura){
     int baseDx=f->facing>0?(int)f->x-dw*anc/100
                           :(int)f->x-dw*(100-anc)/100;
     int deltaX=dx-baseDx,deltaY=dy-(FLOOR_Y-dh+(int)f->y);
-    SDL_Texture*t2=spriteTex(f->ch,f->poseAnt,&w2,&h2);
+    SDL_Texture*t2=spriteTex(chDAnt,f->poseAnt,&w2,&h2);
     if(t2&&h2>0){
-      dw2=larguraPose(f->ch,f->poseAnt,dh2);
-      anc2=ancoraPose(f->ch,f->poseAnt);
+      dw2=larguraPose(chDAnt,f->poseAnt,dh2);
+      anc2=ancoraPose(chDAnt,f->poseAnt);
       dx2=(ladoFantasma>0?(int)f->x-dw2*anc2/100
                       :(int)f->x-dw2*(100-anc2)/100)+deltaX;
       { SDL_Rect dst={dx2+cenaDX,
@@ -28178,7 +28477,7 @@ static void desenhaLutador(Fighter*f,int altura){
           dst.h=(int)(dst.h*q->escY+0.5f);
           dst.x=cx2-dst.w/2;
           dst.y=cy2-dst.h/2+(int)(q->dy*altura/324.0f); }
-        if(f->shadow) SDL_SetTextureColorMod(t2,36,30,58);
+        if(f->shadow&&!propriaAnt) SDL_SetTextureColorMod(t2,36,30,58);
         SDL_SetTextureAlphaMod(t2,(Uint8)alfaIb);
         SDL_RenderCopyEx(ren,t2,NULL,&dst,angEsq,NULL,
           ladoFantasma<0?SDL_FLIP_HORIZONTAL:SDL_FLIP_NONE);
@@ -28195,7 +28494,7 @@ static void desenhaLutador(Fighter*f,int altura){
     int dx2=f->viraDe>0?(int)f->x-dw*anc/100
                        :(int)f->x-dw*(100-anc)/100;
     SDL_Rect dst={dx2+cenaDX,dy+cenaDY,dw,dh};
-    if(f->shadow) SDL_SetTextureColorMod(t,36,30,58);
+    if(f->shadow&&!propria) SDL_SetTextureColorMod(t,36,30,58);
     SDL_SetTextureAlphaMod(t,(Uint8)(int)(
       (transDarkNaTela(f)?quadroTransDark(f):
        transBatutaNaTela(f)?quadroTransBatuta(f):
@@ -28217,7 +28516,7 @@ static void desenhaLutador(Fighter*f,int altura){
     if(alfaSm>0){
       SDL_Rect dst={dx-f->facing*deslocSmear(f)+cenaDX,
                     dy+cenaDY,dw,dh};
-      if(f->shadow) SDL_SetTextureColorMod(t,36,30,58);
+      if(f->shadow&&!propria) SDL_SetTextureColorMod(t,36,30,58);
       SDL_SetTextureAlphaMod(t,(Uint8)alfaSm);
       SDL_RenderCopyEx(ren,t,NULL,&dst,
         (garraDarkNaTela(f)||superDarkNaTela(f)||
@@ -28260,7 +28559,7 @@ static void desenhaLutador(Fighter*f,int altura){
     }
     SDL_SetTextureAlphaMod(t,255);
   }
-  if(f->shadow) SDL_SetTextureColorMod(t,36,30,58);
+  if(f->shadow&&!propria) SDL_SetTextureColorMod(t,36,30,58);
   else SDL_SetTextureColorMod(t,255,255,255);
   { SDL_Rect dst={dx+cenaDX,dy+cenaDY,dw,dh};
     SDL_RenderCopyEx(ren,t,NULL,&dst,angEsq,NULL,
@@ -28281,7 +28580,8 @@ static void desenhaLutador(Fighter*f,int altura){
     SDL_SetTextureAlphaMod(t,255);
   }
   SDL_SetTextureColorMod(t,255,255,255);
-  if(f->shadow){ /* olhos vermelhos do Assombrado, na cabeca
+  if(f->shadow&&!propria){ /* olhos vermelhos na silhueta
+                    copiada (o corpo D ja traz os dele)
                     de cada pose (fracao do sprite virado p/ direita) */
     static const int OLHO_X[NPOSE]={62,62,62, 60,60,60, 66,66,66,
       60,60, 64,58, 62,56, 64,66, 40,44, 58,56, 64,64, 14,30,
@@ -28988,8 +29288,8 @@ static void barraVida(int x,int y,int w,int h,Fighter*f,int espelho){
    640x480: o letterbox adapta pra 720x720 e qualquer tela. */
 #define RETRATO_LADO 52
 #define RETRATO_Y 46 /* barra acaba em 40 (com moldura): respiro de 6 */
-static const int ROSTO_X0[NCHAR]={380,380,430,500,350,500}; /* 2.25.0 Mushi: rosto E */
-static const int ROSTO_X1[NCHAR]={820,870,840,950,770,900};
+static const int ROSTO_X0[NCHAR+1]={380,380,430,500,350,500,400}; /* 2.32.0 +Sombra D */
+static const int ROSTO_X1[NCHAR+1]={820,870,840,950,770,900,820};
 /* olho do Assombrado no recorte (% do lado, pose virada pra direita) */
 static const int RETRATO_OLHO_X[NCHAR]={55,57,75,62,55,53};
 static const int RETRATO_OLHO_Y[NCHAR]={38,27,43,42,38,35};
@@ -29004,23 +29304,19 @@ static void recorteRetrato(int ch,int largTex,int altTex,SDL_Rect*src){
 }
 static void desenhaRetrato(Fighter*f,int p){
   int x=retratoX(p),y=RETRATO_Y,w=0,h=0;
-  SDL_Texture*t=spriteTex(f->ch,POSE_IDLE,&w,&h);
+  /* 2.32.0 retrato da Sombra = rosto D dela (capuz/olhos
+     vermelhos do sprite, sem tinta nem olho por codigo) */
+  int chR=f->shadow?CH_SOMBRA:f->ch;
+  SDL_Texture*t=spriteTex(chR,POSE_IDLE,&w,&h);
   cor(26,12,48,255); ret(x,y,RETRATO_LADO,RETRATO_LADO);
   if(t&&w>0&&h>0){ SDL_Rect src,dst={x,y,RETRATO_LADO,RETRATO_LADO};
-    recorteRetrato(f->ch,w,h,&src);
-    if(f->shadow) SDL_SetTextureColorMod(t,36,30,58);
-    else SDL_SetTextureColorMod(t,255,255,255);
+    recorteRetrato(chR,w,h,&src);
+    SDL_SetTextureColorMod(t,255,255,255);
     SDL_SetTextureAlphaMod(t,255);
     SDL_RenderCopyEx(ren,t,&src,&dst,0,NULL,
                      p?SDL_FLIP_HORIZONTAL:SDL_FLIP_NONE);
     SDL_SetTextureColorMod(t,255,255,255);
   }
-  if(f->shadow){ int ex=x+(p?RETRATO_LADO-RETRATO_LADO*
-                            RETRATO_OLHO_X[f->ch]/100
-                          :RETRATO_LADO*RETRATO_OLHO_X[f->ch]/100);
-    int ey=y+RETRATO_LADO*RETRATO_OLHO_Y[f->ch]/100;
-    cor(255,30,30,255); ret(ex-3,ey-2,6,4);
-    cor(255,120,120,255); ret(ex-1,ey-1,2,2); }
   if(acessContraste){ cor(255,255,255,255);
     moldura(x-6,y-6,RETRATO_LADO+12,RETRATO_LADO+12,3); }
   if(p) cor(248,113,113,255); else cor(250,204,21,255);
@@ -29162,9 +29458,11 @@ static void desenhaHUD(void){
     if(f->combo>=2&&f->comboT>0&&
        !(modo==MODO_TREINO&&!desafiosAtivo&&treinoDados&&p==0)){
        /* 1.48.0 painel de dados ja mostra o combo do jogador */
-      char buf[32]; snprintf(buf,sizeof buf,"%d ACERTOS!",f->combo);
-      /* estoura de tamanho no acerto e assenta */
-      textoCSombra(p?500:140,148,f->comboT>42?4:3,buf,250,204,21);
+      char buf[48]; int w,cx;
+      textoComboNarrador(buf,sizeof buf,f->combo); /* 2.36.0 */
+      w=textoLarg(buf,2);
+      cx=p?636-w/2:4+w/2; /* encosta na borda do lado dele */
+      textoCSombra(cx,148,2,buf,250,204,21);
     }
   }
   if(superTimer>0&&fase==FASE_LUTA){ /* 1.33.0 nome do super */
@@ -29306,9 +29604,13 @@ static void desenhaHUD(void){
     if(treinoGravando)
       snprintf(buf,sizeof buf,
         "VOCE CONTROLA O BONECO - START PAUSA E PARA");
+    else if(treinoComboAcertos>=2){ char bc[48];
+      textoComboNarrador(bc,sizeof bc,treinoComboAcertos);
+      snprintf(buf,sizeof buf,"%s - DANO %d - ULTIMO %d",
+        bc,treinoComboDano,treinoUltimoDano); }
     else
       snprintf(buf,sizeof buf,
-        "COMBO %d ACERTOS - DANO %d - ULTIMO %d",
+        "COMBINAÇÃO: %d GOLPE - DANO %d - ULTIMO %d",
         treinoComboAcertos,treinoComboDano,treinoUltimoDano);
     textoSombra(26,109,1,buf,250,204,21);
     snprintf(buf,sizeof buf,"RECORDE DA SESSAO: %d DE DANO (%d ACERTOS)",
@@ -30146,6 +30448,10 @@ static void fundoTelas(int escuro){
 static void desenhaSpriteTelaAlfa(int ch,int pose,int cx,int chao,
                               int altura,int facing,int escuro,
                               int alfa,int desfaz){
+  /* 2.32.0 Sombra nas telas: corpo D proprio sem tinta
+     (escuro=2, desfazendo no final, mantem o veu claro) */
+  int propriaTela=escuro&&posePropriaSombra(pose);
+  if(propriaTela){ ch=CH_SOMBRA; if(escuro==1) escuro=0; }
   int w=0,h=0,dh=alturaPose(ch,pose,altura),dw,dx,anc,i;
   SDL_Texture*t=spriteTex(ch,pose,&w,&h);
   dw=larguraPose(ch,pose,dh); anc=ancoraPose(ch,pose);
@@ -30177,7 +30483,7 @@ static void desenhaSpriteTelaAlfa(int ch,int pose,int cx,int chao,
       facing<0?SDL_FLIP_HORIZONTAL:SDL_FLIP_NONE); }
   SDL_SetTextureAlphaMod(t,255);
   SDL_SetTextureColorMod(t,255,255,255);
-  if(escuro){ int ex=dx+dw*(facing>0?62:38)/100,ey=chao-dh+dh*12/100;
+  if(escuro&&!propriaTela){ int ex=dx+dw*(facing>0?62:38)/100,ey=chao-dh+dh*12/100;
     cor(255,30,30,alfa); ret(ex-9,ey,6,4); ret(ex+4,ey,6,4);
     cor(255,120,120,alfa); ret(ex-7,ey+1,2,2); ret(ex+6,ey+1,2,2); }
 }
@@ -33718,7 +34024,7 @@ static int testeHeadless(void){
     if(larguraPose(0,POSE_IDLE2,216)!=159||
        larguraPose(4,POSE_IDLE2,216)!=135 /* 2.25.0 retorno E */||
        larguraPose(5,POSE_SOCO,202)!=121) ok=0; /* 2.21.0 soco D */
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("desenho D batuta 2.17.0: idle %d idle3 %d carga %d "
            "punho %d especial %d bloquear2 %d, outros intactos, "
            "ok %d\n",
@@ -33756,9 +34062,9 @@ static int testeHeadless(void){
        larguraPose(1,POSE_IDLE,216)!=111||
        larguraPose(4,POSE_IDLE2,216)!=135 /* 2.25.0 retorno E */||
        larguraPose(5,POSE_SOCO,202)!=121) ok=0; /* 2.21.0 soco D */
-    if(TEX_MAX!=116||NPOSE!=58) ok=0;
+    if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("desenho D nuscas 2.19.0: idle %d idle3 %d preparacao "
            "%d giro %d especial %d bloquear2 %d, outros intactos, "
            "ok %d\n",
@@ -33798,9 +34104,9 @@ static int testeHeadless(void){
        larguraPose(2,POSE_IDLE,216)!=97||
        larguraPose(4,POSE_IDLE2,216)!=135 /* 2.25.0 retorno E */||
        larguraPose(4,POSE_CHUTE,206)!=162) ok=0;
-    if(TEX_MAX!=116||NPOSE!=58) ok=0;
+    if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("desenho D alex 2.21.0: idle %d idle3 %d preparacao "
            "%d avanco %d corte %d bloquear2 %d, outros intactos, "
            "ok %d\n",
@@ -33842,9 +34148,9 @@ static int testeHeadless(void){
        larguraPose(5,POSE_IDLE,216)!=107||
        larguraPose(4,POSE_IDLE2,216)!=135 /* 2.25.0 retorno E */||
        larguraPose(4,POSE_CHUTE,206)!=162) ok=0;
-    if(TEX_MAX!=116||NPOSE!=58) ok=0;
+    if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("desenho C piu 2.23.0: idle %d idle3 %d preparacao "
            "%d golpe %d especial %d bloquear2 %d, outros intactos, "
            "ok %d\n",
@@ -33887,9 +34193,9 @@ static int testeHeadless(void){
        larguraPose(3,POSE_IDLE,216)!=106||
        larguraPose(5,POSE_IDLE,216)!=107) ok=0;
     if(textoLarg("AQUELA GALERA - THE FIGHTING GAME",1)!=197) ok=0;
-    if(TEX_MAX!=116||NPOSE!=58) ok=0;
+    if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("desenho E mushi 2.25.0: idle %d idle3 %d preparacao "
            "%d empurrao %d especial %d bloquear2 %d, outros "
            "intactos, nome Aquela Galera - The Fighting Game, "
@@ -33962,9 +34268,9 @@ static int testeHeadless(void){
          alturaPose(c,POSE_PULAR,216)!=180||
          alturaPose(c,POSE_CAIR,216)!=56||
          alturaPose(c,POSE_LEVANTAR,216)!=120) ok=0;
-    if(TEX_MAX!=116||NPOSE!=58) ok=0;
+    if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("corpo andar/pular/apanhar/cair 2.26.0: darkness "
            "andar %d pular %d cair %d, mushi andar %d cair %d, "
            "altura igual, ok %d\n",
@@ -34013,9 +34319,9 @@ static int testeHeadless(void){
          alturaPose(c,POSE_AGACH2,216)!=142||
          alturaPose(c,POSE_BLOQ,216)!=200||
          alturaPose(c,POSE_BLOQ2,216)!=210) ok=0;
-    if(TEX_MAX!=116||NPOSE!=58) ok=0;
+    if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("corpo correr/agachar/bloquear 2.27.0: darkness "
            "voo %d agachar2 %d bloquear %d, mushi voo %d "
            "bloquear %d, altura igual, ok %d\n",
@@ -34107,7 +34413,7 @@ static int testeHeadless(void){
        Assombrado copia o lutador em silhueta com olhos vermelhos
        (corpo por pose + retrato do HUD). */
     int ok=1,vc=-1,vp=-1,c;
-    if(NCHAR*NPOSE!=348) ok=0; /* 1.41.0: 58 poses */
+    if(NCHAR*NPOSE!=426) ok=0; /* 1.41.0: 58 poses */
     for(c=0;c<NCHAR;c++){
       iniciaLutador(&F[0],c,WORLD_W/2-150,1,0,1,1);
       if(F[0].ch!=c||F[0].shadow) ok=0;
@@ -34937,7 +35243,7 @@ static int testeHeadless(void){
     for(i=0;i<400;i++){ iaPensa(1,6); if(F[1].aiIn.punch) nProvoca++; }
     if(nLeitura<180||nFacil>160||nFacil>=nLeitura) ok=0;
     if(nArmadura!=0||nPune<200||nConectou!=0||nProvoca<200) ok=0;
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("cpu leitura 1.8.0: interrompe %d/400 (facil %d), "
            "armadura %d, pune whiff %d, conectou %d, "
            "provocacao %d, versao %s, ok %d\n",
@@ -34994,7 +35300,7 @@ static int testeHeadless(void){
          !F[1].aiIn.punch&&!F[1].aiIn.kick) nTarde++; }
     if(nLonge<240||nPerto<240||nFacil>=nLonge||nFacil>200) ok=0;
     if(nTras!=0||nCedo!=0||nRepete!=0||nTarde!=400) ok=0;
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("cpu anti-aereo 1.9.0: chute longe %d/400 soco perto "
            "%d/400 facil %d, tras %d cedo %d repete %d tarde "
            "defende %d/400, versao %s, ok %d\n",
@@ -35034,7 +35340,7 @@ static int testeHeadless(void){
     F[0].actT=21; if(poseAtual(&F[0])!=POSE_ESP15) ok=0;
     F[0].actT=23; if(poseAtual(&F[0])!=POSE_IDLE25) ok=0;
     F[0].actT=25; if(poseAtual(&F[0])!=POSE_IDLE2) ok=0;
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("recuperacao 1.10.0: volta pelo preparo e assenta "
            "na guarda (soco/chute/especial/garra), versao %s, "
            "ok %d\n",VERSAO,ok);
@@ -35072,7 +35378,7 @@ static int testeHeadless(void){
     for(i=0;i<400;i++){ F[1].aiGuardaEspera=0; iaPensa(1,0);
       if(F[1].aiGuardaEspera>0) nPerf0++; }
     if(nPerf6<140||nPerf0>60||nPerf0>=nPerf6) ok=0;
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("defesa perfeita 1.11.0: chip 0 stun 6 push metade, "
            "normal chip 10, agarrão fura, cpu espera %d/400 "
            "(facil %d), versao %s, ok %d\n",
@@ -35118,7 +35424,7 @@ static int testeHeadless(void){
       if(F[1].act==ACT_BLOCK) nAlta++;
     }
     if(nBaixa>170||nAlta<230||nAlta<=nBaixa) ok=0;
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("ataque cruzado 1.12.0: acerta 80, defendido chip 8, "
            "cpu troca facil %d/400 sombra %d/400, "
            "versao %s, ok %d\n",nBaixa,nAlta,VERSAO,ok);
@@ -35163,7 +35469,7 @@ static int testeHeadless(void){
       if(escapeTimer==54) nAlta++;
     }
     if(nBaixa>110||nAlta<190||nAlta<=nBaixa) ok=0;
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("escape de agarrao 1.13.0: armado sem dano trava 6, "
            "sem escape pega 120, no ar nao escapa, cpu facil "
            "%d/400 sombra %d/400, versao %s, ok %d\n",
@@ -35229,7 +35535,7 @@ static int testeHeadless(void){
     rolamentoTimer=0;
     memset(in,0,sizeof in); atualizaLutador(1,&in[1]);
     if(rolamentoTimer!=0) ok=0;
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("rolamento 1.14.0: chute caido rola pra longe e "
            "levanta antes, tarde/K.O. nao rola, sem apertar "
            "levanta no lugar, cpu facil %d/400 sombra "
@@ -35299,7 +35605,7 @@ static int testeHeadless(void){
     F[1].aiReversal=0;
     memset(in,0,sizeof in); atualizaLutador(1,&in[1]);
     if(F[1].reversalArmado) ok=0;
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("reversal 1.17.0: especial caido sai ao levantar "
            "com aviso e custo, sem energia/K.O./no ar nao, "
            "cpu facil %d/400 sombra %d/400, versao %s, "
@@ -35362,7 +35668,7 @@ static int testeHeadless(void){
     F[0].act=ACT_KICK; F[0].actT=8;
     memset(in,0,sizeof in); atualizaLutador(1,&in[1]);
     if(F[1].act!=ACT_BLOCK||F[1].energy!=100) ok=0;
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("cancela defesa 1.18.0: especial no blockstun "
            "empurra sem dano e gasta 30, cooldown/sem "
            "energia/longe nao, cpu facil %d/400 sombra "
@@ -35580,7 +35886,7 @@ static int testeHeadless(void){
     empurraoTimer=54; iniciaRound();
     if(F[0].empurraoCD||F[1].empurraoCD||F[0].aiEmpurraoCd||
        F[1].aiEmpurraoCd||empurraoTimer!=0) ok=0;
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("empurrao cd 1.23.0: soco+chute simultaneo/conversao "
            "6f, dano 90 derruba e voa, defendido chip 9/"
            "blockstun 16/empurra os dois, ar/agachado/stun "
@@ -35642,7 +35948,7 @@ static int testeHeadless(void){
     F[1].aiRecAerea=0;
     memset(in,0,sizeof in); atualizaLutador(1,&in[1]);
     if(F[1].act!=ACT_DOWN) ok=0;
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("recuperacao aerea 1.19.0: chute caindo no ar "
            "recupera com invuln, subindo/chao/K.O./cooldown "
            "nao, cpu facil %d/400 sombra %d/400, "
@@ -35734,7 +36040,7 @@ static int testeHeadless(void){
     memset(&F[1].aiIn,0,sizeof F[1].aiIn);
     memset(in,0,sizeof in); frameCount++; atualizaLuta(in);
     if(F[1].aiPunir||F[1].act==ACT_PUNCH) ok=0;
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("punicao 1.15.0: recuperacao dano 55 stun 15, "
            "ativo/provocacao sem bonus, cpu facil %d/400 "
            "sombra %d/400, curta/giro/treino nao, "
@@ -35925,7 +36231,7 @@ static int testeHeadless(void){
        F[1].hp!=F[1].maxhp) ok=0;
     iaPensa(1,5);
     if(F[1].aiIn.u||F[1].aiIn.punch||F[1].aiIn.kick) ok=0;
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("quebra de guarda 1.20.0: dreno 7/12/15/18 "
            "perfeita metade, tonto 69f volta 55, regen 2s, "
            "cpu foge facil %d/400 sombra %d/400, "
@@ -36125,7 +36431,7 @@ static int testeHeadless(void){
     creditosVolta();
     if(tela!=TELA_MENU) ok=0;
     tela=TELA_MENU;
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("travessia 1.22.0: arcade 6 lutadores, Darkness "
            "penultimo (total 6; espelho total 7) + Sombra, "
            "derrota=revanche (inclusive na penultima), equipe "
@@ -36293,7 +36599,7 @@ static int testeHeadless(void){
     preparaTesteEstilo(0,430,560,100); modo=MODO_TREINO;
     F[1].aiMaxProx=0; iaPensa(1,6);
     if(F[1].aiIn.taunt||F[1].maxT!=0) ok=0;
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("modo max 1.21.0: baixo+Y 50 energia 480f, dano "
            "100->115 especial 95->109 onda 94->108 chip 11, "
            "sem energia/ativo nao, cpu facil %d/400 teto "
@@ -36382,10 +36688,10 @@ static int testeHeadless(void){
     F[0].actT=9; if(poseAtual(&F[0])!=POSE_AGACH15) ok=0;
     F[0].actT=12; if(poseAtual(&F[0])!=POSE_IDLE3) ok=0;
     F[0].act=ACT_DASHBACK;F[0].actT=2;
-    if(poseAtual(&F[0])!=POSE_AGACH2) ok=0; /* 1.59.0 clip */
-    F[0].actT=4; if(poseAtual(&F[0])!=POSE_CAIR2) ok=0;
-    F[0].actT=7; if(poseAtual(&F[0])!=POSE_CAIR2) ok=0;
-    F[0].actT=10; if(poseAtual(&F[0])!=POSE_AGACH2) ok=0;
+    if(poseAtual(&F[0])!=POSE_DASH4) ok=0; /* 2.37.0 clip */
+    F[0].actT=4; if(poseAtual(&F[0])!=POSE_DASH3) ok=0;
+    F[0].actT=7; if(poseAtual(&F[0])!=POSE_DASH3) ok=0;
+    F[0].actT=10; if(poseAtual(&F[0])!=POSE_DASH4) ok=0;
     F[0].actT=12; if(poseAtual(&F[0])!=POSE_IDLE2) ok=0;
     F[0].act=ACT_NONE; fase=FASE_FIM; vencedor=0; ant=-1;
     { int tVit=0; for(k=0;k<72;k++){ cenaFrame=k;
@@ -36394,7 +36700,7 @@ static int testeHeadless(void){
       if(tVit!=16) ok=0; /* 1.41.0 */ }
     fase=FASE_LUTA; vencedor=-1;
     if(tIdle!=12||tAndar!=16||tCorrer!=16||tPulo!=11||tSoco!=10||
-       tChute!=10||tCd!=10||tHit!=8||tBloq!=8||tTaunt!=14||
+       tChute!=11||tCd!=11||tHit!=8||tBloq!=8||tTaunt!=14||
        tEspMin<10||tGarraMin<10) ok=0; /* 1.36.0 golpes/pulo */
     /* frame data EXATO de sempre (startup/ativo/total/dano) */
     { static const int FD[14][4]={
@@ -36457,7 +36763,7 @@ static int testeHeadless(void){
             if(caso==0&&(poseAtual(&F[0])==POSE_SOCO)!=esperado)
               ok=0;
             if((caso==1||caso==2)&&
-               (poseAtual(&F[0])==POSE_CHUTE)!=esperado) ok=0;
+               ((poseAtual(&F[0])==POSE_CHUTE||poseAtual(&F[0])==POSE_CHUTE3))!=esperado) ok=0;
           } }
         /* agachados: idem */
         F[0].ch=0;F[0].crouchAtk=1;F[0].empurraoCD=0;
@@ -36548,7 +36854,7 @@ static int testeHeadless(void){
     for(k=0;k<4;k++){ F[0].actT=11+k;
       if(alfaInbetween(&F[0],POSE_SOC02,POSE_SOCO,k)!=0) ok=0; }
     F[0].ch=0;F[0].act=ACT_NONE;
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("animacao 1.24.0: tempos idle %d andar %d correr %d "
            "pulo %d soco %d chute %d cd %d esp>=%d garra>=%d "
            "hit %d bloq %d taunt %d, frame data/hitbox so no "
@@ -36575,9 +36881,9 @@ static int testeHeadless(void){
     /* virar de lado parado: passo de virada + guarda */
     F[0].facing=-1; atualizaFX();
     if(F[0].viraT!=0||F[0].viraDe!=1||
-       poseAtual(&F[0])!=POSE_ANDAR2) ok=0;
+       poseAtual(&F[0])!=POSE_VIRAR2) ok=0;
     for(k=0;k<3;k++) atualizaFX();
-    if(poseAtual(&F[0])!=POSE_ANDAR) ok=0; /* 1.42.0 7 tempos */
+    if(poseAtual(&F[0])!=POSE_VIRAR) ok=0; /* 2.37.0 costas */
     for(k=0;k<6;k++) atualizaFX();
     F[0].facing=1; atualizaFX();
     for(k=0;k<10;k++) atualizaFX();
@@ -36639,7 +36945,7 @@ static int testeHeadless(void){
     /* freio: parar de correr com velocidade = passo de freio */
     F[0].running=1;F[0].vx=6.0f; atualizaFX();
     F[0].running=0; atualizaFX();
-    if(F[0].freioT!=0||poseAtual(&F[0])!=POSE_ANDAR3) ok=0;
+    if(F[0].freioT!=0||poseAtual(&F[0])!=POSE_DASH4) ok=0;
     F[0].freioT=4;
     if(poseAtual(&F[0])!=POSE_ANDAR25) ok=0; /* 1.40.0 skid */
     F[0].freioT=99;F[0].vx=0;
@@ -36652,11 +36958,11 @@ static int testeHeadless(void){
     F[0].pousoT=99;
     /* rolamento alterna as poses de caido */
     F[0].act=ACT_DOWN;F[0].y=0;F[0].rolamentoT=16;
-    if(poseAtual(&F[0])!=POSE_CAIR2) ok=0;
+    if(poseAtual(&F[0])!=POSE_ESQUIVA) ok=0;
     F[0].rolamentoT=12;
-    if(poseAtual(&F[0])!=POSE_CAIR) ok=0;
+    if(poseAtual(&F[0])!=POSE_ESQUIVA2) ok=0;
     F[0].rolamentoT=8;
-    if(poseAtual(&F[0])!=POSE_CAIR2) ok=0;
+    if(poseAtual(&F[0])!=POSE_ESQUIVA2) ok=0;
     F[0].rolamentoT=0;F[0].act=ACT_NONE; atualizaFX();
     /* smear: snap seco, ativo com fantasma atras, some depois;
        Alex sumindo nao tem smear */
@@ -36705,7 +37011,7 @@ static int testeHeadless(void){
       if(x!=160||y!=0||w!=960||h!=720) ok=0;
       calculaLetterbox(1920,1080,&x,&y,&w,&h);
       if(x!=240||y!=0||w!=1440||h!=1080) ok=0; }
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("animacao 1.34.0: virar/agachar/guarda/assenta/"
            "freio/pouso4/rolamento, smear atras snap 0, flash "
            "170->55 no hitstop, super>=%d tempos hitbox so no "
@@ -36727,7 +37033,7 @@ static int testeHeadless(void){
     F[0].running=0;F[0].walkAnim=0;F[0].pousoT=99;F[0].assentaT=99;
     F[0].freioT=99;F[0].viraT=99;F[0].agachaTransT=99;
     F[0].guardaTransT=99;F[0].guardaDir=1;
-    if(NPOSE!=58||POSE_IDLE15!=30||POSE_BLOQ15!=37) ok=0;
+    if(NPOSE!=71||POSE_IDLE15!=30||POSE_BLOQ15!=37) ok=0;
     for(k=0;k<NPOSE;k++)
       if(!POSE_NAME[k]||POSE_ALT[k]<=0||larguraPose(0,k,216)<=0) ok=0;
     if(familiaPose(POSE_IDLE15)!=familiaPose(POSE_IDLE)||
@@ -36782,7 +37088,7 @@ static int testeHeadless(void){
     F[0].actT=7; if(poseAtual(&F[0])!=POSE_AGACH2) ok=0;
     F[0].actT=12; if(poseAtual(&F[0])!=POSE_IDLE3) ok=0;
     F[0].act=ACT_NONE;
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("animacao 1.35.0 subquadros: idle %d andar %d "
            "correr %d agachar %d guarda %d tempos, 58 poses, "
            "pouso 7 levantar 8, versao %s, ok %d\n",
@@ -36804,8 +37110,8 @@ static int testeHeadless(void){
     F[0].act=ACT_NONE;F[0].y=0;F[0].crouch=0;F[0].blocking=0;
     F[0].running=0;F[0].walkAnim=0;F[0].pousoT=99;F[0].assentaT=99;
     F[0].freioT=99;F[0].viraT=99;F[0].agachaTransT=99;
-    if(NPOSE!=58||POSE_SOC015!=38||POSE_AGACH25!=46) ok=0;
-    if(TEX_MAX!=116||2*NPOSE!=116||2*NPOSE>TEX_MAX) ok=0;
+    if(NPOSE!=71||POSE_SOC015!=38||POSE_AGACH25!=46) ok=0;
+    if(TEX_MAX!=142||2*NPOSE!=142||2*NPOSE>TEX_MAX) ok=0;
     for(k=0;k<NPOSE;k++)
       if(!POSE_NAME[k]||POSE_ALT[k]<=0||larguraPose(0,k,216)<=0) ok=0;
     if(familiaPose(POSE_SOC015)!=familiaPose(POSE_SOC02)||
@@ -36830,13 +37136,13 @@ static int testeHeadless(void){
           ativo=(k>=CASO[c2][3]&&
                  k<CASO[c2][3]+(F[0].act==ACT_PUNCH?4:
                                 F[0].empurraoCD?4:5));
-          if((ps==ext)!=ativo) ok=0;
+          if(((ps==ext||ps==POSE_CHUTE3))!=ativo) ok=0; /* 2.37.0 */
           if(hitbox(&F[0]).ativa!=ativo) ok=0; }
         if(c2==0)tSoco=tempos; else if(c2==1)tChute=tempos;
         else if(c2==2)tCd=tempos; else if(c2==3)tBaixo=tempos;
         else tBaixo2=tempos; }
       F[0].empurraoCD=0;F[0].crouchAtk=0; }
-    if(tSoco!=10||tChute!=10||tCd!=10||tBaixo!=7||tBaixo2!=7) ok=0;
+    if(tSoco!=10||tChute!=11||tCd!=11||tBaixo!=7||tBaixo2!=7) ok=0;
     /* snap seco mesmo vindo do subquadro novo */
     F[0].act=ACT_PUNCH;
     for(k=0;k<4;k++){ F[0].actT=5+k;
@@ -36904,7 +37210,7 @@ static int testeHeadless(void){
       calculaLetterbox(1280,720,&x,&y,&w,&h);
       if(x!=160||y!=0||w!=960||h!=720) ok=0; }
     F[0].ch=0;F[0].act=ACT_NONE;
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("animacao 1.36.0 golpes/pulo: soco %d chute %d cd %d "
            "baixo %d/%d esp>=%d garra>=%d super>=%d pulo %d "
            "pouso 7, ativo intacto snap 0 hitbox so no ativo, "
@@ -36931,8 +37237,8 @@ static int testeHeadless(void){
     F[0].act=ACT_NONE;F[0].y=0;F[0].crouch=0;F[0].blocking=0;
     F[0].running=0;F[0].walkAnim=0;F[0].pousoT=99;F[0].assentaT=99;
     F[0].freioT=99;F[0].viraT=99;F[0].agachaTransT=99;
-    if(NPOSE!=58||POSE_HIT15!=47||POSE_LEVANTAR25!=53) ok=0;
-    if(TEX_MAX!=116||2*NPOSE!=116||2*NPOSE>TEX_MAX) ok=0;
+    if(NPOSE!=71||POSE_HIT15!=47||POSE_LEVANTAR25!=53) ok=0;
+    if(TEX_MAX!=142||2*NPOSE!=142||2*NPOSE>TEX_MAX) ok=0;
     for(k=0;k<NPOSE;k++)
       if(!POSE_NAME[k]||POSE_ALT[k]<=0||larguraPose(0,k,216)<=0) ok=0;
     if(familiaPose(POSE_HIT15)!=familiaPose(POSE_HIT2)||
@@ -36965,7 +37271,7 @@ static int testeHeadless(void){
     for(k=0;k<36;k++){ int ps; F[0].actT=k; ps=poseAtual(&F[0]);
       if(ps!=ant){ tTonto++; ant=ps; } }
     F[0].act=ACT_GUARDA_QUEBRADA;F[0].actT=18;
-    if(poseAtual(&F[0])!=POSE_IDLE3) ok=0;
+    if(poseAtual(&F[0])!=POSE_TONTO3) ok=0;
     /* cair: 4 degraus no ar, 7 tempos no chao, rola 4 poses */
     F[0].act=ACT_DOWN;F[0].y=-80;F[0].rolamentoT=0;ant=-1;
     for(k=0;k<=160;k++){ int ps; F[0].vy=-12.0f+k*0.15f;
@@ -36984,8 +37290,8 @@ static int testeHeadless(void){
       if(ps!=ant){ tLevanta++; ant=ps; }
       if(hitbox(&F[0]).ativa) ok=0; }
     F[0].act=ACT_NONE;
-    if(tHit!=8||tHitB!=8||tBloq!=8||tBloqB!=2||tTonto!=8|| /* 1.62.0 defesa baixa: 2 poses, 13 subquadros de transformacao (teste proprio no fim) */
-       tCairAr!=4||tCairChao!=7||tRola!=8||tLevanta!=8) ok=0;
+    if(tHit!=8||tHitB!=8||tBloq!=8||tBloqB!=2||tTonto!=7|| /* 1.62.0 defesa baixa: 2 poses, 13 subquadros de transformacao (teste proprio no fim) */
+       tCairAr!=4||tCairChao!=7||tRola!=4||tLevanta!=8) ok=0;
     /* cache: luta inteira (112 = 2x56) enche o teto EXATO
        sem descartar (1.39.0); a 113a abre espaco descartando
        a MENOS usada (LRU), nunca a recem-usada */
@@ -36999,7 +37305,7 @@ static int testeHeadless(void){
         /* textura falsa mas alocada: o stub libera no destroy */
         texCache[c2][p2]=(SDL_Texture*)malloc(1);
         texUso[c2][p2]=1000+c2*NPOSE+p2; texTotal++; }
-      if(texTotal!=116||texTotal!=TEX_MAX) ok=0;
+      if(texTotal!=142||texTotal!=TEX_MAX) ok=0;
       texAbreEspaco(); /* cheio: sai a menos usada (0/0) */
       if(texTotal!=TEX_MAX-1||texCache[0][0]!=NULL||
          texCache[0][1]==NULL) ok=0;
@@ -37019,7 +37325,7 @@ static int testeHeadless(void){
       if(x!=0||y!=90||w!=720||h!=540) ok=0;
       calculaLetterbox(1280,720,&x,&y,&w,&h);
       if(x!=160||y!=0||w!=960||h!=720) ok=0; }
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("animacao 1.37.0 reacao/queda: hit %d/%d bloq %d/%d "
            "tonto %d cair %d+%d rola %d levanta %d tempos, "
            "stun/knockdown de sempre, cache luta 116<=teto %d "
@@ -37045,8 +37351,8 @@ static int testeHeadless(void){
     F[0].running=0;F[0].walkAnim=0;F[0].pousoT=99;F[0].assentaT=99;
     F[0].freioT=99;F[0].viraT=99;F[0].agachaTransT=99;
     F[0].guardaTransT=99;F[0].guardaDir=1;
-    if(NPOSE!=58||POSE_TAUNT15!=54||POSE_VITORIA15!=55) ok=0;
-    if(TEX_MAX!=116||2*NPOSE!=116||2*NPOSE>TEX_MAX) ok=0;
+    if(NPOSE!=71||POSE_TAUNT15!=54||POSE_VITORIA15!=55) ok=0;
+    if(TEX_MAX!=142||2*NPOSE!=142||2*NPOSE>TEX_MAX) ok=0;
     for(k=0;k<NPOSE;k++)
       if(!POSE_NAME[k]||POSE_ALT[k]<=0||larguraPose(0,k,216)<=0) ok=0;
     if(familiaPose(POSE_TAUNT15)!=familiaPose(POSE_TAUNT)||
@@ -37101,7 +37407,7 @@ static int testeHeadless(void){
       if(x!=0||y!=90||w!=720||h!=540) ok=0;
       calculaLetterbox(1280,720,&x,&y,&w,&h);
       if(x!=160||y!=0||w!=960||h!=720) ok=0; }
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("animacao 1.39.0 agachar/taunt/vitoria: taunt %d "
            "vitoria %d agachar %d guarda-baixa %d tempos, "
            "42f/72f/48f de sempre, cache luta 116=teto %d, "
@@ -37130,14 +37436,14 @@ static int testeHeadless(void){
     F[0].running=0;F[0].walkAnim=0;F[0].pousoT=99;F[0].assentaT=99;
     F[0].freioT=99;F[0].viraT=99;F[0].agachaTransT=99;
     F[0].guardaTransT=99;F[0].guardaDir=1;F[0].vx=0;
-    if(NPOSE!=58||TEX_MAX!=116||2*NPOSE!=TEX_MAX) ok=0;
+    if(NPOSE!=71||TEX_MAX!=142||2*NPOSE!=TEX_MAX) ok=0;
     /* dash pra tras: clip proprio 1.59.0, 13
        subquadros/7 poses nos 13f, sem hitbox */
     F[0].act=ACT_DASHBACK; ant=-1;
     for(k=0;k<13;k++){ int ps; F[0].actT=k; ps=poseAtual(&F[0]);
       if(ps!=ant){ tDash++; ant=ps; }
       if(hitbox(&F[0]).ativa) ok=0; }
-    F[0].actT=6; if(poseAtual(&F[0])!=POSE_CAIR2) ok=0;
+    F[0].actT=6; if(poseAtual(&F[0])!=POSE_DASH3) ok=0;
     F[0].actT=12; if(poseAtual(&F[0])!=POSE_IDLE2) ok=0;
     F[0].act=ACT_NONE;
     /* freio 7/12f e virar 5/9f (so pose, comando passa) */
@@ -37194,7 +37500,7 @@ static int testeHeadless(void){
     F[0].act=ACT_SUPER;F[0].actT=21;
     if(poseAtual(&F[0])!=POSE_BLOQ25) ok=0;
     F[0].ch=0;F[0].act=ACT_NONE;
-    if(tDash!=7||tFreio!=7||tVira!=7||tGuarda!=4||tGuardaB!=4||
+    if(tDash!=5||tFreio!=7||tVira!=5||tGuarda!=4||tGuardaB!=4||
        tDesce!=4||tSobe!=4||tGiro!=5||tGiroSuper!=15) ok=0;
     { int x,y,w,h;
       calculaLetterbox(640,480,&x,&y,&w,&h);
@@ -37203,7 +37509,7 @@ static int testeHeadless(void){
       if(x!=0||y!=90||w!=720||h!=540) ok=0;
       calculaLetterbox(1280,720,&x,&y,&w,&h);
       if(x!=160||y!=0||w!=960||h!=720) ok=0; }
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("animacao 1.40.0 dash/freio/virada: dash %d freio %d "
            "vira %d assenta 5/6 guarda %d/%d agacha %d/%d "
            "giro %d/%d tempos, 13f de sempre snap 0, "
@@ -37239,8 +37545,8 @@ static int testeHeadless(void){
     F[1].running=0;F[1].walkAnim=0;F[1].pousoT=99;F[1].assentaT=99;
     F[1].freioT=99;F[1].viraT=99;F[1].agachaTransT=99;
     F[1].guardaTransT=99;F[1].guardaDir=1;
-    if(NPOSE!=58||POSE_TAUNT25!=56||POSE_VITORIA25!=57) ok=0;
-    if(TEX_MAX!=116||2*NPOSE!=116||2*NPOSE>TEX_MAX) ok=0;
+    if(NPOSE!=71||POSE_TAUNT25!=56||POSE_VITORIA25!=57) ok=0;
+    if(TEX_MAX!=142||2*NPOSE!=142||2*NPOSE>TEX_MAX) ok=0;
     for(k=0;k<NPOSE;k++)
       if(!POSE_NAME[k]||POSE_ALT[k]<=0||larguraPose(0,k,216)<=0) ok=0;
     if(familiaPose(POSE_TAUNT25)!=familiaPose(POSE_TAUNT2)||
@@ -37323,7 +37629,7 @@ static int testeHeadless(void){
       for(p2=0;p2<NPOSE;p2++) for(c2=4;c2<6;c2++){
         texCache[c2][p2]=(SDL_Texture*)malloc(1);
         texUso[c2][p2]=++texRelogio; texTotal++; }
-      if(texTotal!=116||texTotal!=TEX_MAX) ok=0;
+      if(texTotal!=142||texTotal!=TEX_MAX) ok=0;
       for(volta=0;volta<200;volta++)
         for(p2=0;p2<NPOSE;p2++) for(c2=4;c2<6;c2++){
           if(!texCache[c2][p2]) perdas++; /* recarregaria PNG */
@@ -37346,7 +37652,7 @@ static int testeHeadless(void){
       if(x!=0||y!=90||w!=720||h!=540) ok=0;
       calculaLetterbox(1280,720,&x,&y,&w,&h);
       if(x!=160||y!=0||w!=960||h!=720) ok=0; }
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("animacao 1.41.0 taunt25/vitoria25/entrada: taunt %d "
            "vitoria %d entrada %d tempos, 42f/72f/intro 80f de "
            "sempre, cache pior dupla 116=teto %d reacesso 200 "
@@ -37379,7 +37685,7 @@ static int testeHeadless(void){
     F[0].assentaT=99;F[0].freioT=99;F[0].viraT=99;
     F[0].agachaTransT=99;F[0].guardaTransT=99;F[0].guardaDir=1;
     F[0].maxAnimT=99;F[0].recAnimT=99;F[0].vx=0;F[0].vy=0;
-    if(NPOSE!=58||TEX_MAX!=116||2*NPOSE!=TEX_MAX) ok=0;
+    if(NPOSE!=71||TEX_MAX!=142||2*NPOSE!=TEX_MAX) ok=0;
     /* guarda: entrada 4/6f e saida 4/6f */
     F[1].x=F[0].x+120; F[0].blocking=1;F[0].blockCrouch=0; ant=-1;
     for(k=0;k<6;k++){ int ps; F[0].guardaTransT=k;
@@ -37409,8 +37715,8 @@ static int testeHeadless(void){
     for(k=0;k<16;k++){ int ps; F[0].rolamentoT=16-k;
       ps=poseAtual(&F[0]); if(ps!=ant){ tRola++; ant=ps; }
       if(hitbox(&F[0]).ativa) ok=0; }
-    F[0].rolamentoT=4; /* e=12: emenda no levantar */
-    if(poseAtual(&F[0])!=POSE_LEVANTAR15) ok=0;
+    F[0].rolamentoT=4; /* e=12: saida da esquiva */
+    if(poseAtual(&F[0])!=POSE_ESQUIVA3) ok=0;
     F[0].rolamentoT=1;
     if(poseAtual(&F[0])!=POSE_LEVANTAR) ok=0;
     F[0].rolamentoT=0;F[0].act=ACT_NONE;
@@ -37500,7 +37806,7 @@ static int testeHeadless(void){
         if(tempos<tChamadaMin) tChamadaMin=tempos; } }
     F[0].ch=0;F[0].act=ACT_NONE;superCongelaT=0;
     if(tGuardaE!=4||tGuardaS!=4||tAssenta!=5||tTonto!=6||
-       tVira!=7||tPouso!=9||tRola!=8||tRec!=6||tMax!=8||
+       tVira!=5||tPouso!=9||tRola!=4||tRec!=6||tMax!=8||
        tChamadaMin<12) ok=0;
     { int x,y,w,h;
       calculaLetterbox(640,480,&x,&y,&w,&h);
@@ -37509,7 +37815,7 @@ static int testeHeadless(void){
       if(x!=0||y!=90||w!=720||h!=540) ok=0;
       calculaLetterbox(1280,720,&x,&y,&w,&h);
       if(x!=160||y!=0||w!=960||h!=720) ok=0; }
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("animacao 1.42.0 transicoes/clips: guarda %d/%d "
            "assenta %d tonto %d vira %d pouso %d rolamento %d "
            "rec-aerea %d max %d tempos, super chamada+total "
@@ -37574,7 +37880,7 @@ static int testeHeadless(void){
         if(lw!=TELAS[t][2]||lh!=TELAS[t][3]) ok=0;
         if(lx!=(TELAS[t][0]-lw)/2||ly!=(TELAS[t][1]-lh)/2) ok=0;
         if(lw*3<lh*4-4||lw*3>lh*4+4) ok=0; } }
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("cenario 1.25.0: onda max %d crista %d->%d, eq %d..%d, "
            "radiacao %d..%d, solda %d/%d juntas %d, fundo sem "
            "mutar luta, letterbox 5 telas, versao %s, ok %d\n",
@@ -37672,7 +37978,7 @@ static int testeHeadless(void){
          fase!=fase0) ok=0;
     }
     tela=TELA_MENU;
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("intro/telas 1.26.0: etapas/baloes/camera/logo, "
            "intro->titulo->menu, VS 150f/pula, frases dos 6 "
            "cabendo, telas desenhadas sem mutar luta, "
@@ -37836,7 +38142,7 @@ static int testeHeadless(void){
     }
     tela=TELA_MENU; modo=MODO_VSCPU; selPasso=0;
     tempoOpcao=1; dificuldadeOpcao=1;
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("sons/attract/selecao 1.27.0: limitador sem clipping, "
            "opcoes respeitadas, demo CPU x CPU sem mutar estado, "
            "aleatorio na grade, versao %s, ok %d\n",VERSAO,ok);
@@ -37933,7 +38239,7 @@ static int testeHeadless(void){
         if(x<0||y<0||x+w>TELAS[i][0]||y+h>TELAS[i][1]) ok=0;
         if(x*2+w<TELAS[i][0]-1||y*2+h<TELAS[i][1]-1) ok=0; } }
     tela=TELA_MENU; venceuArcade=0; modo=MODO_VSCPU;
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("finais cutscene 1.28.0: 4 cenas %d+%d+%d+%d=1230f "
            "(20,5s) pros 6 vencedores, reacoes/legendas cabendo, "
            "A avanca B pula acaba no epilogo, letterbox 6 telas, "
@@ -38173,7 +38479,7 @@ static int testeHeadless(void){
       calculaLetterbox(1280,720,&x,&y,&w,&h);
       if(x!=160||y!=0||w!=960||h!=720) ok=0;
     }
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("placar arcade 1.30.0: acerto/chip/extras exatos, "
            "bonus round/etapa, anti-farm, recorde completo/"
            "abandono, placar.txt atomico + estragado, top 10, "
@@ -38397,7 +38703,7 @@ static int testeHeadless(void){
       if(x!=0||y!=90||w!=720||h!=540) ok=0;
       calculaLetterbox(480,320,&x,&y,&w,&h);
       if(x!=27||y!=0||w!=426||h!=320) ok=0; }
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("tontura 1.31.0: ganho 6/10/13/16 contra 12 teto 24, "
            "limiares 100/118/100/85/105/95 chefao 135 +25, "
            "tonto 132f mash humano 69f cpu %df treino 132f, "
@@ -38610,7 +38916,7 @@ static int testeHeadless(void){
     if(textoLarg("BONECO: DEFENDE TUDO",1)+12>220) ok=0;
     { int x,y,w,h; calculaLetterbox(720,720,&x,&y,&w,&h);
       if(x!=0||y!=90||w!=720||h!=540) ok=0; }
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("treino completo 1.32.0: parado dano %d, defende "
            "chip %d, rasteira fura em pe %d, chute fura baixo "
            "%d, defende tudo chip + agarrao fura, pula %d "
@@ -38818,7 +39124,7 @@ static int testeHeadless(void){
     if(superCongelaT!=0||superTimer!=0) ok=0;
     { int x,y,w,h; calculaLetterbox(720,720,&x,&y,&w,&h);
       if(x!=0||y!=90||w!=720||h!=540) ok=0; }
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("super 1.33.0: comando P1/P2 espelhado, congelada "
            "30f, dano Darkness %d Batuta %d Nuscas %d Piu %d "
            "Mushi %d Alex %d, chip defendido %d, SDM %d, "
@@ -39022,7 +39328,7 @@ static int testeHeadless(void){
     { int x,y,w,h; calculaLetterbox(720,720,&x,&y,&w,&h);
       if(x!=0||y!=90||w!=720||h!=540) ok=0;
       if(178+8*27+24>=446) ok=0; /* menu de 9 sem pisar rodape */ }
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("replay 1.43.0: luta gravada %d frames -> %d snaps "
            "30fps, snap %u bytes buffer %.1f MB, arquivo %ld "
            "bytes (cru %ld), pausa/vel/pulo/fim, corrompido/"
@@ -39203,7 +39509,7 @@ static int testeHeadless(void){
     if(tela!=TELA_MENU) ok=0;
     if(textoLarg("* SOBREVIVENCIA - >SOMBRA X "
                  "SOMBRA",2)>520) ok=0; /* rotulo cabe */
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("biblioteca 1.57.0: poda 14->%d, fixada sobrevive, "
            "bytes poda ate fixada+nova, tudo fixado passa do "
            "teto (%d), assistir/apagar/migrar/invalido/"
@@ -39428,7 +39734,7 @@ static int testeHeadless(void){
     opcoesPagina=0; opcoesSel=0; controlesSel=0;
     controlesAba=0; tela=TELA_MENU; pausa=0;
     modo=MODO_VS2P; fase=FASE_LUTA;
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("controles 1.44.0: 6 acoes em permutacao pad/"
            "teclado independentes, girar troca sem duplicar, "
            "atalho CD derruba 90 e MAX liga sem agachar/"
@@ -39466,7 +39772,7 @@ static int testeHeadless(void){
     if(primeiroGolpeFeito||primeiroGolpeTimer) ok=0;
     dificuldadeOpcao=difSalva;
     modo=MODO_VS2P; fase=FASE_LUTA;
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("primeiro golpe 1.45.0: defendido nao abre, "
            "limpo abre aviso 66f +300 Arcade, nao repete, "
            "round reseta, versao %s, ok %d\n",VERSAO,ok);
@@ -39567,12 +39873,12 @@ static int testeHeadless(void){
     if(!F[0].shadow) ok=0;
     venceuArcade=1; finalT=100; desenhaFinal(); desenhaCreditos();
     venceuArcade=0;
-    if(TEX_MAX!=116||2*NPOSE!=116||NCHAR*NPOSE!=348) ok=0;
+    if(TEX_MAX!=142||2*NPOSE!=142||NCHAR*NPOSE!=426) ok=0;
     selShadow[0]=selShadow[1]=0;
     memset(equipeShadow,0,sizeof equipeShadow);
     zeradasArcade=zeradasSalvas146;
     modo=MODO_VS2P; fase=FASE_LUTA; tela=TELA_LUTA;
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("sombra jogavel 1.46.0: Y alterna sombra "
            "Arcade/VS/2P/Equipe/Treino/sorteio, copia exata "
            "sem bonus tontura 105, chefao bonus+135, "
@@ -39787,7 +40093,7 @@ static int testeHeadless(void){
     sobrevivenciaCorridaAtiva=0; sobrevivenciaOnda=1;
     vencedor=-1; F[0].wins=0; F[1].wins=0;
     modo=MODO_VS2P; fase=FASE_LUTA; tela=TELA_LUTA;
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("sombra bloqueada 2.28.0: Y bloqueado nos 7 modos "
            "com aviso, residual limpo, chefao CPU/onda 5 "
            "sempre, zerada 1x por corrida salva na hora e "
@@ -39991,7 +40297,7 @@ static int testeHeadless(void){
     jogoSalvoAvisoAteFrame=0; jogoSalvoAvisoErro=0;
     menuSel=0; opcoesSel=0; opcoesPagina=0;
     modo=MODO_VS2P; fase=FASE_LUTA; tela=TELA_LUTA;
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("salvar/carregar 2.29.0: zerar libera a Sombra, "
            "voltar ao menu depois de zerar/ver o final salva "
            "automaticamente toda vez, OPCOES Carregar jogo "
@@ -40241,7 +40547,7 @@ static int testeHeadless(void){
                   "DAQUELE PROGRESSO",1)>620) ok=0;
     { int x,y,w,h; calculaLetterbox(720,720,&x,&y,&w,&h);
       if(x!=0||y!=90||w!=720||h!=540) ok=0; }
-    if(TEX_MAX!=116||SUPER_CUSTO!=70) ok=0;
+    if(TEX_MAX!=142||SUPER_CUSTO!=70) ok=0;
     /* restaura tudo */
     remove("/tmp/aquela-galera-slots-teste/config.txt");
     remove("/tmp/aquela-galera-slots-teste/placar.txt");
@@ -40272,7 +40578,7 @@ static int testeHeadless(void){
     jogoSalvoAvisoAteFrame=0; jogoSalvoAvisoErro=0;
     menuSel=0; opcoesSel=0; opcoesPagina=0; slotsSel=0;
     modo=MODO_VS2P; fase=FASE_LUTA; tela=TELA_LUTA;
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("3 slots de save 2.30.0: migracao pro slot 1 sem "
            "perder zeradas/desafios/recorde, OPCOES escolhe "
            "ativo/vazio/zeradas, vazio comeca e com save "
@@ -40385,7 +40691,7 @@ static int testeHeadless(void){
     memcpy(desafioFeitos,feitosSalvos,sizeof desafioFeitos);
     treinoBoneco=bonecoSalvo; desafiosAtivo=0;
     modo=MODO_VS2P; fase=FASE_LUTA; tela=TELA_LUTA;
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("desafios 1.47.0: menu 11 itens, boneco parado, "
            "limpo/instancia/janela 51f, errado+CD reinicia, "
            "rekka x3, super multi, pausa+config, versao %s, "
@@ -40600,7 +40906,7 @@ static int testeHeadless(void){
     treinoRecPos=0; treinoRecFim=0; treinoDefAposT=0;
     treinoDef50Trava=0; treinoDados=1; pausa=0;
     modo=MODO_VS2P; fase=FASE_LUTA;
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("treino profissional 1.48.0: apos1o entra/defende/"
            "expira, 50/50 postura, historico+combo/recorde, "
            "grava %df/reproduz loop/uma/aleatorio, arquivo "
@@ -40756,7 +41062,7 @@ static int testeHeadless(void){
       if(distintas<2||poses[0]!=POSE_ESP) ok=0;
       F[0].superSeqT=9; if(!hitbox(&F[0]).ativa) ok=0;
       F[0].superSeqT=5; if(hitbox(&F[0]).ativa) ok=0; }
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("super multi-hit 1.49.0: seq %d em %d quedas "
            "combo %d, cancel %d, MAX %d, corta %d, "
            "batuta longe %d, ar %d, whiff %d, armadura %d, "
@@ -40971,7 +41277,7 @@ static int testeHeadless(void){
     }
     tela=TELA_MENU; modo=MODO_VS2P; superCongelaT=0;
     superTimer=0; dificuldadeOpcao=1; tempoOpcao=1;
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("auditoria 1.45.0: super canonico dano %d/%d/%d/%d/"
            "%d/%d SDM %d/%d/%d/%d/%d/%d, intro->menu, equipe "
            "6 lideres+derrota+empate, arcade placar+anti-farm, "
@@ -41126,10 +41432,10 @@ static int testeHeadless(void){
                  "SEM FIM",1)>520) ok=0;
     { int x,y,w,h; calculaLetterbox(720,720,&x,&y,&w,&h);
       if(x!=0||y!=90||w!=720||h!=540) ok=0; }
-    if(TEX_MAX!=116) ok=0;
+    if(TEX_MAX!=142) ok=0;
     tela=TELA_MENU; modo=MODO_VS2P; pausa=0;
     dificuldadeOpcao=1; tempoOpcao=1;
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("sobrevivencia 1.50.0: menu 11 itens, ondas 1-5 "
            "vencidas (chefao na 5, tontura 135), recupera "
            "25%%+energia, derrota/empate encerram, recorde "
@@ -41183,9 +41489,9 @@ static int testeHeadless(void){
       if(x!=0||y!=90||w!=720||h!=540) ok=0;
       calculaLetterbox(1280,720,&x,&y,&w,&h);
       if(x!=160||y!=0||w!=960||h!=720) ok=0; }
-    if(TEX_MAX!=116) ok=0;
+    if(TEX_MAX!=142) ok=0;
     tela=TELA_MENU; modo=MODO_VS2P; pausa=0;
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("socd 1.51.0: esq+dir/cima+baixo neutro (fisico/"
            "logico/fita), soltar reaplica com aperto, motor "
            "parado sem guarda/agachar/pulo e anda ao soltar, "
@@ -41250,7 +41556,9 @@ static int testeHeadless(void){
     memset(&in,0,sizeof in); in.pd=1;
     for(k=0;k<9;k++) opcoesAtualiza(&in);
     if(opcoesSel!=2) ok=0; /* 2.29.0 ciclo de 9 itens fecha */
-    if(textoLarg("CENARIO: < PRACA DA TURMA >",2)>380) ok=0;
+    /* 2.35.0 Praca da Roldao: nome exibido e largura da opcao */
+    if(strcmp(CENARIO_NOME[CEN_PRACA],"PRAÇA DA ROLDÃO")) ok=0;
+    if(textoLarg("CENARIO: < PRAÇA DA ROLDÃO >",2)>380) ok=0;
     if(textoLarg("CENARIO: < SALA DE PRATICA >",2)>380) ok=0;
     if(textoLarg("CENARIO VALE VS, EQUIPE E TREINO - ARCADE E "
                   "SOBREVIVENCIA GIRAM",1)>620) ok=0;
@@ -41305,11 +41613,11 @@ static int testeHeadless(void){
       if(x!=0||y!=90||w!=720||h!=540) ok=0;
       calculaLetterbox(1280,720,&x,&y,&w,&h);
       if(x!=160||y!=0||w!=960||h!=720) ok=0; }
-    if(TEX_MAX!=116) ok=0;
+    if(TEX_MAX!=142) ok=0;
     cenarioOpcao=salvoOpcao; cenarioAtual=salvoAtual;
     attractUltimoCenario=salvoUltimo;
     tela=TELA_MENU; modo=MODO_VS2P; pausa=0;
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("cenario praca 1.52.0+pratica 1.54.0: arcade gira "
            "os 3 (chefao Usina, penultimo Praca), sobrevivencia "
            "gira, opcao salva/clamp, attract gira sem vazar, "
@@ -41418,12 +41726,12 @@ static int testeHeadless(void){
     opcoesSel=7; desenhaOpcoes();
     { int x,y,w,h; calculaLetterbox(720,720,&x,&y,&w,&h);
       if(x!=0||y!=90||w!=720||h!=540) ok=0; }
-    if(TEX_MAX!=116) ok=0;
+    if(TEX_MAX!=142) ok=0;
     acessFlash=salvoFlash; acessTremor=salvoTremor;
     acessIndicadores=salvoInd; acessContraste=salvoCon;
     shakeAmp=shakeT=flashTela=0; F[1].flashT=0;
     tela=TELA_MENU; modo=MODO_VS2P; pausa=0;
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("acessibilidade 1.53.0: flash/tremor normal/35%%/0, "
            "alfaFlash segue, HUD firme sem piscar, pagina "
            "OPCOES>ACESSIBILIDADE (6 itens, B volta, restaurar), "
@@ -41498,11 +41806,11 @@ static int testeHeadless(void){
       if(x!=0||y!=90||w!=720||h!=540) ok=0;
       calculaLetterbox(1280,720,&x,&y,&w,&h);
       if(x!=160||y!=0||w!=960||h!=720) ok=0; }
-    if(TEX_MAX!=116) ok=0;
+    if(TEX_MAX!=142) ok=0;
     (void)in;
     cenarioOpcao=salvoOpcao; cenarioAtual=salvoAtual;
     tela=TELA_MENU; modo=MODO_VS2P; pausa=0;
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("pratica+temas 1.54.0: terceiro palco (treino/equipe "
            "fixo, aleatorio cobre 3), snapshot %u bytes igual "
            "(replay antigo vale), temas Usina/Praca/Pratica "
@@ -41679,12 +41987,12 @@ static int testeHeadless(void){
       if(x!=0||y!=90||w!=720||h!=540) ok=0;
       calculaLetterbox(1280,720,&x,&y,&w,&h);
       if(x!=160||y!=0||w!=960||h!=720) ok=0; }
-    if(TEX_MAX!=116) ok=0;
+    if(TEX_MAX!=142) ok=0;
     tempoOpcao=salvoTempo; dificuldadeOpcao=salvoDif;
     musicaLigada=salvoMusica; cenarioOpcao=salvoCenario;
     snprintf(baseDir,sizeof baseDir,"%s",salvoBase);
     tela=TELA_MENU; modo=MODO_VS2P; pausa=0;
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("blindagem 1.55.0: leitura limitada config/placar "
            "(linha longa sem fragmento, teto 64KB, inteiro "
            "estrito sem overflow/lixo, chave ruim isolada), "
@@ -42004,12 +42312,12 @@ static int testeHeadless(void){
     replaySnaps[0].F[0].act=ACT_ESQUIVA+1;
     if(replaySnapSadio(&replaySnaps[0])) ok=0;
     replayN=0; replayGravando=0;
-    F[0].actT=0; /* 1.58.0 entra de pe, nao deitado */
-    if(poseAtual(&F[0])!=POSE_IDLE2) ok=0;
+    F[0].actT=0; /* 2.37.0 entrada agachada da esquiva */
+    if(poseAtual(&F[0])!=POSE_ESQUIVA) ok=0;
     F[0].actT=1;
-    if(poseAtual(&F[0])!=POSE_AGACH2) ok=0;
+    if(poseAtual(&F[0])!=POSE_ESQUIVA) ok=0;
     F[0].actT=14;
-    if(poseAtual(&F[0])!=POSE_LEVANTAR) ok=0;
+    if(poseAtual(&F[0])!=POSE_ESQUIVA2) ok=0;
     F[0].actT=26; /* sai pra guarda no fim punivel */
     if(poseAtual(&F[0])!=POSE_IDLE2) ok=0;
     F[0].actT=27; /* clamp do tick montado na mao */
@@ -42030,11 +42338,11 @@ static int testeHeadless(void){
       if(textoLarg(bufB,1)>620) ok=0; }
     { int x,y,w,h; calculaLetterbox(720,720,&x,&y,&w,&h);
       if(x!=0||y!=90||w!=720||h!=540) ok=0; }
-    if(TEX_MAX!=116) ok=0;
+    if(TEX_MAX!=142) ok=0;
     /* reset do round zera cooldown/origem */
     esquivaCd[0]=99; esquivaOrigem[0]=1; iniciaRound();
     if(esquivaCd[0]||esquivaOrigem[0]) ok=0;
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("esquiva 1.56.0: 27f/174px exatos, invuln 19f/"
            "punivel 8f agarrao incluso, conversao 6f devolve "
            "16/30 taunt gratis, baixo/cima/super/cancel/stun "
@@ -42060,14 +42368,14 @@ static int testeHeadless(void){
      casos virado x direcao, teto baixo no fantasma,
      assenta respirando na guarda, cache teto 116. */
   { int ok=1,i2; float passoMax=0;
-    static const int ESPERADO[ESQUIVA_FRAMES]={
-      POSE_IDLE2,POSE_AGACH2,POSE_AGACH2,POSE_CAIR2,
-      POSE_CAIR2,POSE_AGACH2,POSE_AGACH2,POSE_AGACH2,
-      POSE_AGACH2,POSE_AGACH2,POSE_LEVANTAR,POSE_LEVANTAR,
-      POSE_LEVANTAR,POSE_LEVANTAR,POSE_LEVANTAR,POSE_AGACH2,
-      POSE_AGACH2,POSE_AGACH2,POSE_AGACH2,POSE_AGACH2,
-      POSE_LEVANTAR,POSE_LEVANTAR,POSE_LEVANTAR,POSE_LEVANTAR,
-      POSE_IDLE2,POSE_IDLE2,POSE_IDLE2 };
+    static const int ESPERADO[ESQUIVA_FRAMES]={ /* 2.37.0 */
+      POSE_ESQUIVA,POSE_ESQUIVA,POSE_ESQUIVA,POSE_ESQUIVA2,
+      POSE_ESQUIVA2,POSE_ESQUIVA2,POSE_ESQUIVA2,POSE_ESQUIVA2,
+      POSE_ESQUIVA2,POSE_ESQUIVA2,POSE_ESQUIVA2,POSE_ESQUIVA2,
+      POSE_ESQUIVA2,POSE_ESQUIVA2,POSE_ESQUIVA2,POSE_ESQUIVA2,
+      POSE_ESQUIVA2,POSE_ESQUIVA2,POSE_ESQUIVA2,POSE_ESQUIVA2,
+      POSE_ESQUIVA2,POSE_ESQUIVA3,POSE_ESQUIVA3,POSE_ESQUIVA3,
+      POSE_ESQUIVA3,POSE_IDLE2,POSE_IDLE2 };
     preparaTesteEstilo(0,430,560,100);
     F[0].act=ACT_ESQUIVA; F[0].rolamentoDir=1;
     for(i2=0;i2<ESQUIVA_FRAMES;i2++){
@@ -42077,8 +42385,8 @@ static int testeHeadless(void){
       if(q->pose!=ESPERADO[i2]||poseAtual(&F[0])!=ESPERADO[i2])
         ok=0;
       /* so poses aprovadas ja residentes, sem sprite novo */
-      if(q->pose!=POSE_IDLE2&&q->pose!=POSE_AGACH2&&
-         q->pose!=POSE_CAIR2&&q->pose!=POSE_LEVANTAR) ok=0;
+      if(q->pose!=POSE_IDLE2&&q->pose!=POSE_ESQUIVA&&
+         q->pose!=POSE_ESQUIVA2&&q->pose!=POSE_ESQUIVA3) ok=0;
       /* proporcao magrinha + ghost baixo (Mobile) */
       if(q->escX>1.04f||q->escY<0.94f||q->ghost>0.14f) ok=0;
       if(q->dy>0||q->dy<-14.0f) ok=0;
@@ -42133,8 +42441,8 @@ static int testeHeadless(void){
     desenhaLuta();
     if(F[0].actT!=13||F[1].actT!=7||F[0].hp<=0) ok=0;
     F[1].shadow=0;
-    if(TEX_MAX!=116||NPOSE!=58) ok=0;
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(TEX_MAX!=142||NPOSE!=71) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("clip esquiva 1.58.0: 27 subquadros/27 ticks, "
            "entra idle2 sai idle2 (guarda no punivel), giro "
            "0->-360 monotono passo max %.1f, rot19f %.0f, "
@@ -42154,13 +42462,13 @@ static int testeHeadless(void){
      tick identica (52x196 em pe nos dois), sinal da
      inclinacao pelo facing, cache teto 116. */
   { int ok=1,i2;
-    static const int DASH_ESP[DASH_TRAS_FRAMES]={
-      POSE_IDLE2,POSE_AGACH2,POSE_AGACH2,POSE_LEVANTAR,
-      POSE_CAIR2,POSE_CAIR2,POSE_CAIR2,POSE_CAIR2,
-      POSE_PULAR2,POSE_PULAR2,POSE_AGACH2,POSE_AGACH2,
+    static const int DASH_ESP[DASH_TRAS_FRAMES]={ /* 2.37.0 */
+      POSE_IDLE2,POSE_DASH4,POSE_DASH4,POSE_DASH3,
+      POSE_DASH3,POSE_DASH3,POSE_DASH3,POSE_DASH3,
+      POSE_DASH3,POSE_DASH4,POSE_DASH4,POSE_DASH4,
       POSE_IDLE2 };
-    static const int FREIO_ESP[FREIO_FRAMES]={
-      POSE_ANDAR3,POSE_ANDAR3,POSE_ANDAR3,POSE_ANDAR25,
+    static const int FREIO_ESP[FREIO_FRAMES]={ /* 2.37.0 */
+      POSE_DASH4,POSE_DASH4,POSE_DASH4,POSE_ANDAR25,
       POSE_ANDAR25,POSE_ANDAR2,POSE_ANDAR2,POSE_ANDAR15,
       POSE_ANDAR15,POSE_ANDAR,POSE_IDLE25,POSE_IDLE2 };
     preparaTesteEstilo(0,430,560,100);
@@ -42172,9 +42480,8 @@ static int testeHeadless(void){
       F[0].actT=i2; q=quadroDashTras(&F[0]);
       if(q->pose!=DASH_ESP[i2]||poseAtual(&F[0])!=DASH_ESP[i2])
         ok=0;
-      if(q->pose!=POSE_IDLE2&&q->pose!=POSE_AGACH2&&
-         q->pose!=POSE_LEVANTAR&&q->pose!=POSE_CAIR2&&
-         q->pose!=POSE_PULAR2) ok=0;
+      if(q->pose!=POSE_IDLE2&&q->pose!=POSE_DASH4&&
+         q->pose!=POSE_DASH3) ok=0;
       if(q->escX>1.02f||q->escY<0.97f||q->ghost>0.12f) ok=0;
       if(q->rot>0||q->rot<-8.0f) ok=0; /* topo pra tras */
       hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
@@ -42226,8 +42533,8 @@ static int testeHeadless(void){
     desenhaLuta();
     if(F[0].actT!=7||F[1].freioT!=4||F[0].hp<=0) ok=0;
     F[1].shadow=0; F[1].freioT=99;
-    if(TEX_MAX!=116||NPOSE!=58) ok=0;
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(TEX_MAX!=142||NPOSE!=71) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("clips dash/freio 1.59.0: dash 13 subquadros/13f "
            "salto dy-16 rot-8 entra/sai idle2, freio 12/12f "
            "mesmas poses rot+8->0, caixa/tick identica "
@@ -42321,7 +42628,7 @@ static int testeHeadless(void){
     F[0].rolamentoT=0;
     if(hitAereoNaTela(&F[0])||poseAtual(&F[0])!=POSE_CAIR) ok=0;
     F[0].y=0; F[0].rolamentoT=16; F[0].actT=0;
-    if(hitAereoNaTela(&F[0])||poseAtual(&F[0])!=POSE_CAIR2) ok=0;
+    if(hitAereoNaTela(&F[0])||poseAtual(&F[0])!=POSE_ESQUIVA) ok=0;
     F[0].rolamentoT=0; F[0].act=ACT_GETUP; F[0].actT=0;
     if(hitAereoNaTela(&F[0])||poseAtual(&F[0])!=POSE_LEVANTAR)
       ok=0;
@@ -42354,8 +42661,8 @@ static int testeHeadless(void){
     if(F[0].actT!=9||F[1].actT!=12||F[0].hp<=0||
        F[0].y!=-120||F[1].y!=-90) ok=0;
     F[1].shadow=0;
-    if(TEX_MAX!=116||NPOSE!=58) ok=0;
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(TEX_MAX!=142||NPOSE!=71) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("clip hit aereo 1.60.0: 17 subquadros no "
            "progresso da reacao, snap hit2 tomba cair2 "
            "rot-15,9 dy-10 abre pular2 rot-5,5, caixa/"
@@ -42524,8 +42831,8 @@ static int testeHeadless(void){
     if(F[0].actT!=0||F[1].actT!=10||F[0].hp<=0||
        F[0].y!=0||F[1].y!=0) ok=0;
     F[1].shadow=0;
-    if(TEX_MAX!=116||NPOSE!=58) ok=0;
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(TEX_MAX!=142||NPOSE!=71) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("clip defesa agachada 1.62.0: 13 subquadros "
            "no progresso da reacao, fundo agachar "
            "dx-6 rot-4 dy+2 assenta agachar2 dx/rot/dy 0, "
@@ -42553,9 +42860,9 @@ static int testeHeadless(void){
      comando passa virando, cache teto 116,
      snapshot 3380. */
   { int ok=1,i2;
-    static const int ESPERADO[VIRAR_FRAMES]={
-      POSE_ANDAR2,POSE_ANDAR25,POSE_ANDAR25,POSE_ANDAR,
-      POSE_ANDAR15,POSE_ANDAR15,POSE_IDLE3,POSE_IDLE25,
+    static const int ESPERADO[VIRAR_FRAMES]={ /* 2.37.0 */
+      POSE_VIRAR2,POSE_VIRAR2,POSE_VIRAR,POSE_VIRAR,
+      POSE_VIRAR,POSE_VIRAR2,POSE_VIRAR2,POSE_IDLE25,
       POSE_IDLE2 };
     static const int ALFA_ESP[VIRAR_FRAMES]={
       64,54,44,34,24,15,8,0,0 };
@@ -42570,9 +42877,9 @@ static int testeHeadless(void){
     F[0].facing=1; F[0].animFaceAnt=1; atualizaFX();
     F[0].facing=-1; atualizaFX();
     if(F[0].viraT!=0||F[0].viraDe!=1||
-       poseAtual(&F[0])!=POSE_ANDAR2) ok=0;
+       poseAtual(&F[0])!=POSE_VIRAR2) ok=0;
     for(i2=0;i2<3;i2++) atualizaFX();
-    if(F[0].viraT!=3||poseAtual(&F[0])!=POSE_ANDAR) ok=0;
+    if(F[0].viraT!=3||poseAtual(&F[0])!=POSE_VIRAR) ok=0;
     /* pose/transformacao/caixa por tick */
     for(i2=0;i2<VIRAR_FRAMES;i2++){
       const QuadroClip*q; Caixa hu,pu;
@@ -42582,10 +42889,8 @@ static int testeHeadless(void){
         ok=0;
       if(!virarNaTela(&F[0])) ok=0;
       /* so poses aprovadas ja residentes, sem sprite novo */
-      if(q->pose!=POSE_ANDAR2&&q->pose!=POSE_ANDAR25&&
-         q->pose!=POSE_ANDAR&&q->pose!=POSE_ANDAR15&&
-         q->pose!=POSE_IDLE3&&q->pose!=POSE_IDLE25&&
-         q->pose!=POSE_IDLE2) ok=0;
+      if(q->pose!=POSE_VIRAR2&&q->pose!=POSE_VIRAR&&
+         q->pose!=POSE_IDLE25&&q->pose!=POSE_IDLE2) ok=0;
       /* neutro igual as irmas: pe plantado, sem inclinar */
       if(q->dx!=0||q->dy!=0||q->rot!=0||q->escY!=1.0f) ok=0;
       /* escX: arco do perfil, nenhum igual ao vizinho,
@@ -42606,7 +42911,7 @@ static int testeHeadless(void){
     }
     /* arco: passo quase inteiro -> perfil -> guarda */
     if(CLIP_VIRAR[0].escX!=0.980f||
-       CLIP_VIRAR[3].pose!=POSE_ANDAR||
+       CLIP_VIRAR[3].pose!=POSE_VIRAR||
        CLIP_VIRAR[3].escX!=0.915f||
        CLIP_VIRAR[8].pose!=POSE_IDLE2||
        CLIP_VIRAR[8].escX!=1.000f) ok=0;
@@ -42663,7 +42968,7 @@ static int testeHeadless(void){
     if(virarNaTela(&F[0])||poseAtual(&F[0])!=POSE_IDLE25)
       ok=0; /* assenta passa */
     F[0].assentaT=99; F[0].freioT=0;
-    if(virarNaTela(&F[0])||poseAtual(&F[0])!=POSE_ANDAR3)
+    if(virarNaTela(&F[0])||poseAtual(&F[0])!=POSE_DASH4)
       ok=0; /* freio passa (precedencia de sempre) */
     F[0].freioT=99; F[0].y=-80; F[0].vy=0;
     if(virarNaTela(&F[0])) ok=0; /* no ar: snap */
@@ -42676,7 +42981,7 @@ static int testeHeadless(void){
     fase=FASE_FIM; vencedor=0;
     if(virarNaTela(&F[0])) ok=0; /* vitoria nao e roubada */
     fase=FASE_LUTA; vencedor=-1;
-    if(!virarNaTela(&F[0])||poseAtual(&F[0])!=POSE_ANDAR)
+    if(!virarNaTela(&F[0])||poseAtual(&F[0])!=POSE_VIRAR)
       ok=0; /* voltou: clip retoma no mesmo tick */
     /* comando passa virando: soco sai no meio do clip
        (virar e so desenho, nenhuma trava nova) */
@@ -42700,9 +43005,9 @@ static int testeHeadless(void){
     if(F[0].viraT!=3||F[1].viraT!=1||F[0].hp<=0||
        F[0].y!=0||F[1].y!=0||F[0].act!=ACT_NONE) ok=0;
     F[1].shadow=0;
-    if(TEX_MAX!=116||NPOSE!=58) ok=0;
+    if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("clip virar 1.63.0: 9 subquadros 1/tick, "
            "mesmas poses, escX 0,980->0,915 perfil "
            "->1,000 guarda, ghost 64->0, caixa/tick "
@@ -42893,10 +43198,10 @@ static int testeHeadless(void){
        poseAtual(&F[0])!=POSE_IDLE25) ok=0; /* assenta */
     F[0].assentaT=99; F[0].freioT=0;
     if(agachaNaTela(&F[0])||
-       poseAtual(&F[0])!=POSE_ANDAR3) ok=0; /* freio */
+       poseAtual(&F[0])!=POSE_DASH4) ok=0; /* freio */
     F[0].freioT=99; F[0].viraT=0;
     if(agachaNaTela(&F[0])||
-       poseAtual(&F[0])!=POSE_ANDAR2) ok=0; /* virar */
+       poseAtual(&F[0])!=POSE_VIRAR2) ok=0; /* virar */
     F[0].viraT=99; fase=FASE_INTRO; faseT=0;
     if(agachaNaTela(&F[0])||
        poseAtual(&F[0])!=POSE_IDLE3) ok=0; /* entrada */
@@ -42931,9 +43236,9 @@ static int testeHeadless(void){
        F[0].hp<=0||F[0].y!=0||F[1].y!=0||
        F[0].act!=ACT_NONE) ok=0;
     F[1].shadow=0;
-    if(TEX_MAX!=116||NPOSE!=58) ok=0;
+    if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("clips agachar 1.64.0: descer/subir 8+8 "
            "subquadros 1/tick, mesmas poses, squash "
            "escY 1,030->0,968->1,000 rot+3,4 e stretch "
@@ -43129,7 +43434,7 @@ static int testeHeadless(void){
     F[0].guardaTransT=99; F[0].pousoT=99;
     F[0].assentaT=99; F[0].freioT=99;
     if(virarPosturaNaTela(&F[0])||!virarNaTela(&F[0])||
-       poseAtual(&F[0])!=POSE_ANDAR) ok=0;
+       poseAtual(&F[0])!=POSE_VIRAR) ok=0;
     /* parado sem postura: virar parado idem */
     F[0].blocking=0;
     if(virarPosturaNaTela(&F[0])||!virarNaTela(&F[0]))
@@ -43143,7 +43448,7 @@ static int testeHeadless(void){
     /* parar de correr no meio: freio de sempre */
     F[0].walkAnim=0; F[0].running=0; F[0].freioT=0;
     if(virarPosturaNaTela(&F[0])||!freioNaTela(&F[0])||
-       poseAtual(&F[0])!=POSE_ANDAR3) ok=0;
+       poseAtual(&F[0])!=POSE_DASH4) ok=0;
     F[0].freioT=99;
     /* pouso nao rouba a corrida virando (a pose
        do ciclo vem antes no poseAtual) */
@@ -43191,9 +43496,9 @@ static int testeHeadless(void){
     if(F[0].viraT!=3||F[1].viraT!=3||F[0].hp<=0||
        F[0].y!=0||F[1].y!=0||F[0].act!=ACT_NONE) ok=0;
     F[1].shadow=0;
-    if(TEX_MAX!=116||NPOSE!=58) ok=0;
+    if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("clips virar posturas 1.65.0: agachado/"
            "guarda/correr 9+9+9 subquadros 1/tick, "
            "pose viva intacta, escX perfil 0,905/"
@@ -43391,9 +43696,9 @@ static int testeHeadless(void){
     if(F[0].pousoT!=1||F[1].pousoT!=7||F[0].hp<=0||
        F[0].y!=0||F[1].y!=0||F[0].act!=ACT_NONE) ok=0;
     F[1].shadow=0;
-    if(TEX_MAX!=116||NPOSE!=58) ok=0;
+    if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("clip pouso 1.66.0: 11 subquadros 1/tick, "
            "mesmas poses, squash escY 0,968 tick 1 "
            "rot +3,6, stretch 1,022 tick 7 -> 1,000, "
@@ -43472,7 +43777,7 @@ static int testeHeadless(void){
       F[0].freioT=99; poseViva=poseAtual(&F[0]);
       F[0].freioT=i2; q=quadroDashFrente(&F[0]);
       if(q!=&CLIP_DASH_FRENTE[i2]) ok=0;
-      if(poseAtual(&F[0])!=poseViva||
+      if(poseAtual(&F[0])!=q->pose||
          !dashFrenteNaTela(&F[0])||
          freioNaTela(&F[0])) ok=0;
       if(q->rot<0||q->rot>9.0f||q->dy>0||q->dy<-9.0f)
@@ -43648,9 +43953,9 @@ static int testeHeadless(void){
     if(F[0].freioT!=4||F[1].freioT!=4||F[0].hp<=0||
        F[0].y!=0||F[1].y!=0||F[0].act!=ACT_NONE) ok=0;
     F[1].shadow=0;
-    if(TEX_MAX!=116||NPOSE!=58) ok=0;
+    if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("clips dash frente/freada 1.67.0: arranque "
            "11 subquadros 1/tick sobre o ciclo vivo, "
            "rot +9 tick 4 dy -9 tick 5 -> rot 0,8, "
@@ -43691,11 +43996,11 @@ static int testeHeadless(void){
       POSE_LEVANTAR15,
       POSE_LEVANTAR,POSE_LEVANTAR,POSE_LEVANTAR,
       POSE_LEVANTAR};
-    static const int POSE_ROL_ESP[ROLAMENTO_FRAMES]={
-      POSE_CAIR2,POSE_CAIR2,POSE_CAIR15,POSE_CAIR15,
-      POSE_CAIR,POSE_CAIR,POSE_CAIR25,POSE_CAIR25,
-      POSE_CAIR2,POSE_CAIR2,POSE_CAIR15,POSE_CAIR15,
-      POSE_LEVANTAR15,POSE_LEVANTAR15,
+    static const int POSE_ROL_ESP[ROLAMENTO_FRAMES]={ /* 2.37.0 */
+      POSE_ESQUIVA,POSE_ESQUIVA,POSE_ESQUIVA2,POSE_ESQUIVA2,
+      POSE_ESQUIVA2,POSE_ESQUIVA2,POSE_ESQUIVA2,POSE_ESQUIVA2,
+      POSE_ESQUIVA2,POSE_ESQUIVA2,POSE_ESQUIVA2,POSE_ESQUIVA2,
+      POSE_ESQUIVA3,POSE_ESQUIVA3,
       POSE_LEVANTAR,POSE_LEVANTAR};
     static const int POSE_LEV_ESP[LEVANTAR_FRAMES]={
       POSE_LEVANTAR,POSE_LEVANTAR,POSE_LEVANTAR15,
@@ -43899,9 +44204,9 @@ static int testeHeadless(void){
        F[1].act!=ACT_GETUP||F[1].actT!=6||F[0].hp<=0)
       ok=0;
     F[1].shadow=0;
-    if(TEX_MAX!=116||NPOSE!=58) ok=0;
+    if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("clips cair/levantar 1.68.0: ar 16 pelo "
            "vy tomba rot-16,5 achata -4, chao 34 "
            "squash escY 0,955 tick 1 quique no dy, "
@@ -44262,9 +44567,9 @@ static int testeHeadless(void){
        F[1].act!=ACT_NONE||F[0].hp<=0) ok=0;
     F[1].shadow=0; fase=FASE_LUTA; vencedor=-1;
     cenaFrame=0;
-    if(TEX_MAX!=116||NPOSE!=58) ok=0;
+    if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("clips guarda/assenta/max/taunt/vitoria "
            "1.69.0: 12 tabelas 188 subquadros 1/tick, "
            "guarda entrada pe/baixa rot-3/-2,2 "
@@ -44543,9 +44848,9 @@ static int testeHeadless(void){
        F[1].act!=ACT_SUPER||F[1].superEtapa!=2||
        F[0].hp<=0) ok=0;
     F[1].shadow=0;
-    if(TEX_MAX!=116||NPOSE!=58) ok=0;
+    if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("clips do darkness 1.70.0: garra E1/E2/E3 "
            "26/25/36f recolhe rot-3,2/-3,4/-4,0 snap "
            "+3,8/+4,0/+4,8, super chamada 30 rot-4,2 "
@@ -44806,9 +45111,9 @@ static int testeHeadless(void){
        F[1].act!=ACT_PUNCH||F[1].actT!=6||
        F[0].hp<=0) ok=0;
     F[1].shadow=0;
-    if(TEX_MAX!=116||NPOSE!=58) ok=0;
+    if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("clips do darkness 2 1.71.0: garra curta "
            "19/19 recolhe rot-2,6/-2,2 snap +3,4/+2,8, "
            "chute 30/30 snap +4,2/+3,6, CD 38 snap "
@@ -45097,9 +45402,9 @@ static int testeHeadless(void){
     if(!F[0].running||F[0].animFase!=0.25f||
        F[1].y!=-120||F[0].hp<=0) ok=0;
     F[1].shadow=0;
-    if(TEX_MAX!=116||NPOSE!=58) ok=0;
+    if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("clips do darkness 3 1.72.0: idle 72 "
            "respira rot+-1,92, andar/correr 32+32 "
            "contato squash 0,994/0,990 voo dy "
@@ -45306,7 +45611,7 @@ static int testeHeadless(void){
        CLIP_APANHAR_AEREO_DARK[33].pose!=POSE_PULAR2||
        CLIP_BLOQUEAR_DARK[10].rot!=-5.19f||
        CLIP_BLOQUEAR_BAIXO_DARK[0].dx!=-6.4f||
-       CLIP_TONTO_DARK[35].pose!=POSE_IDLE25||
+       CLIP_TONTO_DARK[35].pose!=POSE_TONTO2||
        CLIP_TAUNT_DARK[12].pose!=POSE_TAUNT2||
        CLIP_TAUNT_DARK[12].rot!=-5.0f||
        CLIP_TAUNT_DARK[41].pose!=POSE_IDLE2||
@@ -45444,9 +45749,9 @@ static int testeHeadless(void){
        F[1].act!=ACT_BLOCK||F[1].actT!=4||
        F[0].hp<=0) ok=0;
     F[1].shadow=0;
-    if(TEX_MAX!=116||NPOSE!=58) ok=0;
+    if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("clips do darkness 4 1.73.0: apanhar "
            "32/32/34 recoil rot-6,6 voltando "
            "cruzado, bloquear 32/26 guarda de "
@@ -45814,7 +46119,7 @@ static int testeHeadless(void){
       F[0].ch=k; F[0].act=ACT_ESQUIVA;
       F[0].actT=13;
       if(transDarkNaTela(&F[0])||
-         poseAtual(&F[0])!=POSE_LEVANTAR) ok=0;
+         poseAtual(&F[0])!=POSE_ESQUIVA2) ok=0;
       F[0].act=ACT_NONE; F[0].blocking=1;
       F[0].guardaTransT=99;
       if(transDarkNaTela(&F[0])) ok=0;
@@ -45885,9 +46190,9 @@ static int testeHeadless(void){
     if(F[0].act!=ACT_ESQUIVA||F[0].actT!=13||
        F[1].act!=ACT_NONE||F[0].hp<=0) ok=0;
     F[1].shadow=0;
-    if(TEX_MAX!=116||NPOSE!=58) ok=0;
+    if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("clips do darkness 5 1.74.0: "
            "transicoes dele assenta/guarda "
            "segurada-entrada-saida/agachar-"
@@ -46070,9 +46375,9 @@ static int testeHeadless(void){
     for(v=0;v<MAXVOZ;v++)
       if(vozes[v].ativo&&vozes[v].f0==2400&&
          vozes[v].f1==300) ok=0;
-    if(TEX_MAX!=116||NPOSE!=58) ok=0;
+    if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("sons/efeitos do darkness 1.75.0: garra "
            "curta rasgo no ar por postura, impacto "
            "rasgo+baque (curta/etapa3/super), garra "
@@ -46349,9 +46654,9 @@ static int testeHeadless(void){
        F[1].act!=ACT_SUPER||F[1].superEtapa!=2||
        F[0].hp<=0) ok=0;
     F[1].shadow=0;
-    if(TEX_MAX!=116||NPOSE!=58) ok=0;
+    if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("clips do batuta 1.76.0: punho sismico "
            "46f comprime rot-4,6 tremor snap +4,8, "
            "super chamada 30 rot-5,2 corpo 58 snap "
@@ -46620,9 +46925,9 @@ static int testeHeadless(void){
        F[1].act!=ACT_PUNCH||F[1].actT!=6||
        F[0].hp<=0) ok=0;
     F[1].shadow=0;
-    if(TEX_MAX!=116||NPOSE!=58) ok=0;
+    if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("clips do batuta 2 1.77.0: soco curto "
            "19/19 recolhe rot-3,1/-2,6 snap +4,0/+3,3, "
            "chute 30/30 snap +4,8/+4,1, CD 38 snap "
@@ -46972,9 +47277,9 @@ static int testeHeadless(void){
     if(!F[0].running||F[0].animFase!=0.25f||
        F[1].pousoT!=1||F[0].hp<=0) ok=0;
     F[1].shadow=0;
-    if(TEX_MAX!=116||NPOSE!=58) ok=0;
+    if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("clips do batuta 3 1.78.0: idle 72 "
            "guarda fechada rot-2,04..+0,34, "
            "andar/correr 32+32 contato squash "
@@ -47192,7 +47497,7 @@ static int testeHeadless(void){
        CLIP_BLOQUEAR_BAIXO_BATUTA[0].dx!=-5.50f||
        CLIP_BLOQUEAR_BAIXO_BATUTA[0].rot!=-3.91f||
        CLIP_TONTO_BATUTA[10].rot!=-3.19f||
-       CLIP_TONTO_BATUTA[35].pose!=POSE_IDLE25||
+       CLIP_TONTO_BATUTA[35].pose!=POSE_TONTO2||
        CLIP_TAUNT_BATUTA[12].pose!=POSE_TAUNT2||
        CLIP_TAUNT_BATUTA[12].rot!=-4.20f||
        CLIP_TAUNT_BATUTA[41].pose!=POSE_IDLE2||
@@ -47328,9 +47633,9 @@ static int testeHeadless(void){
        F[1].act!=ACT_BLOCK||F[1].actT!=4||
        F[0].hp<=0) ok=0;
     F[1].shadow=0;
-    if(TEX_MAX!=116||NPOSE!=58) ok=0;
+    if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("clips do batuta 4 1.79.0: apanhar "
            "32/32/34 absorve rot-5,28/-4,31 "
            "squash0,956, bloquear 32/26 segurando "
@@ -47718,7 +48023,7 @@ static int testeHeadless(void){
       F[0].ch=k; F[0].act=ACT_ESQUIVA;
       F[0].actT=13;
       if(transBatutaNaTela(&F[0])||
-         poseAtual(&F[0])!=POSE_LEVANTAR) ok=0;
+         poseAtual(&F[0])!=POSE_ESQUIVA2) ok=0;
       F[0].act=ACT_NONE; F[0].blocking=1;
       F[0].guardaTransT=99;
       if(transBatutaNaTela(&F[0])) ok=0;
@@ -47799,9 +48104,9 @@ static int testeHeadless(void){
     if(F[0].act!=ACT_ESQUIVA||F[0].actT!=13||
        F[1].act!=ACT_NONE||F[0].hp<=0) ok=0;
     F[1].shadow=0;
-    if(TEX_MAX!=116||NPOSE!=58) ok=0;
+    if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("clips do batuta 5 1.80.0: transicoes "
            "dele esquiva-360/dash-tras/freada-"
            "arranque/virar-posturas/guarda "
@@ -48077,9 +48382,9 @@ static int testeHeadless(void){
     pausa=0; desenhaLuta();
     if(F[0].act!=ACT_SPECIAL||F[0].actT!=10||
        F[0].hp<=0) ok=0;
-    if(TEX_MAX!=116||NPOSE!=58) ok=0;
+    if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("sons/efeitos do batuta 1.81.0: riff "
            "death metal/punk sintetizado, whiff "
            "pesado por postura, impacto sismico "
@@ -48380,9 +48685,9 @@ static int testeHeadless(void){
        F[1].act!=ACT_SUPER||F[1].superEtapa!=2||
        F[0].hp<=0) ok=0;
     F[1].shadow=0;
-    if(TEX_MAX!=116||NPOSE!=58) ok=0;
+    if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("clips do nuscas 1.82.0: giro samambaia "
            "38f recolhe rot-3,8 snap +4,6 perfil "
            "0,952 pulso rearme tick17, super "
@@ -48659,9 +48964,9 @@ static int testeHeadless(void){
        F[1].act!=ACT_PUNCH||F[1].actT!=6||
        F[0].hp<=0) ok=0;
     F[1].shadow=0;
-    if(TEX_MAX!=116||NPOSE!=58) ok=0;
+    if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("clips do nuscas 2 1.83.0: soco curto "
            "19/19 finta rot-2,9 snap +3,8/+3,2 "
            "quique -0,2, chute 30/30 snap "
@@ -49013,9 +49318,9 @@ static int testeHeadless(void){
     if(!F[0].running||F[0].animFase!=0.25f||
        F[1].pousoT!=1||F[0].hp<=0) ok=0;
     F[1].shadow=0;
-    if(TEX_MAX!=116||NPOSE!=58) ok=0;
+    if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("clips do nuscas 3 1.84.0: idle 72 "
            "samambaia rot-2,59..+2,59, andar/"
            "correr 32+32 voo dy -3,4/-6,0, pulo "
@@ -49246,7 +49551,7 @@ static int testeHeadless(void){
        CLIP_BLOQUEAR_BAIXO_NUSCAS[0].dx!=-6.72f||
        CLIP_BLOQUEAR_BAIXO_NUSCAS[0].rot!=-5.06f||
        CLIP_TONTO_NUSCAS[10].rot!=-6.23f||
-       CLIP_TONTO_NUSCAS[35].pose!=POSE_IDLE25||
+       CLIP_TONTO_NUSCAS[35].pose!=POSE_TONTO2||
        CLIP_TAUNT_NUSCAS[12].pose!=POSE_TAUNT2||
        CLIP_TAUNT_NUSCAS[12].rot!=-5.75f||
        CLIP_TAUNT_NUSCAS[41].pose!=POSE_IDLE2||
@@ -49382,9 +49687,9 @@ static int testeHeadless(void){
        F[1].act!=ACT_BLOCK||F[1].actT!=4||
        F[0].hp<=0) ok=0;
     F[1].shadow=0;
-    if(TEX_MAX!=116||NPOSE!=58) ok=0;
+    if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("clips do nuscas 4 1.84.0: apanhar "
            "32/32/34 gira rot-7,13/-5,93/-19,80 "
            "squash raso, bloquear 32/26 cedendo "
@@ -49778,7 +50083,7 @@ static int testeHeadless(void){
       F[0].ch=k; F[0].act=ACT_ESQUIVA;
       F[0].actT=13;
       if(transNuscasNaTela(&F[0])||
-         poseAtual(&F[0])!=POSE_LEVANTAR) ok=0;
+         poseAtual(&F[0])!=POSE_ESQUIVA2) ok=0;
       F[0].act=ACT_NONE; F[0].blocking=1;
       F[0].guardaTransT=99;
       if(transNuscasNaTela(&F[0])) ok=0;
@@ -49859,9 +50164,9 @@ static int testeHeadless(void){
     if(F[0].act!=ACT_ESQUIVA||F[0].actT!=13||
        F[1].act!=ACT_NONE||F[0].hp<=0) ok=0;
     F[1].shadow=0;
-    if(TEX_MAX!=116||NPOSE!=58) ok=0;
+    if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("clips do nuscas 5 1.85.0: transicoes "
            "dele esquiva-360/dash-tras/freada-"
            "arranque/virar-posturas/guarda "
@@ -50138,9 +50443,9 @@ static int testeHeadless(void){
     pausa=0; desenhaLuta();
     if(F[0].act!=ACT_SPECIAL||F[0].actT!=12||
        F[0].hp<=0) ok=0;
-    if(TEX_MAX!=116||NPOSE!=58) ok=0;
+    if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("sons/efeitos do nuscas 1.86.0: vento/"
            "folha/giro sintetizados, whiff leve "
            "por postura, impacto de vento por "
@@ -50448,9 +50753,9 @@ static int testeHeadless(void){
        F[1].act!=ACT_SUPER||F[1].superEtapa!=2||
        F[0].hp<=0) ok=0;
     F[1].shadow=0;
-    if(TEX_MAX!=116||NPOSE!=58) ok=0;
+    if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("clips do alex 1.87.0: some pelas "
            "costas 42f torce rot-1,6 perfil 0,936 "
            "volta atras rot-4,2 snap +5,0, super "
@@ -50728,9 +51033,9 @@ static int testeHeadless(void){
        F[1].act!=ACT_PUNCH||F[1].actT!=6||
        F[0].hp<=0) ok=0;
     F[1].shadow=0;
-    if(TEX_MAX!=116||NPOSE!=58) ok=0;
+    if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("clips do alex 2 1.88.0: soco curto "
            "19/19 recolhe rot-3,4 snap +4,6/+3,8 "
            "flourish -0,5, chute 30/30 snap "
@@ -51083,9 +51388,9 @@ static int testeHeadless(void){
     if(!F[0].running||F[0].animFase!=0.25f||
        F[1].pousoT!=1||F[0].hp<=0) ok=0;
     F[1].shadow=0;
-    if(TEX_MAX!=116||NPOSE!=58) ok=0;
+    if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("clips do alex 3 1.89.0: idle 72 "
            "contido baixo rot-1,86..+1,86, andar/"
            "correr 32+32 inclinado rente dy "
@@ -51315,7 +51620,7 @@ static int testeHeadless(void){
        CLIP_BLOQUEAR_BAIXO_ALEX[0].dx!=-6.38f||
        CLIP_BLOQUEAR_BAIXO_ALEX[0].rot!=-5.46f||
        CLIP_TONTO_ALEX[10].rot!=-7.79f||
-       CLIP_TONTO_ALEX[35].pose!=POSE_IDLE25||
+       CLIP_TONTO_ALEX[35].pose!=POSE_TONTO2||
        CLIP_TAUNT_ALEX[12].pose!=POSE_TAUNT2||
        CLIP_TAUNT_ALEX[12].rot!=-6.78f||
        CLIP_TAUNT_ALEX[41].pose!=POSE_IDLE2||
@@ -51451,9 +51756,9 @@ static int testeHeadless(void){
        F[1].act!=ACT_BLOCK||F[1].actT!=4||
        F[0].hp<=0) ok=0;
     F[1].shadow=0;
-    if(TEX_MAX!=116||NPOSE!=58) ok=0;
+    if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("clips do alex 4 1.89.0: apanhar "
            "32/32/34 dramatico rot-7,99/-6,52/"
            "-18,61, bloquear 32/26 cedendo baixo "
@@ -51853,7 +52158,7 @@ static int testeHeadless(void){
       F[0].ch=k; F[0].act=ACT_ESQUIVA;
       F[0].actT=13;
       if(transAlexNaTela(&F[0])||
-         poseAtual(&F[0])!=POSE_LEVANTAR) ok=0;
+         poseAtual(&F[0])!=POSE_ESQUIVA2) ok=0;
       F[0].act=ACT_NONE; F[0].blocking=1;
       F[0].guardaTransT=99;
       if(transAlexNaTela(&F[0])) ok=0;
@@ -51934,9 +52239,9 @@ static int testeHeadless(void){
     if(F[0].act!=ACT_ESQUIVA||F[0].actT!=13||
        F[1].act!=ACT_NONE||F[0].hp<=0) ok=0;
     F[1].shadow=0;
-    if(TEX_MAX!=116||NPOSE!=58) ok=0;
+    if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("clips do alex 5 1.90.0: transicoes "
            "dele esquiva-360 rente/dash-tras "
            "baixo/freada-arranque/virar-"
@@ -52264,9 +52569,9 @@ static int testeHeadless(void){
     pausa=0; desenhaLuta();
     if(F[0].act!=ACT_SPECIAL||F[0].actT!=12||
        F[0].hp<=0) ok=0;
-    if(TEX_MAX!=116||NPOSE!=58) ok=0;
+    if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("sons/efeitos do alex 1.91.0: corte seco "
            "azul/branco sintetizado, whiff seco "
            "por postura, impacto de corte por "
@@ -52592,9 +52897,9 @@ static int testeHeadless(void){
        F[1].act!=ACT_SUPER||F[1].superEtapa!=2||
        F[0].hp<=0) ok=0;
     F[1].shadow=0;
-    if(TEX_MAX!=116||NPOSE!=58) ok=0;
+    if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("clips do piu 1.92.0: soco no beat "
            "36/30 recolhe mole rot-4,0/-4,4 "
            "snap +4,8/+5,6 tropeca -1,4 x firme, "
@@ -52893,9 +53198,9 @@ static int testeHeadless(void){
        F[1].act!=ACT_PUNCH||F[1].actT!=6||
        F[0].hp<=0) ok=0;
     F[1].shadow=0;
-    if(TEX_MAX!=116||NPOSE!=58) ok=0;
+    if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("clips do piu 2 1.93.0: soco curto "
            "19/19 recolhe mole rot-3,6 snap "
            "+4,8/+3,9 tropeca -1,2, chute 30/30 "
@@ -53250,9 +53555,9 @@ static int testeHeadless(void){
     if(!F[0].running||F[0].animFase!=0.25f||
        F[1].pousoT!=1||F[0].hp<=0) ok=0;
     F[1].shadow=0;
-    if(TEX_MAX!=116||NPOSE!=58) ok=0;
+    if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("clips do piu 3 1.94.0: idle 72 "
            "quicando no beat rot-2,42..+2,42, "
            "andar/correr 32+32 saltitante dy "
@@ -53486,7 +53791,7 @@ static int testeHeadless(void){
        CLIP_BLOQUEAR_BAIXO_PIU[0].dx!=-6.19f||
        CLIP_BLOQUEAR_BAIXO_PIU[0].rot!=-5.19f||
        CLIP_TONTO_PIU[10].rot!=-8.72f||
-       CLIP_TONTO_PIU[35].pose!=POSE_IDLE25||
+       CLIP_TONTO_PIU[35].pose!=POSE_TONTO2||
        CLIP_TAUNT_PIU[12].pose!=POSE_TAUNT2||
        CLIP_TAUNT_PIU[12].rot!=-7.32f||
        CLIP_TAUNT_PIU[41].pose!=POSE_IDLE2||
@@ -53622,9 +53927,9 @@ static int testeHeadless(void){
        F[1].act!=ACT_BLOCK||F[1].actT!=4||
        F[0].hp<=0) ok=0;
     F[1].shadow=0;
-    if(TEX_MAX!=116||NPOSE!=58) ok=0;
+    if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("clips do piu 4 1.94.0: apanhar "
            "32/32/34 mole rot-7,51/-6,13/"
            "-17,49, bloquear 32/26 cedendo mole "
@@ -54028,7 +54333,7 @@ static int testeHeadless(void){
       F[0].ch=k; F[0].act=ACT_ESQUIVA;
       F[0].actT=13;
       if(transPiuNaTela(&F[0])||
-         poseAtual(&F[0])!=POSE_LEVANTAR) ok=0;
+         poseAtual(&F[0])!=POSE_ESQUIVA2) ok=0;
       F[0].act=ACT_NONE; F[0].blocking=1;
       F[0].guardaTransT=99;
       if(transPiuNaTela(&F[0])) ok=0;
@@ -54109,9 +54414,9 @@ static int testeHeadless(void){
     if(F[0].act!=ACT_ESQUIVA||F[0].actT!=13||
        F[1].act!=ACT_NONE||F[0].hp<=0) ok=0;
     F[1].shadow=0;
-    if(TEX_MAX!=116||NPOSE!=58) ok=0;
+    if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("clips do piu 5 1.95.0: transicoes "
            "dele esquiva-atrasada-quicando/dash-"
            "tras saltitante/freada-arranque/"
@@ -54555,9 +54860,9 @@ static int testeHeadless(void){
     pausa=0; desenhaLuta();
     if(F[0].act!=ACT_SUPER||F[0].actT!=12||
        F[0].hp<=0) ok=0;
-    if(TEX_MAX!=116||NPOSE!=58) ok=0;
+    if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("sons/efeitos do piu 1.96.0: beat de "
            "rap/produtor sintetizado em "
            "sequencia, quack no fecho da "
@@ -54895,9 +55200,9 @@ static int testeHeadless(void){
        F[1].act!=ACT_SUPER||F[1].superEtapa!=2||
        F[0].hp<=0) ok=0;
     F[1].shadow=0;
-    if(TEX_MAX!=116||NPOSE!=58) ok=0;
+    if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("clips do mushi 1.97.0: agarrao de "
            "judo 36 planta rot-3,8 snap +5,2 "
            "projeta +6,0 recomprime sem quique, "
@@ -55004,8 +55309,9 @@ static int testeHeadless(void){
           i2<14?POSE_AGACH15:POSE_AGACH;
         else if(k==2) esp=i2<2?POSE_IDLE2:
           i2<3?POSE_IDLE3:i2<6?POSE_CHUTE15:
-          i2<9?POSE_CHUTE2:i2<14?POSE_CHUTE:
-          i2<16?POSE_CHUTE25:i2<18?POSE_CHUTE2:
+          i2<9?POSE_CHUTE2:i2<11?POSE_CHUTE:
+          i2<14?POSE_CHUTE3:i2<16?POSE_CHUTE25:
+          i2<18?POSE_CHUTE2:
           i2<20?POSE_CHUTE15:i2<22?POSE_IDLE25:
           POSE_IDLE2;
         else if(k==3) esp=i2<3?POSE_AGACH:
@@ -55014,7 +55320,8 @@ static int testeHeadless(void){
           i2<20?POSE_AGACH15:POSE_AGACH;
         else esp=i2<3?POSE_IDLE2:i2<6?POSE_IDLE3:
           i2<10?POSE_CHUTE15:i2<14?POSE_CHUTE2:
-          i2<18?POSE_CHUTE:i2<21?POSE_CHUTE25:
+          i2<16?POSE_CHUTE:i2<18?POSE_CHUTE3:
+          i2<21?POSE_CHUTE25:
           i2<24?POSE_CHUTE2:i2<27?POSE_CHUTE15:
           i2<31?POSE_IDLE25:POSE_IDLE2;
         if(poseAtual(&F[0])!=esp||
@@ -55224,9 +55531,9 @@ static int testeHeadless(void){
        F[1].act!=ACT_PUNCH||F[1].actT!=6||
        F[0].hp<=0) ok=0;
     F[1].shadow=0;
-    if(TEX_MAX!=116||NPOSE!=58) ok=0;
+    if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("clips do mushi 2 1.98.0: soco curto "
            "19/19 planta rot-3,4 snap "
            "+4,6/+3,8 recomprime -0,8 sem "
@@ -55588,9 +55895,9 @@ static int testeHeadless(void){
     if(!F[0].running||F[0].animFase!=0.25f||
        F[1].pousoT!=1||F[0].hp<=0) ok=0;
     F[1].shadow=0;
-    if(TEX_MAX!=116||NPOSE!=58) ok=0;
+    if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("clips do mushi 3 1.99.0: idle 72 "
            "assentado falante rot-1,55..+1,05, "
            "andar/correr 32+32 plantando base "
@@ -55665,7 +55972,7 @@ static int testeHeadless(void){
           const QuadroClip*q=&TABS[t][i2];
           float extra=q->dy-
             0.75f*POSE_ALT[q->pose]*(1.0f-q->escY);
-          if(extra<-6.86f||extra>0.86f||
+          if(extra<-7.20f||extra>1.20f|| /* 2.37.0 alt tonto */
              q->escY<0.962f||q->escY>1.035f||
              q->escX<0.989f||q->escX>1.000f||
              q->rot<-15.01f||q->rot>4.86f||
@@ -55838,7 +56145,7 @@ static int testeHeadless(void){
        CLIP_BLOQUEAR_BAIXO_MUSHI[0].dx!=-4.85f||
        CLIP_BLOQUEAR_BAIXO_MUSHI[0].rot!=-4.60f||
        CLIP_TONTO_MUSHI[10].rot!=-7.40f||
-       CLIP_TONTO_MUSHI[35].pose!=POSE_IDLE25||
+       CLIP_TONTO_MUSHI[35].pose!=POSE_TONTO2||
        CLIP_TAUNT_MUSHI[12].pose!=POSE_TAUNT2||
        CLIP_TAUNT_MUSHI[12].rot!=-6.20f||
        CLIP_TAUNT_MUSHI[41].pose!=POSE_IDLE2||
@@ -55973,9 +56280,9 @@ static int testeHeadless(void){
        F[1].act!=ACT_BLOCK||F[1].actT!=4||
        F[0].hp<=0) ok=0;
     F[1].shadow=0;
-    if(TEX_MAX!=116||NPOSE!=58) ok=0;
+    if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("clips do mushi 4 1.99.0: apanhar "
            "32/32/34 controlado rot-6,40/-5,40/"
            "-15,00, bloquear 32/26 plantado "
@@ -56380,7 +56687,7 @@ static int testeHeadless(void){
       F[0].ch=k; F[0].act=ACT_ESQUIVA;
       F[0].actT=13;
       if(transMushiNaTela(&F[0])||
-         poseAtual(&F[0])!=POSE_LEVANTAR) ok=0;
+         poseAtual(&F[0])!=POSE_ESQUIVA2) ok=0;
       F[0].act=ACT_NONE; F[0].blocking=1;
       F[0].guardaTransT=99;
       if(transMushiNaTela(&F[0])) ok=0;
@@ -56461,9 +56768,9 @@ static int testeHeadless(void){
     if(F[0].act!=ACT_ESQUIVA||F[0].actT!=13||
        F[1].act!=ACT_NONE||F[0].hp<=0) ok=0;
     F[1].shadow=0;
-    if(TEX_MAX!=116||NPOSE!=58) ok=0;
+    if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("clips do mushi 5 2.00.0: transicoes "
            "dele esquiva-ukemi/dash-tras baixo/"
            "freada-arranque/virar-posturas "
@@ -56820,9 +57127,9 @@ static int testeHeadless(void){
     pausa=0; desenhaLuta();
     if(F[0].act!=ACT_SUPER||F[0].actT!=12||
        F[0].hp<=0) ok=0;
-    if(TEX_MAX!=116||NPOSE!=58) ok=0;
+    if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("sons/efeitos do mushi 2.01.0: baque "
            "de tatame e pegada de pano "
            "sintetizados em sequencia, whiff de "
@@ -56946,9 +57253,9 @@ static int testeHeadless(void){
     attractAtivo=1;
     if(!cpuReage(0)||!cpuReage(1)) ok=0;
     attractAtivo=0;
-    if(TEX_MAX!=116||NPOSE!=58) ok=0;
+    if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("cpu do kit 2.02.0: veto/bonus por especial "
            "(agarrao no ar %d/400, beat aceso, onda zoning, "
            "costas/recuperacao), garra lendo contato custo "
@@ -56998,9 +57305,9 @@ static int testeHeadless(void){
     preparaTesteEstilo(1,300,600,100);
     if(cpuKitEspecialChance(&F[0],&F[1],300,3)<=
        cpuKitEspecialChance(&F[0],&F[1],130,3)) ok=0;
-    if(TEX_MAX!=116||NPOSE!=58) ok=0;
+    if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("balanceamento fino 2.03.0: afinidade MAX/super/"
            "agressividade do Alex com teto, Batuta contido, "
            "agarrao fora da borda/fuga, sumico fora do neutro "
@@ -57099,9 +57406,9 @@ static int testeHeadless(void){
     /* nomes dos passos: BEAT do Piu, COSTAS do Alex */
     if(strcmp(desafioPassoNome(3,DZ_ESPECIAL),"BEAT")) ok=0;
     if(strcmp(desafioPassoNome(5,DZ_ESPECIAL),"COSTAS")) ok=0;
-    if(TEX_MAX!=116||NPOSE!=58) ok=0;
+    if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("cpu castigo/oki 2.04.0: tonto/guarda quebrada/"
            "caido lidos, plano interrompido 1x por episodio, "
            "decisao com teto (chute %d/200 no tonto), "
@@ -57219,9 +57526,9 @@ static int testeHeadless(void){
     attractAtivo=0; modo=MODO_TREINO; desafiosAtivo=1;
     if(cpuReage(1)) ok=0;
     desafiosAtivo=0;
-    if(TEX_MAX!=116||NPOSE!=58) ok=0;
+    if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("cpu relogio/vida 2.05.0: regime segurando/"
            "desespero (ataque perto %d/%d/%d neutro/segura/"
            "desespero, avanco longe %d->%d, corre %d/400), "
@@ -57316,9 +57623,9 @@ static int testeHeadless(void){
     aiCastigoEpisodio[1]=cenaFrame;
     iaPensa(1,3);
     if(F[1].aiIn.l||F[1].aiIn.r) ok=0; /* plantado */
-    if(TEX_MAX!=116||NPOSE!=58) ok=0;
+    if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("cpu canto 2.06.0: pressao/encurralada/neutro, "
            "recuo colado canto %d/400 x centro %d/400, "
            "cruzado canto %d/400 x centro %d/400, fuga "
@@ -57420,9 +57727,9 @@ static int testeHeadless(void){
       ok=0;
     if(F[1].bufT!=8) ok=0; /* plano da CPU intacto */
     pausaAlterna(); if(pausa) ok=0;
-    if(TEX_MAX!=116||NPOSE!=58) ok=0;
+    if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("estado/relogio 2.07.0: timers em cenaFrame "
            "(pausa/VS/hitstop nao vencem), kit sem "
            "re-decidir, desafio em tempo de luta, "
@@ -57469,9 +57776,9 @@ static int testeHeadless(void){
       rngState=20260+i*131; iaPensa(1,3);
       if(F[1].aiIn.special) nGiro++; }
     if(nGiro<30||nGiro>140) ok=0;
-    if(TEX_MAX!=116||NPOSE!=58) ok=0;
+    if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("giro nuscas cpu 2.09.0: chance %d neutro/"
            "%d defesa/%d recuperacao, cancel 14, castigo "
            "com giro, iaPensa gira %d/400, frame data "
@@ -57506,9 +57813,9 @@ static int testeHeadless(void){
       if(!MUSHIE_W[pose]&&larguraPose(4,pose,dh)!=ref) ok=0;
       if(!ALEXD_W[pose]&&larguraPose(5,pose,dh)!=ref) ok=0;
     }
-    if(TEX_MAX!=116||NPOSE!=58) ok=0;
+    if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("paleta D corpo darkness 2.10.0: 33 poses "
            "harmonizadas (saturacao roxo 0,70-0,90 -> "
            "0,37-0,52, quadros D 0,23-0,36), exibicao/"
@@ -57625,9 +57932,9 @@ static int testeHeadless(void){
       if(F[0].aiIn.u) nAttr++;
       attractAtivo=0; }
     if(nAttr>=nPuloN/2) ok=0;
-    if(TEX_MAX!=116||NPOSE!=58) ok=0;
+    if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("cpu ameaca 2.11.0: super pronto/MAX ativo "
            "lidos (0/1/2/3), pulo %d->%d/400, giro "
            "%d->%d/400, perto %d->%d fechamento %d, "
@@ -57762,9 +58069,9 @@ static int testeHeadless(void){
       if(F[0].aiIn.punch||F[0].aiIn.kick) nAttr++;
       attractAtivo=0; }
     if(nAttr<=nPertoN+10) ok=0;
-    if(TEX_MAX!=116||NPOSE!=58) ok=0;
+    if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("cpu tontura 2.12.0: nivel 0/1/2 por limiar "
            "(65/85%%, trava/tonto=0), perto %d->%d "
            "pressao %d cuidado, pulo %d->%d/400, giro "
@@ -57910,9 +58217,9 @@ static int testeHeadless(void){
       if(F[0].aiIn.punch||F[0].aiIn.kick) nAttrM++;
       attractAtivo=0; }
     if(nAttrM<=nAttrN+10) ok=0;
-    if(TEX_MAX!=116||NPOSE!=58) ok=0;
+    if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("cpu recurso proprio 2.13.0: MAX 0/1/2 e "
            "quase-super 60/65, perto %d->%d recuo "
            "%d->%d, corre-pula %d->%d/400, giro "
@@ -58034,9 +58341,9 @@ static int testeHeadless(void){
           if(w)nAttr10++; else nAttr00++; }
         attractAtivo=0; } }
     if(nAttr10<=nAttr00+5) ok=0;
-    if(TEX_MAX!=116||NPOSE!=58) ok=0;
+    if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("cpu placar 2.14.0: perto 0-0 %d, 1-0 %d, "
            "0-1 %d, 1-1 %d, equipe %d, recuo %d->%d, "
            "corre-pula %d->%d/400, super contra "
@@ -58202,9 +58509,9 @@ static int testeHeadless(void){
           if(w)nAttr31++; else nAttr100++; }
         attractAtivo=0; } }
     if(nAttr31<=nAttr100+8) ok=0;
-    if(TEX_MAX!=116||NPOSE!=58) ok=0;
+    if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("cpu guarda nivel 2.15.0: perto guarda oponente "
            "100/45/31 %d/%d/%d, recuo %d->%d, corre-pula "
            "%d->%d, especial %d->%d (Mushi %d~%d), cuidado "
@@ -58336,9 +58643,9 @@ static int testeHeadless(void){
           if(w)nAttr70++; else nAttr35++; }
         attractAtivo=0; } }
     if(nAttr70>=nAttr35-8) ok=0;
-    if(TEX_MAX!=116||NPOSE!=58) ok=0;
+    if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("cpu energia nivel 2.16.0: especial energia "
            "35/65/70/100 %d/%d/%d/%d fechamento %d, MAX "
            "50/70 %d/%d, perto oponente 35/65/70/SDM "
@@ -58483,9 +58790,9 @@ static int testeHeadless(void){
         if(w)nAttrBaixa++; else nAttrCheia++; }
       attractAtivo=0; }
     if(nAttrBaixa>=nAttrCheia-4) ok=0;
-    if(TEX_MAX!=116||NPOSE!=58) ok=0;
+    if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("cpu vida propria 2.18.0: perto "
       "%d/%d/%d/%d fechamento %d, recuo %d->%d, "
       "especial %d->%d, pulo %d->%d, MAX "
@@ -58640,9 +58947,9 @@ static int testeHeadless(void){
         if(w)nAttrChip++; else nAttrCheia++; }
       attractAtivo=0; }
     if(nAttrChip<=nAttrCheia+8) ok=0;
-    if(TEX_MAX!=116||NPOSE!=58) ok=0;
+    if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("cpu vida oponente 2.20.0: perto "
       "%d/%d/%d/%d recuo %d->%d, corre %d/%d/%d/%d "
       "pulo %d->%d, recuo colado %d->%d, especial "
@@ -58764,9 +59071,9 @@ static int testeHeadless(void){
         if(w)nAttrExp++; else nAttrCheio++; }
       attractAtivo=0; }
     if(nAttrExp<=nAttrCheio+4) ok=0;
-    if(TEX_MAX!=116||NPOSE!=58) ok=0;
+    if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("cpu max oponente 2.22.0: perto "
       "%d/%d/%d/%d recuo %d/%d/%d/%d, especial "
       "%d/%d/%d/%d, longe aproxima %d/%d/%d/%d "
@@ -58890,9 +59197,9 @@ static int testeHeadless(void){
     if(F[1].aiIn.punch||F[1].aiIn.kick||F[1].aiIn.l||
        F[1].aiIn.r) ok=0;
     desafiosAtivo=0;
-    if(TEX_MAX!=116||NPOSE!=58) ok=0;
+    if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("cpu whiff distancia 2.24.0: soco "
       "%d/%d/%d/%d chute %d/%d/%d/%d dash "
       "%d/%d/%d/%d frente %d/%d/%d/%d tras "
@@ -59011,9 +59318,9 @@ static int testeHeadless(void){
     if(sombraLimiares[1]!=0||sombraAvisoT[1]!=0) ok=0;
     if(F[1].ch!=chAntes||!F[1].shadow) ok=0;
     if(SOMBRA_TROCA_FRAMES!=480||SUPER_CUSTO!=70) ok=0;
-    if(TEX_MAX!=116||NPOSE!=58) ok=0;
+    if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.31.0")) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
     printf("sombra troca estilo 2.31.0: 480f e limiares "
       "2/3+1/3 trocam 1x, ocupado/ar/K.O. esperam, "
       "sorteio %d/%d/%d/%d/%d (nunca o atual), vida/"
@@ -59027,6 +59334,468 @@ static int testeHeadless(void){
     modo=MODO_VS2P; fase=FASE_LUTA; timerF=3600;
     F[0].shadow=0; F[1].shadow=0; sombraTrocaReseta();
     F[0].wins=0; F[1].wins=0; attractAtivo=0;
+  }
+  /* ===== 2.32.0 DESENHO D DA SOMBRA (corpo inteiro) =====
+     46 poses proprias de corpo/assinatura, 12 de golpe na
+     silhueta do copiado, clip de transicao de 18f na troca
+     de estilo, cache 116 (46+12=58 por Sombra), snapshot
+     3380 e super 70 intactos. */
+  { int ok=1,i,proprias=0,golpes=0;
+    float escMin=2.0f,escMax=0.0f,ghostMax=0.0f;
+    for(i=0;i<NPOSE;i++) if(posePropriaSombra(i)) proprias++;
+    if(proprias!=58) ok=0;
+    { static const int GOLPE[]={POSE_SOC02,POSE_SOC015,POSE_SOCO,
+        POSE_SOC025,POSE_CHUTE2,POSE_CHUTE15,POSE_CHUTE,
+        POSE_CHUTE25,POSE_ESP2,POSE_ESP15,POSE_ESP,POSE_ESP25,
+        POSE_CHUTE3};
+      for(i=0;i<13;i++){ if(posePropriaSombra(GOLPE[i])) ok=0;
+        else golpes++; } }
+    if(golpes!=13||proprias+golpes!=71) ok=0;
+    /* corpo/assinatura desenha D; golpe desenha o copiado */
+    if(chDesenhoSombra(1,2,POSE_IDLE)!=CH_SOMBRA) ok=0;
+    if(chDesenhoSombra(1,2,POSE_TAUNT2)!=CH_SOMBRA) ok=0;
+    if(chDesenhoSombra(1,2,POSE_CAIR)!=CH_SOMBRA) ok=0;
+    if(chDesenhoSombra(1,2,POSE_ESP)!=2) ok=0;
+    if(chDesenhoSombra(1,5,POSE_SOCO)!=5) ok=0;
+    if(chDesenhoSombra(0,2,POSE_IDLE)!=2) ok=0;
+    if(posePropriaSombra(-1)||posePropriaSombra(NPOSE)) ok=0;
+    /* largura/ancora D na proporcao de sempre */
+    if(larguraPose(CH_SOMBRA,POSE_IDLE,216)!=101) ok=0;
+    if(ancoraPose(CH_SOMBRA,POSE_IDLE)!=54) ok=0;
+    if(larguraPose(0,POSE_IDLE,216)!=98) ok=0; /* Darkness igual */
+    /* clip de transicao: 18 quadros, aperta e assenta */
+    for(i=0;i<SOMBRA_TRANS_FRAMES;i++){
+      if(CLIP_SOMBRA_TRANS[i][0]<escMin)
+        escMin=CLIP_SOMBRA_TRANS[i][0];
+      if(CLIP_SOMBRA_TRANS[i][0]>escMax)
+        escMax=CLIP_SOMBRA_TRANS[i][0];
+      if(CLIP_SOMBRA_TRANS[i][2]>ghostMax)
+        ghostMax=CLIP_SOMBRA_TRANS[i][2]; }
+    if(SOMBRA_TRANS_FRAMES!=18) ok=0;
+    if(escMin>0.73f||escMax<0.999f||ghostMax<0.49f) ok=0;
+    if(CLIP_SOMBRA_TRANS[0][0]!=1.0f||
+       CLIP_SOMBRA_TRANS[SOMBRA_TRANS_FRAMES-1][0]!=1.0f) ok=0;
+    /* troca arma o clip e ele decai sem travar a luta */
+    preparaTesteEstilo(2,430,700,50);
+    F[1].ch=2; F[1].shadow=1; F[1].hp=F[1].maxhp;
+    sombraTrocaReseta(); sombraTrocaT[1]=1;
+    sombraLimiares[1]=2; rngState=232000;
+    atualizaSombraTroca();
+    if(F[1].ch==2||sombraTransT[1]!=SOMBRA_TRANS_FRAMES) ok=0;
+    if(!sombraTransNaTela(&F[1])) ok=0;
+    desenhaLuta(); /* clip desenha sem crash */
+    for(i=0;i<SOMBRA_TRANS_FRAMES;i++) atualizaSombraTroca();
+    if(sombraTransT[1]!=0||sombraTransNaTela(&F[1])) ok=0;
+    /* corpo D em varias poses desenha sem crash (2 lados) */
+    F[0].shadow=1; F[0].ch=5; F[1].ch=0;
+    { static const int ACTS[]={ACT_NONE,ACT_TAUNT,ACT_HIT,
+        ACT_BLOCK,ACT_DOWN,ACT_GETUP,ACT_TONTO,ACT_ESQUIVA,
+        ACT_DASHBACK,ACT_SPECIAL};
+      for(i=0;i<10;i++){ F[0].act=ACTS[i]; F[0].actT=3;
+        F[1].act=ACTS[i]; F[1].actT=3; desenhaLuta(); } }
+    F[0].act=ACT_NONE; F[1].act=ACT_NONE;
+    if(TEX_MAX!=142||NPOSE!=71||SUPER_CUSTO!=70) ok=0;
+    if(sizeof(ReplaySnap)!=3380) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
+    printf("sombra desenho D 2.32.0: %d poses proprias + "
+      "%d de golpe do copiado, clip transicao %df "
+      "(escX %.2f-%.2f ghost %.2f), cache teto %d, "
+      "snapshot 3380, versao %s, ok %d\n",
+      proprias,golpes,SOMBRA_TRANS_FRAMES,escMin,escMax,
+      ghostMax,TEX_MAX,VERSAO,ok);
+    if(!ok){ printf("FALHA: sombra desenho D 2.32.0\n");
+      erros++; }
+    modo=MODO_VS2P; fase=FASE_LUTA; timerF=3600;
+    F[0].shadow=0; F[1].shadow=0; sombraTrocaReseta();
+    F[0].wins=0; F[1].wins=0; attractAtivo=0;
+  }
+  /* ===== 2.33.0 CHUTE RESTANTE (auditoria 7 lutadores) =====
+     So sprite harmonizado/diferenciado nos slots de sempre:
+     chute 30f (startup 9, ativo 5), clips por tick, cache
+     116, snapshot 3380 e super 70 intactos; Sombra segue
+     herdando o chute do copiado, Nuscas o giro D dele. */
+  { int ok=1,i,ch;
+    Golpe g=golpeDe(ACT_KICK,0,0);
+    if(g.startup!=9||g.active!=5||g.total!=30) ok=0;
+    if(CHUTE_DARK_FRAMES!=30||CD_DARK_FRAMES!=38) ok=0;
+    for(ch=0;ch<NCHAR;ch++){
+      preparaTesteEstilo(ch,430,700,50);
+      F[0].act=ACT_KICK; F[0].actT=9; F[0].crouchAtk=0;
+      F[0].empurraoCD=0;
+      if(poseAtual(&F[0])!=POSE_CHUTE) ok=0;
+      desenhaLuta(); /* chute ativo novo desenha sem crash */
+      F[0].actT=14;
+      if(poseAtual(&F[0])!=POSE_CHUTE25&&ch!=3) ok=0;
+      desenhaLuta();
+      F[0].act=ACT_NONE; F[0].actT=0; }
+    /* Sombra: chute continua silhueta do copiado */
+    if(posePropriaSombra(POSE_CHUTE)||
+       posePropriaSombra(POSE_CHUTE25)) ok=0;
+    if(chDesenhoSombra(1,5,POSE_CHUTE)!=5) ok=0;
+    /* largura/ancora do chute iguais as de sempre */
+    if(larguraPose(0,POSE_CHUTE,206)!=162) ok=0;
+    if(ancoraPose(0,POSE_CHUTE)!=37) ok=0;
+    for(i=0;i<3;i++){ /* desenho nao muta estado */
+      int hp=F[0].hp,act=F[0].act; desenhaLuta();
+      if(F[0].hp!=hp||F[0].act!=act) ok=0; }
+    if(TEX_MAX!=142||NPOSE!=71||SUPER_CUSTO!=70) ok=0;
+    if(sizeof(ReplaySnap)!=3380) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
+    printf("chute restante 2.33.0: auditoria 7 lutadores, "
+      "chute 9/5/30 nos 6 + herdado na Sombra, cache teto "
+      "%d, snapshot 3380, versao %s, ok %d\n",
+      TEX_MAX,VERSAO,ok);
+    if(!ok){ printf("FALHA: chute restante 2.33.0\n");
+      erros++; }
+    modo=MODO_VS2P; fase=FASE_LUTA; timerF=3600;
+    F[0].shadow=0; F[1].shadow=0; sombraTrocaReseta();
+    F[0].wins=0; F[1].wins=0; attractAtivo=0;
+  }
+  /* ===== 2.34.0 PARIDADE FINA TAUNT/VITORIA =====
+     Canvas normalizado pra 440px (espelho Mobile 0.158.0):
+     largura de exibicao identica a de sempre nos 7,
+     POSE_ALT/ancora intactos, sem sprite novo. */
+  { int ok=1,i,ch;
+    static const int LARG_TAUNT[7]={120,111,82,102,110,114,117};
+    static const int LARG_VIT[7]={144,116,88,109,117,122,114};
+    for(ch=0;ch<7;ch++){
+      int c=(ch==6)?CH_SOMBRA:ch;
+      if(larguraPose(c,POSE_TAUNT,208)!=LARG_TAUNT[ch]) ok=0;
+      if(larguraPose(c,POSE_VITORIA,222)!=LARG_VIT[ch]) ok=0; }
+    if(DARK_H[POSE_TAUNT]!=440||DARK_H[POSE_TAUNT15]!=440||
+       DARK_H[POSE_VITORIA]!=440||DARK_H[POSE_VITORIA15]!=440)
+      ok=0;
+    if(POSE_ALT[POSE_TAUNT]!=208||POSE_ALT[POSE_VITORIA]!=222)
+      ok=0;
+    for(ch=0;ch<NCHAR;ch++){
+      preparaTesteEstilo(ch,430,700,50);
+      F[0].act=ACT_TAUNT; F[0].actT=3; desenhaLuta();
+      F[0].act=ACT_NONE; F[0].actT=0; }
+    for(i=0;i<3;i++){ /* desenho nao muta estado */
+      int hp=F[0].hp,act=F[0].act; desenhaLuta();
+      if(F[0].hp!=hp||F[0].act!=act) ok=0; }
+    if(TEX_MAX!=142||NPOSE!=71||SUPER_CUSTO!=70) ok=0;
+    if(sizeof(ReplaySnap)!=3380) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
+    printf("paridade taunt/vitoria 2.34.0: 28 poses em "
+      "440px nos 7, largura de exibicao identica, cache "
+      "teto %d, snapshot 3380, versao %s, ok %d\n",
+      TEX_MAX,VERSAO,ok);
+    if(!ok){ printf("FALHA: paridade taunt/vitoria 2.34.0\n");
+      erros++; }
+    modo=MODO_VS2P; fase=FASE_LUTA; timerF=3600;
+    F[0].shadow=0; F[1].shadow=0; sombraTrocaReseta();
+    F[0].wins=0; F[1].wins=0; attractAtivo=0;
+  }
+  /* ===== 2.36.0 AUDITORIA: NARRADOR DE COMBO EM PORTUGUES
+     + ZERAR O ARCADE 3X PELO MOTOR =====
+     Frase exata "COMBINAÇÃO DE 5 GOLPES!" (e 2/10/15),
+     marco sonoro so de 5 em 5, acento maiusculo da fonte
+     sem buraco (Í/Ã/Õ/Ô/É/Ç), combo de verdade chegando
+     a 5 pelo aplicaDano, e 3 corridas completas do
+     Arcade jogadas etapa a etapa pelo motor (intro ->
+     luta -> K.O. -> fim -> proxima etapa; Darkness
+     penultimo, Sombra chefao no fim, final/creditos,
+     autosave ao voltar ao menu, Carregar jogo salvo no
+     slot 1 e slot 2 vazio sem relockar a Sombra). */
+  { int ok=1,corrida,etapa,round,guard,framesTotal=0;
+    char buf[64],baseSalva[512],conteudo[4096];
+    int zeradasSalvas=zeradasArcade;
+    int placarNSalvo=placarN,placarCarregadoSalvo=placarCarregado;
+    Recorde placarSalvo[PLACAR_MAX];
+    unsigned rngSalvo=rngState;
+    int etapaSalva=arcadeEtapa,totalSalvo=arcadeTotal;
+    int tempoSalvo=tempoOpcao,dificSalva=dificuldadeOpcao;
+    int pontosSalvos=arcadePontos;
+    int slotAtivoSalvo=slotAtivo;
+    SlotSave slotsSalvos[SAVE_SLOTS];
+    int desafiosSalvos[7][5],sobrevSalvo[4];
+    Input inOp; /* opcoes; luta usa o in[2] do harness */
+    /* fonte: acento maiusculo e minusculo sem buraco */
+    if(letraBaseAcento(0x8D)!='I') ok=0; /* Í SÍSMICO */
+    if(letraBaseAcento(0x83)!='A') ok=0; /* Ã ROLDÃO/AGARRÃO */
+    if(letraBaseAcento(0x95)!='O') ok=0; /* Õ */
+    if(letraBaseAcento(0x94)!='O') ok=0; /* Ô JUDÔ */
+    if(letraBaseAcento(0x89)!='E') ok=0; /* É AÉREA */
+    if(letraBaseAcento(0x87)!='C') ok=0; /* Ç PRAÇA */
+    if(letraBaseAcento(0xA3)!='A') ok=0; /* ã */
+    if(letraBaseAcento(0xA7)!='C') ok=0; /* ç */
+    if(letraBaseAcento(0xAD)!='I') ok=0; /* í */
+    /* narrador: frase exata e marcos */
+    textoComboNarrador(buf,sizeof buf,5);
+    if(strcmp(buf,"COMBINAÇÃO DE 5 GOLPES!")) ok=0;
+    textoComboNarrador(buf,sizeof buf,2);
+    if(strcmp(buf,"COMBINAÇÃO DE 2 GOLPES!")) ok=0;
+    textoComboNarrador(buf,sizeof buf,10);
+    if(strcmp(buf,"COMBINAÇÃO DE 10 GOLPES!")) ok=0;
+    textoComboNarrador(buf,sizeof buf,1);
+    if(buf[0]) ok=0; /* 1 golpe nao e combinacao */
+    if(comboNarradorMarco(4)||!comboNarradorMarco(5)||
+       comboNarradorMarco(9)||!comboNarradorMarco(10)||
+       !comboNarradorMarco(15)||comboNarradorMarco(0)) ok=0;
+    textoComboNarrador(buf,sizeof buf,99);
+    if(textoLarg(buf,2)>632) ok=0; /* cabe na tela 640 */
+    /* combo de verdade: 4 -> 5 pelo motor de dano */
+    preparaTesteEstilo(0,430,498,80);
+    modo=MODO_VS2P; fase=FASE_LUTA; timerF=3600; hitstop=0;
+    F[0].combo=4; F[0].comboT=50;
+    F[1].act=ACT_HIT; F[1].stunT=30; F[1].blocking=0;
+    F[0].act=ACT_PUNCH; F[0].actT=6; F[0].crouchAtk=0;
+    aplicaDano(0,1,46,16,10,2.0f,0,0,ALT_MEDIO,470,300);
+    if(F[0].combo!=5||F[0].comboT!=50) ok=0;
+    textoComboNarrador(buf,sizeof buf,F[0].combo);
+    if(strcmp(buf,"COMBINAÇÃO DE 5 GOLPES!")) ok=0;
+    desenhaLuta(); /* narrador desenha sem mutar */
+    if(F[0].combo!=5) ok=0;
+    F[1].combo=10; F[1].comboT=50; desenhaLuta();
+    if(F[1].combo!=10) ok=0; /* lado direito idem */
+    /* ---- zerar 3x: save limpo em pasta temporaria ---- */
+    memcpy(slotsSalvos,slotsSave,sizeof slotsSalvos);
+    memcpy(placarSalvo,placar,sizeof placarSalvo);
+    memcpy(desafiosSalvos,desafioFeitos,sizeof desafiosSalvos);
+    sobrevSalvo[0]=sobrevivenciaRecordeOndas;
+    sobrevSalvo[1]=sobrevivenciaRecordePontos;
+    sobrevSalvo[2]=sobrevivenciaRecordeLutador;
+    sobrevSalvo[3]=sobrevivenciaRecordeDificuldade;
+    snprintf(baseSalva,sizeof baseSalva,"%s",baseDir);
+    if(system("mkdir -p /tmp/aquela-galera-auditoria236-teste")!=0)
+      ok=0;
+    snprintf(baseDir,sizeof baseDir,
+             "/tmp/aquela-galera-auditoria236-teste");
+    remove("/tmp/aquela-galera-auditoria236-teste/config.txt");
+    remove("/tmp/aquela-galera-auditoria236-teste/placar.txt");
+    configSalvarHabilitado=1; placarSalvarHabilitado=1;
+    zeradasArcade=0; placarN=0; placarCarregado=1;
+    slotAtivo=0; memset(slotsSave,0,sizeof slotsSave);
+    memset(desafioFeitos,0,sizeof desafioFeitos);
+    sobrevivenciaRecordeOndas=0; sobrevivenciaRecordePontos=0;
+    sobrevivenciaRecordeLutador=-1;
+    sobrevivenciaRecordeDificuldade=0;
+    configMigrouSlots=0; attractAtivo=0; simDif=-1;
+    salvarAoVoltarMenu=0; venceuArcade=0;
+    jogoSalvoAviso[0]=0; jogoSalvoAvisoAteFrame=0;
+    if(sombraDesbloqueada()) ok=0; /* comeca bloqueada */
+    for(corrida=0;corrida<3;corrida++){
+      int ch=corrida; /* Darkness, Batuta, Nuscas */
+      int totalEsperado=(ch==0)?7:6;
+      tela=TELA_MENU; menuSel=0; menuConfirma(); /* Arcade */
+      if(tela!=TELA_SELECAO||modo!=MODO_ARCADE) ok=0;
+      selChar[0]=ch; selShadow[0]=0;
+      if(corrida==0){ /* bloqueada antes da 1a zerada */
+        selecaoAlternaSombra();
+        if(selShadow[0]) ok=0;
+      } else { /* liberada: Y alterna e volta */
+        selecaoAlternaSombra();
+        if(!selShadow[0]) ok=0;
+        selecaoAlternaSombra();
+        if(selShadow[0]) ok=0;
+      }
+      confirmaSelecao(); vsPula();
+      if(tela!=TELA_LUTA||arcadeTotal!=totalEsperado||
+         arcadeEtapa!=0||F[0].ch!=ch||F[0].shadow) ok=0;
+      for(etapa=0;etapa<arcadeTotal;etapa++){
+        if(arcadeEtapa!=etapa) ok=0;
+        if(etapa==arcadeTotal-2&&(F[1].ch!=0||F[1].shadow))
+          ok=0; /* Darkness penultimo, sempre */
+        if(etapa==arcadeTotal-1&&
+           (!ehChefao()||!F[1].shadow||F[1].ch!=ch))
+          ok=0; /* Sombra chefao, copia do jogador */
+        for(round=0;round<2;round++){
+          /* intro -> luta pelo motor */
+          guard=0;
+          while(fase==FASE_INTRO&&guard++<300){
+            memset(in,0,sizeof in);
+            frameCount++; framesTotal++; atualizaLuta(in); }
+          if(fase!=FASE_LUTA) ok=0;
+          /* golpe de verdade com o oponente a 1 de vida e
+             em hitstun: K.O. pelo contato, sem atalho */
+          F[0].x=430; F[1].x=498; F[0].vx=F[1].vx=0;
+          F[0].y=F[1].y=0; F[0].facing=1; F[1].facing=-1;
+          F[0].act=ACT_NONE; F[0].bufT=0; hitstop=0;
+          F[1].hp=1; F[1].act=ACT_HIT; F[1].stunT=40;
+          F[1].blocking=0; timerF=3600;
+          memset(in,0,sizeof in);
+          in[0].punch=1; in[0].ppunch=1;
+          frameCount++; framesTotal++; atualizaLuta(in);
+          guard=0;
+          while(fase!=FASE_FIM&&fase!=FASE_INTRO&&guard++<900){
+            memset(in,0,sizeof in);
+            frameCount++; framesTotal++; atualizaLuta(in); }
+          if(guard>=900) ok=0; /* travou */
+          if(round==0&&fase!=FASE_INTRO) ok=0;
+          if(round==1&&(fase!=FASE_FIM||vencedor!=0)) ok=0;
+        }
+        if(etapa<arcadeTotal-1){
+          fimConfirma(); vsPula(); /* proxima etapa */
+          if(tela!=TELA_LUTA) ok=0;
+        }
+      }
+      /* zerou: contador, desbloqueio e save na hora */
+      if(zeradasArcade!=corrida+1||!sombraDesbloqueada()) ok=0;
+      if(leZeradasDoSave()!=corrida+1) ok=0;
+      fimConfirma(); /* cutscene do final */
+      if(tela!=TELA_FINAL||!venceuArcade) ok=0;
+      desenhaFinal();
+      finalPula(); /* creditos do final */
+      if(tela!=TELA_CREDITOS) ok=0;
+      desenhaCreditos();
+      /* autosave: apaga o config e volta ao menu */
+      remove("/tmp/aquela-galera-auditoria236-teste/config.txt");
+      creditosVolta();
+      if(tela!=TELA_MENU||venceuArcade||salvarAoVoltarMenu) ok=0;
+      if(leZeradasDoSave()!=corrida+1) ok=0;
+      if(!strstr(jogoSalvoAviso,"JOGO SALVO AUTOMATICAMENTE")||
+         !strstr(jogoSalvoAviso,"SLOT 1")) ok=0;
+      conteudo[0]=0;
+      { FILE*f=fopen("/tmp/aquela-galera-auditoria236-teste/"
+                     "config.txt","r");
+        if(f){ size_t n=fread(conteudo,1,sizeof conteudo-1,f);
+          conteudo[n]=0; fclose(f); } else ok=0; }
+      snprintf(buf,sizeof buf,"zeradas_arcade=%d",corrida+1);
+      if(!strstr(conteudo,buf)||!strstr(conteudo,"slot_ativo=1")||
+         !strstr(conteudo,"slot1_existe=1")) ok=0;
+      { FILE*f=fopen("/tmp/aquela-galera-auditoria236-teste/"
+                     "config.txt.tmp","r");
+        if(f){ fclose(f); ok=0; } } /* atomico, sem .tmp */
+      /* carregar: memoria zerada, OPCOES > Carregar jogo
+         salvo > slot 1 devolve o progresso */
+      zeradasArcade=0;
+      if(sombraDesbloqueada()) ok=0;
+      tela=TELA_OPCOES; opcoesPagina=0; opcoesSel=7;
+      memset(&inOp,0,sizeof inOp); inOp.ppunch=1;
+      opcoesAtualiza(&inOp); /* abre a escolha dos slots */
+      if(opcoesPagina!=3||slotsSel!=0) ok=0;
+      desenhaOpcoes();
+      opcoesAtualiza(&inOp); /* A no slot 1: carrega */
+      if(tela!=TELA_MENU||slotAtivo!=0||
+         zeradasArcade!=corrida+1||!sombraDesbloqueada()) ok=0;
+      if(!strstr(jogoSalvoAviso,"SLOT 1 CARREGADO")) ok=0;
+    }
+    /* slot 2 vazio depois de zerar 3x: nao relocka */
+    tela=TELA_OPCOES; opcoesPagina=0; opcoesSel=7;
+    memset(&inOp,0,sizeof inOp); inOp.ppunch=1;
+    opcoesAtualiza(&inOp);
+    memset(&inOp,0,sizeof inOp); inOp.pd=1;
+    opcoesAtualiza(&inOp);
+    if(slotsSel!=1) ok=0;
+    memset(&inOp,0,sizeof inOp); inOp.ppunch=1;
+    opcoesAtualiza(&inOp); /* slot 2 vazio: comeca nele */
+    if(tela!=TELA_MENU||slotAtivo!=1||zeradasArcade!=3||
+       !sombraDesbloqueada()) ok=0;
+    /* volta pro slot 1: progresso e Sombra intactos */
+    tela=TELA_OPCOES; opcoesPagina=0; opcoesSel=7;
+    memset(&inOp,0,sizeof inOp); inOp.ppunch=1;
+    opcoesAtualiza(&inOp);
+    memset(&inOp,0,sizeof inOp); inOp.pu=1;
+    opcoesAtualiza(&inOp);
+    memset(&inOp,0,sizeof inOp); inOp.ppunch=1;
+    opcoesAtualiza(&inOp);
+    if(slotAtivo!=0||zeradasArcade!=3||!sombraDesbloqueada())
+      ok=0;
+    if(TEX_MAX!=142||NPOSE!=71||SUPER_CUSTO!=70) ok=0;
+    if(sizeof(ReplaySnap)!=3380) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
+    printf("auditoria 2.36.0: narrador COMBINACAO DE 5 "
+           "GOLPES (frase exata, marco 5/10/15, acento "
+           "maiusculo sem buraco, combo 4->5 pelo motor), "
+           "zerar Arcade 3x pelo motor (%d frames, "
+           "Darkness 7/Batuta 6/Nuscas 6 etapas, Darkness "
+           "penultimo, Sombra chefao liberada na 1a, "
+           "final/creditos, autosave slot 1, carregar "
+           "slot 1, slot 2 vazio sem relockar), cache "
+           "teto %d, snapshot 3380, versao %s, ok %d\n",
+           framesTotal,TEX_MAX,VERSAO,ok);
+    if(!ok){ printf("FALHA: auditoria 2.36.0\n"); erros++; }
+    /* restaura tudo */
+    remove("/tmp/aquela-galera-auditoria236-teste/config.txt");
+    remove("/tmp/aquela-galera-auditoria236-teste/placar.txt");
+    snprintf(baseDir,sizeof baseDir,"%s",baseSalva);
+    zeradasArcade=zeradasSalvas;
+    slotAtivo=slotAtivoSalvo;
+    memcpy(slotsSave,slotsSalvos,sizeof slotsSave);
+    memcpy(placar,placarSalvo,sizeof placarSalvo);
+    placarN=placarNSalvo; placarCarregado=placarCarregadoSalvo;
+    memcpy(desafioFeitos,desafiosSalvos,sizeof desafiosSalvos);
+    sobrevivenciaRecordeOndas=sobrevSalvo[0];
+    sobrevivenciaRecordePontos=sobrevSalvo[1];
+    sobrevivenciaRecordeLutador=sobrevSalvo[2];
+    sobrevivenciaRecordeDificuldade=sobrevSalvo[3];
+    configMigrouSlots=0;
+    configSalvarHabilitado=0; placarSalvarHabilitado=0;
+    selShadow[0]=selShadow[1]=0;
+    memset(equipeShadow,0,sizeof equipeShadow);
+    desafiosAtivo=0; attractAtivo=0; simDif=-1;
+    rngState=rngSalvo; arcadeEtapa=etapaSalva;
+    arcadeTotal=totalSalvo; tempoOpcao=tempoSalvo;
+    dificuldadeOpcao=dificSalva; arcadePontos=pontosSalvos;
+    pontosCorridaAtiva=0; sobrevivenciaCorridaAtiva=0;
+    sobrevivenciaOnda=1; vencedor=-1; venceuArcade=0;
+    F[0].wins=0; F[1].wins=0; F[0].combo=0; F[1].combo=0;
+    F[0].comboT=0; F[1].comboT=0;
+    salvarAoVoltarMenu=0; jogoSalvoAviso[0]=0;
+    jogoSalvoAvisoAteFrame=0; jogoSalvoAvisoErro=0;
+    menuSel=0; opcoesSel=0; opcoesPagina=0; slotsSel=0;
+    modo=MODO_VS2P; fase=FASE_LUTA; tela=TELA_LUTA;
+    timerF=3600; hitstop=0;
+  }
+  /* ===== 2.37.0 CORPO2 VIRAR/DASH/ESQUIVA/TONTO + CHUTE3
+     13 poses novas (58-70), 71/personagem, 58 proprias da
+     Sombra, cache 142=2x71, clips nos mesmos ticks, chute
+     30f (startup 9, ativo 5) e snapshot 3380 intactos. */
+  { int ok=1,i,proprias=0;
+    Golpe g=golpeDe(ACT_KICK,0,0);
+    if(NPOSE!=71||TEX_MAX!=142) ok=0;
+    if(g.startup!=9||g.active!=5||g.total!=30) ok=0;
+    if(strcmp(POSE_NAME[POSE_VIRAR],"virar")||
+       strcmp(POSE_NAME[POSE_DASH2],"dash2")||
+       strcmp(POSE_NAME[POSE_ESQUIVA2],"esquiva2")||
+       strcmp(POSE_NAME[POSE_TONTO3],"tonto3")||
+       strcmp(POSE_NAME[POSE_CHUTE3],"chute3")) ok=0;
+    for(i=0;i<NPOSE;i++) if(posePropriaSombra(i)) proprias++;
+    if(proprias!=58||posePropriaSombra(POSE_CHUTE3)) ok=0;
+    if(!posePropriaSombra(POSE_VIRAR)||
+       !posePropriaSombra(POSE_ESQUIVA2)||
+       !posePropriaSombra(POSE_TONTO)) ok=0;
+    /* clips: quadro distinto no tick certo, mesmo tamanho */
+    if(CLIP_VIRAR[0].pose!=POSE_VIRAR2||
+       CLIP_VIRAR[2].pose!=POSE_VIRAR) ok=0;
+    if(CLIP_DASH_TRAS[3].pose!=POSE_DASH3||
+       CLIP_DASH_TRAS[9].pose!=POSE_DASH4) ok=0;
+    if(CLIP_ESQUIVA[0].pose!=POSE_ESQUIVA||
+       CLIP_ESQUIVA[10].pose!=POSE_ESQUIVA2||
+       CLIP_ESQUIVA[24].pose!=POSE_ESQUIVA3) ok=0;
+    if(CLIP_TONTO_DARK[0].pose!=POSE_TONTO) ok=0;
+    if(CLIP_FREIO[0].pose!=POSE_DASH4) ok=0;
+    if(CLIP_ROLAMENTO[5].pose!=POSE_ESQUIVA2) ok=0;
+    /* chute3 so nos ticks finais do ativo */
+    { int chute=0,chute3=0;
+      for(i=0;i<30;i++){
+        if(CLIP_CHUTE_DARK[i].pose==POSE_CHUTE) chute++;
+        if(CLIP_CHUTE_DARK[i].pose==POSE_CHUTE3) chute3++; }
+      if(chute!=2||chute3!=3) ok=0; }
+    /* largura/ancora das poses novas na proporcao */
+    if(larguraPose(0,POSE_VIRAR,216)<=0||
+       larguraPose(2,POSE_ESQUIVA2,130)<=0||
+       larguraPose(CH_SOMBRA,POSE_TONTO,216)<=0) ok=0;
+    if(ancoraPose(5,POSE_ESQUIVA3)!=55) ok=0;
+    /* desenha os estados novos sem crash (2 lados) */
+    preparaTesteEstilo(0,430,700,50);
+    F[0].shadow=0; F[1].shadow=1; F[1].ch=2;
+    { static const int ACTS[]={ACT_TONTO,ACT_ESQUIVA,
+        ACT_DASHBACK,ACT_KICK,ACT_GUARDA_QUEBRADA};
+      for(i=0;i<5;i++){ F[0].act=ACTS[i]; F[0].actT=5;
+        F[1].act=ACTS[i]; F[1].actT=12; desenhaLuta(); } }
+    F[0].act=ACT_NONE; F[1].act=ACT_NONE; F[1].shadow=0;
+    if(sizeof(ReplaySnap)!=3380||SUPER_CUSTO!=70) ok=0;
+    if(strcmp(VERSAO,"2.37.0")) ok=0;
+    printf("corpo2 2.37.0: 13 poses novas (virar/dash/"
+      "esquiva/tonto distintos + chute3 derivado), "
+      "71/personagem, %d proprias da Sombra, cache teto "
+      "%d, chute 30f intacto, snapshot 3380, versao %s, "
+      "ok %d\n",proprias,TEX_MAX,VERSAO,ok);
+    if(!ok){ printf("FALHA: corpo2 2.37.0\n"); erros++; }
+    modo=MODO_VS2P; fase=FASE_LUTA; tela=TELA_LUTA;
+    timerF=3600; hitstop=0;
   }
   printf(erros?"TESTE HEADLESS: %d FALHA(S)\n":"TESTE HEADLESS: OK\n",erros);
   return erros?1:0;

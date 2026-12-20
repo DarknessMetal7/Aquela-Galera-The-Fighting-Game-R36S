@@ -14,7 +14,7 @@ jobs:
           # Os sprites sobem direto em gamedata/sprites/ (inventario A).
           # NUNCA extrair tools/sprites-*.zip por cima: sao backups locais
           # defasados e sobrescreveriam as folhas aprovadas atuais.
-          mkdir -p gamedata/sprites && for z in tools/sprites-*.zip; do unzip -o -q "$z" -d gamedata/sprites/ || unzip -o -q "$z" -d .; done
+          mkdir -p gamedata/sprites && for z in tools/sprites-*.zip; do unzip -o -q "$z" -d .; done
           total=$(find gamedata/sprites -name '*.png' | wc -l)
           sombra=$(find gamedata/sprites/sombra -name '*.png' | wc -l)
           echo "sprites: $total (sombra: $sombra)"
@@ -32,7 +32,7 @@ jobs:
           # Os sprites sobem direto em gamedata/sprites/ (inventario A).
           # NUNCA extrair tools/sprites-*.zip por cima: sao backups locais
           # defasados e sobrescreveriam as folhas aprovadas atuais.
-          mkdir -p gamedata/sprites && for z in tools/sprites-*.zip; do unzip -o -q "$z" -d gamedata/sprites/ || unzip -o -q "$z" -d .; done
+          mkdir -p gamedata/sprites && for z in tools/sprites-*.zip; do unzip -o -q "$z" -d .; done
           total=$(find gamedata/sprites -name '*.png' | wc -l)
           sombra=$(find gamedata/sprites/sombra -name '*.png' | wc -l)
           echo "sprites: $total (sombra: $sombra)"

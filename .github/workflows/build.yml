@@ -52,7 +52,7 @@ jobs:
       - name: Compilar binario aarch64
         run: |
           export PKG_CONFIG_LIBDIR=/usr/lib/aarch64-linux-gnu/pkgconfig:/usr/share/pkgconfig; export SDL2_CONFIG="$(command -v sdl2-config || echo 'pkg-config sdl2')"; echo "SDL2_CONFIG=$SDL2_CONFIG"
-          make aarch64 CROSS_COMPILE=aarch64-linux-gnu- SDL2_CONFIG=$SDL2_CONFIG
+          make aarch64 CROSS_COMPILE=aarch64-linux-gnu- SDL2_CONFIG="$SDL2_CONFIG"
           file gamedata/aquela-galera
       - name: Montar zip PortMaster
         run: |

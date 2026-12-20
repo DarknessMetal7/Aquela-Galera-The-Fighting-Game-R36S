@@ -2,7 +2,37 @@
    Motor SDL2 novo, luta estilo KOF (1v1 e Equipe 3v3 por eliminacao):
    chao, frente/tras, corrida, pulo curto/alto, combo, barra de
    energia e musica metal original sintetizada (riff proprio, sem
-   arquivo e sem asset de fora). 2.37.2:
+   arquivo e sem asset de fora). 2.37.3:
+   DECISOES DO GUIGO (2026-12-20): (1)
+   Corredor do Terror vira o cenario do
+   chefao Sombra (etapa final do Arcade +
+   onda do Sombra na Sobrevivencia), fora
+   das opcoes/aleatorio/attract (comuns:
+   Usina do Metal/Praca da Roldao/Sala de
+   Pratica); desenho procedural por codigo
+   espelhando o Terror do Mobile/3DS
+   (corredor/portas/lua/lampada falhando/
+   neblina/pocas) + tema drone menor
+   tenso, sem PNG novo (484). CEN_TERROR=3
+   no fim do enum: IDs 0/1/2, config,
+   replay/snapshot antigos intactos.
+   (2) SOCD: vale a ULTIMA direcao
+   apertada nos dois eixos, menus e luta
+   (canais por jogador + fita do treino);
+   soltar a ultima volta pra outra
+   segurada; dois lados no mesmo quadro:
+   direita/baixo vencem. (3) Plateia
+   generica da Usina FICA como esta.
+   Dano/caixas/frame data/super 70/
+   snapshot 3380/save 3 slots+autosave/
+   Carregar jogo salvo/Sombra apos
+   zerar/narrador pt-BR intocados; folhas
+   Darkness D, Batuta D, Nuscas D, Alex
+   D, Piu C cordao reto, Mushi E, Sombra
+   D. make teste/teste-asan; sem aparelho
+   real, ainda nao e a vez do Guigo
+   testar, sem 100%/igual ao video.
+   Antes: 2.37.2:
    PARIDADE DA SOMBRA (Mobile/3DS): o
    ESPECIAL dela ALTERNA o estilo pro
    proximo dos 6 em ordem e ja sai com
@@ -3846,7 +3876,7 @@
 #define PASSADA_CORRER 120.0f /* 1.24.0 px por ciclo de 8 tempos */
 #define NCHAR 6
 #define NPOSE 71
-#define VERSAO "2.37.2"
+#define VERSAO "2.37.3"
 #define MODO_MAX_CUSTO 50   /* 1.21.0 energia do MODO MAX */
 #define MODO_MAX_FRAMES 480 /* 1.21.0 duracao: 8s a 60fps */
 #define SOMBRA_TROCA_FRAMES 480 /* 2.31.0 troca de estilo: ~8s */
@@ -4505,25 +4535,28 @@ static int efeitosLigados=1; /* 1.7.3: efeitos separados da musica */
 static int musicaIntensidade; /* 0 menu, 1 luta, 2 chefao */
 /* 1.54.0 tema por palco: 0 Usina (riff de sempre), 1 Praca
    (melodico em Re menor), 2 Sala de Pratica (seco em La
-   menor). O loop principal aponta pro cenario da luta;
-   menu/intro ficam no 0. So o sequenciador le isto. */
+   menor); 2.37.3: 3 Corredor do Terror (drone menor
+   tenso, sem frase aguda, espelho do Mobile). O loop
+   principal aponta pro cenario da luta; menu/intro
+   ficam no 0. So o sequenciador le isto. */
 static int musicaTema;
 static void alternaMusica(void){ musicaLigada=!musicaLigada; }
 /* raizes dos 4 compassos por tema (MIDI): Usina Mi Mi Do Re;
    Praca Re Re Sib Do; Pratica La La Fa Sol */
-static const int MUS_RAIZ[3][4]={{40,40,36,38},{38,38,34,36},
-                                 {45,45,41,43}};
+static const int MUS_RAIZ[4][4]={{40,40,36,38},{38,38,34,36},
+                                 {45,45,41,43},{33,33,32,31}};
 /* desenho do riff por tema (semitons sobre a raiz, -1 = abafado):
    Usina palm-mute de sempre; Praca aberto/melodico (menos
    abafado, sobe a quinta); Pratica seco e repetido (treino) */
-static const int MUS_RIFF[3][16]={
+static const int MUS_RIFF[4][16]={
   {0,-1,0,0,-1,0,12,-1,0,-1,0,7,-1,10,7,3},
   {0,0,7,0,10,0,7,3,0,0,7,0,12,10,7,3},
-  {0,-1,0,-1,0,-1,3,-1,0,-1,0,-1,5,-1,3,-1}};
+  {0,-1,0,-1,0,-1,3,-1,0,-1,0,-1,5,-1,3,-1},
+  {0,-1,-1,-1,-1,-1,1,-1,0,-1,-1,-1,-1,-1,6,-1}};
 /* transposicao da frase aguda por tema (0 = silencio igual) */
-static const int MUS_LEAD_TOM[3]={0,-2,5};
+static const int MUS_LEAD_TOM[4]={0,-2,5,0};
 /* gate da guitarra por tema: Praca respira, Pratica corta seco */
-static const int MUS_GATE[3]={1900,3400,1200};
+static const int MUS_GATE[4]={1900,3400,1200,9000};
 /* frase aguda esparsa por compasso (MIDI, 0 = silencio) */
 static const int MUS_LEAD[4][16]={
   {0,0,0,0,64,0,0,67,0,0,71,0,0,0,0,0},
@@ -4555,7 +4588,7 @@ static float musSatura(float x){ /* 1.27.0 limitador DE VERDADE:
    estoura, sem baixar o volume de nada. */
   return tanhf(x); }
 static void musDisparaPasso(int intensidade){
-  int tema=musicaTema<0?0:(musicaTema>2?2:musicaTema); /* 1.54.0 */
+  int tema=musicaTema<0?0:(musicaTema>3?3:musicaTema); /* 1.54.0 */
   int compasso=(mus.passo/16)%4, pos=mus.passo%16;
   int raiz=MUS_RAIZ[tema][compasso], nota=MUS_RIFF[tema][pos];
   if(tema==0&&compasso==3&&pos>=12)
@@ -4563,7 +4596,7 @@ static void musDisparaPasso(int intensidade){
   mus.freqG=musFreq(raiz+(nota<0?0:nota));
   mus.freqB=musFreq(raiz);
   mus.gateG=nota<0?500:MUS_GATE[tema];  /* abafado = bem curtinho */
-  if(MUS_LEAD[compasso][pos]){
+  if(tema!=3&&MUS_LEAD[compasso][pos]){ /* Terror: sem frase */
     mus.freqL=musFreq(MUS_LEAD[compasso][pos]+MUS_LEAD_TOM[tema]);
     mus.gateL=5200; }
   if(pos==0||pos==8||((compasso%2)==1&&pos==10)||
@@ -4587,7 +4620,7 @@ static void musicaGera(float*out,int n,int intensidade){
     /* guitarra: serra + quadrada uma oitava acima, saturada e com
        filtro passa-baixas de um polo (palm mute escuro) */
     if(mus.gateG>0){ float env=(float)mus.gateG/
-        (float)MUS_GATE[musicaTema<0?0:(musicaTema>2?2:musicaTema)];
+        (float)MUS_GATE[musicaTema<0?0:(musicaTema>3?3:musicaTema)];
       if(env>1.0f) env=1.0f; /* troca de tema no meio da nota */
       double f; mus.gateG--;
       mus.faseG+=mus.freqG/22050.0; f=mus.faseG-(long)mus.faseG;
@@ -5599,20 +5632,39 @@ typedef struct { int l,r,u,d,punch,kick,special,taunt,start,back;
                  int slotPad[ACAO_N],slotTecla[ACAO_N],pslot[ACAO_N];
                  int cd,max,pcd,pmax,maxAtalho;
                  } Input;
-/* 1.51.0 SOCD NEUTRO: direcoes opostas juntas (teclado,
-   direcional+analogico, pad+tecla) se cancelam - esquerda+
-   direita = neutro (nao defende andando pra frente, nao
-   anda defendendo, dash nao dispara dos dois lados) e
-   cima+baixo = neutro (nao agacha pulando nem pula
-   agachado). Soltar um lado reaplica o outro no frame
-   seguinte com aperto novo (calculaEdges ve a subida),
-   entao comando de super/dash continua possivel. Vale pro
-   fisico (menus nao tremem), pro logico da luta (traduz)
-   e pra fita antiga do treino (desempacota). CPU nunca
-   manda opostos: balanceamento identico. */
-static void limpaSOCD(Input*in){
-  if(in->l&&in->r){ in->l=0; in->r=0; }
-  if(in->u&&in->d){ in->u=0; in->d=0; }
+/* 2.37.3 SOCD ULTIMA APERTADA (decisao do Guigo
+   2026-12-20, substitui o neutro da 1.51.0,
+   paridade Mobile 0.161.3/3DS 0.156.3): direcoes
+   opostas juntas (teclado, direcional+analogico,
+   pad+tecla), vale a ULTIMA apertada no eixo;
+   soltar a ultima volta pra outra se ainda
+   segurada. Cada canal (jogador 1/2 + fita do
+   treino) guarda o bruto anterior e o vencedor
+   de cada eixo: borda de subida vira o vencedor;
+   vencedor solto com o oposto segurado, o oposto
+   reassume (calculaEdges ve a subida no resolvido:
+   comando de super/dash continua possivel). Os
+   dois lados subindo no MESMO quadro:
+   direita/baixo vencem (desempate deterministico).
+   Vale pro fisico (menus/luta, resolvido antes
+   das bordas) e pra fita antiga do treino. CPU
+   nunca manda opostos: balanceamento identico. */
+typedef struct { int pl,pr,pu,pd,venceH,venceV; } SocdCanal;
+static SocdCanal socdFis[2],socdFita;
+static void resolverSOCD(Input*in,SocdCanal*c){
+  if(in->l&&!c->pl) c->venceH=-1;
+  if(in->r&&!c->pr) c->venceH=1;
+  if(in->u&&!c->pu) c->venceV=-1;
+  if(in->d&&!c->pd) c->venceV=1;
+  if(c->venceH==-1&&!in->l) c->venceH=in->r?1:0;
+  if(c->venceH==1&&!in->r) c->venceH=in->l?-1:0;
+  if(c->venceV==-1&&!in->u) c->venceV=in->d?1:0;
+  if(c->venceV==1&&!in->d) c->venceV=in->u?-1:0;
+  if(!c->venceH) c->venceH=in->r?1:(in->l?-1:0);
+  if(!c->venceV) c->venceV=in->d?1:(in->u?-1:0);
+  c->pl=in->l; c->pr=in->r; c->pu=in->u; c->pd=in->d;
+  in->l=c->venceH==-1; in->r=c->venceH==1;
+  in->u=c->venceV==-1; in->d=c->venceV==1;
 }
 static void calculaEdges(Input*in,const Input*prev){
   int i;
@@ -5636,8 +5688,9 @@ static void calculaEdges(Input*in,const Input*prev){
 static void traduzControles(const Input*fis,Input*log){
   int acao[ACAO_N],i;
   memset(log,0,sizeof*log);
+  /* 2.37.3 fis ja vem resolvido pelo SOCD ultima
+     apertada (canal do jogador no loop principal) */
   log->l=fis->l; log->r=fis->r; log->u=fis->u; log->d=fis->d;
-  limpaSOCD(log); /* 1.51.0 opostos = neutro na luta */
   log->start=fis->start; log->back=fis->back;
   for(i=0;i<ACAO_N;i++){
     log->slotPad[i]=fis->slotPad[i];
@@ -6301,42 +6354,53 @@ static int tempoRoundFrames(int md){
    essa base, sem passar do teto que a IA ja conhecia (6). */
 static const int DIFICULDADE_BASE[4]={0,1,3,5};
 static int dificuldadeOpcao=1; /* padrao Normal */
-/* ---------- 1.52.0 CENARIOS + 1.54.0 SALA DE PRATICA ----
+/* ---------- 1.52.0 CENARIOS + 1.54.0 SALA DE PRATICA
+   + 2.37.3 CORREDOR DO TERROR DO CHEFAO ----
    cenarioAtual e SO desenho/musica (desenhaLuta escolhe o
    fundo, o loop aponta o tema); nenhum numero da luta le
    ele. cenarioOpcao (OPCOES, salvo): 0 ALEATORIO, 1 USINA,
    2 PRACA, 3 PRATICA (1.54.0 anexado: config antigo mantem
    o sentido) - vale pros modos livres (VS CPU/VS 2P/
-   Equipe/Treino/Desafios), aleatorio sorteia os 3. Arcade
-   e Sobrevivencia tem rotacao propria e ignoram a opcao:
-   - Arcade conta do FIM pra tras girando os 3 sem repetir
-     vizinho: chefao (ultima etapa) sempre USINA (o final e
-     la), penultimo (Darkness) sempre PRACA (total 6:
-     Pratica Praca Usina Pratica Praca Usina; total 7:
-     Usina Pratica Praca Usina Pratica Praca Usina).
-   - Sobrevivencia gira os 3 por onda (1 Praca, 2 Usina,
-     3 Pratica, 4 Praca...); a onda de chefao segue o giro
-     (5 Usina, 10 Praca) - sombra invade os tres palcos. */
-enum { CEN_USINA,CEN_PRACA,CEN_PRATICA };
-static int cenarioAtual;   /* 0 Usina, 1 Praca, 2 Pratica */
+   Equipe/Treino/Desafios), aleatorio sorteia os 3 comuns.
+   Arcade e Sobrevivencia tem rotacao propria e ignoram a
+   opcao:
+   - 2.37.3 (decisao do Guigo): o Corredor do Terror e o
+     cenario da luta do chefao Sombra -- etapa final do
+     Arcade e onda do Sombra na Sobrevivencia -- e NAO e
+     cenario comum (fora das opcoes/aleatorio/attract).
+     CEN_TERROR=3 no fim do enum: IDs 0/1/2, config e
+     replay/snapshot antigos intactos.
+   - Arcade conta do FIM pra tras: chefao (ultima etapa)
+     sempre TERROR, penultimo (Darkness) sempre PRACA,
+     antes gira os 3 comuns sem repetir vizinho (total 6:
+     Pratica Praca Usina Pratica Praca Terror; total 7:
+     Usina Pratica Praca Usina Pratica Praca Terror).
+   - Sobrevivencia gira os 3 comuns por onda (1 Praca,
+     2 Usina, 3 Pratica, 4 Praca...), mas a onda do
+     Sombra (chefao) e sempre no Terror. */
+enum { CEN_USINA,CEN_PRACA,CEN_PRATICA,CEN_TERROR };
+static int cenarioAtual;   /* 0 Usina, 1 Praca, 2 Pratica, 3 Terror */
 static int cenarioOpcao;   /* 0 aleat., 1 Usina, 2 Praca, 3 Pratica */
-static const char*CENARIO_NOME[3]={"USINA DO METAL",
+static const char*CENARIO_NOME[4]={"USINA DO METAL",
                                    "PRAÇA DA ROLDÃO",
-                                   "SALA DE PRATICA"};
+                                   "SALA DE PRATICA",
+                                   "CORREDOR DO TERROR"};
 static int cenarioArcade(int etapa,int total){
   int doFim;
   if(total<1) total=1;
   etapa=clampi(etapa,0,total-1);
   doFim=total-1-etapa; /* 0 chefao, 1 penultimo, 2 antepenultimo */
-  return doFim%3; /* 0 Usina, 1 Praca, 2 Pratica, gira sem repetir */
+  if(doFim==0) return CEN_TERROR; /* 2.37.3 chefao no Terror */
+  return doFim%3; /* 1 Praca, 2 Pratica, 0 Usina: gira sem repetir */
 }
 static int cenarioSobrevivencia(int onda){
   static const int GIRO[3]={CEN_PRACA,CEN_USINA,CEN_PRATICA};
   if(onda<1) onda=1;
+  if(sobrevivenciaEhOndaChefao(onda)) return CEN_TERROR;
   return GIRO[(onda-1)%3];
 }
 static int cenarioPorOpcao(int opcao,int sorteio){
-  if(opcao>=1&&opcao<=3) return opcao-1; /* fixo manda */
+  if(opcao>=1&&opcao<=3) return opcao-1; /* fixo manda (comum) */
   return sorteio<0?0:(sorteio>2?2:sorteio); /* aleatorio 0..2 */
 }
 /* ---------- 1.53.0 ACESSIBILIDADE VISUAL ----------
@@ -6857,7 +6921,7 @@ static void treinoRecDesempacota(unsigned char b,
   in->l=!!(b&1); in->r=!!(b&2); in->u=!!(b&4); in->d=!!(b&8);
   in->punch=!!(b&16); in->kick=!!(b&32);
   in->special=!!(b&64); in->taunt=!!(b&128);
-  limpaSOCD(in); /* 1.51.0 fita antiga com opostos = neutro */
+  resolverSOCD(in,&socdFita); /* 2.37.3 fita: ultima apertada */
   if(in->taunt&&in->d&&!(ant&128)){ /* aperto do MAX */
     in->maxAtalho=1; in->d=0; }
 }
@@ -13074,6 +13138,122 @@ static void desenhaFundoPratica(int escuro,float cam){
     cor(88,60,140,255); circuloPixel(xe+28,460,13);
     circuloPixel(xd+28,460,13); }
   if(escuro){ cor(4,4,14,120); ret(-24,0,LW+48,LH); }
+}
+
+/* ---------- 2.37.3 cenario: Corredor do Terror ----------
+   Palco do chefao Sombra (decisao do Guigo), pixel art
+   por codigo espelhando o Terror do Mobile/3DS: corredor
+   em perspectiva com portas dos lados, janela com lua no
+   fundo, lampada pendurada falhando com cone de luz,
+   neblina baixa andando, pocas com anel de goteira e
+   poeira no ar. So desenho deterministico pelo cenaFrame
+   (congela no hitstop igual aos outros palcos), zero
+   alocacao, nenhum sprite novo (484). */
+static void desenhaFundoTerror(int escuro,float cam){
+  int i,k;
+  /* fundo frio quase preto, clareando pro centro do corredor */
+  for(i=0;i<30;i++){ int u=i<15?i*255/14:(29-i)*255/14;
+    cor(5+u/28,7+u/24,13+u/16,255); ret(-24,i*16,LW+48,16); }
+  /* parede do fundo do corredor (0.30) com tijolo aparente */
+  { int cx=px(512,cam,0.30f);
+    cor(26,30,42,255); ret(cx-150,66,300,300);
+    cor(18,21,32,255);
+    for(i=0;i<10;i++) ret(cx-150,92+i*28,300,3);
+    for(i=0;i<8;i++) ret(cx-150+i*40+(i%2)*18,66,3,300);
+    cor(40,46,64,255); moldura(cx-150,66,300,300,5);
+    /* janela com lua crescente no fundo */
+    cor(10,14,30,255); ret(cx-58,96,116,132);
+    cor(52,60,84,255); moldura(cx-58,96,116,132,5);
+    cor(180,200,230,255); circuloPixel(cx-6,150,34);
+    cor(10,14,30,255); circuloPixel(cx+12,140,30);
+    for(k=0;k<10;k++){ unsigned h=hashInt((unsigned)k*53u+7u);
+      cor(220,235,255,110+(int)(h%110));
+      ret(cx-50+(int)(h%100),104+(int)((h>>6)%112),3,3); }
+    cor(52,60,84,255); ret(cx-3,96,6,132); ret(cx-58,158,116,6);
+    /* porta do fundo, fechada, com fresta de luz embaixo */
+    cor(34,26,22,255); ret(cx-42,252,84,114);
+    cor(22,16,14,255); moldura(cx-42,252,84,114,5);
+    cor(48,38,30,255); ret(cx-30,266,24,40); ret(cx+6,266,24,40);
+    ret(cx-30,316,24,38); ret(cx+6,316,24,38);
+    cor(250,220,140,150+((cenaFrame/9)%2)*60);
+    ret(cx-42,362,84,4);
+    cor(120,110,90,255); circuloPixel(cx+30,312,5); }
+  /* paredes laterais em degraus de perspectiva (0.55) */
+  for(i=0;i<2;i++){ int lado=i?1:-1;
+    for(k=0;k<6;k++){ int x=px(512.0f+lado*(196+k*118),cam,0.55f);
+      int alt=286+k*24,y=FLOOR_Y-alt;
+      if(x<-140||x>LW+20) continue;
+      cor(16+k*2,19+k*2,29+k*3,255);
+      ret(lado<0?x-118:x,y,118,alt);
+      cor(30,34,48,255); ret(lado<0?x-118:x,y,118,5);
+      /* porta lateral com batente e macaneta */
+      { int dx=lado<0?x-92:x+26,dw=66,dy=y+44;
+        cor(38,29,24,255); ret(dx,dy,dw,FLOOR_Y-dy-6);
+        cor(24,18,15,255); moldura(dx,dy,dw,FLOOR_Y-dy-6,5);
+        cor(50,39,31,255);
+        ret(dx+10,dy+16,dw-20,52); ret(dx+10,dy+82,dw-20,52);
+        cor(130,118,96,255);
+        circuloPixel(lado<0?dx+dw-14:dx+14,dy+104,5);
+        /* numero da porta apagado */
+        cor(150,160,180,120); ret(dx+dw/2-7,dy+24,14,4); }
+      /* quadro torto na parede entre as portas */
+      if(k%2==0){ int qx=lado<0?x-30:x+6;
+        cor(12,12,22,255); ret(qx,y+30,34,44);
+        cor(70,58,40,255); moldura(qx,y+30,34,44,4);
+        cor(90,100,130,160); circuloPixel(qx+17,y+48,9);
+        cor(12,12,22,255); circuloPixel(qx+21,y+45,7); } } }
+  /* lampada pendurada falhando (0.65): fio, bulbo e cone */
+  { int cx=px(512,cam,0.65f);
+    int bal=(int)(sinf(cenaFrame*0.021f)*9.0f);
+    int falha=((cenaFrame*7)%61)<7||((cenaFrame*13)%197)<3;
+    int luz=falha?36:150;
+    cor(8,8,16,255); linha(cx,0,cx+bal,58,3);
+    cor(40,44,58,255); ret(cx+bal-16,58,32,10);
+    cor(250,240,190,luz+60); circuloPixel(cx+bal,78,10);
+    SDL_SetRenderDrawBlendMode(ren,SDL_BLENDMODE_BLEND);
+    cor(250,240,190,luz/3);
+    circuloPixel(cx+bal,86,42);
+    cor(250,240,190,luz/6);
+    for(k=0;k<9;k++) ret(cx+bal-34-k*17,92+k*37,68+k*34,37);
+    SDL_SetRenderDrawBlendMode(ren,SDL_BLENDMODE_NONE); }
+  /* piso de tabuas escuras com reflexo frio (1.00) */
+  for(i=0;i<17;i++){ int x=px((float)(i*64),cam,1.0f);
+    if(x<-70||x>LW+10) continue;
+    cor(i%2?17:21,i%2?19:23,i%2?28:34,255);
+    ret(x,FLOOR_Y,64,LH-FLOOR_Y);
+    cor(8,9,15,255); ret(x,FLOOR_Y,3,LH-FLOOR_Y); }
+  cor(56,64,88,255); ret(-24,FLOOR_Y,LW+48,4);
+  /* pocas com anel de goteira e reflexo da lua */
+  for(i=0;i<5;i++){ unsigned h=hashInt((unsigned)i*97u+31u);
+    int x=px(120.0f+(float)(h%800),cam,1.0f);
+    int y=FLOOR_Y+16+(int)((h>>6)%30);
+    int anel=(cenaFrame/6+i*7)%26;
+    if(x<-90||x>LW+90) continue;
+    SDL_SetRenderDrawBlendMode(ren,SDL_BLENDMODE_BLEND);
+    cor(120,150,200,54); circuloPixel(x,y,34);
+    cor(170,200,240,44); circuloPixel(x-8,y-2,16);
+    cor(200,225,255,90-anel*3);
+    ret(x-anel,y-2,anel*2,2); ret(x-anel/2,y+3,anel,2);
+    SDL_SetRenderDrawBlendMode(ren,SDL_BLENDMODE_NONE); }
+  /* neblina baixa andando (0.90) */
+  SDL_SetRenderDrawBlendMode(ren,SDL_BLENDMODE_BLEND);
+  for(i=0;i<12;i++){ int ciclo=(cenaFrame+i*47)%420;
+    int x=px((float)((i*173)%1100),cam,0.90f)+ciclo/3-70;
+    int y=FLOOR_Y-34-(i%3)*17;
+    if(x<-240||x>LW+40) continue;
+    cor(180,200,220,26);
+    circuloPixel(x+70,y+16,30); circuloPixel(x+120,y+12,36);
+    circuloPixel(x+170,y+18,28); ret(x+40,y+14,170,20); }
+  SDL_SetRenderDrawBlendMode(ren,SDL_BLENDMODE_NONE);
+  /* poeira no cone de luz */
+  for(i=0;i<20;i++){ unsigned h=hashInt((unsigned)i*67u+13u);
+    int ciclo=(cenaFrame+i*31)%260;
+    int x=px(360.0f+(float)(h%320),cam,0.80f)+
+          (int)(sinf(ciclo*0.05f+i)*10);
+    int y=90+(int)((h>>6)%300)+ciclo/9;
+    if(x<-4||x>LW+4||y>FLOOR_Y) continue;
+    cor(230,225,200,60+(int)(h%80)); ret(x,y,3,3); }
+  if(escuro){ cor(3,4,10,130); ret(-24,0,LW+48,LH); }
 }
 /* Familia da pose (1.4.0, movida pra ca na 1.24.0): serve pro
    inbetween decidir a forca da fusao. */
@@ -31015,7 +31195,7 @@ static void estadoRestaura(AttractRetrato*r){
   sobrevivenciaCorridaAtiva=r->sobrevivencia[5];
   sobrevivenciaRegistrada=r->sobrevivencia[6];
   sobrevivenciaNovoRecorde=r->sobrevivencia[7];
-  cenarioAtual=clampi(r->cenario,0,2); /* 1.54.0 */
+  cenarioAtual=clampi(r->cenario,0,3); /* 2.37.3 Terror */
   { int q; for(q=0;q<2;q++){
     esquivaCd[q]=r->esquivaEstado[0][q];
     esquivaOrigem[q]=r->esquivaEstado[1][q];
@@ -31263,7 +31443,7 @@ static void replayAplica(int idx){
   sobrevivenciaOnda=s->sobrevivencia[0];
   sobrevivenciaVencidas=s->sobrevivencia[1];
   sobrevivenciaPontos=s->sobrevivencia[2];
-  cenarioAtual=clampi(s->cenario,0,2); /* 1.54.0 */
+  cenarioAtual=clampi(s->cenario,0,3); /* 2.37.3 Terror */
   pausa=0; /* faixa do replay manda, nao o painel de pausa */
 }
 /* --- arquivo replay.bin: cabecalho + XOR/RLE + checksum --- */
@@ -31498,7 +31678,7 @@ static int replaySnapSadio(const ReplaySnap*s){
      s->sobrevivencia[1]<0||s->sobrevivencia[1]>9999||
      s->sobrevivencia[2]<0||s->sobrevivencia[2]>PONTOS_TETO)
     return 0; /* 1.50.0 */
-  if(s->cenario<0||s->cenario>2) return 0; /* 1.54.0 */
+  if(s->cenario<0||s->cenario>3) return 0; /* 2.37.3 */
   if(s->fase<FASE_INTRO||s->fase>FASE_FIM) return 0;
   if(s->vencedor<-1||s->vencedor>1) return 0;
   if(s->timerF<-1||s->timerF>99*60) return 0;
@@ -31958,7 +32138,7 @@ static void desenhaVS(void){
   textoCSombra(320,29,2,buf,255,255,255);
   { char buf2[64]; /* 1.52.0 palco anunciado no VS */
     snprintf(buf2,sizeof buf2,"CENARIO: %s",
-             CENARIO_NOME[clampi(cenarioAtual,0,2)]);
+             CENARIO_NOME[clampi(cenarioAtual,0,3)]);
     textoCSombra(320,66,1,buf2,250,204,21); }
   desenhaSpriteTela(F[0].ch,POSE_TAUNT,168-off,398,256,1,F[0].shadow);
   desenhaSpriteTela(F[1].ch,POSE_IDLE2,472+off,398,256,-1,F[1].shadow);
@@ -32214,7 +32394,7 @@ static void desenhaOpcoes(void){
                  jogoSalvoAvisoErro?120:128);
   else
     textoCSombra(320,365,1,
-      "CENARIO VALE VS, EQUIPE E TREINO - ARCADE E SOBREVIVENCIA GIRAM",
+      "CENARIO VALE VS, EQUIPE E TREINO - TERROR E O PALCO DO CHEFAO",
       200,180,230);
   textoCSombra(320,381,1,opcoesSel==7?
     "A ESCOLHE UM DOS 3 SLOTS DE SAVE":
@@ -32707,7 +32887,8 @@ static void desenhaLuta(void){
   cenaDX=sx; cenaDY=sy;
   if(cenarioAtual==CEN_PRACA) desenhaFundoPraca(0,camX);
   else if(cenarioAtual==CEN_PRATICA) desenhaFundoPratica(0,camX);
-  else desenhaFundo(0,camX); /* 1.54.0 palco da partida */
+  else if(cenarioAtual==CEN_TERROR) desenhaFundoTerror(0,camX);
+  else desenhaFundo(0,camX); /* 2.37.3 palco da partida */
   cenaDX=sx-(int)camX; cenaDY=sy;
   desenhaLutador(&F[1],216);
   desenhaLutador(&F[0],216);
@@ -32880,7 +33061,7 @@ static void desenhaLuta(void){
     textoCSombra(320,279,1,"ALEX ESPECIAL SOME E ATACA PELAS COSTAS: VIRE A GUARDA!",255,255,255);
     textoCSombra(320,290,1,"BAIXO+SOCO/RASTEIRA: DEFENDA BAIXO+TRAS",216,180,254);
     textoCSombra(320,301,1,"CHUTE EM PE/NO AR ALTO: DEFENDA EM PE - 2X FRENTE CORRE",216,180,254);
-    textoCSombra(320,312,1,"2X TRAS DASH - ESQ+DIR/CIMA+BAIXO = NEUTRO - SELECT+START SAI",249,150,80);
+    textoCSombra(320,312,1,"2X TRAS DASH - OPOSTAS: VALE A ULTIMA - SELECT+START SAI",249,150,80);
     textoCSombra(320,321,1,"CONTRA-ATAQUE +20% DE DANO E +3F DE TRAVA - 1O GOLPE LIMPO DO ROUND: +300 PONTOS",250,204,21);
     textoCSombra(320,330,1,"DEFESA PERFEITA: DEFENDA ATE 3F ANTES = SEM CHIP, TRAVA/EMPURRAO METADE (AGARRAO FURA)",125,211,252);
     textoCSombra(320,339,1,"ATAQUE CRUZADO: PULO POR CIMA BATE DO OUTRO LADO - DEFENDA LONGE DO OPONENTE",250,204,21);
@@ -34115,7 +34296,7 @@ static int testeHeadless(void){
     if(larguraPose(0,POSE_IDLE2,216)!=159||
        larguraPose(4,POSE_IDLE2,216)!=135 /* 2.25.0 retorno E */||
        larguraPose(5,POSE_SOCO,202)!=121) ok=0; /* 2.21.0 soco D */
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("desenho D batuta 2.17.0: idle %d idle3 %d carga %d "
            "punho %d especial %d bloquear2 %d, outros intactos, "
            "ok %d\n",
@@ -34155,7 +34336,7 @@ static int testeHeadless(void){
        larguraPose(5,POSE_SOCO,202)!=121) ok=0; /* 2.21.0 soco D */
     if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("desenho D nuscas 2.19.0: idle %d idle3 %d preparacao "
            "%d giro %d especial %d bloquear2 %d, outros intactos, "
            "ok %d\n",
@@ -34197,7 +34378,7 @@ static int testeHeadless(void){
        larguraPose(4,POSE_CHUTE,206)!=162) ok=0;
     if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("desenho D alex 2.21.0: idle %d idle3 %d preparacao "
            "%d avanco %d corte %d bloquear2 %d, outros intactos, "
            "ok %d\n",
@@ -34241,7 +34422,7 @@ static int testeHeadless(void){
        larguraPose(4,POSE_CHUTE,206)!=162) ok=0;
     if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("desenho C piu 2.23.0: idle %d idle3 %d preparacao "
            "%d golpe %d especial %d bloquear2 %d, outros intactos, "
            "ok %d\n",
@@ -34286,7 +34467,7 @@ static int testeHeadless(void){
     if(textoLarg("AQUELA GALERA - THE FIGHTING GAME",1)!=197) ok=0;
     if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("desenho E mushi 2.25.0: idle %d idle3 %d preparacao "
            "%d empurrao %d especial %d bloquear2 %d, outros "
            "intactos, nome Aquela Galera - The Fighting Game, "
@@ -34361,7 +34542,7 @@ static int testeHeadless(void){
          alturaPose(c,POSE_LEVANTAR,216)!=120) ok=0;
     if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("corpo andar/pular/apanhar/cair 2.26.0: darkness "
            "andar %d pular %d cair %d, mushi andar %d cair %d, "
            "altura igual, ok %d\n",
@@ -34412,7 +34593,7 @@ static int testeHeadless(void){
          alturaPose(c,POSE_BLOQ2,216)!=210) ok=0;
     if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("corpo correr/agachar/bloquear 2.27.0: darkness "
            "voo %d agachar2 %d bloquear %d, mushi voo %d "
            "bloquear %d, altura igual, ok %d\n",
@@ -35334,7 +35515,7 @@ static int testeHeadless(void){
     for(i=0;i<400;i++){ iaPensa(1,6); if(F[1].aiIn.punch) nProvoca++; }
     if(nLeitura<180||nFacil>160||nFacil>=nLeitura) ok=0;
     if(nArmadura!=0||nPune<200||nConectou!=0||nProvoca<200) ok=0;
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("cpu leitura 1.8.0: interrompe %d/400 (facil %d), "
            "armadura %d, pune whiff %d, conectou %d, "
            "provocacao %d, versao %s, ok %d\n",
@@ -35391,7 +35572,7 @@ static int testeHeadless(void){
          !F[1].aiIn.punch&&!F[1].aiIn.kick) nTarde++; }
     if(nLonge<240||nPerto<240||nFacil>=nLonge||nFacil>200) ok=0;
     if(nTras!=0||nCedo!=0||nRepete!=0||nTarde!=400) ok=0;
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("cpu anti-aereo 1.9.0: chute longe %d/400 soco perto "
            "%d/400 facil %d, tras %d cedo %d repete %d tarde "
            "defende %d/400, versao %s, ok %d\n",
@@ -35431,7 +35612,7 @@ static int testeHeadless(void){
     F[0].actT=21; if(poseAtual(&F[0])!=POSE_ESP15) ok=0;
     F[0].actT=23; if(poseAtual(&F[0])!=POSE_IDLE25) ok=0;
     F[0].actT=25; if(poseAtual(&F[0])!=POSE_IDLE2) ok=0;
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("recuperacao 1.10.0: volta pelo preparo e assenta "
            "na guarda (soco/chute/especial/garra), versao %s, "
            "ok %d\n",VERSAO,ok);
@@ -35469,7 +35650,7 @@ static int testeHeadless(void){
     for(i=0;i<400;i++){ F[1].aiGuardaEspera=0; iaPensa(1,0);
       if(F[1].aiGuardaEspera>0) nPerf0++; }
     if(nPerf6<140||nPerf0>60||nPerf0>=nPerf6) ok=0;
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("defesa perfeita 1.11.0: chip 0 stun 6 push metade, "
            "normal chip 10, agarrão fura, cpu espera %d/400 "
            "(facil %d), versao %s, ok %d\n",
@@ -35515,7 +35696,7 @@ static int testeHeadless(void){
       if(F[1].act==ACT_BLOCK) nAlta++;
     }
     if(nBaixa>170||nAlta<230||nAlta<=nBaixa) ok=0;
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("ataque cruzado 1.12.0: acerta 80, defendido chip 8, "
            "cpu troca facil %d/400 sombra %d/400, "
            "versao %s, ok %d\n",nBaixa,nAlta,VERSAO,ok);
@@ -35560,7 +35741,7 @@ static int testeHeadless(void){
       if(escapeTimer==54) nAlta++;
     }
     if(nBaixa>110||nAlta<190||nAlta<=nBaixa) ok=0;
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("escape de agarrao 1.13.0: armado sem dano trava 6, "
            "sem escape pega 120, no ar nao escapa, cpu facil "
            "%d/400 sombra %d/400, versao %s, ok %d\n",
@@ -35626,7 +35807,7 @@ static int testeHeadless(void){
     rolamentoTimer=0;
     memset(in,0,sizeof in); atualizaLutador(1,&in[1]);
     if(rolamentoTimer!=0) ok=0;
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("rolamento 1.14.0: chute caido rola pra longe e "
            "levanta antes, tarde/K.O. nao rola, sem apertar "
            "levanta no lugar, cpu facil %d/400 sombra "
@@ -35696,7 +35877,7 @@ static int testeHeadless(void){
     F[1].aiReversal=0;
     memset(in,0,sizeof in); atualizaLutador(1,&in[1]);
     if(F[1].reversalArmado) ok=0;
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("reversal 1.17.0: especial caido sai ao levantar "
            "com aviso e custo, sem energia/K.O./no ar nao, "
            "cpu facil %d/400 sombra %d/400, versao %s, "
@@ -35759,7 +35940,7 @@ static int testeHeadless(void){
     F[0].act=ACT_KICK; F[0].actT=8;
     memset(in,0,sizeof in); atualizaLutador(1,&in[1]);
     if(F[1].act!=ACT_BLOCK||F[1].energy!=100) ok=0;
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("cancela defesa 1.18.0: especial no blockstun "
            "empurra sem dano e gasta 30, cooldown/sem "
            "energia/longe nao, cpu facil %d/400 sombra "
@@ -35977,7 +36158,7 @@ static int testeHeadless(void){
     empurraoTimer=54; iniciaRound();
     if(F[0].empurraoCD||F[1].empurraoCD||F[0].aiEmpurraoCd||
        F[1].aiEmpurraoCd||empurraoTimer!=0) ok=0;
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("empurrao cd 1.23.0: soco+chute simultaneo/conversao "
            "6f, dano 90 derruba e voa, defendido chip 9/"
            "blockstun 16/empurra os dois, ar/agachado/stun "
@@ -36039,7 +36220,7 @@ static int testeHeadless(void){
     F[1].aiRecAerea=0;
     memset(in,0,sizeof in); atualizaLutador(1,&in[1]);
     if(F[1].act!=ACT_DOWN) ok=0;
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("recuperacao aerea 1.19.0: chute caindo no ar "
            "recupera com invuln, subindo/chao/K.O./cooldown "
            "nao, cpu facil %d/400 sombra %d/400, "
@@ -36131,7 +36312,7 @@ static int testeHeadless(void){
     memset(&F[1].aiIn,0,sizeof F[1].aiIn);
     memset(in,0,sizeof in); frameCount++; atualizaLuta(in);
     if(F[1].aiPunir||F[1].act==ACT_PUNCH) ok=0;
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("punicao 1.15.0: recuperacao dano 55 stun 15, "
            "ativo/provocacao sem bonus, cpu facil %d/400 "
            "sombra %d/400, curta/giro/treino nao, "
@@ -36322,7 +36503,7 @@ static int testeHeadless(void){
        F[1].hp!=F[1].maxhp) ok=0;
     iaPensa(1,5);
     if(F[1].aiIn.u||F[1].aiIn.punch||F[1].aiIn.kick) ok=0;
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("quebra de guarda 1.20.0: dreno 7/12/15/18 "
            "perfeita metade, tonto 69f volta 55, regen 2s, "
            "cpu foge facil %d/400 sombra %d/400, "
@@ -36522,7 +36703,7 @@ static int testeHeadless(void){
     creditosVolta();
     if(tela!=TELA_MENU) ok=0;
     tela=TELA_MENU;
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("travessia 1.22.0: arcade 6 lutadores, Darkness "
            "penultimo (total 6; espelho total 7) + Sombra, "
            "derrota=revanche (inclusive na penultima), equipe "
@@ -36690,7 +36871,7 @@ static int testeHeadless(void){
     preparaTesteEstilo(0,430,560,100); modo=MODO_TREINO;
     F[1].aiMaxProx=0; iaPensa(1,6);
     if(F[1].aiIn.taunt||F[1].maxT!=0) ok=0;
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("modo max 1.21.0: baixo+Y 50 energia 480f, dano "
            "100->115 especial 95->109 onda 94->108 chip 11, "
            "sem energia/ativo nao, cpu facil %d/400 teto "
@@ -36945,7 +37126,7 @@ static int testeHeadless(void){
     for(k=0;k<4;k++){ F[0].actT=11+k;
       if(alfaInbetween(&F[0],POSE_SOC02,POSE_SOCO,k)!=0) ok=0; }
     F[0].ch=0;F[0].act=ACT_NONE;
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("animacao 1.24.0: tempos idle %d andar %d correr %d "
            "pulo %d soco %d chute %d cd %d esp>=%d garra>=%d "
            "hit %d bloq %d taunt %d, frame data/hitbox so no "
@@ -37102,7 +37283,7 @@ static int testeHeadless(void){
       if(x!=160||y!=0||w!=960||h!=720) ok=0;
       calculaLetterbox(1920,1080,&x,&y,&w,&h);
       if(x!=240||y!=0||w!=1440||h!=1080) ok=0; }
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("animacao 1.34.0: virar/agachar/guarda/assenta/"
            "freio/pouso4/rolamento, smear atras snap 0, flash "
            "170->55 no hitstop, super>=%d tempos hitbox so no "
@@ -37179,7 +37360,7 @@ static int testeHeadless(void){
     F[0].actT=7; if(poseAtual(&F[0])!=POSE_AGACH2) ok=0;
     F[0].actT=12; if(poseAtual(&F[0])!=POSE_IDLE3) ok=0;
     F[0].act=ACT_NONE;
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("animacao 1.35.0 subquadros: idle %d andar %d "
            "correr %d agachar %d guarda %d tempos, 58 poses, "
            "pouso 7 levantar 8, versao %s, ok %d\n",
@@ -37301,7 +37482,7 @@ static int testeHeadless(void){
       calculaLetterbox(1280,720,&x,&y,&w,&h);
       if(x!=160||y!=0||w!=960||h!=720) ok=0; }
     F[0].ch=0;F[0].act=ACT_NONE;
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("animacao 1.36.0 golpes/pulo: soco %d chute %d cd %d "
            "baixo %d/%d esp>=%d garra>=%d super>=%d pulo %d "
            "pouso 7, ativo intacto snap 0 hitbox so no ativo, "
@@ -37416,7 +37597,7 @@ static int testeHeadless(void){
       if(x!=0||y!=90||w!=720||h!=540) ok=0;
       calculaLetterbox(1280,720,&x,&y,&w,&h);
       if(x!=160||y!=0||w!=960||h!=720) ok=0; }
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("animacao 1.37.0 reacao/queda: hit %d/%d bloq %d/%d "
            "tonto %d cair %d+%d rola %d levanta %d tempos, "
            "stun/knockdown de sempre, cache luta 116<=teto %d "
@@ -37498,7 +37679,7 @@ static int testeHeadless(void){
       if(x!=0||y!=90||w!=720||h!=540) ok=0;
       calculaLetterbox(1280,720,&x,&y,&w,&h);
       if(x!=160||y!=0||w!=960||h!=720) ok=0; }
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("animacao 1.39.0 agachar/taunt/vitoria: taunt %d "
            "vitoria %d agachar %d guarda-baixa %d tempos, "
            "42f/72f/48f de sempre, cache luta 116=teto %d, "
@@ -37600,7 +37781,7 @@ static int testeHeadless(void){
       if(x!=0||y!=90||w!=720||h!=540) ok=0;
       calculaLetterbox(1280,720,&x,&y,&w,&h);
       if(x!=160||y!=0||w!=960||h!=720) ok=0; }
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("animacao 1.40.0 dash/freio/virada: dash %d freio %d "
            "vira %d assenta 5/6 guarda %d/%d agacha %d/%d "
            "giro %d/%d tempos, 13f de sempre snap 0, "
@@ -37743,7 +37924,7 @@ static int testeHeadless(void){
       if(x!=0||y!=90||w!=720||h!=540) ok=0;
       calculaLetterbox(1280,720,&x,&y,&w,&h);
       if(x!=160||y!=0||w!=960||h!=720) ok=0; }
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("animacao 1.41.0 taunt25/vitoria25/entrada: taunt %d "
            "vitoria %d entrada %d tempos, 42f/72f/intro 80f de "
            "sempre, cache pior dupla 116=teto %d reacesso 200 "
@@ -37906,7 +38087,7 @@ static int testeHeadless(void){
       if(x!=0||y!=90||w!=720||h!=540) ok=0;
       calculaLetterbox(1280,720,&x,&y,&w,&h);
       if(x!=160||y!=0||w!=960||h!=720) ok=0; }
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("animacao 1.42.0 transicoes/clips: guarda %d/%d "
            "assenta %d tonto %d vira %d pouso %d rolamento %d "
            "rec-aerea %d max %d tempos, super chamada+total "
@@ -37971,7 +38152,7 @@ static int testeHeadless(void){
         if(lw!=TELAS[t][2]||lh!=TELAS[t][3]) ok=0;
         if(lx!=(TELAS[t][0]-lw)/2||ly!=(TELAS[t][1]-lh)/2) ok=0;
         if(lw*3<lh*4-4||lw*3>lh*4+4) ok=0; } }
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("cenario 1.25.0: onda max %d crista %d->%d, eq %d..%d, "
            "radiacao %d..%d, solda %d/%d juntas %d, fundo sem "
            "mutar luta, letterbox 5 telas, versao %s, ok %d\n",
@@ -38069,7 +38250,7 @@ static int testeHeadless(void){
          fase!=fase0) ok=0;
     }
     tela=TELA_MENU;
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("intro/telas 1.26.0: etapas/baloes/camera/logo, "
            "intro->titulo->menu, VS 150f/pula, frases dos 6 "
            "cabendo, telas desenhadas sem mutar luta, "
@@ -38233,7 +38414,7 @@ static int testeHeadless(void){
     }
     tela=TELA_MENU; modo=MODO_VSCPU; selPasso=0;
     tempoOpcao=1; dificuldadeOpcao=1;
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("sons/attract/selecao 1.27.0: limitador sem clipping, "
            "opcoes respeitadas, demo CPU x CPU sem mutar estado, "
            "aleatorio na grade, versao %s, ok %d\n",VERSAO,ok);
@@ -38330,7 +38511,7 @@ static int testeHeadless(void){
         if(x<0||y<0||x+w>TELAS[i][0]||y+h>TELAS[i][1]) ok=0;
         if(x*2+w<TELAS[i][0]-1||y*2+h<TELAS[i][1]-1) ok=0; } }
     tela=TELA_MENU; venceuArcade=0; modo=MODO_VSCPU;
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("finais cutscene 1.28.0: 4 cenas %d+%d+%d+%d=1230f "
            "(20,5s) pros 6 vencedores, reacoes/legendas cabendo, "
            "A avanca B pula acaba no epilogo, letterbox 6 telas, "
@@ -38570,7 +38751,7 @@ static int testeHeadless(void){
       calculaLetterbox(1280,720,&x,&y,&w,&h);
       if(x!=160||y!=0||w!=960||h!=720) ok=0;
     }
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("placar arcade 1.30.0: acerto/chip/extras exatos, "
            "bonus round/etapa, anti-farm, recorde completo/"
            "abandono, placar.txt atomico + estragado, top 10, "
@@ -38794,7 +38975,7 @@ static int testeHeadless(void){
       if(x!=0||y!=90||w!=720||h!=540) ok=0;
       calculaLetterbox(480,320,&x,&y,&w,&h);
       if(x!=27||y!=0||w!=426||h!=320) ok=0; }
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("tontura 1.31.0: ganho 6/10/13/16 contra 12 teto 24, "
            "limiares 100/118/100/85/105/95 chefao 135 +25, "
            "tonto 132f mash humano 69f cpu %df treino 132f, "
@@ -39007,7 +39188,7 @@ static int testeHeadless(void){
     if(textoLarg("BONECO: DEFENDE TUDO",1)+12>220) ok=0;
     { int x,y,w,h; calculaLetterbox(720,720,&x,&y,&w,&h);
       if(x!=0||y!=90||w!=720||h!=540) ok=0; }
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("treino completo 1.32.0: parado dano %d, defende "
            "chip %d, rasteira fura em pe %d, chute fura baixo "
            "%d, defende tudo chip + agarrao fura, pula %d "
@@ -39215,7 +39396,7 @@ static int testeHeadless(void){
     if(superCongelaT!=0||superTimer!=0) ok=0;
     { int x,y,w,h; calculaLetterbox(720,720,&x,&y,&w,&h);
       if(x!=0||y!=90||w!=720||h!=540) ok=0; }
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("super 1.33.0: comando P1/P2 espelhado, congelada "
            "30f, dano Darkness %d Batuta %d Nuscas %d Piu %d "
            "Mushi %d Alex %d, chip defendido %d, SDM %d, "
@@ -39419,7 +39600,7 @@ static int testeHeadless(void){
     { int x,y,w,h; calculaLetterbox(720,720,&x,&y,&w,&h);
       if(x!=0||y!=90||w!=720||h!=540) ok=0;
       if(178+8*27+24>=446) ok=0; /* menu de 9 sem pisar rodape */ }
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("replay 1.43.0: luta gravada %d frames -> %d snaps "
            "30fps, snap %u bytes buffer %.1f MB, arquivo %ld "
            "bytes (cru %ld), pausa/vel/pulo/fim, corrompido/"
@@ -39600,7 +39781,7 @@ static int testeHeadless(void){
     if(tela!=TELA_MENU) ok=0;
     if(textoLarg("* SOBREVIVENCIA - >SOMBRA X "
                  "SOMBRA",2)>520) ok=0; /* rotulo cabe */
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("biblioteca 1.57.0: poda 14->%d, fixada sobrevive, "
            "bytes poda ate fixada+nova, tudo fixado passa do "
            "teto (%d), assistir/apagar/migrar/invalido/"
@@ -39825,7 +40006,7 @@ static int testeHeadless(void){
     opcoesPagina=0; opcoesSel=0; controlesSel=0;
     controlesAba=0; tela=TELA_MENU; pausa=0;
     modo=MODO_VS2P; fase=FASE_LUTA;
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("controles 1.44.0: 6 acoes em permutacao pad/"
            "teclado independentes, girar troca sem duplicar, "
            "atalho CD derruba 90 e MAX liga sem agachar/"
@@ -39863,7 +40044,7 @@ static int testeHeadless(void){
     if(primeiroGolpeFeito||primeiroGolpeTimer) ok=0;
     dificuldadeOpcao=difSalva;
     modo=MODO_VS2P; fase=FASE_LUTA;
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("primeiro golpe 1.45.0: defendido nao abre, "
            "limpo abre aviso 66f +300 Arcade, nao repete, "
            "round reseta, versao %s, ok %d\n",VERSAO,ok);
@@ -39969,7 +40150,7 @@ static int testeHeadless(void){
     memset(equipeShadow,0,sizeof equipeShadow);
     zeradasArcade=zeradasSalvas146;
     modo=MODO_VS2P; fase=FASE_LUTA; tela=TELA_LUTA;
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("sombra jogavel 1.46.0: Y alterna sombra "
            "Arcade/VS/2P/Equipe/Treino/sorteio, copia exata "
            "sem bonus tontura 105, chefao bonus+135, "
@@ -40184,7 +40365,7 @@ static int testeHeadless(void){
     sobrevivenciaCorridaAtiva=0; sobrevivenciaOnda=1;
     vencedor=-1; F[0].wins=0; F[1].wins=0;
     modo=MODO_VS2P; fase=FASE_LUTA; tela=TELA_LUTA;
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("sombra bloqueada 2.28.0: Y bloqueado nos 7 modos "
            "com aviso, residual limpo, chefao CPU/onda 5 "
            "sempre, zerada 1x por corrida salva na hora e "
@@ -40388,7 +40569,7 @@ static int testeHeadless(void){
     jogoSalvoAvisoAteFrame=0; jogoSalvoAvisoErro=0;
     menuSel=0; opcoesSel=0; opcoesPagina=0;
     modo=MODO_VS2P; fase=FASE_LUTA; tela=TELA_LUTA;
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("salvar/carregar 2.29.0: zerar libera a Sombra, "
            "voltar ao menu depois de zerar/ver o final salva "
            "automaticamente toda vez, OPCOES Carregar jogo "
@@ -40669,7 +40850,7 @@ static int testeHeadless(void){
     jogoSalvoAvisoAteFrame=0; jogoSalvoAvisoErro=0;
     menuSel=0; opcoesSel=0; opcoesPagina=0; slotsSel=0;
     modo=MODO_VS2P; fase=FASE_LUTA; tela=TELA_LUTA;
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("3 slots de save 2.30.0: migracao pro slot 1 sem "
            "perder zeradas/desafios/recorde, OPCOES escolhe "
            "ativo/vazio/zeradas, vazio comeca e com save "
@@ -40782,7 +40963,7 @@ static int testeHeadless(void){
     memcpy(desafioFeitos,feitosSalvos,sizeof desafioFeitos);
     treinoBoneco=bonecoSalvo; desafiosAtivo=0;
     modo=MODO_VS2P; fase=FASE_LUTA; tela=TELA_LUTA;
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("desafios 1.47.0: menu 11 itens, boneco parado, "
            "limpo/instancia/janela 51f, errado+CD reinicia, "
            "rekka x3, super multi, pausa+config, versao %s, "
@@ -40997,7 +41178,7 @@ static int testeHeadless(void){
     treinoRecPos=0; treinoRecFim=0; treinoDefAposT=0;
     treinoDef50Trava=0; treinoDados=1; pausa=0;
     modo=MODO_VS2P; fase=FASE_LUTA;
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("treino profissional 1.48.0: apos1o entra/defende/"
            "expira, 50/50 postura, historico+combo/recorde, "
            "grava %df/reproduz loop/uma/aleatorio, arquivo "
@@ -41153,7 +41334,7 @@ static int testeHeadless(void){
       if(distintas<2||poses[0]!=POSE_ESP) ok=0;
       F[0].superSeqT=9; if(!hitbox(&F[0]).ativa) ok=0;
       F[0].superSeqT=5; if(hitbox(&F[0]).ativa) ok=0; }
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("super multi-hit 1.49.0: seq %d em %d quedas "
            "combo %d, cancel %d, MAX %d, corta %d, "
            "batuta longe %d, ar %d, whiff %d, armadura %d, "
@@ -41368,7 +41549,7 @@ static int testeHeadless(void){
     }
     tela=TELA_MENU; modo=MODO_VS2P; superCongelaT=0;
     superTimer=0; dificuldadeOpcao=1; tempoOpcao=1;
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("auditoria 1.45.0: super canonico dano %d/%d/%d/%d/"
            "%d/%d SDM %d/%d/%d/%d/%d/%d, intro->menu, equipe "
            "6 lideres+derrota+empate, arcade placar+anti-farm, "
@@ -41526,7 +41707,7 @@ static int testeHeadless(void){
     if(TEX_MAX!=142) ok=0;
     tela=TELA_MENU; modo=MODO_VS2P; pausa=0;
     dificuldadeOpcao=1; tempoOpcao=1;
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("sobrevivencia 1.50.0: menu 11 itens, ondas 1-5 "
            "vencidas (chefao na 5, tontura 135), recupera "
            "25%%+energia, derrota/empate encerram, recorde "
@@ -41535,45 +41716,88 @@ static int testeHeadless(void){
            pontosCorrida,TEX_MAX,VERSAO,ok);
     if(!ok){ printf("FALHA: sobrevivencia 1.50.0\n"); erros++; }
   }
-  /* 1.51.0 SOCD NEUTRO: opostos se cancelam no fisico
-     (menus), no logico (luta) e na fita antiga; soltar um
-     lado reaplica o outro com aperto novo; no motor nao
-     defende andando pra frente nem agacha pulando. */
-  { int ok=1,k; Input fis,log,prev; float x0;
+  /* 2.37.3 SOCD ULTIMA APERTADA (decisao do Guigo,
+     substitui o neutro da 1.51.0): ultima apertada
+     vence nos dois eixos (fisico/menus/logico/fita),
+     soltar volta pra outra segurada, diagonal intacta;
+     no motor anda pra ultima e nao defende andando. */
+  { int ok=1,k; Input fis,log,prev; float x0; SocdCanal canal;
+    memset(&canal,0,sizeof canal);
     memset(&fis,0,sizeof fis); memset(&prev,0,sizeof prev);
+    /* aperta esq+cima, depois dir+baixo: ultima vence */
+    fis.l=1; fis.u=1; resolverSOCD(&fis,&canal);
+    if(!fis.l||fis.r||!fis.u||fis.d) ok=0;
+    memset(&fis,0,sizeof fis);
     fis.l=1; fis.r=1; fis.u=1; fis.d=1;
-    traduzControles(&fis,&log); calculaEdges(&log,&prev);
-    if(log.l||log.r||log.u||log.d||log.pl||log.pr||log.pu||log.pd)
-      ok=0;
-    prev=log; fis.l=0; fis.u=0; /* solta esq/cima: dir/baixo voltam */
-    traduzControles(&fis,&log); calculaEdges(&log,&prev);
-    if(!log.r||log.l||!log.d||log.u||!log.pr||!log.pd) ok=0;
+    resolverSOCD(&fis,&canal);
+    if(fis.l||!fis.r||fis.u||!fis.d) ok=0;
+    /* solta a ultima (dir/baixo): esq/cima reassumem */
+    memset(&fis,0,sizeof fis); fis.l=1; fis.u=1;
+    resolverSOCD(&fis,&canal);
+    if(!fis.l||fis.r||!fis.u||fis.d) ok=0;
+    /* aperta dir de novo: vence de novo; solta tudo: neutro */
+    memset(&fis,0,sizeof fis); fis.l=1; fis.r=1;
+    resolverSOCD(&fis,&canal);
+    if(fis.l||!fis.r) ok=0;
+    memset(&fis,0,sizeof fis); resolverSOCD(&fis,&canal);
+    if(fis.l||fis.r||fis.u||fis.d) ok=0;
+    /* dois lados no mesmo quadro: direita/baixo vencem */
+    memset(&canal,0,sizeof canal);
+    memset(&fis,0,sizeof fis);
+    fis.l=1; fis.r=1; fis.u=1; fis.d=1;
+    resolverSOCD(&fis,&canal);
+    if(fis.l||!fis.r||fis.u||!fis.d) ok=0;
     /* diagonal normal continua valendo */
+    memset(&canal,0,sizeof canal);
     memset(&fis,0,sizeof fis); fis.r=1; fis.d=1;
-    traduzControles(&fis,&log);
-    if(!log.r||!log.d) ok=0;
-    /* fita antiga com os 4 bits + provocacao: neutro, sem MAX */
+    resolverSOCD(&fis,&canal);
+    if(!fis.r||!fis.d) ok=0;
+    /* logico: fis resolvido atravessa o traduz */
+    memset(&canal,0,sizeof canal);
+    memset(&fis,0,sizeof fis); fis.l=1;
+    resolverSOCD(&fis,&canal);
+    memset(&fis,0,sizeof fis); fis.l=1; fis.r=1; fis.d=1;
+    resolverSOCD(&fis,&canal);
+    memset(&prev,0,sizeof prev);
+    traduzControles(&fis,&log); calculaEdges(&log,&prev);
+    if(log.l||!log.r||!log.d||!log.pr) ok=0;
+    /* fita antiga com os 4 bits + provocacao: ultima
+       (direita/baixo) vence e baixo+provocacao e o
+       comando classico do MAX (atalho, sem agachar) */
+    memset(&socdFita,0,sizeof socdFita);
     treinoRecDesempacota(1|2|4|8|128,0,&log);
-    if(log.l||log.r||log.u||log.d||log.maxAtalho||!log.taunt) ok=0;
-    /* motor: esq+dir+cima+baixo por 30f = parado, sem guarda,
-       sem agachar, sem pular */
+    if(log.l||!log.r||log.u||log.d||!log.maxAtalho||!log.taunt)
+      ok=0;
+    /* motor: esq segurada + dir apertada depois = anda
+       pra frente sem defender; soltar dir volta a tras */
     preparaTesteEstilo(0,300,560,0); modo=MODO_VS2P;
     fase=FASE_LUTA; x0=F[0].x;
+    memset(&canal,0,sizeof canal);
     memset(&prev,0,sizeof prev);
-    for(k=0;k<30;k++){ memset(&fis,0,sizeof fis);
-      fis.l=1; fis.r=1; fis.u=1; fis.d=1;
-      traduzControles(&fis,&log); calculaEdges(&log,&prev);
-      prev=log; frameCount++; atualizaLutador(0,&log);
-      if(F[0].blocking||F[0].crouch||F[0].y!=0) ok=0; }
-    if(F[0].x<x0-0.01f||F[0].x>x0+0.01f) ok=0;
-    /* soltou a esquerda: direita reaplica e anda pra frente */
-    for(k=0;k<20;k++){ memset(&fis,0,sizeof fis); fis.r=1;
+    for(k=0;k<10;k++){ memset(&fis,0,sizeof fis); fis.l=1;
+      resolverSOCD(&fis,&canal);
       traduzControles(&fis,&log); calculaEdges(&log,&prev);
       prev=log; frameCount++; atualizaLutador(0,&log); }
+    if(F[0].x>=x0) ok=0;
+    x0=F[0].x;
+    for(k=0;k<30;k++){ memset(&fis,0,sizeof fis);
+      fis.l=1; fis.r=1; /* dir foi a ultima apertada */
+      resolverSOCD(&fis,&canal);
+      traduzControles(&fis,&log); calculaEdges(&log,&prev);
+      prev=log; frameCount++; atualizaLutador(0,&log);
+      /* postura de defesa dos 1os quadros e transicao;
+         avancando de verdade nao defende/agacha/pula */
+      if(k>=6&&(F[0].blocking||F[0].crouch||F[0].y!=0)) ok=0; }
     if(F[0].x<=x0+10.0f) ok=0;
+    x0=F[0].x;
+    for(k=0;k<20;k++){ memset(&fis,0,sizeof fis); fis.l=1;
+      resolverSOCD(&fis,&canal);
+      traduzControles(&fis,&log); calculaEdges(&log,&prev);
+      prev=log; frameCount++; atualizaLutador(0,&log); }
+    if(F[0].x>=x0) ok=0;
     /* texto da pausa cabe; letterbox 640/720/16:9 sem esticar */
-    if(textoLarg("2X TRAS ESQUIVA - ESQ+DIR/CIMA+BAIXO = "
-                 "NEUTRO - SELECT+START SAI",1)>604) ok=0;
+    if(textoLarg("2X TRAS DASH - OPOSTAS: VALE A ULTIMA - "
+                 "SELECT+START SAI",1)>604) ok=0;
     { int x,y,w,h; calculaLetterbox(640,480,&x,&y,&w,&h);
       if(x!=0||y!=0||w!=640||h!=480) ok=0;
       calculaLetterbox(720,720,&x,&y,&w,&h);
@@ -41582,13 +41806,13 @@ static int testeHeadless(void){
       if(x!=160||y!=0||w!=960||h!=720) ok=0; }
     if(TEX_MAX!=142) ok=0;
     tela=TELA_MENU; modo=MODO_VS2P; pausa=0;
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
-    printf("socd 1.51.0: esq+dir/cima+baixo neutro (fisico/"
-           "logico/fita), soltar reaplica com aperto, motor "
-           "parado sem guarda/agachar/pulo e anda ao soltar, "
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
+    printf("socd 2.37.3: ultima apertada vence nos dois eixos "
+           "(fisico/logico/fita), soltar volta pra outra, "
+           "motor avanca sem defender e reassume tras, "
            "letterbox 640/720/16:9, cache teto %d, versao %s, "
            "ok %d\n",TEX_MAX,VERSAO,ok);
-    if(!ok){ printf("FALHA: socd 1.51.0\n"); erros++; }
+    if(!ok){ printf("FALHA: socd 2.37.3\n"); erros++; }
   }
   /* 1.52.0 SEGUNDO CENARIO: Praca da Turma jogavel. Rotacao
      do Arcade contando do fim (chefao Usina, penultimo
@@ -41600,18 +41824,20 @@ static int testeHeadless(void){
      cameras/escuro + luta/VS/opcoes sem quebrar. */
   { int ok=1,k; Input in; char salvoBase[512];
     /* 1.54.0 giro dos 3: Pratica/Praca/Usina sem repetir */
-    static const int SEQ6[6]={2,1,0,2,1,0};
-    static const int SEQ7[7]={0,2,1,0,2,1,0};
+    static const int SEQ6[6]={2,1,0,2,1,CEN_TERROR};
+    static const int SEQ7[7]={0,2,1,0,2,1,CEN_TERROR};
     int salvoOpcao=cenarioOpcao,salvoAtual=cenarioAtual;
     int salvoUltimo=attractUltimoCenario;
     snprintf(salvoBase,sizeof salvoBase,"%s",baseDir);
     for(k=0;k<6;k++) if(cenarioArcade(k,6)!=SEQ6[k]) ok=0;
     for(k=0;k<7;k++) if(cenarioArcade(k,7)!=SEQ7[k]) ok=0;
-    if(cenarioArcade(99,6)!=CEN_USINA) ok=0; /* clamp chefao */
-    if(cenarioArcade(-3,7)!=CEN_USINA) ok=0;
+    if(cenarioArcade(99,6)!=CEN_TERROR) ok=0; /* clamp chefao */
+    if(cenarioArcade(-3,7)!=CEN_USINA) ok=0; /* clamp inicio */
     { static const int GIRO[3]={CEN_PRACA,CEN_USINA,CEN_PRATICA};
       for(k=1;k<=12;k++)
-        if(cenarioSobrevivencia(k)!=GIRO[(k-1)%3]) ok=0; }
+        if(cenarioSobrevivencia(k)!=
+           (sobrevivenciaEhOndaChefao(k)?CEN_TERROR:GIRO[(k-1)%3]))
+          ok=0; } /* 2.37.3 onda do Sombra no Terror */
     if(cenarioPorOpcao(1,1)!=CEN_USINA) ok=0;
     if(cenarioPorOpcao(2,0)!=CEN_PRACA) ok=0;
     if(cenarioPorOpcao(3,0)!=CEN_PRATICA) ok=0; /* 1.54.0 */
@@ -41624,11 +41850,13 @@ static int testeHeadless(void){
     modo=MODO_ARCADE; arcadeTotal=6; arcadeEtapa=4;
     cenarioDecidePartida(); if(cenarioAtual!=CEN_PRACA) ok=0;
     arcadeEtapa=5; cenarioDecidePartida();
-    if(cenarioAtual!=CEN_USINA) ok=0; /* chefao na Usina */
+    if(cenarioAtual!=CEN_TERROR) ok=0; /* 2.37.3 chefao no Terror */
     modo=MODO_SOBREVIVENCIA; sobrevivenciaOnda=5;
-    cenarioDecidePartida(); if(cenarioAtual!=CEN_USINA) ok=0;
+    cenarioDecidePartida(); if(cenarioAtual!=CEN_TERROR) ok=0;
     sobrevivenciaOnda=10; cenarioDecidePartida();
-    if(cenarioAtual!=CEN_PRACA) ok=0; /* 1.54.0 giro dos 3 */
+    if(cenarioAtual!=CEN_TERROR) ok=0; /* onda do Sombra: Terror */
+    sobrevivenciaOnda=4; cenarioDecidePartida();
+    if(cenarioAtual!=CEN_PRACA) ok=0; /* comum segue o giro */
     modo=MODO_VSCPU; cenarioOpcao=2; cenarioDecidePartida();
     if(cenarioAtual!=CEN_PRACA) ok=0;
     cenarioOpcao=1; cenarioDecidePartida();
@@ -41651,8 +41879,12 @@ static int testeHeadless(void){
     if(strcmp(CENARIO_NOME[CEN_PRACA],"PRAÇA DA ROLDÃO")) ok=0;
     if(textoLarg("CENARIO: < PRAÇA DA ROLDÃO >",2)>380) ok=0;
     if(textoLarg("CENARIO: < SALA DE PRATICA >",2)>380) ok=0;
-    if(textoLarg("CENARIO VALE VS, EQUIPE E TREINO - ARCADE E "
-                  "SOBREVIVENCIA GIRAM",1)>620) ok=0;
+    if(textoLarg("CENARIO VALE VS, EQUIPE E TREINO - TERROR E "
+                  "O PALCO DO CHEFAO",1)>620) ok=0;
+    if(strcmp(CENARIO_NOME[CEN_TERROR],"CORREDOR DO TERROR")) ok=0;
+    /* Terror nunca sai da opcao/aleatorio (so do chefao) */
+    for(k=0;k<300;k++){ int op=k%5;
+      if(cenarioPorOpcao(op,k)==CEN_TERROR) ok=0; }
     /* config: salva/rele cenario, clamp de valor estragado */
     if(system("mkdir -p /tmp/aquela-galera-cenario-teste")!=0)
       ok=0;
@@ -41687,7 +41919,9 @@ static int testeHeadless(void){
     cenarioAtual=CEN_USINA; replayAplica(0);
     if(cenarioAtual!=CEN_PRATICA) ok=0;
     if(!replaySnapSadio(&replaySnaps[0])) ok=0;
-    replaySnaps[0].cenario=3;
+    replaySnaps[0].cenario=CEN_TERROR; /* 2.37.3 palco do chefao */
+    if(!replaySnapSadio(&replaySnaps[0])) ok=0;
+    replaySnaps[0].cenario=4;
     if(replaySnapSadio(&replaySnaps[0])) ok=0;
     replaySnaps[0].cenario=-1;
     if(replaySnapSadio(&replaySnaps[0])) ok=0;
@@ -41708,9 +41942,9 @@ static int testeHeadless(void){
     cenarioOpcao=salvoOpcao; cenarioAtual=salvoAtual;
     attractUltimoCenario=salvoUltimo;
     tela=TELA_MENU; modo=MODO_VS2P; pausa=0;
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("cenario praca 1.52.0+pratica 1.54.0: arcade gira "
-           "os 3 (chefao Usina, penultimo Praca), sobrevivencia "
+           "os 3 (chefao Terror, penultimo Praca), sobrevivencia "
            "gira, opcao salva/clamp, attract gira sem vazar, "
            "replay guarda palco (snapshot %u bytes), desenho "
            "praca/luta/VS/opcoes, letterbox, cache teto %d, "
@@ -41822,7 +42056,7 @@ static int testeHeadless(void){
     acessIndicadores=salvoInd; acessContraste=salvoCon;
     shakeAmp=shakeT=flashTela=0; F[1].flashT=0;
     tela=TELA_MENU; modo=MODO_VS2P; pausa=0;
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("acessibilidade 1.53.0: flash/tremor normal/35%%/0, "
            "alfaFlash segue, HUD firme sem piscar, pagina "
            "OPCOES>ACESSIBILIDADE (6 itens, B volta, restaurar), "
@@ -41901,7 +42135,7 @@ static int testeHeadless(void){
     (void)in;
     cenarioOpcao=salvoOpcao; cenarioAtual=salvoAtual;
     tela=TELA_MENU; modo=MODO_VS2P; pausa=0;
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("pratica+temas 1.54.0: terceiro palco (treino/equipe "
            "fixo, aleatorio cobre 3), snapshot %u bytes igual "
            "(replay antigo vale), temas Usina/Praca/Pratica "
@@ -42083,7 +42317,7 @@ static int testeHeadless(void){
     musicaLigada=salvoMusica; cenarioOpcao=salvoCenario;
     snprintf(baseDir,sizeof baseDir,"%s",salvoBase);
     tela=TELA_MENU; modo=MODO_VS2P; pausa=0;
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("blindagem 1.55.0: leitura limitada config/placar "
            "(linha longa sem fragmento, teto 64KB, inteiro "
            "estrito sem overflow/lixo, chave ruim isolada), "
@@ -42433,7 +42667,7 @@ static int testeHeadless(void){
     /* reset do round zera cooldown/origem */
     esquivaCd[0]=99; esquivaOrigem[0]=1; iniciaRound();
     if(esquivaCd[0]||esquivaOrigem[0]) ok=0;
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("esquiva 1.56.0: 27f/174px exatos, invuln 19f/"
            "punivel 8f agarrao incluso, conversao 6f devolve "
            "16/30 taunt gratis, baixo/cima/super/cancel/stun "
@@ -42533,7 +42767,7 @@ static int testeHeadless(void){
     if(F[0].actT!=13||F[1].actT!=7||F[0].hp<=0) ok=0;
     F[1].shadow=0;
     if(TEX_MAX!=142||NPOSE!=71) ok=0;
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("clip esquiva 1.58.0: 27 subquadros/27 ticks, "
            "entra idle2 sai idle2 (guarda no punivel), giro "
            "0->-360 monotono passo max %.1f, rot19f %.0f, "
@@ -42625,7 +42859,7 @@ static int testeHeadless(void){
     if(F[0].actT!=7||F[1].freioT!=4||F[0].hp<=0) ok=0;
     F[1].shadow=0; F[1].freioT=99;
     if(TEX_MAX!=142||NPOSE!=71) ok=0;
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("clips dash/freio 1.59.0: dash 13 subquadros/13f "
            "salto dy-16 rot-8 entra/sai idle2, freio 12/12f "
            "mesmas poses rot+8->0, caixa/tick identica "
@@ -42753,7 +42987,7 @@ static int testeHeadless(void){
        F[0].y!=-120||F[1].y!=-90) ok=0;
     F[1].shadow=0;
     if(TEX_MAX!=142||NPOSE!=71) ok=0;
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("clip hit aereo 1.60.0: 17 subquadros no "
            "progresso da reacao, snap hit2 tomba cair2 "
            "rot-15,9 dy-10 abre pular2 rot-5,5, caixa/"
@@ -42927,7 +43161,7 @@ static int testeHeadless(void){
        F[0].y!=0||F[1].y!=0) ok=0;
     F[1].shadow=0;
     if(TEX_MAX!=142||NPOSE!=71) ok=0;
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("clip defesa agachada 1.62.0: 13 subquadros "
            "no progresso da reacao, fundo agachar "
            "dx-6 rot-4 dy+2 assenta agachar2 dx/rot/dy 0, "
@@ -43102,7 +43336,7 @@ static int testeHeadless(void){
     F[1].shadow=0;
     if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("clip virar 1.63.0: 9 subquadros 1/tick, "
            "mesmas poses, escX 0,980->0,915 perfil "
            "->1,000 guarda, ghost 64->0, caixa/tick "
@@ -43333,7 +43567,7 @@ static int testeHeadless(void){
     F[1].shadow=0;
     if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("clips agachar 1.64.0: descer/subir 8+8 "
            "subquadros 1/tick, mesmas poses, squash "
            "escY 1,030->0,968->1,000 rot+3,4 e stretch "
@@ -43593,7 +43827,7 @@ static int testeHeadless(void){
     F[1].shadow=0;
     if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("clips virar posturas 1.65.0: agachado/"
            "guarda/correr 9+9+9 subquadros 1/tick, "
            "pose viva intacta, escX perfil 0,905/"
@@ -43793,7 +44027,7 @@ static int testeHeadless(void){
     F[1].shadow=0;
     if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("clip pouso 1.66.0: 11 subquadros 1/tick, "
            "mesmas poses, squash escY 0,968 tick 1 "
            "rot +3,6, stretch 1,022 tick 7 -> 1,000, "
@@ -44050,7 +44284,7 @@ static int testeHeadless(void){
     F[1].shadow=0;
     if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("clips dash frente/freada 1.67.0: arranque "
            "11 subquadros 1/tick sobre o ciclo vivo, "
            "rot +9 tick 4 dy -9 tick 5 -> rot 0,8, "
@@ -44301,7 +44535,7 @@ static int testeHeadless(void){
     F[1].shadow=0;
     if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("clips cair/levantar 1.68.0: ar 16 pelo "
            "vy tomba rot-16,5 achata -4, chao 34 "
            "squash escY 0,955 tick 1 quique no dy, "
@@ -44664,7 +44898,7 @@ static int testeHeadless(void){
     cenaFrame=0;
     if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("clips guarda/assenta/max/taunt/vitoria "
            "1.69.0: 12 tabelas 188 subquadros 1/tick, "
            "guarda entrada pe/baixa rot-3/-2,2 "
@@ -44945,7 +45179,7 @@ static int testeHeadless(void){
     F[1].shadow=0;
     if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("clips do darkness 1.70.0: garra E1/E2/E3 "
            "26/25/36f recolhe rot-3,2/-3,4/-4,0 snap "
            "+3,8/+4,0/+4,8, super chamada 30 rot-4,2 "
@@ -45208,7 +45442,7 @@ static int testeHeadless(void){
     F[1].shadow=0;
     if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("clips do darkness 2 1.71.0: garra curta "
            "19/19 recolhe rot-2,6/-2,2 snap +3,4/+2,8, "
            "chute 30/30 snap +4,2/+3,6, CD 38 snap "
@@ -45499,7 +45733,7 @@ static int testeHeadless(void){
     F[1].shadow=0;
     if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("clips do darkness 3 1.72.0: idle 72 "
            "respira rot+-1,92, andar/correr 32+32 "
            "contato squash 0,994/0,990 voo dy "
@@ -45846,7 +46080,7 @@ static int testeHeadless(void){
     F[1].shadow=0;
     if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("clips do darkness 4 1.73.0: apanhar "
            "32/32/34 recoil rot-6,6 voltando "
            "cruzado, bloquear 32/26 guarda de "
@@ -46287,7 +46521,7 @@ static int testeHeadless(void){
     F[1].shadow=0;
     if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("clips do darkness 5 1.74.0: "
            "transicoes dele assenta/guarda "
            "segurada-entrada-saida/agachar-"
@@ -46472,7 +46706,7 @@ static int testeHeadless(void){
          vozes[v].f1==300) ok=0;
     if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("sons/efeitos do darkness 1.75.0: garra "
            "curta rasgo no ar por postura, impacto "
            "rasgo+baque (curta/etapa3/super), garra "
@@ -46751,7 +46985,7 @@ static int testeHeadless(void){
     F[1].shadow=0;
     if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("clips do batuta 1.76.0: punho sismico "
            "46f comprime rot-4,6 tremor snap +4,8, "
            "super chamada 30 rot-5,2 corpo 58 snap "
@@ -47022,7 +47256,7 @@ static int testeHeadless(void){
     F[1].shadow=0;
     if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("clips do batuta 2 1.77.0: soco curto "
            "19/19 recolhe rot-3,1/-2,6 snap +4,0/+3,3, "
            "chute 30/30 snap +4,8/+4,1, CD 38 snap "
@@ -47374,7 +47608,7 @@ static int testeHeadless(void){
     F[1].shadow=0;
     if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("clips do batuta 3 1.78.0: idle 72 "
            "guarda fechada rot-2,04..+0,34, "
            "andar/correr 32+32 contato squash "
@@ -47730,7 +47964,7 @@ static int testeHeadless(void){
     F[1].shadow=0;
     if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("clips do batuta 4 1.79.0: apanhar "
            "32/32/34 absorve rot-5,28/-4,31 "
            "squash0,956, bloquear 32/26 segurando "
@@ -48201,7 +48435,7 @@ static int testeHeadless(void){
     F[1].shadow=0;
     if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("clips do batuta 5 1.80.0: transicoes "
            "dele esquiva-360/dash-tras/freada-"
            "arranque/virar-posturas/guarda "
@@ -48479,7 +48713,7 @@ static int testeHeadless(void){
        F[0].hp<=0) ok=0;
     if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("sons/efeitos do batuta 1.81.0: riff "
            "death metal/punk sintetizado, whiff "
            "pesado por postura, impacto sismico "
@@ -48782,7 +49016,7 @@ static int testeHeadless(void){
     F[1].shadow=0;
     if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("clips do nuscas 1.82.0: giro samambaia "
            "38f recolhe rot-3,8 snap +4,6 perfil "
            "0,952 pulso rearme tick17, super "
@@ -49061,7 +49295,7 @@ static int testeHeadless(void){
     F[1].shadow=0;
     if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("clips do nuscas 2 1.83.0: soco curto "
            "19/19 finta rot-2,9 snap +3,8/+3,2 "
            "quique -0,2, chute 30/30 snap "
@@ -49415,7 +49649,7 @@ static int testeHeadless(void){
     F[1].shadow=0;
     if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("clips do nuscas 3 1.84.0: idle 72 "
            "samambaia rot-2,59..+2,59, andar/"
            "correr 32+32 voo dy -3,4/-6,0, pulo "
@@ -49784,7 +50018,7 @@ static int testeHeadless(void){
     F[1].shadow=0;
     if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("clips do nuscas 4 1.84.0: apanhar "
            "32/32/34 gira rot-7,13/-5,93/-19,80 "
            "squash raso, bloquear 32/26 cedendo "
@@ -50261,7 +50495,7 @@ static int testeHeadless(void){
     F[1].shadow=0;
     if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("clips do nuscas 5 1.85.0: transicoes "
            "dele esquiva-360/dash-tras/freada-"
            "arranque/virar-posturas/guarda "
@@ -50540,7 +50774,7 @@ static int testeHeadless(void){
        F[0].hp<=0) ok=0;
     if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("sons/efeitos do nuscas 1.86.0: vento/"
            "folha/giro sintetizados, whiff leve "
            "por postura, impacto de vento por "
@@ -50850,7 +51084,7 @@ static int testeHeadless(void){
     F[1].shadow=0;
     if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("clips do alex 1.87.0: some pelas "
            "costas 42f torce rot-1,6 perfil 0,936 "
            "volta atras rot-4,2 snap +5,0, super "
@@ -51130,7 +51364,7 @@ static int testeHeadless(void){
     F[1].shadow=0;
     if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("clips do alex 2 1.88.0: soco curto "
            "19/19 recolhe rot-3,4 snap +4,6/+3,8 "
            "flourish -0,5, chute 30/30 snap "
@@ -51485,7 +51719,7 @@ static int testeHeadless(void){
     F[1].shadow=0;
     if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("clips do alex 3 1.89.0: idle 72 "
            "contido baixo rot-1,86..+1,86, andar/"
            "correr 32+32 inclinado rente dy "
@@ -51853,7 +52087,7 @@ static int testeHeadless(void){
     F[1].shadow=0;
     if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("clips do alex 4 1.89.0: apanhar "
            "32/32/34 dramatico rot-7,99/-6,52/"
            "-18,61, bloquear 32/26 cedendo baixo "
@@ -52336,7 +52570,7 @@ static int testeHeadless(void){
     F[1].shadow=0;
     if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("clips do alex 5 1.90.0: transicoes "
            "dele esquiva-360 rente/dash-tras "
            "baixo/freada-arranque/virar-"
@@ -52666,7 +52900,7 @@ static int testeHeadless(void){
        F[0].hp<=0) ok=0;
     if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("sons/efeitos do alex 1.91.0: corte seco "
            "azul/branco sintetizado, whiff seco "
            "por postura, impacto de corte por "
@@ -52994,7 +53228,7 @@ static int testeHeadless(void){
     F[1].shadow=0;
     if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("clips do piu 1.92.0: soco no beat "
            "36/30 recolhe mole rot-4,0/-4,4 "
            "snap +4,8/+5,6 tropeca -1,4 x firme, "
@@ -53295,7 +53529,7 @@ static int testeHeadless(void){
     F[1].shadow=0;
     if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("clips do piu 2 1.93.0: soco curto "
            "19/19 recolhe mole rot-3,6 snap "
            "+4,8/+3,9 tropeca -1,2, chute 30/30 "
@@ -53652,7 +53886,7 @@ static int testeHeadless(void){
     F[1].shadow=0;
     if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("clips do piu 3 1.94.0: idle 72 "
            "quicando no beat rot-2,42..+2,42, "
            "andar/correr 32+32 saltitante dy "
@@ -54024,7 +54258,7 @@ static int testeHeadless(void){
     F[1].shadow=0;
     if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("clips do piu 4 1.94.0: apanhar "
            "32/32/34 mole rot-7,51/-6,13/"
            "-17,49, bloquear 32/26 cedendo mole "
@@ -54511,7 +54745,7 @@ static int testeHeadless(void){
     F[1].shadow=0;
     if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("clips do piu 5 1.95.0: transicoes "
            "dele esquiva-atrasada-quicando/dash-"
            "tras saltitante/freada-arranque/"
@@ -54957,7 +55191,7 @@ static int testeHeadless(void){
        F[0].hp<=0) ok=0;
     if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("sons/efeitos do piu 1.96.0: beat de "
            "rap/produtor sintetizado em "
            "sequencia, quack no fecho da "
@@ -55297,7 +55531,7 @@ static int testeHeadless(void){
     F[1].shadow=0;
     if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("clips do mushi 1.97.0: agarrao de "
            "judo 36 planta rot-3,8 snap +5,2 "
            "projeta +6,0 recomprime sem quique, "
@@ -55628,7 +55862,7 @@ static int testeHeadless(void){
     F[1].shadow=0;
     if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("clips do mushi 2 1.98.0: soco curto "
            "19/19 planta rot-3,4 snap "
            "+4,6/+3,8 recomprime -0,8 sem "
@@ -55992,7 +56226,7 @@ static int testeHeadless(void){
     F[1].shadow=0;
     if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("clips do mushi 3 1.99.0: idle 72 "
            "assentado falante rot-1,55..+1,05, "
            "andar/correr 32+32 plantando base "
@@ -56377,7 +56611,7 @@ static int testeHeadless(void){
     F[1].shadow=0;
     if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("clips do mushi 4 1.99.0: apanhar "
            "32/32/34 controlado rot-6,40/-5,40/"
            "-15,00, bloquear 32/26 plantado "
@@ -56865,7 +57099,7 @@ static int testeHeadless(void){
     F[1].shadow=0;
     if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("clips do mushi 5 2.00.0: transicoes "
            "dele esquiva-ukemi/dash-tras baixo/"
            "freada-arranque/virar-posturas "
@@ -57224,7 +57458,7 @@ static int testeHeadless(void){
        F[0].hp<=0) ok=0;
     if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("sons/efeitos do mushi 2.01.0: baque "
            "de tatame e pegada de pano "
            "sintetizados em sequencia, whiff de "
@@ -57350,7 +57584,7 @@ static int testeHeadless(void){
     attractAtivo=0;
     if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("cpu do kit 2.02.0: veto/bonus por especial "
            "(agarrao no ar %d/400, beat aceso, onda zoning, "
            "costas/recuperacao), garra lendo contato custo "
@@ -57402,7 +57636,7 @@ static int testeHeadless(void){
        cpuKitEspecialChance(&F[0],&F[1],130,3)) ok=0;
     if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("balanceamento fino 2.03.0: afinidade MAX/super/"
            "agressividade do Alex com teto, Batuta contido, "
            "agarrao fora da borda/fuga, sumico fora do neutro "
@@ -57503,7 +57737,7 @@ static int testeHeadless(void){
     if(strcmp(desafioPassoNome(5,DZ_ESPECIAL),"COSTAS")) ok=0;
     if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("cpu castigo/oki 2.04.0: tonto/guarda quebrada/"
            "caido lidos, plano interrompido 1x por episodio, "
            "decisao com teto (chute %d/200 no tonto), "
@@ -57623,7 +57857,7 @@ static int testeHeadless(void){
     desafiosAtivo=0;
     if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("cpu relogio/vida 2.05.0: regime segurando/"
            "desespero (ataque perto %d/%d/%d neutro/segura/"
            "desespero, avanco longe %d->%d, corre %d/400), "
@@ -57720,7 +57954,7 @@ static int testeHeadless(void){
     if(F[1].aiIn.l||F[1].aiIn.r) ok=0; /* plantado */
     if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("cpu canto 2.06.0: pressao/encurralada/neutro, "
            "recuo colado canto %d/400 x centro %d/400, "
            "cruzado canto %d/400 x centro %d/400, fuga "
@@ -57824,7 +58058,7 @@ static int testeHeadless(void){
     pausaAlterna(); if(pausa) ok=0;
     if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("estado/relogio 2.07.0: timers em cenaFrame "
            "(pausa/VS/hitstop nao vencem), kit sem "
            "re-decidir, desafio em tempo de luta, "
@@ -57873,7 +58107,7 @@ static int testeHeadless(void){
     if(nGiro<30||nGiro>140) ok=0;
     if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("giro nuscas cpu 2.09.0: chance %d neutro/"
            "%d defesa/%d recuperacao, cancel 14, castigo "
            "com giro, iaPensa gira %d/400, frame data "
@@ -57910,7 +58144,7 @@ static int testeHeadless(void){
     }
     if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("paleta D corpo darkness 2.10.0: 33 poses "
            "harmonizadas (saturacao roxo 0,70-0,90 -> "
            "0,37-0,52, quadros D 0,23-0,36), exibicao/"
@@ -58029,7 +58263,7 @@ static int testeHeadless(void){
     if(nAttr>=nPuloN/2) ok=0;
     if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("cpu ameaca 2.11.0: super pronto/MAX ativo "
            "lidos (0/1/2/3), pulo %d->%d/400, giro "
            "%d->%d/400, perto %d->%d fechamento %d, "
@@ -58166,7 +58400,7 @@ static int testeHeadless(void){
     if(nAttr<=nPertoN+10) ok=0;
     if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("cpu tontura 2.12.0: nivel 0/1/2 por limiar "
            "(65/85%%, trava/tonto=0), perto %d->%d "
            "pressao %d cuidado, pulo %d->%d/400, giro "
@@ -58314,7 +58548,7 @@ static int testeHeadless(void){
     if(nAttrM<=nAttrN+10) ok=0;
     if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("cpu recurso proprio 2.13.0: MAX 0/1/2 e "
            "quase-super 60/65, perto %d->%d recuo "
            "%d->%d, corre-pula %d->%d/400, giro "
@@ -58438,7 +58672,7 @@ static int testeHeadless(void){
     if(nAttr10<=nAttr00+5) ok=0;
     if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("cpu placar 2.14.0: perto 0-0 %d, 1-0 %d, "
            "0-1 %d, 1-1 %d, equipe %d, recuo %d->%d, "
            "corre-pula %d->%d/400, super contra "
@@ -58606,7 +58840,7 @@ static int testeHeadless(void){
     if(nAttr31<=nAttr100+8) ok=0;
     if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("cpu guarda nivel 2.15.0: perto guarda oponente "
            "100/45/31 %d/%d/%d, recuo %d->%d, corre-pula "
            "%d->%d, especial %d->%d (Mushi %d~%d), cuidado "
@@ -58740,7 +58974,7 @@ static int testeHeadless(void){
     if(nAttr70>=nAttr35-8) ok=0;
     if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("cpu energia nivel 2.16.0: especial energia "
            "35/65/70/100 %d/%d/%d/%d fechamento %d, MAX "
            "50/70 %d/%d, perto oponente 35/65/70/SDM "
@@ -58887,7 +59121,7 @@ static int testeHeadless(void){
     if(nAttrBaixa>=nAttrCheia-4) ok=0;
     if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("cpu vida propria 2.18.0: perto "
       "%d/%d/%d/%d fechamento %d, recuo %d->%d, "
       "especial %d->%d, pulo %d->%d, MAX "
@@ -59044,7 +59278,7 @@ static int testeHeadless(void){
     if(nAttrChip<=nAttrCheia+8) ok=0;
     if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("cpu vida oponente 2.20.0: perto "
       "%d/%d/%d/%d recuo %d->%d, corre %d/%d/%d/%d "
       "pulo %d->%d, recuo colado %d->%d, especial "
@@ -59168,7 +59402,7 @@ static int testeHeadless(void){
     if(nAttrExp<=nAttrCheio+4) ok=0;
     if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("cpu max oponente 2.22.0: perto "
       "%d/%d/%d/%d recuo %d/%d/%d/%d, especial "
       "%d/%d/%d/%d, longe aproxima %d/%d/%d/%d "
@@ -59294,7 +59528,7 @@ static int testeHeadless(void){
     desafiosAtivo=0;
     if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("cpu whiff distancia 2.24.0: soco "
       "%d/%d/%d/%d chute %d/%d/%d/%d dash "
       "%d/%d/%d/%d frente %d/%d/%d/%d tras "
@@ -59419,7 +59653,7 @@ static int testeHeadless(void){
     if(SOMBRA_TROCA_FRAMES!=480||SUPER_CUSTO!=70) ok=0;
     if(TEX_MAX!=142||NPOSE!=71) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("sombra troca estilo 2.31.0: 480f e limiares "
       "2/3+1/3 trocam 1x, ocupado/ar/K.O. esperam, "
       "sorteio %d/%d/%d/%d/%d (nunca o atual), vida/"
@@ -59495,7 +59729,7 @@ static int testeHeadless(void){
     F[0].act=ACT_NONE; F[1].act=ACT_NONE;
     if(TEX_MAX!=142||NPOSE!=71||SUPER_CUSTO!=70) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("sombra desenho D 2.32.0: %d poses proprias + "
       "%d de golpe do copiado, clip transicao %df "
       "(escX %.2f-%.2f ghost %.2f), cache teto %d, "
@@ -59539,7 +59773,7 @@ static int testeHeadless(void){
       if(F[0].hp!=hp||F[0].act!=act) ok=0; }
     if(TEX_MAX!=142||NPOSE!=71||SUPER_CUSTO!=70) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("chute restante 2.33.0: auditoria 7 lutadores, "
       "chute 9/5/30 nos 6 + herdado na Sombra, cache teto "
       "%d, snapshot 3380, versao %s, ok %d\n",
@@ -59575,7 +59809,7 @@ static int testeHeadless(void){
       if(F[0].hp!=hp||F[0].act!=act) ok=0; }
     if(TEX_MAX!=142||NPOSE!=71||SUPER_CUSTO!=70) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("paridade taunt/vitoria 2.34.0: 28 poses em "
       "440px nos 7, largura de exibicao identica, cache "
       "teto %d, snapshot 3380, versao %s, ok %d\n",
@@ -59793,7 +60027,7 @@ static int testeHeadless(void){
       ok=0;
     if(TEX_MAX!=142||NPOSE!=71||SUPER_CUSTO!=70) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("auditoria 2.36.0: narrador COMBINACAO DE 5 "
            "GOLPES (frase exata, marco 5/10/15, acento "
            "maiusculo sem buraco, combo 4->5 pelo motor), "
@@ -59886,7 +60120,7 @@ static int testeHeadless(void){
         F[1].act=ACTS[i]; F[1].actT=12; desenhaLuta(); } }
     F[0].act=ACT_NONE; F[1].act=ACT_NONE; F[1].shadow=0;
     if(sizeof(ReplaySnap)!=3380||SUPER_CUSTO!=70) ok=0;
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("corpo2 2.37.0: 13 poses novas (virar/dash/"
       "esquiva/tonto distintos + chute3 derivado), "
       "71/personagem, %d proprias da Sombra, cache teto "
@@ -59994,7 +60228,7 @@ static int testeHeadless(void){
     if(strcmp(CENARIO_NOME[CEN_PRACA],"PRAÇA DA ROLDÃO")) ok=0;
     if(SUPER_CUSTO!=70||SOMBRA_TROCA_FRAMES!=480) ok=0;
     if(sizeof(ReplaySnap)!=3380||TEX_MAX!=142) ok=0;
-    if(strcmp(VERSAO,"2.37.2")) ok=0;
+    if(strcmp(VERSAO,"2.37.3")) ok=0;
     printf("sombra paridade 2.37.2: especial alterna os 6 "
       "em ordem (custo do proximo antes, sem energia/onda "
       "nao alterna, emenda/super nao, super sem 70 sim), "
@@ -60084,7 +60318,8 @@ int main(int argc,char**argv){
       leTeclado(0,&fis[0]); lePad(0,&fis[0]);
       leTeclado(1,&fis[1]); lePad(1,&fis[1]);
       sincronizaFisico(&fis[0]); sincronizaFisico(&fis[1]);
-      limpaSOCD(&fis[0]); limpaSOCD(&fis[1]); /* 1.51.0 menus */
+      resolverSOCD(&fis[0],&socdFis[0]); /* 2.37.3 menus/luta */
+      resolverSOCD(&fis[1],&socdFis[1]);
       calculaEdges(&fis[0],&prevFis[0]);
       calculaEdges(&fis[1],&prevFis[1]);
       prevFis[0]=fis[0]; prevFis[1]=fis[1];
@@ -60106,7 +60341,7 @@ int main(int argc,char**argv){
          intro no tema da Usina (o de sempre) */
       musicaTema=(tela==TELA_LUTA||tela==TELA_ATTRACT||
                   tela==TELA_VS||tela==TELA_REPLAY)?
-                 clampi(cenarioAtual,0,2):0;
+                 clampi(cenarioAtual,0,3):0;
       agora=SDL_GetTicks();
       accUs+=(long)(agora-ultimo)*1000L; ultimo=agora;
       if(accUs>250000L) accUs=250000L; /* travou: nao acelera pra compensar */

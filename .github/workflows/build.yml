@@ -40,6 +40,7 @@ jobs:
           test "$sombra" -eq 58
       - name: Instalar cross-compiler aarch64 + SDL2 arm64
         run: |
+          sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list
           sudo dpkg --add-architecture arm64
           # Fontes arm64 vem do ports.ubuntu.com
           . /etc/os-release
@@ -51,7 +52,7 @@ jobs:
           sudo sed -i 's/^deb /deb [arch=amd64] /' /etc/apt/sources.list || true
           for f in /etc/apt/sources.list.d/*.list; do
             [ "$f" = /etc/apt/sources.list.d/arm64.list ] && continue
-            sudo sed -i 's/^deb /deb [arch=amd64] /' "$f" || true
+            sudo sed -i 's/^deb http/deb [arch=amd64] http/; s/^deb https/deb [arch=amd64] https/' "$f" || true
           done
           # ubuntu-latest atual usa deb822 (ubuntu.sources)
           if [ -f /etc/apt/sources.list.d/ubuntu.sources ] && \
@@ -60,7 +61,7 @@ jobs:
               /etc/apt/sources.list.d/ubuntu.sources
           fi
           sudo apt-get update
-          sudo apt-get install -y gcc-aarch64-linux-gnu libsdl2-dev:arm64 zip unzip file
+          sudo apt-get install -y --allow-downgrades gcc-aarch64-linux-gnu libsdl2-dev:arm64 zip unzip file
       - name: Compilar binario aarch64
         run: |
           export SDL2_CONFIG=/usr/lib/aarch64-linux-gnu/sdl2-config

@@ -9,11 +9,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Extrair sprites (tools/sprites-*.zip)
+      - name: Conferir sprites do repositorio (484 = 71x6 + 58 da Sombra)
         run: |
-          mkdir -p gamedata/sprites
-          for z in tools/sprites-guigo.zip tools/sprites-rodolpho.zip tools/sprites-nuscas.zip tools/sprites-alex.zip tools/sprites-piu.zip tools/sprites-mushi.zip; do unzip -oq "$z" -d gamedata/sprites; done
-          echo "sprites: $(find gamedata/sprites -name '*.png' | wc -l)"
+          # Os sprites sobem direto em gamedata/sprites/ (inventario A).
+          # NUNCA extrair tools/sprites-*.zip por cima: sao backups locais
+          # defasados e sobrescreveriam as folhas aprovadas atuais.
+          total=$(find gamedata/sprites -name '*.png' | wc -l)
+          sombra=$(find gamedata/sprites/sombra -name '*.png' | wc -l)
+          echo "sprites: $total (sombra: $sombra)"
+          test "$total" -eq 484
+          test "$sombra" -eq 58
       - name: Teste headless (stub SDL2, simulacao de luta)
         run: make teste
 
@@ -21,11 +26,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Extrair sprites (tools/sprites-*.zip)
+      - name: Conferir sprites do repositorio (484 = 71x6 + 58 da Sombra)
         run: |
-          mkdir -p gamedata/sprites
-          for z in tools/sprites-guigo.zip tools/sprites-rodolpho.zip tools/sprites-nuscas.zip tools/sprites-alex.zip tools/sprites-piu.zip tools/sprites-mushi.zip; do unzip -oq "$z" -d gamedata/sprites; done
-          echo "sprites: $(find gamedata/sprites -name '*.png' | wc -l)"
+          # Os sprites sobem direto em gamedata/sprites/ (inventario A).
+          # NUNCA extrair tools/sprites-*.zip por cima: sao backups locais
+          # defasados e sobrescreveriam as folhas aprovadas atuais.
+          total=$(find gamedata/sprites -name '*.png' | wc -l)
+          sombra=$(find gamedata/sprites/sombra -name '*.png' | wc -l)
+          echo "sprites: $total (sombra: $sombra)"
+          test "$total" -eq 484
+          test "$sombra" -eq 58
       - name: Instalar cross-compiler aarch64 + SDL2 arm64
         run: |
           sudo dpkg --add-architecture arm64
@@ -36,10 +46,10 @@ jobs:
           # Restringe as fontes padrao a amd64 para nao quebrar o apt
           # (archive.ubuntu.com nao serve arm64; sem isso o apt-get
           # update tenta baixar indices arm64 de la e falha)
-          sudo sed -i 's/^deb \(https\?\)/deb [arch=amd64] \1/' /etc/apt/sources.list || true
+          sudo sed -i 's/^deb /deb [arch=amd64] /' /etc/apt/sources.list || true
           for f in /etc/apt/sources.list.d/*.list; do
             [ "$f" = /etc/apt/sources.list.d/arm64.list ] && continue
-            sudo sed -i 's/^deb \(https\?\)/deb [arch=amd64] \1/' "$f" || true
+            sudo sed -i 's/^deb /deb [arch=amd64] /' "$f" || true
           done
           # ubuntu-latest atual usa deb822 (ubuntu.sources)
           if [ -f /etc/apt/sources.list.d/ubuntu.sources ] && \
@@ -48,11 +58,11 @@ jobs:
               /etc/apt/sources.list.d/ubuntu.sources
           fi
           sudo apt-get update
-          sudo apt-get install -y --allow-downgrades gcc-aarch64-linux-gnu libsdl2-dev:arm64 zip unzip file pkg-config
+          sudo apt-get install -y gcc-aarch64-linux-gnu libsdl2-dev:arm64 zip unzip file
       - name: Compilar binario aarch64
         run: |
-          export PKG_CONFIG_LIBDIR=/usr/lib/aarch64-linux-gnu/pkgconfig:/usr/share/pkgconfig; export SDL2_CONFIG="$(command -v sdl2-config || echo 'pkg-config sdl2')"; echo "SDL2_CONFIG=$SDL2_CONFIG"
-          make aarch64 CROSS_COMPILE=aarch64-linux-gnu- SDL2_CONFIG="$SDL2_CONFIG"
+          export SDL2_CONFIG=/usr/lib/aarch64-linux-gnu/sdl2-config
+          make aarch64 CROSS_COMPILE=aarch64-linux-gnu- SDL2_CONFIG=$SDL2_CONFIG
           file gamedata/aquela-galera
       - name: Montar zip PortMaster
         run: |

@@ -1,10 +1,14 @@
 #!/bin/bash
-# Aquela Galera The Fighting Game - launcher PortMaster (R36S/R36H, ArkOS)
+# Aquela Galera - The Fighting Game - launcher PortMaster (R36S/R36H, ArkOS)
 # Estrutura esperada na pasta ports:
 #   Aquela Galera.sh
 #   aquela-galera/gamedata/aquela-galera   (binario aarch64)
-#   aquela-galera/gamedata/sprites/...     (900 sprites)
+#   aquela-galera/gamedata/sprites/...     (2089 sprites, skin1: Darkness 186 + 173 x 11)
 #   aquela-galera/gamedata/logo.png
+#   (config.txt, placar.txt, replay.bin, treino_gravacoes.bin,
+#    replays/, log.txt e aquela-galera.log sao criados na
+#    gamedata ao jogar; aquela-galera.log e o log persistente
+#    de abertura/erros/crash, com rotacao pra .log.1)
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 
 # PortMaster (se presente) define $directory e utilidades do sistema

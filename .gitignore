@@ -1,0 +1,32 @@
+aquela-galera-host
+gamedata/aquela-galera
+gamedata/log.txt
+gamedata/aquela-galera.log
+gamedata/aquela-galera.log.1
+gamedata/config.txt
+gamedata/config.txt.tmp
+gamedata/placar.txt
+gamedata/placar.txt.tmp
+gamedata/replay.bin
+gamedata/replay.bin.tmp
+gamedata/replays/
+dist/
+aquela-galera-portmaster.zip
+gamedata/treino_gravacoes.bin
+gamedata/treino_gravacoes.bin.tmp
+# Backups locais pre-versao e cache Python: registro local, nao sobem
+# (tools/*.py e o registro publico do projeto; renders/ NAO sobe)
+tools/*.bak
+tools/*.zip
+tools/__pycache__/
+*.pyc
+
+# Registro local, NAO sobe (subida 2026-12-22)
+renders/
+capturas-reais/
+tools/backup*/
+tools/__pycache__/
+
+# Partes de sprites sobem (excecao ao tools/*.zip acima)
+!tools/sprites-*-parte*.zip
+gamedata/sprites/

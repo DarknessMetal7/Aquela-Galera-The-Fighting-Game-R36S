@@ -10,7 +10,12 @@
    preload progressivo do par na tela VS (orcamento ~6 ms/quadro,
    sem espera nova, pulavel); narrador 3 entediado/5 entusiasmo
    do video/7+ muito empolgado, uma vez por marco e por combo,
-   texto e chamada sintetizada com intensidade crescente; Usina do Metal sem overlay de bar
+   texto e chamada sintetizada com intensidade crescente;
+   correcao 2026-12-22: grade/selecao rotula SOMBRA (nunca o
+   nome antigo ASSOMBRADO) e o HUD de combo nao mostra
+   combinacao de 2 golpes (frase do narrador so a partir do
+   marco de 3, igual a irma 3DS; treino usa contador neutro
+   abaixo disso); IDs internos/save/PvP intactos. Usina do Metal sem overlay de bar
    (saem prateleiras/garrafas/balcao, ficam neon/luz/reflexo/
    plateia e entram vigas/tubos/janeloes de usina). Mecanicas e
    animacoes quadro a quadro existentes intactas (pegada do
@@ -5073,9 +5078,16 @@ static int comboNarradorNivel(int golpes){ /* 0 nada 1..3 */
   return 0;
 }
 static void textoComboNarrador(char*buf,int tam,int golpes){
-  if(golpes<2){ if(tam>0) buf[0]=0; }
+  /* sem combinacao de 2: frase so a partir do marco de 3
+     (3/5/7+, padrao da irma 3DS) */
+  if(golpes<3){ if(tam>0) buf[0]=0; }
   else snprintf(buf,tam,"COMBINAÇÃO DE %d GOLPES%s",golpes,
     golpes>=10?"!!!":golpes>=7?"!!":golpes>=5?"!":"...");
+}
+/* HUD: a frase do narrador so entra de 3 golpes pra cima;
+   com 2 nao ha faixa nem texto de combinacao */
+static int comboHudMostraFrase(int golpes,int comboT){
+  return golpes>=3&&comboT>0;
 }
 /* nivel do marco EXATO (0 = nao e marco): 3, 5, 7, 10, 13... */
 static int comboNarradorMarco(int golpes){
@@ -6199,6 +6211,7 @@ static SDL_Texture* carregaPNG(const char*path,int*ow,int*oh){
 }
 /* 1.7.1: UMA skin por personagem (paridade, decisao do Guigo).
    Nao ha troca de skin: o caminho e sempre skin1. */
+static int poseBaseB(int pose); /* def. junto da familiaPose */
 static SDL_Texture* spriteTex(int ch,int pose,int*w,int*h){
   /* 1.55.0 indice fora nunca indexa o cache (defesa em
      profundidade: replay saneado ja recusa pose fora) */
@@ -6216,11 +6229,28 @@ static SDL_Texture* spriteTex(int ch,int pose,int*w,int*h){
              CHAR_DIR[ch],POSE_NAME[pose]);
     texCache[ch][pose]=carregaPNG(path,&texW[ch][pose],
                                   &texH[ch][pose]);
-    if(!texCache[ch][pose]){ /* pose faltando: cai pro idle */
-      snprintf(path,sizeof path,"%s/sprites/%s/skin1/idle.png",baseDir,
-               CHAR_DIR[ch]);
-      texCache[ch][pose]=carregaPNG(path,&texW[ch][pose],
-                                    &texH[ch][pose]);
+    if(!texCache[ch][pose]){
+      /* 2026-12-22 comprovacao R36S: so o Darkness tem as 186
+         poses no disco; os outros 11 (Sombra inclusa) tem 173
+         -- faltam 13 variantes _b/_c (virar_b, dash_b, cair_c
+         e afins) que os clips de TODOS referenciam. Cair pro
+         idle fazia o lutador piscar na guarda no meio do
+         virar/dash/esquiva; cai pra pose-base da familia
+         (virar_b->virar, dash_b->dash), que existe pra todos.
+         Idle so se nem a base carregar. */
+      int base=poseBaseB(pose);
+      if(base!=pose){
+        snprintf(path,sizeof path,"%s/sprites/%s/skin1/%s.png",
+                 baseDir,CHAR_DIR[ch],POSE_NAME[base]);
+        texCache[ch][pose]=carregaPNG(path,&texW[ch][pose],
+                                      &texH[ch][pose]);
+      }
+      if(!texCache[ch][pose]){
+        snprintf(path,sizeof path,"%s/sprites/%s/skin1/idle.png",
+                 baseDir,CHAR_DIR[ch]);
+        texCache[ch][pose]=carregaPNG(path,&texW[ch][pose],
+                                      &texH[ch][pose]);
+      }
     }
     if(texCache[ch][pose]){ texTotal++; texCargas++;
       texBytes+=(long)texW[ch][pose]*texH[ch][pose]*4; }
@@ -30785,7 +30815,7 @@ static void desenhaHUD(void){
       else textoSombra(p?nomeX-58-textoLarg("ULTIMO!",1):nomeX+58,98,1,
                        "ULTIMO!",249,150,80);
     }
-    if(f->combo>=2&&f->comboT>0&&
+    if(comboHudMostraFrase(f->combo,f->comboT)&&
        !(modo==MODO_TREINO&&!desafiosAtivo&&treinoDados&&p==0)){
        /* declutter: combo em FRASE UNICA pt-BR ("COMBINACAO DE"
           + "N GOLPES!" grande, como nas irmas), no lado de quem
@@ -30823,8 +30853,8 @@ static void desenhaHUD(void){
      linha dos avisos grandes (y118), sem empilhar com eles.
      Avisos pequenos moram em avisoY: abaixo das placas de
      nome (nunca atras do timer), ou mais embaixo com combo. */
-  { int comboAtivo=(F[0].combo>=2&&F[0].comboT>0)||
-                     (F[1].combo>=2&&F[1].comboT>0);
+  { int comboAtivo=comboHudMostraFrase(F[0].combo,F[0].comboT)||
+                     comboHudMostraFrase(F[1].combo,F[1].comboT);
     int avisoY=comboAtivo?168:112;
   if(superTimer>0&&superCongelaT<=0&&fase==FASE_LUTA&&
      !comboAtivo){
@@ -30977,13 +31007,13 @@ static void desenhaHUD(void){
     if(treinoGravando)
       snprintf(buf,sizeof buf,
         "VOCÊ CONTROLA O BONECO - START PAUSA E PARA");
-    else if(treinoComboAcertos>=2){ char bc[48];
+    else if(treinoComboAcertos>=3){ char bc[48];
       textoComboNarrador(bc,sizeof bc,treinoComboAcertos);
       snprintf(buf,sizeof buf,"%s - DANO %d - ULTIMO %d",
         bc,treinoComboDano,treinoUltimoDano); }
-    else
+    else /* contador neutro: sem combinacao de 2 (nem de 1) */
       snprintf(buf,sizeof buf,
-        "COMBINAÇÃO: %d GOLPE - DANO %d - ULTIMO %d",
+        "ACERTOS: %d - DANO %d - ULTIMO %d",
         treinoComboAcertos,treinoComboDano,treinoUltimoDano);
     textoSombra(26,109,1,buf,250,204,21);
     snprintf(buf,sizeof buf,"RECORDE DA SESSAO: %d DE DANO (%d ACERTOS)",
@@ -32158,24 +32188,41 @@ static void vsPula(void){ if(tela==TELA_VS) tela=TELA_LUTA; }
    negativo com baseDir de teste. Cache teto 360 comporta o par
    (pior dupla 359); pose ja residente custa so o acerto. */
 static int preloadLiberado,preloadPose,preloadLado,preloadCh[2];
+/* 2026-12-22 comprovacao R36S: as 13 variantes _b/_c que so
+   existem no disco do Darkness (186 poses; os outros 173).
+   Preload nao carrega pose sem arquivo: virava copia da
+   pose-base no cache e o par 186+186=372 passava do teto
+   360, expulsando pelo LRU pose ja carregada pra recarregar
+   PNG no meio da luta. Com o pulo: pior par 186+173=359. */
+static int poseSemArquivo(int ch,int pose){
+  if(ch==0) return 0;
+  switch(pose){
+    case POSE_ESQUIVA2_C: case POSE_DASH_B: case POSE_DASH2_B:
+    case POSE_DASH4_B: case POSE_DASH3_C: case POSE_VIRAR_B:
+    case POSE_VIRAR2_B: case POSE_CORRER_C: case POSE_ESQUIVA_C:
+    case POSE_DASH4_C: case POSE_CAIR15_C: case POSE_CAIR25_C:
+    case POSE_CAIR_C: return 1;
+    default: return 0; } }
 static int preloadProximo(int*ch,int*pose){ /* 1=tem proxima */
-  int lado;
-  for(lado=0;lado<2;lado++){
-    int l=(preloadLado+lado)%2;
-    if(preloadPose<NPOSE){
-      *ch=preloadCh[l]; *pose=preloadPose;
-      if(l==1||preloadCh[0]==preloadCh[1]) preloadPose++;
-      preloadLado=(l+1)%2;
-      return 1; } }
+  while(preloadPose<NPOSE){
+    int l=preloadLado;
+    *ch=preloadCh[l]; *pose=preloadPose;
+    if(l==1||preloadCh[0]==preloadCh[1]) preloadPose++;
+    preloadLado=(l+1)%2;
+    if(!poseSemArquivo(*ch,*pose)) return 1; }
   return 0;
 }
 static void preloadParPasso(void){
   Uint64 ini,freq; int ch,pose,feitas=0;
   if(!preloadLiberado) return;
-  if(vsT==0||preloadCh[0]!=F[0].ch||preloadCh[1]!=F[1].ch){
-    preloadPose=0; preloadLado=0;
-    preloadCh[0]=F[0].shadow?CH_SOMBRA:F[0].ch;
-    preloadCh[1]=F[1].shadow?CH_SOMBRA:F[1].ch; }
+  { int ch0=F[0].shadow?CH_SOMBRA:F[0].ch;
+    int ch1=F[1].shadow?CH_SOMBRA:F[1].ch;
+    /* comparar ja mapeado: com Sombra em cena, preloadCh
+       (11) nunca igualava F.ch cru e o cursor reiniciava
+       a cada quadro da tela VS */
+    if(vsT==0||preloadCh[0]!=ch0||preloadCh[1]!=ch1){
+      preloadPose=0; preloadLado=0;
+      preloadCh[0]=ch0; preloadCh[1]=ch1; } }
   ini=SDL_GetPerformanceCounter();
   freq=SDL_GetPerformanceFrequency();
   while(preloadProximo(&ch,&pose)){
@@ -33669,6 +33716,12 @@ static void desenhaCartaoSelecao(int x,const char*nome,
   textoCSombra(x+126,320,1,estilo,vermelho?249:216,
                vermelho?150:180,vermelho?80:254);
 }
+/* rotulo da celula da grade: a sombra jogavel e SOMBRA
+   (nunca o nome antigo ASSOMBRADO); sorteio sombrio idem */
+static const char* rotuloGradeSelecao(int i,int sel,int sombraAtual){
+  if(i==SEL_ALEATORIO) return sel&&sombraAtual?"SOMBRIO":"SORTEIO";
+  return sel&&sombraAtual?"SOMBRA":CHAR_NAME[i];
+}
 static void desenhaSelecao(void){
   int i,p=modo==MODO_EQUIPE?0:selPasso,atual=selChar[p];
   int aleatorio=(atual==SEL_ALEATORIO);
@@ -33840,12 +33893,13 @@ static void desenhaSelecao(void){
     if(i==SEL_ALEATORIO){
       textoCSombra(x+40,SEL_GRADE_Y+8+sobe,4,"?",250,204,21);
       textoCSombra(x+40,SEL_GRADE_Y+44,1,
-                   sel&&sombraAtual?"SOMBRIO":"SORTEIO",255,255,255);
+                   rotuloGradeSelecao(i,sel,sombraAtual),
+                   255,255,255);
     } else {
       desenhaSpriteTela(i,POSE_IDLE,x+40,SEL_GRADE_Y+50+sobe,50,1,
                         sel&&sombraAtual);
       textoCSombra(x+40,SEL_GRADE_Y+54,1,
-                   sel&&sombraAtual?"SOMBRA":CHAR_NAME[i],
+                   rotuloGradeSelecao(i,sel,sombraAtual),
                    255,255,255);
       if(jaNoTime){ int pos;
         for(pos=0;pos<selPasso;pos++)
@@ -35318,11 +35372,13 @@ static int simulaMain(int seeds){
   long acessos0,acertos0;
   simulaBalanceamento(seeds,&res);
   simImprimeResumo(&res,seeds);
-  /* cache de sprites: carrega as 348 poses (stub no host: mede
-     decode PNG + contabilidade; textura real so no aparelho).
-     1.41.0: a ordem de carga deixa Mushi+Alex (a pior dupla,
-     47,1 MB RGBA) residentes exatos no teto 116, entao o
-     reacesso abaixo tem que ser 100% sem recarregar PNG. */
+  /* cache de sprites: carrega todas as poses (stub no host:
+     mede decode PNG + contabilidade; textura real so no
+     aparelho). 2026-12-22: a pior dupla residente e
+     Darkness+Mushi (186+173=359 <= teto 360, ~175 MB RGBA
+     medidos em tools/medir_cache.py); reacessar Mushi+Alex
+     inteiros (186+186=372) passava do teto e media thrash
+     do LRU, nao a luta residente. */
   printf("\n-- cache de sprites (%d poses, teto %d) --\n",
          NCHAR*NPOSE,TEX_MAX);
   t0=clock();
@@ -35333,15 +35389,21 @@ static int simulaMain(int seeds){
   printf("carregar tudo: %.3fs | cargas %ld descartes %ld falhas %ld "
          "| vivas %d | bytes RGBA vivos %.1f MB\n",seg,texCargas,
          texDescartes,texFalhas,texTotal,texBytes/1048576.0);
+  /* deixa a pior dupla residente: Darkness+Mushi, so poses
+     com arquivo (186+173=359) */
+  for(p=0;p<NPOSE;p++){ int w=0,h=0; spriteTex(0,p,&w,&h);
+    if(!poseSemArquivo(4,p)) spriteTex(4,p,&w,&h); }
   acessos0=texAcessos; acertos0=texAcertosCache; t0=clock();
   { int volta;
     for(volta=0;volta<200;volta++)
       for(p=0;p<NPOSE;p++){ int w=0,h=0;
-        spriteTex(4,p,&w,&h); spriteTex(5,p,&w,&h); }
+        spriteTex(0,p,&w,&h);
+        if(!poseSemArquivo(4,p)) spriteTex(4,p,&w,&h); }
   }
   seg=(double)(clock()-t0)/(double)CLOCKS_PER_SEC;
-  printf("reacesso luta Mushi x Alex pior dupla (200 voltas x %d poses): "
-         "%.3fs, acerto de cache %.1f%% (%ld/%ld)\n",2*NPOSE,seg,
+  printf("reacesso luta Darkness x Mushi pior dupla residente "
+         "(200 voltas x 359 poses): "
+         "%.3fs, acerto de cache %.1f%% (%ld/%ld)\n",seg,
          simPct(texAcertosCache-acertos0,texAcessos-acessos0),
          texAcertosCache-acertos0,texAcessos-acessos0);
   printf("alocacoes no motor por frame: 0 (pools fixos; malloc so "
@@ -39708,17 +39770,22 @@ static int testeHeadless(void){
     if(introLogoAlfa(INTRO_TITULO_T-46)!=0||
        introLogoAlfa(INTRO_TITULO_T+25)!=255) ok=0;
     if(vsDeslize(0)!=300||vsDeslize(36)!=0||vsDeslize(150)!=0) ok=0;
-    { /* 2.45.0 cursor do preload: alterna o par, cobre NPOSE */
+    { /* 2.45.0 cursor do preload: alterna o par, cobre as
+         poses com arquivo (Darkness 186, os outros 173 --
+         2026-12-22: sem carregar as 13 variantes que so o
+         Darkness tem no disco, par 359 <= teto 360) */
       int ch,pose,conta[2]={0,0},ultima=-1;
       preloadPose=0; preloadLado=0; preloadCh[0]=0; preloadCh[1]=5;
       while(preloadProximo(&ch,&pose)){
         if(pose<0||pose>=NPOSE||(ch!=0&&ch!=5)) ok=0;
+        if(poseSemArquivo(ch,pose)) ok=0;
         conta[ch==5]++; if(pose>ultima) ultima=pose; }
-      if(conta[0]!=NPOSE||conta[1]!=NPOSE||ultima!=NPOSE-1) ok=0;
+      if(conta[0]!=186||conta[1]!=173||ultima!=NPOSE-1) ok=0;
+      if(conta[0]+conta[1]>TEX_MAX) ok=0;
       preloadPose=0; preloadLado=0;
       preloadCh[0]=preloadCh[1]=2; conta[0]=0;
       while(preloadProximo(&ch,&pose)) conta[0]++;
-      if(conta[0]!=NPOSE) ok=0; /* espelho nao duplica */ }
+      if(conta[0]!=173) ok=0; /* espelho nao duplica */ }
     /* fluxo da intro: confirmar pula pra logo, de novo pro menu */
     tela=TELA_INTRO; introT=10; introConfirma();
     if(tela!=TELA_INTRO||introT!=INTRO_TITULO_T) ok=0;
@@ -61369,7 +61436,8 @@ static int testeHeadless(void){
   }
   /* ===== 2.36.0 AUDITORIA: NARRADOR DE COMBO EM PORTUGUES
      + ZERAR O ARCADE 3X PELO MOTOR =====
-     Frase exata "COMBINAÇÃO DE 5 GOLPES!" (e 2/10/15),
+     Frase exata "COMBINAÇÃO DE 5 GOLPES!" (2 nao mostra;
+     3/10/15 mostram),
      marco sonoro so de 5 em 5, acento maiusculo da fonte
      sem buraco (Í/Ã/Õ/Ô/É/Ç), combo de verdade chegando
      a 5 pelo aplicaDano, e 3 corridas completas do
@@ -61405,7 +61473,18 @@ static int testeHeadless(void){
     textoComboNarrador(buf,sizeof buf,5);
     if(strcmp(buf,"COMBINAÇÃO DE 5 GOLPES!")) ok=0;
     textoComboNarrador(buf,sizeof buf,2);
-    if(strcmp(buf,"COMBINAÇÃO DE 2 GOLPES...")) ok=0;
+    if(buf[0]) ok=0; /* sem combinacao de 2 no HUD */
+    if(comboHudMostraFrase(2,50)||!comboHudMostraFrase(3,50)||
+       !comboHudMostraFrase(5,50)||!comboHudMostraFrase(7,50)||
+       comboHudMostraFrase(5,0)) ok=0;
+    /* grade/selecao: SOMBRA, nunca ASSOMBRADO */
+    if(strcmp(rotuloGradeSelecao(0,1,1),"SOMBRA")||
+       strcmp(rotuloGradeSelecao(5,1,1),"SOMBRA")||
+       strcmp(rotuloGradeSelecao(0,1,0),"DARKNESS")||
+       strcmp(rotuloGradeSelecao(0,0,1),"DARKNESS")||
+       strcmp(rotuloGradeSelecao(SEL_ALEATORIO,1,1),"SOMBRIO")||
+       strcmp(rotuloGradeSelecao(SEL_ALEATORIO,1,0),"SORTEIO"))
+      ok=0;
     textoComboNarrador(buf,sizeof buf,3);
     if(strcmp(buf,"COMBINAÇÃO DE 3 GOLPES...")) ok=0;
     textoComboNarrador(buf,sizeof buf,7);
@@ -61588,7 +61667,7 @@ static int testeHeadless(void){
            "GOLPES (frase exata, marcos 3 entediado/5 video/7+ empolgado, acento "
            "maiusculo sem buraco, combo 4->5 pelo motor), "
            "zerar Arcade 3x pelo motor (%d frames, "
-           "Darkness 7/Batuta 6/Nuscas 6 etapas, Darkness "
+           "Darkness 12/Batuta 11/Nuscas 11 etapas, Darkness "
            "penultimo, Sombra chefao liberada na 1a, "
            "final/creditos, autosave slot 1, carregar "
            "slot 1, slot 2 vazio sem relockar), cache "

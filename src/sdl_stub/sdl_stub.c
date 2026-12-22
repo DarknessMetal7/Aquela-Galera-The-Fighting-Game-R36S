@@ -1,10 +1,14 @@
 /* Implementacao vazia do stub SDL2 (host/teste headless). */
+#define _POSIX_C_SOURCE 199309L
 #include "SDL.h"
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 static Uint8 keys[SDL_NUM_SCANCODES];
 static Uint32 ticks;
-static Uint32 inited; int SDL_Init(Uint32 f){inited|=f;return 0;} int SDL_InitSubSystem(Uint32 f){inited|=f;return 0;} Uint32 SDL_WasInit(Uint32 f){return f?(inited&f):inited;}
+int SDL_Init(Uint32 f){(void)f;return 0;}
+int SDL_InitSubSystem(Uint32 f){(void)f;return 0;}
+Uint32 SDL_WasInit(Uint32 f){return f;}
 void SDL_Quit(void){}
 const char* SDL_GetError(void){return "stub";}
 SDL_Window* SDL_CreateWindow(const char*t,int x,int y,int w,int h,Uint32 f){
@@ -14,11 +18,23 @@ SDL_Renderer* SDL_CreateRenderer(SDL_Window*w,int i,Uint32 f){
   (void)w;(void)i;(void)f;return (SDL_Renderer*)calloc(1,8);}
 void SDL_DestroyRenderer(SDL_Renderer*r){free(r);}
 int SDL_RenderSetLogicalSize(SDL_Renderer*r,int w,int h){(void)r;(void)w;(void)h;return 0;}
+int SDL_RenderSetClipRect(SDL_Renderer*r,const SDL_Rect*q){(void)r;(void)q;return 0;}
 int SDL_SetRenderDrawColor(SDL_Renderer*r,Uint8 a,Uint8 b,Uint8 c,Uint8 d){
   (void)r;(void)a;(void)b;(void)c;(void)d;return 0;}
 int SDL_SetRenderDrawBlendMode(SDL_Renderer*r,int m){(void)r;(void)m;return 0;}
 int SDL_RenderClear(SDL_Renderer*r){(void)r;return 0;}
 int SDL_RenderFillRect(SDL_Renderer*r,const SDL_Rect*q){(void)r;(void)q;return 0;}
+int SDL_RenderFillRects(SDL_Renderer*r,const SDL_Rect*q,int n){
+  (void)r;(void)q;(void)n;return 0;}
+int SDL_GetRendererInfo(SDL_Renderer*r,SDL_RendererInfo*info){
+  (void)r; memset(info,0,sizeof*info); info->name="stub";
+  info->flags=SDL_RENDERER_ACCELERATED|SDL_RENDERER_PRESENTVSYNC;
+  return 0;}
+Uint64 SDL_GetPerformanceCounter(void){
+  struct timespec ts; clock_gettime(CLOCK_MONOTONIC,&ts);
+  return (Uint64)ts.tv_sec*1000000ULL+(Uint64)ts.tv_nsec/1000ULL;}
+Uint64 SDL_GetPerformanceFrequency(void){return 1000000ULL;}
+SDL_bool SDL_SetHint(const char*n,const char*v){(void)n;(void)v;return SDL_TRUE;}
 int SDL_RenderDrawRect(SDL_Renderer*r,const SDL_Rect*q){(void)r;(void)q;return 0;}
 int SDL_RenderDrawLine(SDL_Renderer*r,int a,int b,int c,int d){
   (void)r;(void)a;(void)b;(void)c;(void)d;return 0;}
@@ -28,6 +44,25 @@ int SDL_RenderCopyEx(SDL_Renderer*r,SDL_Texture*t,const SDL_Rect*a,const SDL_Rec
                      double ang,const SDL_Point*p,SDL_RendererFlip f){
   (void)r;(void)t;(void)a;(void)b;(void)ang;(void)p;(void)f;return 0;}
 void SDL_RenderPresent(SDL_Renderer*r){(void)r;}
+/* stub NAO captura: captura real exige o libSDL2 de verdade */
+int SDL_RenderReadPixels(SDL_Renderer*r,const SDL_Rect*q,Uint32 f,
+                         void*p,int pitch){
+  (void)r;(void)q;(void)f;(void)p;(void)pitch;return -1;}
+const char* SDL_GetCurrentVideoDriver(void){return NULL;}
+int SDL_GetCurrentDisplayMode(int i,SDL_DisplayMode*m){
+  (void)i; if(m){memset(m,0,sizeof*m);m->w=640;m->h=480;
+  m->refresh_rate=60;} return 0;}
+void SDL_GetWindowSize(SDL_Window*w,int*x,int*y){
+  (void)w; if(x)*x=640; if(y)*y=480;}
+const char* SDL_GetCurrentAudioDriver(void){return NULL;}
+const char* SDL_GetPlatform(void){return "stub";}
+int SDL_GetSystemRAM(void){return 0;}
+int SDL_GetCPUCount(void){return 0;}
+int SDL_ShowSimpleMessageBox(Uint32 f,const char*t,
+    const char*m,SDL_Window*w){
+  (void)f;(void)t;(void)m;(void)w;return 0;}
+void SDL_GetVersion(SDL_version*v){
+  if(v){v->major=0;v->minor=0;v->patch=0;}}
 SDL_Texture* SDL_CreateTexture(SDL_Renderer*r,Uint32 f,int a,int w,int h){
   (void)r;(void)f;(void)a;(void)w;(void)h;return (SDL_Texture*)calloc(1,8);}
 int SDL_UpdateTexture(SDL_Texture*t,const SDL_Rect*r,const void*p,int pitch){

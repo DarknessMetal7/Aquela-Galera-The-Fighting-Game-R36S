@@ -9,17 +9,26 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Conferir sprites do repositorio (484 = 71x6 + 58 da Sombra)
+      - name: Extrair e conferir sprites (30 partes, 2089 = Darkness 186 + 173 x 11)
         run: |
-          # Os sprites sobem direto em gamedata/sprites/ (inventario A).
-          # NUNCA extrair tools/sprites-*.zip por cima: sao backups locais
-          # defasados e sobrescreveriam as folhas aprovadas atuais.
-          mkdir -p gamedata/sprites && for z in tools/sprites-*.zip; do unzip -o -q "$z" -d .; done
+          # Sprites em zips partidos de ate ~12 MB
+          # (tools/sprites-<lutador>-parte<N>.zip), mesmo padrao do
+          # Mobile: subir 2089 PNGs soltos pela web nao e viavel.
+          # NUNCA extrair tools/sprites-<lutador>.zip inteiro: sao
+          # backups locais defasados (58 por lutador).
+          partes=$(ls tools/sprites-*-parte*.zip | wc -l)
+          echo "Partes de sprites: $partes (esperado: 30)"
+          test "$partes" -eq 30
+          for z in tools/sprites-*-parte*.zip; do
+            unzip -o -q "$z" -d .
+          done
           total=$(find gamedata/sprites -name '*.png' | wc -l)
+          guigo=$(find gamedata/sprites/guigo -name '*.png' | wc -l)
           sombra=$(find gamedata/sprites/sombra -name '*.png' | wc -l)
-          echo "sprites: $total (sombra: $sombra)"
-          test "$total" -eq 484
-          test "$sombra" -eq 58
+          echo "sprites: $total (guigo: $guigo, sombra: $sombra)"
+          test "$total" -eq 2089
+          test "$guigo" -eq 186
+          test "$sombra" -eq 173
       - name: Teste headless (stub SDL2, simulacao de luta)
         run: make teste
 
@@ -27,17 +36,26 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Conferir sprites do repositorio (484 = 71x6 + 58 da Sombra)
+      - name: Extrair e conferir sprites (30 partes, 2089 = Darkness 186 + 173 x 11)
         run: |
-          # Os sprites sobem direto em gamedata/sprites/ (inventario A).
-          # NUNCA extrair tools/sprites-*.zip por cima: sao backups locais
-          # defasados e sobrescreveriam as folhas aprovadas atuais.
-          mkdir -p gamedata/sprites && for z in tools/sprites-*.zip; do unzip -o -q "$z" -d .; done
+          # Sprites em zips partidos de ate ~12 MB
+          # (tools/sprites-<lutador>-parte<N>.zip), mesmo padrao do
+          # Mobile: subir 2089 PNGs soltos pela web nao e viavel.
+          # NUNCA extrair tools/sprites-<lutador>.zip inteiro: sao
+          # backups locais defasados (58 por lutador).
+          partes=$(ls tools/sprites-*-parte*.zip | wc -l)
+          echo "Partes de sprites: $partes (esperado: 30)"
+          test "$partes" -eq 30
+          for z in tools/sprites-*-parte*.zip; do
+            unzip -o -q "$z" -d .
+          done
           total=$(find gamedata/sprites -name '*.png' | wc -l)
+          guigo=$(find gamedata/sprites/guigo -name '*.png' | wc -l)
           sombra=$(find gamedata/sprites/sombra -name '*.png' | wc -l)
-          echo "sprites: $total (sombra: $sombra)"
-          test "$total" -eq 484
-          test "$sombra" -eq 58
+          echo "sprites: $total (guigo: $guigo, sombra: $sombra)"
+          test "$total" -eq 2089
+          test "$guigo" -eq 186
+          test "$sombra" -eq 173
       - name: Instalar cross-compiler aarch64 + SDL2 arm64
         run: |
           sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list

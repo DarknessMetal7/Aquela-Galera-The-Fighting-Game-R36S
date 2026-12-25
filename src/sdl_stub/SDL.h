@@ -47,6 +47,8 @@ typedef enum { SDL_FALSE = 0, SDL_TRUE = 1 } SDL_bool;
 #define SDL_FLIP_VERTICAL 2
 typedef int SDL_RendererFlip;
 #define SDL_QUIT 0x100u
+#define SDL_MOUSEBUTTONDOWN 0x401u /* valor real SDL2 */
+#define SDL_FINGERDOWN 0x700u /* valor real SDL2 */
 #define SDL_KEYDOWN 0x300u
 #define SDL_KEYUP 0x301u
 #define SDL_CONTROLLERBUTTONDOWN 0x651u

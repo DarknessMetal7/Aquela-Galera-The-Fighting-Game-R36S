@@ -9,7 +9,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Extrair e conferir sprites (31 partes, 2232 = 12 x 186)
+      - name: Extrair e conferir sprites (31 partes, 2243 = 11 x 187 + 186)
         run: |
           # Sprites em zips partidos de ate ~12 MB
           # (tools/sprites-<lutador>-parte<N>.zip), mesmo padrao do
@@ -26,9 +26,9 @@ jobs:
           guigo=$(find gamedata/sprites/guigo -name '*.png' | wc -l)
           sombra=$(find gamedata/sprites/sombra -name '*.png' | wc -l)
           echo "sprites: $total (guigo: $guigo, sombra: $sombra)"
-          test "$total" -eq 2232
-          test "$guigo" -eq 186
-          test "$sombra" -eq 186
+          test "$total" -eq 2243
+          test "$guigo" -eq 187
+          test "$sombra" -eq 187
       - name: Teste headless (stub SDL2, simulacao de luta)
         run: make teste
 
@@ -36,7 +36,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Extrair e conferir sprites (31 partes, 2232 = 12 x 186)
+      - name: Extrair e conferir sprites (31 partes, 2243 = 11 x 187 + 186)
         run: |
           # Sprites em zips partidos de ate ~12 MB
           # (tools/sprites-<lutador>-parte<N>.zip), mesmo padrao do
@@ -53,9 +53,9 @@ jobs:
           guigo=$(find gamedata/sprites/guigo -name '*.png' | wc -l)
           sombra=$(find gamedata/sprites/sombra -name '*.png' | wc -l)
           echo "sprites: $total (guigo: $guigo, sombra: $sombra)"
-          test "$total" -eq 2232
-          test "$guigo" -eq 186
-          test "$sombra" -eq 186
+          test "$total" -eq 2243
+          test "$guigo" -eq 187
+          test "$sombra" -eq 187
       - name: Instalar cross-compiler aarch64 + SDL2 arm64
         run: |
           sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list

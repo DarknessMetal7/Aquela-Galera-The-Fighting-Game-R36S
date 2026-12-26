@@ -15,7 +15,9 @@ imagem no slot, nenhum token muda). Variante sem pose/blend proprio
 na folha nova usa outra pose da mesma familia ou derivado declarado
 por squash/shear leve -- nunca a mesma imagem repetida, nunca
 desenho a mao novo, nao declara pronto nem igual ao video.
-Uso: gerar_paridade_video.py 3ds|r36s
+Uso: gerar_paridade_video.py 3ds|r36s|triplo-3ds|triplo-r36s
+(triplo-*: so o overlay das 264 poses t_* do Mobile
+0.250.0 nos slots variante/meio, sem regenerar o resto)
 """
 import hashlib
 import re
@@ -267,6 +269,391 @@ def regenerar(alvos, folha, refs=None, chave=None):
     return len(vistos)
 
 
+# ---------------- TRIPLO 2026-12-25 (Mobile 0.250.0) ----------------
+# As 24 poses intermediarias t_* por lutador (264 nos 11, Jhonatan
+# fora) que o Mobile integrou na 0.250.0 e o 3DS/R36S nao tinham
+# (0/24 presentes/mapeadas em cada um na auditoria). Paridade pelo
+# mesmo caminho da paridade video: a pose t_* entra na IMAGEM de um
+# slot variante/meio existente da mesma familia semantica (slot
+# derivado/blend, como o Mobile trocou um slot blend do clip),
+# sem token/clip/tick/caixa/dano/save novo. Escala pela fracao de
+# conteudo do canvas (altura da pose relativa ao idle 440 do
+# Mobile), pes na base do slot; pose larga alarga o canvas ate
+# 2,2x (R36S: permille LARG_POSE_LARGA multiplicado pelo mesmo
+# fator, emitido no manifesto pra tabela do main.c) e o resto
+# encolhe proporcional, sem deformar. Derivado declarado: folha
+# gerada da referencia aprovada, nao desenho a mao nem igual ao
+# video. Manifesto com hash antes/depois em
+# tools/triplo-paridade-2026-12-25.json de cada repo; reaplicar
+# sem regenerar nao mexe (hash confere com o manifesto).
+TRIPLO_POSES = {
+    "guigo": "idle_virada andar_passagem correr_impulso dash_frente "
+             "backdash pular_topo cair_descida aterrissar "
+             "garra_horizontal garra_cruzada garra_baixa "
+             "garra_subindo chute_joelho chute_alto varrida "
+             "chute_aereo especial_carga especial_disparo "
+             "super_carga super_explosao apanhar_leve "
+             "apanhar_pesado levantar_ajoelhado vitoria_garra",
+    "rodolpho": "idle_baixo andar_passagem andar_calcanhar "
+                "correr_aereo dash_frente backdash "
+                "pular_antecipacao pular_topo aterrissar "
+                "andar_agachado defender_impacto rolamento_meio "
+                "soco_prep soco_extensao soco_recupera ombrada_prep "
+                "ombrada_meio varrida chute_aereo sismico_impacto "
+                "uppercut_meio apanhar_leve apanhar_pesado "
+                "levantar_ajoelhado",
+    "nuscas": "idle_baixo andar_passagem andar_calcanhar correr_aereo "
+              "dash_frente backdash pular_antecipacao pular_topo "
+              "aterrissar andar_agachado defender_impacto "
+              "rolamento_meio soco_prep soco_extensao soco_recupera "
+              "giro_inicio giro_meio varrida chute_aereo "
+              "especial_meio super_subindo apanhar_leve "
+              "apanhar_pesado levantar_ajoelhado",
+    "alex": "idle_baixo andar_passagem andar_calcanhar correr_aereo "
+            "dash_frente backdash pular_antecipacao pular_topo "
+            "aterrissar andar_agachado defender_impacto "
+            "rolamento_meio soco_prep soco_meio soco_recupera "
+            "corte_prep corte_subindo soco_aereo chute_joelho "
+            "varrida chute_aereo apanhar_leve apanhar_pesado "
+            "levantar_ajoelhado",
+    "piu": "idle_baixo andar_passagem andar_calcanhar correr_aereo "
+           "dash_frente backdash pular_antecipacao pular_topo "
+           "aterrissar andar_agachado defender_impacto "
+           "rolamento_meio soco_prep soco_meio soco_recupera "
+           "especial_carga uppercut_musical soco_aereo chute_joelho "
+           "varrida chute_aereo apanhar_leve apanhar_pesado "
+           "levantar_ajoelhado",
+    "mushi": "idle_baixo andar_passagem andar_calcanhar correr_aereo "
+             "dash_frente backdash pular_antecipacao pular_topo "
+             "aterrissar andar_agachado defender_impacto "
+             "rolamento_meio palma_estendendo palma_recupera "
+             "agarrao_fechando projecao_meio palma_dupla_prep "
+             "palma_aerea chute_joelho varrida chute_aereo "
+             "apanhar_leve apanhar_pesado levantar_ajoelhado",
+    "sombra": "idle_baixo andar_passagem andar_calcanhar correr_aereo "
+              "dash_frente backdash pular_antecipacao pular_topo "
+              "aterrissar andar_agachado defender_impacto "
+              "rolamento_meio garra_prep garra_meio garra_recupera "
+              "garra_baixa garra_subindo garra_aerea chute_joelho "
+              "varrida chute_aereo apanhar_leve apanhar_pesado "
+              "levantar_ajoelhado",
+    "rafael": "idle_baixo andar_passagem andar_calcanhar correr_aereo "
+              "dash_frente backdash pular_antecipacao pular_topo "
+              "aterrissar andar_agachado defender_impacto "
+              "rolamento_meio palma_prep palma_meio palma_recupera "
+              "palma_baixa palma_subindo palma_aerea chute_joelho "
+              "varrida chute_aereo apanhar_leve apanhar_pesado "
+              "levantar_ajoelhado",
+    "gil": "idle_baixo andar_passagem andar_calcanhar correr_aereo "
+           "dash_frente backdash pular_antecipacao pular_topo "
+           "aterrissar andar_agachado defender_impacto "
+           "rolamento_meio soco_prep soco_meio soco_recupera "
+           "palma_baixa uppercut_subindo soco_aereo chute_joelho "
+           "varrida chute_aereo apanhar_leve apanhar_pesado "
+           "levantar_ajoelhado",
+    "joao": "idle_baixo andar_passagem andar_calcanhar correr_aereo "
+            "dash_frente backdash pular_antecipacao pular_topo "
+            "aterrissar andar_agachado defender_impacto "
+            "rolamento_meio soco_prep soco_meio soco_recupera "
+            "palma_baixa uppercut_subindo soco_aereo chute_joelho "
+            "varrida chute_aereo apanhar_leve apanhar_pesado "
+            "levantar_ajoelhado",
+    "pv": "idle_baixo andar_passagem andar_calcanhar correr_aereo "
+          "dash_frente backdash pular_antecipacao pular_topo "
+          "aterrissar andar_agachado defender_impacto rolamento_meio "
+          "soco_prep soco_meio soco_recupera palma_baixa "
+          "uppercut_subindo soco_aereo chute_joelho varrida "
+          "chute_aereo apanhar_leve apanhar_pesado "
+          "levantar_ajoelhado",
+}
+# pose t_* -> slot variante do R36S (dash2=voo frente, dash3=voo tras
+# nos clips CLIP_DASH_*; pouso le agachar2_b, rolamento esquiva2_c)
+TRIPLO_SLOT_R36S = {
+    "idle_baixo": "idle15_b", "idle_virada": "idle15_b",
+    "andar_passagem": "andar15_b", "andar_calcanhar": "andar25_b",
+    "correr_aereo": "correr15_b", "correr_impulso": "correr_b",
+    "dash_frente": "dash2_b", "backdash": "dash3_b",
+    "pular_antecipacao": "pular15_b", "pular_topo": "pular25_b",
+    "aterrissar": "agachar2_b", "andar_agachado": "agachar15_c",
+    "defender_impacto": "bloquear15_b", "rolamento_meio": "esquiva2_c",
+    "soco_prep": "soco15_b", "palma_prep": "soco15_b",
+    "garra_prep": "soco15_b", "palma_dupla_prep": "soco15_b",
+    "soco_meio": "soco25_b", "soco_extensao": "soco25_b",
+    "palma_meio": "soco25_b", "garra_meio": "soco25_b",
+    "palma_estendendo": "soco25_b", "garra_horizontal": "soco25_b",
+    "soco_recupera": "soco_b", "palma_recupera": "soco_b",
+    "garra_recupera": "soco_b", "garra_cruzada": "soco_b",
+    "soco_aereo": "soco_c", "palma_aerea": "soco_c",
+    "garra_aerea": "soco_c", "uppercut_meio": "soco_c",
+    "palma_baixa": "agachar_b", "garra_baixa": "agachar_b",
+    "palma_subindo": "soco2_b", "garra_subindo": "soco2_b",
+    "corte_subindo": "soco2_b", "uppercut_subindo": "soco2_b",
+    "uppercut_musical": "especial25_b",
+    "ombrada_prep": "especial15_b", "giro_inicio": "especial15_b",
+    "corte_prep": "especial15_b", "especial_carga": "especial15_b",
+    "agarrao_fechando": "especial15_b",
+    "ombrada_meio": "especial25_b", "giro_meio": "especial25_b",
+    "especial_disparo": "especial25_b", "projecao_meio": "especial25_b",
+    "sismico_impacto": "especial_b", "especial_meio": "especial_b",
+    "super_carga": "especial_b", "super_explosao": "especial2_b",
+    "super_subindo": "especial2_b",
+    "chute_joelho": "chute_b", "chute_alto": "chute3_b",
+    "varrida": "chute15_b", "chute_aereo": "chute25_b",
+    "apanhar_leve": "hit15_b", "apanhar_pesado": "hit25_b",
+    "levantar_ajoelhado": "levantar15_b", "cair_descida": "cair15_b",
+    "vitoria_garra": "vitoria15_b",
+}
+# pose t_* -> slot var/meio do 3DS; nomes soco_*/esp_*/etc resolvem
+# pra var44+ (demais) ou var50+ (Darkness) pelo imgLut
+TRIPLO_SLOT_3DS = {
+    "idle_baixo": ("var", 43), "idle_virada": ("var", 43),
+    "andar_passagem": ("meio", 7), "andar_calcanhar": ("meio", 8),
+    "correr_aereo": ("var", 35), "correr_impulso": ("var", 35),
+    "dash_frente": ("meio", 2), "backdash": ("meio", 19),
+    "pular_antecipacao": ("var", 4), "pular_topo": ("var", 36),
+    "aterrissar": ("var", 1), "andar_agachado": ("var", 13),
+    "defender_impacto": ("var", 31), "rolamento_meio": ("meio", 3),
+    "soco_prep": ("soco_ant",), "palma_prep": ("soco_ant",),
+    "garra_prep": ("soco_ant",), "palma_dupla_prep": ("soco_ant",),
+    "soco_meio": ("soco_meio",), "soco_extensao": ("soco_meio",),
+    "palma_meio": ("soco_meio",), "garra_meio": ("soco_meio",),
+    "palma_estendendo": ("soco_meio",),
+    "garra_horizontal": ("soco_meio",),
+    "soco_recupera": ("soco",), "palma_recupera": ("soco",),
+    "garra_recupera": ("soco",), "garra_cruzada": ("soco",),
+    "soco_aereo": ("soco2",), "palma_aerea": ("soco2",),
+    "garra_aerea": ("soco2",), "uppercut_meio": ("soco2",),
+    "palma_baixa": ("var", 12), "garra_baixa": ("var", 12),
+    "palma_subindo": ("var", 40), "garra_subindo": ("var", 40),
+    "corte_subindo": ("var", 40), "uppercut_subindo": ("var", 40),
+    "uppercut_musical": ("var", 40),
+    "ombrada_prep": ("var", 17), "giro_inicio": ("var", 17),
+    "corte_prep": ("var", 17), "ombrada_meio": ("var", 18),
+    "giro_meio": ("var", 18), "agarrao_fechando": ("var", 18),
+    "projecao_meio": ("var", 39),
+    "especial_carga": ("esp_ant",), "especial_disparo": ("esp_meio",),
+    "sismico_impacto": ("esp_meio",), "especial_meio": ("esp_meio",),
+    "super_carga": ("var", 19), "super_explosao": ("var", 41),
+    "super_subindo": ("var", 41),
+    "chute_joelho": ("var", 29), "chute_alto": ("chute2",),
+    "varrida": ("var", 14), "chute_aereo": ("var", 23),
+    "apanhar_leve": ("var", 15), "apanhar_pesado": ("var", 30),
+    "levantar_ajoelhado": ("levantar_meio",),
+    "cair_descida": ("var", 3), "vitoria_garra": ("vitoria2",),
+}
+TRIPLO_CH_R36S = {"guigo": 0, "rodolpho": 1, "nuscas": 2, "piu": 3,
+                  "mushi": 4, "alex": 5, "joao-sequela": 6,
+                  "rafael-nazario": 8, "gil-marvila": 9,
+                  "paulo-vitor-pv": 10, "sombra": 11}
+
+
+def _slot_3ds(slot, darkness):
+    base = 50 if darkness else 44
+    mapa = {"soco_ant": base, "soco": base + 1, "soco2": base + 2,
+            "chute2": base + 3, "vitoria2": base + 5,
+            "soco_meio": base + 6, "esp_meio": base + 7,
+            "levantar_meio": base + 8, "esp_ant": base + 9}
+    if slot[0] in mapa:
+        return ("var", mapa[slot[0]])
+    return slot
+
+
+def _encaixar_triplo(fonte, antigo, frac_ref):
+    """Pose t_* no slot: altura de conteudo = fracao do canvas
+    igual a altura da pose relativa ao idle 440 do Mobile
+    (frac_ref = fracao de conteudo do idle do lutador no slot),
+    pes na base antiga; largura alarga o canvas ate 2,2x e o
+    excedente encolhe proporcional. Devolve (imagem, fator)."""
+    bb = antigo.getchannel("A").getbbox() or (0, 0, *antigo.size)
+    base_y = bb[3]
+    alt = antigo.height * frac_ref * fonte.height / 440.0
+    escala = alt / fonte.height
+    if fonte.height * escala > base_y:
+        escala = base_y / fonte.height
+    largura = fonte.width * escala
+    fator = 1.0
+    if largura > antigo.width:
+        fator = min(2.2, largura / antigo.width)
+        if largura > antigo.width * fator:
+            escala *= antigo.width * fator / largura
+            largura = antigo.width * fator
+    im = fonte.resize((max(4, round(fonte.width * escala)),
+                       max(4, round(fonte.height * escala))),
+                      Image.LANCZOS)
+    tela = Image.new("RGBA", (round(antigo.width * fator),
+                              antigo.height), (0, 0, 0, 0))
+    tela.alpha_composite(im, ((tela.width - im.width) // 2,
+                              base_y - im.height))
+    return tela, fator
+
+
+def _triplo_um(mob, alvos, frac_ref, registros, anteriores):
+    """alvos: [(pose, Path destino, rotulo slot)]."""
+    feitos = 0
+    for pose, destino, rotulo in alvos:
+        chave = f"{mob}/{rotulo}"
+        atual = hashlib.md5(destino.read_bytes()).hexdigest()
+        antes_reg = anteriores.get(chave)
+        if antes_reg and antes_reg.get("depois") == atual:
+            registros[chave] = antes_reg
+            continue
+        fonte = Image.open(MOBILE / mob / "skin1"
+                           / f"t_{pose}.png").convert("RGBA")
+        fonte = limpar_fragmentos(fonte)
+        fonte = fonte.crop(fonte.getchannel("A").getbbox())
+        antigo = Image.open(destino).convert("RGBA")
+        tela, fator = _encaixar_triplo(fonte, antigo, frac_ref)
+        tela.save(destino, optimize=True)
+        reg = {"pose": f"t_{pose}", "slot": rotulo,
+               "arquivo": destino.name,
+               "canvas_antes": list(antigo.size),
+               "canvas_depois": list(tela.size),
+               "fator_largura": round(fator, 4),
+               "antes": (antes_reg or {}).get("antes", atual),
+               "depois": hashlib.md5(
+                   destino.read_bytes()).hexdigest()}
+        if antes_reg and "permille_base" in antes_reg:
+            reg["permille_base"] = antes_reg["permille_base"]
+        registros[chave] = reg
+        feitos += 1
+    return feitos
+
+
+def _manifesto_triplo(caminho):
+    import json
+    if caminho.exists():
+        return json.loads(caminho.read_text()).get("slots", {})
+    return {}
+
+
+def _gravar_manifesto_triplo(caminho, plataforma, registros):
+    import json
+    dados = {"data": "2026-12-25", "plataforma": plataforma,
+             "fonte": "Mobile 0.250.0 t_* (24 por lutador, 264)",
+             "lutadores": 11, "poses_por_lutador": 24,
+             "total": len(registros), "slots": registros}
+    caminho.write_text(json.dumps(dados, ensure_ascii=False,
+                                  indent=1, sort_keys=True) + "\n")
+
+
+def aplicar_triplo_r36s(reempacotar=True):
+    base = RAIZ / "r36s-ports/aquela-galera"
+    manifesto = base / "tools/triplo-paridade-2026-12-25.json"
+    anteriores = _manifesto_triplo(manifesto)
+    registros = {}
+    # permille base da tabela atual (1a aplicacao) ou do manifesto
+    main_c = (base / "src/main.c").read_text()
+    bloco = re.search(r"LARG_POSE_LARGA\[\]\[3\] = \{(.*?)\};",
+                      main_c, re.S).group(1)
+    larg = {(int(a), int(b)): int(c) for a, b, c in
+            re.findall(r"\{(\d+),(\d+),(\d+)\}", bloco)}
+    nomes_pose = re.findall(
+        r'"([a-z0-9_]+)"',
+        re.search(r"POSE_NAME\[NPOSE\] = \{(.*?)\};",
+                  main_c, re.S).group(1))
+    for mob, _pref, _n3, nome, _ded in LUTADORES:
+        destino_dir = base / "gamedata/sprites" / nome / "skin1"
+        idle = Image.open(destino_dir / "idle.png").convert("RGBA")
+        bb = idle.getchannel("A").getbbox()
+        frac_ref = (bb[3] - bb[1]) / idle.height
+        alvos = [(pose, destino_dir
+                  / f"{TRIPLO_SLOT_R36S[pose]}.png",
+                  TRIPLO_SLOT_R36S[pose])
+                 for pose in TRIPLO_POSES[mob].split()]
+        assert len({a[2] for a in alvos}) == 24, mob
+        feitos = _triplo_um(mob, alvos, frac_ref, registros,
+                            anteriores)
+        for pose, _dst, rotulo in alvos:
+            reg = registros[f"{mob}/{rotulo}"]
+            ch = TRIPLO_CH_R36S[nome]
+            pose_idx = nomes_pose.index(rotulo)
+            base_perm = reg.get("permille_base",
+                                larg.get((ch, pose_idx), 1000))
+            reg["permille_base"] = base_perm
+            reg["ch"] = ch
+            reg["pose_idx"] = pose_idx
+            reg["permille"] = round(base_perm
+                                    * reg["fator_largura"])
+        print(f"triplo r36s {nome}: 24 poses mapeadas, "
+              f"{feitos} slots regravados")
+        if reempacotar and feitos:
+            partes = sorted((base / "tools").glob(
+                f"sprites-{nome}-parte*.zip"))
+            arquivos = sorted(destino_dir.glob("*.png"))
+            n = len(partes)
+            grupos, atual, tam = [], [], 0
+            limite = sum(p.stat().st_size
+                         for p in arquivos) / n * 1.15
+            for p in arquivos:
+                atual.append(p)
+                tam += p.stat().st_size
+                if tam >= limite and len(grupos) < n - 1:
+                    grupos.append(atual)
+                    atual, tam = [], 0
+            grupos.append(atual)
+            for parte, grupo in zip(partes, grupos):
+                with zipfile.ZipFile(parte, "w",
+                                     zipfile.ZIP_DEFLATED) as z:
+                    for p in grupo:
+                        z.write(p, f"gamedata/sprites/{nome}"
+                                   f"/skin1/{p.name}")
+                print(f"  {parte.name}: {len(grupo)} png, "
+                      f"{parte.stat().st_size} bytes")
+    _gravar_manifesto_triplo(manifesto, "r36s", registros)
+    # tabela LARG_POSE_LARGA mesclada pra colar no main.c
+    mesclada = dict(larg)
+    for reg in registros.values():
+        if reg["permille"] > 1000:
+            mesclada[(reg["ch"], reg["pose_idx"])] = reg["permille"]
+    entradas = sorted((a, b, c) for (a, b), c in mesclada.items())
+    print(f"LARG_POSE_LARGA mesclada: {len(entradas)} entradas "
+          f"(sombra {sum(1 for a, _b, _c in entradas if a == 11)})")
+    for i in range(0, len(entradas), 6):
+        print("  " + " ".join("{%d,%d,%d}," % e
+                              for e in entradas[i:i + 6]))
+    return registros
+
+
+def aplicar_triplo_3ds(reempacotar=True):
+    base = RAIZ / "jogo-luta-3ds/3ds"
+    gfx = base / "gfx"
+    manifesto = base / "tools/triplo-paridade-2026-12-25.json"
+    anteriores = _manifesto_triplo(manifesto)
+    registros = {}
+    total_feitos = 0
+    for mob, _pref, nome, _nr, _ded in LUTADORES:
+        idle = Image.open(gfx / f"{nome}_var43.png").convert("RGBA")
+        bb = idle.getchannel("A").getbbox()
+        frac_ref = (bb[3] - bb[1]) / idle.height
+        alvos = []
+        for pose in TRIPLO_POSES[mob].split():
+            tipo, idx = _slot_3ds(TRIPLO_SLOT_3DS[pose],
+                                  nome == "darkness")
+            arquivo = (f"{nome}_var{idx:02d}.png" if tipo == "var"
+                       else f"meio_{nome}_{idx:02d}.png")
+            alvos.append((pose, gfx / arquivo, arquivo[:-4]))
+        assert len({a[2] for a in alvos}) == 24, mob
+        feitos = _triplo_um(mob, alvos, frac_ref, registros,
+                            anteriores)
+        total_feitos += feitos
+        print(f"triplo 3ds {nome}: 24 poses mapeadas, "
+              f"{feitos} slots regravados")
+    _gravar_manifesto_triplo(manifesto, "3ds", registros)
+    if reempacotar and total_feitos:
+        entradas = sorted(p for p in gfx.iterdir() if p.is_file())
+        with zipfile.ZipFile(base / "gfx.zip", "w",
+                             zipfile.ZIP_DEFLATED) as z:
+            for p in entradas:
+                z.write(p, f"gfx/{p.name}")
+        dados = (base / "gfx.zip").read_bytes()
+        metade = len(dados) // 2
+        (base / "tools/gfx.zip.parte1").write_bytes(dados[:metade])
+        (base / "tools/gfx.zip.parte2").write_bytes(dados[metade:])
+        print(f"gfx.zip: {len(entradas)} entradas, {len(dados)} "
+              f"bytes, sha256 {hashlib.sha256(dados).hexdigest()}")
+    return registros
+
+
 # ---------------- R36S ----------------
 def fazer_r36s():
     base = RAIZ / "r36s-ports/aquela-galera"
@@ -309,6 +696,7 @@ def fazer_r36s():
                     z.write(p, f"gamedata/sprites/{nome}/skin1/{p.name}")
             print(f"  {parte.name}: {len(grupo)} png, "
                   f"{parte.stat().st_size} bytes")
+    aplicar_triplo_r36s()
 
 
 # ---------------- 3DS ----------------
@@ -448,7 +836,8 @@ def fazer_3ds():
               f"{folha.derivados} derivados declarados, "
               f"{len(folha.usados)} poses novas usadas, "
               f"{unicas} imagens unicas")
-    # gfx.zip (1616 entradas gfx/) + partes byte a byte
+    aplicar_triplo_3ds(reempacotar=False)
+    # gfx.zip + partes byte a byte
     entradas = sorted(p for p in gfx.iterdir() if p.is_file())
     with zipfile.ZipFile(base / "gfx.zip", "w",
                          zipfile.ZIP_DEFLATED) as z:
@@ -467,5 +856,10 @@ if __name__ == "__main__":
         fazer_r36s()
     elif sys.argv[1:] == ["3ds"]:
         fazer_3ds()
+    elif sys.argv[1:] == ["triplo-r36s"]:
+        aplicar_triplo_r36s()
+    elif sys.argv[1:] == ["triplo-3ds"]:
+        aplicar_triplo_3ds()
     else:
-        sys.exit("uso: gerar_paridade_video.py 3ds|r36s")
+        sys.exit("uso: gerar_paridade_video.py "
+                 "3ds|r36s|triplo-3ds|triplo-r36s")

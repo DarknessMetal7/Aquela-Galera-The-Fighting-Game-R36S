@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """Jhonatan (ID 7) fora da folha ativa ate foto melhor
-(2.118.0, revalidado na 2.122.0 poses largas sem encolher).
+(2.118.0, revalidado na 2.124.0 pouso variantes).
 
 Confere no fonte: versao, folha ativa de 11 (10 + Sombra), selecao/
 sorteio/CPU/arcade/sobrevivencia/attract/copia da Sombra sem o 7,
@@ -20,11 +20,11 @@ def conf(cond, msg):
         ok = False
         print("FALHA:", msg)
 
-conf('#define VERSAO "2.122.0"' in s, "versao 2.122.0")
+conf('#define VERSAO "2.124.0"' in s, "versao 2.124.0")
 conf('"2.117.0"' not in s, "nenhum assert de versao antiga")
-conf("(v2.122.0)" in readme and "JHONATAN FORA DA FOLHA" in readme
+conf("(v2.124.0)" in readme and "JHONATAN FORA DA FOLHA" in readme
      and "PARIDADE VISUAL COM O MOBILE 0.234.0" in readme,
-     "README 2.122.0 poses largas + Jhonatan fora")
+     "README 2.124.0 + Jhonatan fora")
 
 # folha ativa
 m = re.search(r"ATIVOS\[N_ATIVOS\]=\{([\d,]+)\}", s)

@@ -10086,13 +10086,14 @@ static void atualizaFX(void){
       if(podeVirarR(f)){ if(f->viraT>=VIRAR_TICKS) f->viraT=0;
         f->viraDe=f->animFaceAnt; }
       f->animFaceAnt=f->facing; }
-    /* VIRADA_FLUIDA_2026_12_30: cruzado no blockstun ou
-       levantando, a virada VISUAL arma na hora (escX em
-       arco sobre a pose da reacao/levantar, ver
-       virarSobreNaTela) sem mudar facing/caixa: o flip
-       de gameplay continua so quando libera
-       (podeVirarR), e ai nao reinicia o arco. */
-    if(f->y==0&&(f->act==ACT_BLOCK||f->act==ACT_GETUP)&&
+    /* VIRADA_FLUIDA_2026_12_30 + AUDITORIA_R36S_2026_12_30:
+       cruzado no blockstun, a virada VISUAL arma na hora
+       (escX em arco sobre a pose da reacao, ver
+       virarSobreNaTela) sem mudar facing/caixa. Levantando
+       NAO arma: deitado/levantar nao vira (leitura do
+       Guigo: derrotado virando); o arco comeca ja em pe,
+       quando podeVirarR libera o flip de gameplay. */
+    if(f->y==0&&f->act==ACT_BLOCK&&
        f->viraT>=VIRAR_TICKS&&
        ((F[1-p].x>f->x&&f->facing<0)||
         (F[1-p].x<f->x&&f->facing>0))){
@@ -12795,7 +12796,11 @@ static int caixasHurtMultiR(Fighter*f,Caixa*out,int max){
    c.ativa=1; out[n++]=c;}
   return n;}
  int q=quemMultiR(f),pose=poseMultiR(f),n=0;
- float base=FLOOR_Y+f->y,k=escalaQueda(f),ky=escalaQueda(f);
+ /* AUDITORIA_R36S: silhueta multi em x pelo mesmo fator
+  * de proporcao do sprite exibido (hitbox principal ja
+  * lia; hurt multi nao: Rafael -17% estreita, etc.) */
+ float base=FLOOR_Y+f->y,k=escalaQueda(f)*fatorPropCaixa(f),
+       ky=escalaQueda(f);
  for(int i=0;i<CAIXA_MULTI_N[q][pose]&&n<max;i++){
   const short*r=CAIXA_MULTI[q][pose][i];
   Caixa c; c.w=r[2]*0.75f*k; c.h=r[3]*0.75f*ky;
@@ -12817,7 +12822,8 @@ static int caixasHitMultiR(Fighter*f,Caixa*out,int max){
   int pm=(f->act==ACT_SPECIAL||f->act==ACT_SUPER)?4:6; /* baixo: silhueta agachada estendida no membro */
   for(int i=0;i<CAIXA_MULTI_N[q][pm]&&ns<24;i++){
    const short*r=CAIXA_MULTI[q][pm][i]; Caixa c;
-   float kx=f->crouchAtk?1.35f:1.0f; c.w=r[2]*0.75f*kx; c.h=r[3]*0.75f;
+   float kx=(f->crouchAtk?1.35f:1.0f)*fatorPropCaixa(f);
+   c.w=r[2]*0.75f*kx; c.h=r[3]*0.75f;
    c.y=base-(r[1]+r[3])*0.75f;
    c.x=f->facing>0?f->x+r[0]*0.75f*kx:f->x-(r[0]+r[2])*0.75f*kx;
    c.ativa=1; sil[ns++]=c;}
@@ -37272,8 +37278,9 @@ static int virarPosturaNaTela(Fighter*f){
   if(f->blocking&&distancia()<180) return 1;
   return f->running||f->walkAnim>0; }
 /* VIRADA_FLUIDA_2026_12_30: virada sobre pouso/
-   levantar/blockstun. A pose continua sendo a do
-   pouso/levantar/defesa (nada rouba golpe/reacao);
+   blockstun (levantar fora: AUDITORIA_R36S_2026_12_30).
+   A pose continua sendo a do pouso/defesa (nada rouba
+   golpe/reacao);
    so a transformacao (escX em arco pro perfil e
    volta, fantasma do lado antigo) entra por cima
    no desenhaLutador. Cross-up pousando: o pouso
@@ -37282,7 +37289,7 @@ static int virarPosturaNaTela(Fighter*f){
 static int virarSobreNaTela(Fighter*f){
   if(f->y!=0||f->viraT>=VIRAR_TICKS) return 0;
   if(virarNaTela(f)||virarPosturaNaTela(f)) return 0;
-  return f->act==ACT_BLOCK||f->act==ACT_GETUP||
+  return f->act==ACT_BLOCK||
          (f->act==ACT_NONE&&f->pousoT<POUSO_FRAMES); }
 /* 1.66.0 o pouso esta na tela? Mesma precedencia
    do poseAtual: act (golpe/apanhar/defesa no
@@ -38759,18 +38766,20 @@ static int morphPode(Fighter*f,int pose){
    Corpo estavel 0,991-1,000 durante o golpe, sem
    crescer/encolher por escala extra; a hitbox (que
    nunca leu escU) volta a acompanhar o sprite no
-   tamanho nominal das tabelas. Queda/deitado/
-   levantar idem teto 1,000 (ja era). Fora de golpe
-   e queda, escU de sempre. */
+   tamanho nominal das tabelas. AUDITORIA_R36S_2026_12_30:
+   teto 1,000 em TODO estado (antes so golpe/queda;
+   neutro/loco/reacao/transicao/MAX/taunt/vitoria
+   magnificavam ate escU 1,0203 = embacado + tamanho
+   crescendo). Squash de startup do golpe segue
+   amortecido; encolher intencional (virada/perfil)
+   continua, crescer por escala extra nunca. */
 static float escalaClipNitida(Fighter*f,float escX,float escY){
   float escU=sqrtf(escX*escY);
-  if(f->act==ACT_PUNCH||f->act==ACT_KICK||
+  if(escU>1.0f) escU=1.0f;
+  else if(f->act==ACT_PUNCH||f->act==ACT_KICK||
      f->act==ACT_SPECIAL||f->act==ACT_GARRA||
-     f->act==ACT_SUPER){
-    if(escU>1.0f) escU=1.0f;
-    else escU=1.0f-(1.0f-escU)*0.45f;
-  } else if((f->act==ACT_DOWN||f->act==ACT_GETUP)&&
-            escU>1.0f) escU=1.0f;
+     f->act==ACT_SUPER)
+    escU=1.0f-(1.0f-escU)*0.45f;
   return escU; }
 static void desenhaLutador(Fighter*f,int altura){
   int w=0,h=0,pose=poseAtual(f);
@@ -38802,7 +38811,14 @@ static void desenhaLutador(Fighter*f,int altura){
      pose anterior e a nova (a pura vem do proximo), com
      a mesma transformacao do clip por cima; reflexo,
      rim, rastro e flash usam a mesma textura */
-  if(morphPode(f,pose)){
+  /* AUDITORIA_R36S_2026_12_30: morph SO se ja em cache.
+     Gerar no desenho custava 36-64ms no host (pior no
+     R36S) dentro do frame: hitch + rajada de ticks
+     desenhados como 1 = acelerado/tremedeira, e o canvas
+     uniao mudava tamanho/embacava. Geracao fica no
+     pre-aquecimento da VS; cache miss = pose pura +
+     fantasma baixo de sempre. */
+  if(morphPode(f,pose)&&morphEmCache(chD,f->poseAnt,pose)){
     MorphTex*m=morphTex(chD,f->poseAnt,pose);
     if(m){
       t=m->t;
@@ -39041,7 +39057,8 @@ static void desenhaLutador(Fighter*f,int altura){
        aperta/estica em torno do centro, pe plantado */
     const float*q=quadroSombraTrans(f);
     int cx=dx+dw/2, pe=dy+dh;
-    dw=(int)(dw*q[0]+0.5f); dh=(int)(dh*q[1]+0.5f);
+    dw=(int)(dw*q[0]+0.5f);
+    dh=(int)(dh*(q[1]>1.0f?1.0f:q[1])+0.5f); /* sem magnificar */
     dx=cx-dw/2; dy=pe-dh; }
   /* ESCALA_QUEDA_2026_12_30: dw/dh uniformes pelo fator
      da queda (centro/base fixos: contato com o chao nao
@@ -50707,8 +50724,15 @@ static void desenhaLuta(void){
   /* tremor de verdade: a cena inteira (fundo, lutadores, faiscas)
      treme junto; HUD fica firme pra ler a vida */
   int amp=ampTremor(shakeT>0?shakeAmp*(shakeT>10?10:shakeT)/10:0); /* 1.53.0 */
-  int sx=amp?(rnd(amp*2+1)-amp):0;
-  int sy=amp?(rnd(amp+1)-amp/2):0;
+  /* AUDITORIA_R36S_2026_12_30: offset por hash do tick de
+     simulacao (cenaFrame), nao rnd() por present: com
+     passo 24155us e present 60Hz o rnd redesenhava o
+     tremor entre ticks (tremedeira) e consumia o RNG de
+     gameplay conforme o refresh. Hitstop/pausa: cenaFrame
+     parado = tremor parado junto com a cena. */
+  unsigned sh=hashInt((unsigned)(cenaFrame*131+shakeT*17+7));
+  int sx=amp?(int)(sh%(unsigned)(amp*2+1))-amp:0;
+  int sy=amp?(int)((sh>>8)%(unsigned)(amp+1))-amp/2:0;
   cenaDX=sx; cenaDY=sy;
   if(cenarioAtual==CEN_PRACA) desenhaFundoPraca(0,camX);
   else if(cenarioAtual==CEN_PRATICA) desenhaFundoPratica(0,camX);
@@ -81279,7 +81303,7 @@ int main(int argc,char**argv){
       passos=0;
       /* TATICO_DEVAGAR_2026_12_30 (Guigo: ainda acelerado/
          frenetico; quer devagarzinho, tatico, fluido, dar
-         pra perceber o botao): so na luta e no attract o
+         pra perceber o botao): na luta, attract e replay o
          passo de simulacao custa 24155us em vez de
          16667us (~0,69x, ~41,4 ticks/s na tela; era
          21368us/0,78x e o Guigo achou ainda um
@@ -81292,8 +81316,11 @@ int main(int argc,char**argv){
          sao afetados). passoUs recalcula a cada passo:
          trocar de tela no meio nao acelera nem arrasta. */
       while(passos<4){
-        long passoUs=(tela==TELA_LUTA||tela==TELA_ATTRACT)?
-                     24155L:16667L;
+        long passoUs=(tela==TELA_LUTA||tela==TELA_ATTRACT||
+                      tela==TELA_REPLAY)?24155L:16667L;
+        /* AUDITORIA_R36S: replay fora do passo tatico rodava
+           ~1,45x mais rapido que a luta gravada (snapshot a
+           cada 2 ticks de 24155us, exibido a 16667us) */
         if(accUs<passoUs) break;
         accUs-=passoUs; passos++; frameCount++;
         if(tela==TELA_APRESENTA){ if(apresentaT==0) somApresenta();
@@ -81460,8 +81487,8 @@ int main(int argc,char**argv){
       /* 2.39.0 sem vsync: dorme so ate o proximo passo vencer
          (antes SDL_Delay(5) fixo somava latencia e brigava com o
          vsync). Com vsync o Present ja espera o refresh. */
-      { long passoUs=(tela==TELA_LUTA||tela==TELA_ATTRACT)?
-                     24155L:16667L; /* TATICO_DEVAGAR_2026_12_30 */
+      { long passoUs=(tela==TELA_LUTA||tela==TELA_ATTRACT||
+                      tela==TELA_REPLAY)?24155L:16667L;
       if(!vsyncAtivo&&accUs<passoUs){
         long faltaMs=(passoUs-accUs)/1000L;
         if(faltaMs>0) SDL_Delay((Uint32)faltaMs); } }

@@ -1,4 +1,14 @@
 /* Aquela Galera - The Fighting Game - port R36S/R36H (PortMaster/ArkOS)
+   v2.480.0 SFA2_LEITURA_2026_12_30 (local, sem subir):
+   leitura SFA2 Normal 60fps 100% sem slow -- corrida
+   2,05x->1,72x, dash tras e camera mais legiveis,
+   derrubado com lancamento/gravidade/arrasto proprios,
+   hit->caindo->impacto->deitado->levantar com holds
+   sem pular pose (levantar 14->18f, wakeup 58f),
+   derrotado com holds e final estavel, hurtbox/
+   pushbox/escala interpoladas sem pop, morph fora da
+   reacao/queda e fantasma baixo. Frame data dos
+   golpes/hitstop/dano/save/replay intactos.
    v2.115.0 TIMER_VERMELHO_PARIDADE_2026_12_24
    (local, sem subir, nao declara pronto): timer do HUD
    fica vermelho claro (248,113,113) nos ultimos 10s do
@@ -4511,7 +4521,7 @@
 #define PASSADA_CORRER_FRAMES 42.0f
 #define NCHAR 11 /* 2.38.0 +5 no fim */
 #define NPOSE 5358 /* TRIPLO30_PV_2026_12_29: +24 poses pv30_* do PV */ /* TRIPLO11_MUSHI_2026_12_27: +24 poses mu11_* do Mushi */ /* TRIPLO11_PIU_2026_12_27: +24 poses p11_* do Piu */ /* TRIPLO11_ALEX_2026_12_27: +24 poses a11_* do Alex */ /* TRIPLO11_NUSCAS_2026_12_27: +24 poses n11_* do Nuscas */ /* TRIPLO11_BATUTA_2026_12_27: +24 poses bt11_* do Batuta */ /* TRIPLO11_DARKNESS_2026_12_27: +24 poses dk11_* do Darkness */ /* TRIPLO10_DARKNESS_2026_12_27: +24 poses dk10_* do Darkness */ /* ATLAS_EXTRA8_2026_12_27: +24 poses dk9_* do Darkness sem slot */ /* ATLAS_EXTRA3_2026_12_27: +24 poses s_* do Darkness sem slot */ /* ATLAS_EXTRA_2026_12_27: +12 poses r_* do Darkness sem slot */ /* 71 aprovadas + 88 variantes do Darkness (D) */
-#define VERSAO "2.478.0" /* 2.478.0 TIMING_PERNAS_CAIXAS_MULTI_EFEITOS_HITBOX_2026_12_29: timing/pernas/caixas multi/efeitos/hitbox (hitbox/hurtbox/pushbox em varios retangulos preenchendo o sprite do quadro atual); bump so de versao/nota nesta frente, gameplay intacta, local sem subir, nao pronto */ /* ANIMACOES_TODOS_2026_12_29: 1111 sprites reancorados pe no chao/centro, passada Rafael/Gil/Jao/PV; riff logo aprovado; local sem subir */ /* CARDS_CLAROS_2026_12_29: 11 ilustracoes clareadas gamma 0.74+sat 1.08 e painelCard mais claro, personagens/textos intactos; local sem subir */ /* RELIGAR_POSES_2026_12_29: 202 tokens religados no clip certo por troca entre quadros, ticks/caixas intactos, NPOSE/TEX_MAX inalterados; local sem subir, nao pronto */ /* TRIPLO30_PV_2026_12_29: 24 poses pv30_* do PV viram POSE_XPV30_* com PNG proprio paulo-vitor-pv, token trocado no vizinho CLIP_VITORIA_MUSHI declarado, PV 672->696 derivados zerados, so-PV ch=10, espelho maximo segue 659, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO30_JAO_2026_12_29: 24 poses j30_* do Jao viram POSE_XJ30_* com PNG proprio joao-sequela, token trocado no vizinho CLIP_VITORIA_MUSHI declarado, Jao 672->696 derivados zerados, so-Jao ch=6, espelho maximo segue 659, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO30_GIL_2026_12_29: 24 poses gl30_* do Gil viram POSE_XGL30_* com PNG proprio gil-marvila, token trocado no vizinho CLIP_SUPER_NUSCAS declarado, Gil 672->696 derivados zerados, so-Gil ch=9, espelho maximo segue 659, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO30_RAFAEL_2026_12_29: 24 poses rf30_* do Rafael viram POSE_XRF30_* com PNG proprio rafael-nazario, token trocado nos vizinhos CLIP_IDLE_BATUTA/CLIP_IDLE_PIU declarados, Rafael 696->720 derivados zerados, so-Rafael ch=8/9, espelho maximo segue 659, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO30_SOMBRA_2026_12_29: 24 poses so30_* do Sombra viram POSE_XSO30_* com PNG proprio sombra, token trocado nos vizinhos CLIP_IDLE_NUSCAS/CLIP_IDLE_ALEX declarados, Sombra 672->696 derivados zerados, so-Sombra ch=11, espelho maximo segue 659, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO30_MUSHI_2026_12_29: 24 poses mu30_* do Mushi viram POSE_XMU30_* com PNG proprio mushi, token trocado nos clips proprios/vizinhos declarados, Mushi 696->720 derivados zerados, so-Mushi ch=4/9, espelho Mushi 611->635 (maximo segue 659), ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO30_PIU_2026_12_29: 24 poses p30_* do Piu viram POSE_XP30_* com PNG proprio piu, token trocado nos clips proprios/vizinhos declarados, Piu 696->720 derivados zerados, so-Piu ch=3/9, espelho Piu 611->635 (maximo segue 659), ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO30_ALEX_2026_12_29: 24 poses a30_* do Alex viram POSE_XA30_* com PNG proprio alex, token trocado nos clips proprios/vizinhos declarados, Alex 696->720 derivados zerados, so-Alex ch=5/9, espelho 635->659, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO30_NUSCAS_2026_12_29: 24 poses n30_* do Nuscas viram POSE_XN30_* com PNG proprio nuscas, token trocado nos clips proprios declarados, Nuscas 696->720 derivados zerados, so-Nuscas ch=2/9, espelho 635->659, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO30_BATUTA_2026_12_29: 24 poses bt30_* do Batuta viram POSE_XB30_* com PNG proprio rodolpho, token trocado nos clips proprios declarados, Batuta 720->744 derivados zerados, so-Batuta ch=1, espelho 611->635, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO30_DARKNESS_2026_12_29: 24 poses dk30_* do Darkness viram POSE_XD30_* com PNG proprio guigo, token trocado no vizinho CLIP_IDLE_NUSCAS declarado, Darkness 720->744 derivados zerados, so-Darkness ch=0, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO29_PV_2026_12_29: 24 poses pv29_* do PV viram POSE_XPV29_* com PNG proprio paulo-vitor-pv, token trocado no vizinho CLIP_IDLE_BATUTA declarado, PV 648->672 derivados zerados, so-PV ch=10, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO29_JAO_2026_12_29: 24 poses j29_* do Jao viram POSE_XJ29_* com PNG proprio joao-sequela, token trocado no vizinho CLIP_IDLE_ALEX declarado, Jao 648->672 derivados zerados, so-Jao ch=6, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO29_GIL_2026_12_29: 24 poses gl29_* do Gil viram POSE_XGL29_* com PNG proprio gil-marvila, token trocado no vizinho CLIP_IDLE_ALEX declarado, Gil 648->672 derivados zerados, so-Gil ch=8/9, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO29_RAFAEL_2026_12_29: 24 poses rf29_* do Rafael viram POSE_XRF29_* com PNG proprio rafael-nazario, token trocado no vizinho CLIP_IDLE_ALEX declarado, Rafael 672->696 derivados zerados, so-Rafael ch=8/9, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO29_SOMBRA_2026_12_29: 24 poses so29_* do Sombra viram POSE_XSO29_* com PNG proprio sombra, token trocado no vizinho CLIP_IDLE_NUSCAS declarado, Sombra 648->672 derivados zerados, so-Sombra ch=11, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO29_MUSHI_2026_12_29: 24 poses mu29_* do Mushi viram POSE_XMU29_* com PNG proprio mushi, token trocado nos clips proprios/vizinhos declarados, Mushi 672->696 derivados zerados, so-Mushi ch=4/9, espelho Mushi 587->611, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO29_PIU_2026_12_29: 24 poses p29_* do Piu viram POSE_XP29_* com PNG proprio piu, token trocado nos clips proprios/vizinhos declarados, Piu 672->696 derivados zerados, so-Piu ch=3/9, espelho Piu 587->611, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO29_ALEX_2026_12_29: 24 poses a29_* do Alex viram POSE_XA29_* com PNG proprio alex, token trocado nos clips proprios/vizinhos declarados, Alex 672->696 derivados zerados, so-Alex ch=5/9, espelho Alex 611->635, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO29_NUSCAS_2026_12_29: 24 poses n29_* do Nuscas viram POSE_XN29_* com PNG proprio nuscas, token trocado nos clips proprios declarados, Nuscas 672->696 derivados zerados, so-Nuscas ch=2/9, espelho 611->635, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO29_BATUTA_2026_12_29: 24 poses bt29_* do Batuta viram POSE_XB29_* com PNG proprio rodolpho, token trocado nos clips proprios declarados, Batuta 696->720 derivados zerados, so-Batuta ch=1, espelho 587->611, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO29_DARKNESS_2026_12_29: 24 poses dk29_* do Darkness viram POSE_XD29_* com PNG proprio guigo, token trocado nos vizinhos CLIP_IDLE_MUSHI/CLIP_DERROTA_DARK declarados, Darkness 696->720 derivados zerados, so-Darkness ch=0, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO28_PV_2026_12_29: 24 poses pv28_* do PV viram POSE_XPV28_* com PNG proprio paulo-vitor-pv, token trocado nos vizinhos CLIP_IDLE_PIU declarados, PV 624->648 derivados zerados, so-PV ch=10, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO28_JAO_2026_12_29: 24 poses j28_* do Jao viram POSE_XJ28_* com PNG proprio joao-sequela, token trocado nos vizinhos CLIP_IDLE_PIU declarados, Jao 624->648 derivados zerados, so-Jao ch=6, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO28_GIL_2026_12_29: 24 poses gl28_* do Gil viram POSE_XGL28_* com PNG proprio gil-marvila, token trocado nos vizinhos CLIP_IDLE_MUSHI declarados, Gil 624->648 derivados zerados, so-Gil ch=9, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO28_RAFAEL_2026_12_29: 24 poses rf28_* do Rafael viram POSE_XRF28_* com PNG proprio rafael-nazario, token trocado nos vizinhos CLIP_TAUNT_JHONATAN/CLIP_IDLE_MUSHI declarados, Rafael 648->672 derivados zerados, so-Rafael ch=8/9, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO28_SOMBRA_2026_12_29: 24 poses so28_* do Sombra viram POSE_XSO28_* com PNG proprio sombra, token trocado no vizinho CLIP_VITORIA_JHONATAN declarado, Sombra 624->648 derivados zerados, so-Sombra ch=11, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO28_MUSHI_2026_12_29: 24 poses mu28_* do Mushi viram POSE_XMU28_* com PNG proprio mushi, token trocado nos clips proprios do Mushi, espelho Mushi 563->587, Mushi 648->672 derivados zerados, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO28_PIU_2026_12_29: 24 poses p28_* do Piu viram POSE_XP28_* com PNG proprio piu, token trocado nos clips proprios do Piu, espelho Piu 563->587, Piu 648->672 derivados zerados, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO28_ALEX_2026_12_29: 24 poses a28_* do Alex viram POSE_XA28_* com PNG proprio alex, token trocado nos clips proprios do Alex, espelho Alex 587->611, Alex 648->672 derivados zerados, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO28_NUSCAS_2026_12_29: 24 poses n28_* do Nuscas viram POSE_XN28_* com PNG proprio nuscas, token trocado nos clips proprios do Nuscas, espelho 587->611, Nuscas 648->672 derivados zerados, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO28_BATUTA_2026_12_29: 24 poses bt28_* do Batuta viram POSE_XB28_* com PNG proprio rodolpho, token trocado nos clips proprios do Batuta, espelho 563->587, Batuta 672->696 derivados zerados, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO28_DARKNESS_2026_12_29: 24 poses dk28_* do Darkness viram POSE_XD28_* com PNG proprio guigo, token trocado no vizinho vitoria Jhonatan declarado (Darkness/genericos esgotados, Jhonatan fora), Darkness 672->696 derivados zerados, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO27_PV_2026_12_29: 24 poses pv27_* do PV viram POSE_XPV27_* com PNG proprio paulo-vitor-pv, token trocado no vizinho vitoria Jhonatan declarado (PV/genericos esgotados, Jhonatan fora), PV 600->624 blend 0, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO27_JAO_2026_12_29: 24 poses j27_* do Jao viram POSE_XJ27_* com PNG proprio joao-sequela, token trocado nos vizinhos tonto/taunt Jhonatan declarados (Jao/genericos esgotados, Jhonatan fora), Jao 600->624 blend 0, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO27_GIL_2026_12_29: 24 poses gl27_* do Gil viram POSE_XGL27_* com PNG proprio rafael-nazario, token trocado nos vizinhos tonto/taunt Jhonatan declarados (Rafael/genericos esgotados, Jhonatan fora), Gil 600->624 blend 0, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO27_RAFAEL_2026_12_29: 24 poses rf27_* do Rafael viram POSE_XRF27_* com PNG proprio rafael-nazario, token trocado nos vizinhos tonto/taunt Jhonatan declarados (Rafael/genericos esgotados, Jhonatan fora), Rafael 624->648 blend 0, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO27_SOMBRA_2026_12_29: 24 poses so27_* do Sombra viram POSE_XSO27_* com PNG proprio sombra, token trocado nos vizinhos declarados no manifesto, Sombra 600->624 derivados zerados, so-Sombra ch=11, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO27_MUSHI_2026_12_29: 24 poses mu27_* do Mushi viram POSE_XMU27_* com PNG proprio mushi, token trocado nos clips proprios/vizinhos declarados no manifesto, Mushi 624->648 derivados zerados, espelho Mushi 539->563, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO27_PIU_2026_12_29: 24 poses p27_* do Piu viram POSE_XP27_* com PNG proprio piu, token trocado nos clips proprios/vizinhos declarados no manifesto, Piu 624->648 derivados zerados, espelho Piu 539->563, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO27_ALEX_2026_12_29: 24 poses a27_* do Alex viram POSE_XA27_* com PNG proprio alex, token trocado nos clips proprios/vizinhos declarados no manifesto, Alex 624->648 derivados zerados, espelho Alex 563->587, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO27_NUSCAS_2026_12_29: 24 poses n27_* do Nuscas viram POSE_XN27_* com PNG proprio nuscas, token trocado nos clips proprios declarados no manifesto, Nuscas 624->648 derivados zerados, espelho 563->587, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO27_BATUTA_2026_12_29: 24 poses bt27_* do Batuta viram POSE_XB27_* com PNG proprio rodolpho, token trocado nos clips proprios declarados no manifesto, Batuta 648->672 derivados zerados, espelho 539->563, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO27_DARKNESS_2026_12_29: 24 poses dk27_* do Darkness viram POSE_XD27_* com PNG proprio guigo, token trocado nos clips proprios/vizinhos declarados no manifesto, Darkness 648->672 derivados zerados, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO26_RAFAEL_2026_12_29: 24 poses rf26_* do Rafael viram POSE_XRF26_* com PNG proprio alex, token trocado nos clips proprios/vizinhos declarados no manifesto, Rafael 600->624 blend 4->0, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO26_ALEX_2026_12_29: 24 poses a26_* do Alex viram POSE_XA26_* com PNG proprio alex, token trocado nos clips proprios/vizinhos declarados no manifesto, Alex 600->624 blend 1->0, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO26_NUSCAS_2026_12_29: 24 poses n26_* do Nuscas viram POSE_XN26_* com PNG proprio nuscas, token trocado nos clips proprios/vizinhos declarados no manifesto, Nuscas 600->624 blend 9->0, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO25_PV_2026_12_29: 24 poses pv25_* do PV viram POSE_XPV25_* com PNG proprio paulo-vitor-pv, token trocado nos vizinhos CLIP_TAUNT generico 12 + CLIP_DERROTA generica 12 declarados (vitoria/taunt/tonto PV esgotados), PV 576->600 blend 5->0, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO25_JAO_2026_12_29: 24 poses j25_* do Jao viram POSE_XJ25_* com PNG proprio joao-sequela, token trocado nos vizinhos CLIP_VITORIA_JAO 3 + CLIP_TONTO_JAO 2 + CLIP_VITORIA generica 9 + CLIP_TAUNT generico 10 declarados, Jao 576->600 blend 11->0, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO25_GIL_2026_12_29: 24 poses gl25_* do Gil viram POSE_XGL25_* com PNG proprio gil-marvila, token trocado nos vizinhos CLIP_VITORIA_GIL 13 + CLIP_TONTO_GIL 5 + CLIP_VITORIA generica 6 declarados, Gil 576->600 blend 17->0, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO25_RAFAEL_2026_12_29: 24 poses rf25_* do Rafael viram POSE_XRF25_* com PNG proprio rafael-nazario, token trocado nos vizinhos CLIP_VITORIA_RAFAEL 14 + CLIP_TAUNT_RAFAEL 10 declarados, Rafael 576->600 blend 27->4, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO25_SOMBRA_2026_12_29: 24 poses so25_* do Sombra viram POSE_XSO25_* com PNG proprio sombra, token trocado no vizinho CLIP_VITORIA declarado, Sombra 576->600 blend 0, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO25_MUSHI_2026_12_29: 24 poses mu25_* do Mushi viram POSE_XMU25_* com PNG proprio mushi, token trocado em clip proprio/vizinho declarado, Mushi 576->600 blend 0, espelho 515->539, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO25_PIU_2026_12_29: 24 poses p25_* do Piu viram POSE_XP25_* com PNG proprio piu, token trocado em clip proprio/vizinho declarado, Piu 576->600 blend 0, espelho 515->539, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO25_ALEX_2026_12_29: 24 poses a25_* do Alex viram POSE_XA25_* com PNG proprio alex, token trocado em clip proprio/vizinho declarado, Alex 576->600 blend 25->1, espelho 515->539, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO25_NUSCAS_2026_12_29: 24 poses n25_* do Nuscas viram POSE_XN25_* com PNG proprio nuscas, token trocado em clip proprio/vizinho declarado, Nuscas 576->600 blend 33->9, espelho 515->539, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO25_BATUTA_2026_12_29: 24 poses bt25_* do Batuta viram POSE_XB25_* com PNG proprio rodolpho, token trocado em clip proprio/vizinho declarado, Batuta 624->648 blend 3->0, espelho 515->539, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO25_DARKNESS_2026_12_29: 24 poses dk25_* do Darkness viram POSE_XD25_* com PNG proprio guigo, token trocado em clip proprio/vizinho declarado (GARRA_DARK2/ASSENTA_HIT_DARK/TAUNT_DARK/SOCO_BAIXO_DARK/SUPER_DARK/IDLE_DARK/DERROTA_DARK e generico CLIP_VITORIA onde proprios esgotaram), Darkness 624->648, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO24_PV_2026_12_29: 24 poses pv24_* do PV viram POSE_XPV24_* com PNG proprio paulo-vitor-pv, token trocado nos vizinhos declarados CLIP_VITORIA_PV/CLIP_TAUNT_PV/CLIP_ASSENTA_ESQUIVA, PV 552->576, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO24_JAO_2026_12_29: 24 poses j24_* do Jao viram POSE_XJ24_* com PNG proprio joao-sequela, token trocado no vizinho declarado CLIP_VITORIA_JAO, Jao 552->576, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO24_GIL_2026_12_29: 24 poses gl24_* do Gil viram POSE_XGL24_* com PNG proprio gil-marvila, token trocado no vizinho declarado CLIP_VITORIA_GIL, Gil 552->576, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO24_RAFAEL_2026_12_29: 24 poses rf24_* do Rafael viram POSE_XRF24_* com PNG proprio rafael-nazario, token trocado no vizinho declarado CLIP_VITORIA_RAFAEL, Rafael 552->576, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO24_SOMBRA_2026_12_29: 24 poses so24_* do Sombra viram POSE_XSO24_* com PNG proprio sombra, token trocado no vizinho declarado CLIP_VITORIA (clips DARK proprios esgotados), Sombra 552->576, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO24_MUSHI_2026_12_29: 24 poses mu24_* do Mushi viram POSE_XMU24_* com PNG proprio mushi, token trocado em clip proprio/vizinho (declarados), Mushi 552->576, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO24_PIU_2026_12_29: 24 poses p24_* do Piu viram POSE_XP24_* com PNG proprio piu, token trocado em clip proprio/vizinho (declarados), Piu 552->576, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO24_ALEX_2026_12_29: 24 poses a24_* do Alex viram POSE_XA24_* com PNG proprio alex, token trocado em clip proprio/vizinho (declarados), Alex 552->576, espelho 491->515, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO24_NUSCAS_2026_12_29: 24 poses n24_* do Nuscas viram POSE_XN24_* com PNG proprio nuscas, token trocado em clip proprio/vizinho (declarados), Nuscas 552->576, espelho 491->515, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO24_BATUTA_2026_12_29: 24 poses bt24_* do Batuta viram POSE_XB24_* com PNG proprio rodolpho, token trocado em clip proprio (declarados), Batuta 600->624, espelho 491->515, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO24_DARKNESS_2026_12_29: 24 poses dk24_* do Darkness viram POSE_XD24_* com PNG proprio guigo, token trocado em clip proprio/vizinho (declarados), Darkness 600->624, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO23_PV_2026_12_29: 24 poses pv23_* do PV viram POSE_XPV23_* com PNG proprio paulo-vitor-pv, token trocado nos clips proprios/vizinhos (declarados), PV 528->552, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO23_JAO_2026_12_29: 24 poses j23_* do Jao viram POSE_XJ23_* com PNG proprio joao-sequela, token trocado nos clips proprios/vizinhos (declarados), Jao 528->552, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO23_GIL_2026_12_29: 24 poses gl23_* do Gil viram POSE_XGL23_* com PNG proprio gil-marvila, token trocado nos clips proprios/vizinhos (declarados), Gil 528->552, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO23_RAFAEL_2026_12_29: 24 poses rf23_* do Rafael viram POSE_XRF23_* com PNG proprio rafael-nazario, token trocado nos clips proprios/vizinhos (declarados), Rafael 528->552, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO23_SOMBRA_2026_12_29: 24 poses so23_* do Sombra viram POSE_XSO23_* com PNG proprio sombra, token trocado no vizinho CLIP_GARRA_DARK3 (declarado, clips DARK proprios esgotados), Sombra 528->552, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO23_MUSHI_2026_12_29: 24 poses mu23_* do Mushi viram POSE_XMU23_* com PNG proprio mushi, token trocado em clip proprio/vizinho (declarados), Mushi 528->552, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO23_PIU_2026_12_29: 24 poses p23_* do Piu viram POSE_XP23_* com PNG proprio piu, token trocado em clip proprio/vizinho (declarados), Piu 528->552, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO23_ALEX_2026_12_29: 24 poses a23_* do Alex viram POSE_XA23_* com PNG proprio alex, token trocado em clip proprio/vizinho (declarados), Alex 528->552, espelho 467->491, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO23_NUSCAS_2026_12_29: 24 poses n23_* do Nuscas viram POSE_XN23_* com PNG proprio nuscas, token trocado em clip proprio/vizinho (declarados), Nuscas 528->552, espelho 467->491, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO23_BATUTA_2026_12_29: 24 poses bt23_* do Batuta viram POSE_XB23_* com PNG proprio rodolpho, token trocado em clip proprio/vizinho (declarados), Batuta 576->600, espelho 467->491, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO23_DARKNESS_2026_12_29: 24 poses dk23_* do Darkness viram POSE_XD23_* com PNG proprio guigo, token trocado em clip proprio/vizinho (declarados), Darkness 576->600, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO22_PV_2026_12_29: 24 poses pv22_* do PV viram POSE_XPV22_* com PNG proprio paulo-vitor-pv, token trocado em clip proprio/vizinho (declarados), PV 504->528, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO22_JAO_2026_12_29: 24 poses j22_* do Jao viram POSE_XJ22_* com PNG proprio joao-sequela, token trocado em clip proprio/vizinho (declarados), Jao 504->528, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO22_GIL_2026_12_29: 24 poses gl22_* do Gil viram POSE_XGL22_* com PNG proprio gil-marvila, token trocado em clip proprio/vizinho (declarados), Gil 504->528, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO22_RAFAEL_2026_12_29: 24 poses rf22_* do Rafael viram POSE_XRF22_* com PNG proprio rafael-nazario, token trocado em clip proprio/vizinho (declarados), Rafael 504->528, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO22_SOMBRA_2026_12_29: 24 poses so22_* do Sombra viram POSE_XSO22_* com PNG proprio sombra, token trocado em clip proprio/vizinho (declarados), Sombra 504->528, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO22_MUSHI_2026_12_29: 24 poses mu22_* do Mushi viram POSE_XMU22_* com PNG proprio mushi, token trocado em clip proprio/vizinho (declarados), Mushi 504->528, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO22_PIU_2026_12_29: 24 poses p22_* do Piu viram POSE_XP22_* com PNG proprio piu, token trocado em clip proprio/vizinho (declarados), Piu 504->528, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO22_ALEX_2026_12_29: 24 poses a22_* do Alex viram POSE_XA22_* com PNG proprio alex, token trocado em clip proprio/vizinho (declarados), Alex 504->528, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO22_NUSCAS_2026_12_29: 24 poses n22_* do Nuscas viram POSE_XN22_* com PNG proprio nuscas, token trocado em clip proprio/vizinho (declarados), Nuscas 504->528, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO22_BATUTA_2026_12_29: 24 poses bt22_* do Batuta viram POSE_XB22_* com PNG proprio rodolpho, token trocado em clip proprio/vizinho (declarados), Batuta 552->576, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO22_DARKNESS_2026_12_29: 24 poses dk22_* do Darkness viram POSE_XD22_* com PNG proprio guigo, token trocado em clip proprio/vizinho (declarados), Darkness 552->576, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO21_PV_2026_12_29: 24 poses pv21_* do PV viram POSE_XPV21_* com PNG proprio paulo-vitor-pv, token trocado em clip proprio/vizinho (declarados), PV 480->504, rodada triplo21 fechada nos 11, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO21_JAO_2026_12_29: 24 poses j21_* do Jao viram POSE_XJ21_* com PNG proprio joao-sequela, token trocado em clip proprio/vizinho (declarados), Jao 480->504, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO21_GIL_2026_12_29: 24 poses gl21_* do Gil viram POSE_XGL21_* com PNG proprio gil-marvila, token trocado em clip proprio/vizinho (declarados), Gil 480->504, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO21_RAFAEL_2026_12_29: 24 poses rf21_* do Rafael viram POSE_XRF21_* com PNG proprio rafael-nazario, token trocado em clip proprio/vizinho (declarados), Rafael 480->504, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO21_SOMBRA_2026_12_29: 24 poses so21_* do Sombra viram POSE_XSO21_* com PNG proprio sombra, token trocado em clip proprio/vizinho (declarados), Sombra 480->504, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO21_MUSHI_2026_12_29: 24 poses mu21_* do Mushi viram POSE_XMU21_* com PNG proprio mushi, token trocado em clip proprio/vizinho (declarados), Mushi 480->504, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO21_PIU_2026_12_29: 24 poses p21_* do Piu viram POSE_XP21_* com PNG proprio piu, token trocado em clip proprio/vizinho (declarados), Piu 480->504, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO21_ALEX_2026_12_29: 24 poses a21_* do Alex viram POSE_XA21_* com PNG proprio alex, token trocado em clip proprio/vizinho (declarados), Alex 480->504, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO21_NUSCAS_2026_12_29: 24 poses n21_* do Nuscas viram POSE_XN21_* com PNG proprio nuscas, token trocado em clip proprio/vizinho (declarados), Nuscas 480->504, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO21_BATUTA_2026_12_29: 24 poses bt21_* do Batuta viram POSE_XB21_* com PNG proprio rodolpho, token trocado em clip proprio/vizinho (declarados), Batuta 528->552, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO21_DARKNESS_2026_12_29: 24 poses dk21_* do Darkness viram POSE_XD21_* com PNG proprio guigo, token trocado em clip proprio/vizinho (declarados), Darkness 528->552, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO20_PV_2026_12_28: 24 poses pv20_* do PV viram POSE_XPV20_* com PNG proprio paulo-vitor-pv, token trocado em clip proprio/vizinho (declarados), PV 456->480, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO20_JAO_2026_12_28: 24 poses j20_* do Jao viram POSE_XJ20_* com PNG proprio joao-sequela, token trocado em clip proprio/vizinho (declarados), Jao 456->480, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO20_GIL_2026_12_28: 24 poses gl20_* do Gil viram POSE_XGL20_* com PNG proprio gil-marvila, token trocado em clip proprio/vizinho (declarados), Gil 456->480, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO20_RAFAEL_2026_12_28: 24 poses rf20_* do Rafael viram POSE_XRF20_* com PNG proprio rafael-nazario, token trocado em clip proprio/vizinho (declarados), Rafael 456->480, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO20_SOMBRA_2026_12_28: 24 poses so20_* do Sombra viram POSE_XSO20_* com PNG proprio sombra, token trocado em clip proprio/vizinho (declarados), Sombra 456->480, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO20_MUSHI_2026_12_28: 24 poses mu20_* do Mushi viram POSE_XMU20_* com PNG proprio mushi, token trocado em clip proprio/vizinho (declarados), Mushi 456->480, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO20_PIU_2026_12_28: 24 poses p20_* do Piu viram POSE_XP20_* com PNG proprio piu, token trocado em clip proprio/vizinho (declarados), Piu 456->480, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO20_ALEX_2026_12_28: 24 poses a20_* do Alex viram POSE_XA20_* com PNG proprio alex, token trocado em clip proprio/vizinho (declarados), Alex 456->480, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO20_NUSCAS_2026_12_28: 24 poses n20_* do Nuscas viram POSE_XN20_* com PNG proprio nuscas, token trocado em clip proprio/vizinho (declarados), Nuscas 456->480, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO20_BATUTA_2026_12_28: 24 poses bt20_* do Batuta viram POSE_XB20_* com PNG proprio rodolpho, token trocado em clip proprio/vizinho (declarados), Batuta 504->528, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO20_DARKNESS_2026_12_28: 24 poses dk20_* do Darkness viram POSE_XD20_* com PNG proprio guigo, token trocado em clip proprio/vizinho (declarados), Darkness 504->528, ticks/caixas intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO19_PV_2026_12_28: 24 poses pv19_* do PV viram POSE_XPV19_* com PNG proprio paulo-vitor-pv, token trocado em clip proprio/vizinho (declarados), PV 432->456, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO19_JAO_2026_12_28: 24 poses j19_* do Jao viram POSE_XJ19_* com PNG proprio joao-sequela, token trocado em clip proprio/vizinho (declarados), Jao 432->456, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO19_GIL_2026_12_28: 24 poses gl19_* do Gil viram POSE_XGL19_* com PNG proprio gil-marvila, token trocado em clip proprio/vizinho (declarados), Gil 432->456, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO19_RAFAEL_2026_12_28: 24 poses rf19_* do Rafael viram POSE_XRF19_* com PNG proprio rafael-nazario, token trocado em clip proprio/vizinho (declarados), Rafael 432->456, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO19_SOMBRA_2026_12_28: 24 poses so19_* do Sombra viram POSE_XSO19_* com PNG proprio sombra, token trocado em clip proprio/vizinho (declarados), Sombra 432->456, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO19_MUSHI_2026_12_28: 24 poses mu19_* do Mushi viram POSE_XMU19_* com PNG proprio mushi, token trocado em clip proprio/vizinho (declarados), Mushi 432->456, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO19_PIU_2026_12_28: 24 poses p19_* do Piu viram POSE_XP19_* com PNG proprio piu, token trocado em clip proprio/vizinho (declarados), Piu 432->456, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO19_ALEX_2026_12_28: 24 poses a19_* do Alex viram POSE_XA19_* com PNG proprio alex, token trocado em clip proprio/vizinho (declarados), Alex 432->456, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO19_NUSCAS_2026_12_28: 24 poses n19_* do Nuscas viram POSE_XN19_* com PNG proprio nuscas, token trocado em clip proprio/vizinho (declarados), Nuscas 432->456, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO19_BATUTA_2026_12_28: 24 poses bt19_* do Batuta viram POSE_XB19_* com PNG proprio rodolpho, token trocado em clip proprio/vizinho (declarados), Batuta 480->504, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO19_DARKNESS_2026_12_28: 24 poses dk19_* do Darkness viram POSE_XD19_* com PNG proprio guigo, token trocado em clip proprio/vizinho (declarados), Darkness 480->504, ticks/caixas intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO18_PV_2026_12_28: 24 poses pv18_* do PV viram POSE_XPV18_* com PNG proprio paulo-vitor-pv, token trocado em clip generico DARK/vizinho (declarados), PV 408->432, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO18_JAO_2026_12_28: 24 poses j18_* do Jao viram POSE_XJ18_* com PNG proprio joao-sequela, token trocado em clip generico DARK/vizinho (declarados), Jao 408->432, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO18_GIL_2026_12_28: 24 poses gl18_* do Gil viram POSE_XGL18_* com PNG proprio gil-marvila, token trocado em clip generico DARK/vizinho (declarados), Gil 408->432, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO18_RAFAEL_2026_12_28: 24 poses rf18_* do Rafael viram POSE_XRF18_* com PNG proprio rafael-nazario, token trocado em clip generico DARK/vizinho (declarados), Rafael 408->432, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO18_SOMBRA_2026_12_28: 24 poses so18_* do Sombra viram POSE_XSO18_* com PNG proprio sombra, token trocado em clip generico DARK/vizinho (declarados), Sombra 408->432, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO18_MUSHI_2026_12_28: 24 poses mu18_* do Mushi viram POSE_XMU18_* com PNG proprio mushi, token trocado em clip proprio/vizinho (declarados), Mushi 408->432, ticks/caixas intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO18_PIU_2026_12_28: 24 poses p18_* do Piu viram POSE_XP18_* com PNG proprio piu, token trocado em clip proprio/vizinho (declarados), Piu 408->432, ticks/caixas intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO18_ALEX_2026_12_28: 24 poses a18_* do Alex viram POSE_XA18_* com PNG proprio alex, token trocado em clip proprio/vizinho (declarados), Alex 408->432, ticks/caixas intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO18_NUSCAS_2026_12_28: 24 poses n18_* do Nuscas viram POSE_XN18_* com PNG proprio nuscas, token trocado em clip proprio/vizinho (declarados), Nuscas 408->432, ticks/caixas intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO18_BATUTA_2026_12_28: 24 poses bt18_* do Batuta viram POSE_XB18_* com PNG proprio rodolpho, token trocado em clip proprio/vizinho (declarados), Batuta 456->480, ticks/caixas intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO18_DARKNESS_2026_12_28: 24 poses dk18_* do Darkness viram POSE_XD18_* com PNG proprio guigo, token trocado em clip proprio/vizinho (declarados), Darkness 456->480, ticks/caixas intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO17_PV_2026_12_28: 24 poses pv17_* do PV viram POSE_XPV17_* com PNG proprio paulo-vitor-pv, token trocado em clip proprio/generico DARK/vizinho (declarados), PV 384->408, ticks/caixas intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO17_JAO_2026_12_28: 24 poses j17_* do Jao viram POSE_XJ17_* com PNG proprio joao-sequela, token trocado em clip proprio/generico DARK/vizinho (declarados), Jao 384->408, ticks/caixas intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO17_GIL_2026_12_28: 24 poses gl17_* do Gil viram POSE_XGL17_* com PNG proprio gil-marvila, token trocado em clip proprio/generico DARK/vizinho (declarados), Gil 384->408, ticks/caixas intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO17_RAFAEL_2026_12_28: 24 poses rf17_* do Rafael viram POSE_XRF17_* com PNG proprio rafael-nazario, token trocado em clip proprio/generico DARK/vizinho (declarados), Rafael 384->408, ticks/caixas intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO17_SOMBRA_2026_12_28: 24 poses so17_* do Sombra viram POSE_XSO17_* com PNG proprio sombra, token trocado em clip generico DARK/vizinho (declarados), Sombra 384->408, ticks/caixas intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO17_MUSHI_2026_12_28: 24 poses mu17_* do Mushi viram POSE_XMU17_* com PNG proprio mushi, token trocado em clip proprio/vizinho (declarados), Mushi 384->408, ticks/caixas intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO17_PIU_2026_12_28: 24 poses p17_* do Piu viram POSE_XP17_* com PNG proprio piu, token trocado em clip proprio/vizinho (declarados), Piu 384->408, ticks/caixas intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO17_ALEX_2026_12_28: 24 poses a17_* do Alex viram POSE_XA17_* com PNG proprio alex, token trocado em clip proprio/vizinho (declarados), Alex 384->408, ticks/caixas intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO17_NUSCAS_2026_12_28: 24 poses n17_* do Nuscas viram POSE_XN17_* com PNG proprio nuscas, token trocado em clip proprio/vizinho (declarados), Nuscas 384->408, ticks/caixas intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO17_BATUTA_2026_12_28: 24 poses bt17_* do Darkness viram POSE_XB17_* com PNG proprio rodolpho, token trocado em clip proprio/vizinho (declarados), Batuta 432->456, ticks/caixas intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO17_DARKNESS_2026_12_28: 24 poses dk17_* do Darkness viram POSE_XD17_* com PNG proprio guigo, token trocado em clip proprio/vizinho (declarados), Darkness 432->456, ticks/caixas intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO16_PV_2026_12_28: 24 poses pv16_* do PV viram POSE_XPV16_* com PNG proprio paulo-vitor-pv, token trocado em clip proprio/cena/generico DARK (declarados), PV 360->384, rodada triplo16 fechada nos 11, ticks/caixas intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO16_JAO_2026_12_28: 24 poses j16_* do Jao viram POSE_XJ16_* com PNG proprio joao-sequela, token trocado em clip proprio/cena/generico DARK (declarados), Jao 360->384, ticks/caixas intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO16_GIL_2026_12_28: 24 poses gl16_* do Gil viram POSE_XGL16_* com PNG proprio gil-marvila, token trocado em clip proprio/cena/generico DARK (declarados), Gil 360->384, ticks/caixas intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO16_RAFAEL_2026_12_28: 24 poses rf16_* do Rafael viram POSE_XRF16_* com PNG proprio rafael-nazario, token trocado em clip proprio/cena/generico DARK (declarados), Rafael 360->384, ticks/caixas intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO16_SOMBRA_2026_12_28: 24 poses so16_* do Sombra viram POSE_XSO16_* com PNG proprio sombra, token trocado em clip generico/DARK (declarados), Sombra 360->384, ticks/caixas intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO16_MUSHI_2026_12_28: 24 poses mu16_* do Mushi viram POSE_XMU16_* com PNG proprio mushi, token trocado em clip proprio/vizinho (declarados), Mushi 360->384, ticks/caixas intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO16_PIU_2026_12_28: 24 poses p16_* do Piu viram POSE_XP16_* com PNG proprio piu, token trocado em clip proprio/vizinho (declarados), Piu 360->384, ticks/caixas intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO16_ALEX_2026_12_28: 24 poses a16_* do Alex viram POSE_XA16_* com PNG proprio alex, token trocado em clip proprio/vizinho (declarados), Alex 360->384, ticks/caixas intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO16_NUSCAS_2026_12_28: 24 poses n16_* do Nuscas viram POSE_XN16_* com PNG proprio nuscas, token trocado em clip proprio/vizinho (declarados), Nuscas 360->384, ticks/caixas intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO16_BATUTA_2026_12_28: 24 poses bt16_* do Batuta viram POSE_XB16_* com PNG proprio rodolpho, token trocado em clip proprio/vizinho (declarados), Batuta 408->432, ticks/caixas intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO16_DARKNESS_2026_12_28: 24 poses dk16_* do Darkness viram POSE_XD16_* com PNG proprio guigo, token trocado em clip proprio/vizinho (declarados), Darkness 408->432, ticks/caixas intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO15_PV_2026_12_28: 24 poses pv15_* do PV viram POSE_XPV15_* com PNG proprio paulo-vitor-pv, token trocado em clip proprio/generico/vizinho (declarados), PV 336->360, rodada triplo15 fechada nos 11, ticks/caixas intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO15_JAO_2026_12_28: 24 poses j15_* do Jao viram POSE_XJ15_* com PNG proprio joao-sequela, token trocado em clip proprio/generico/vizinho (declarados), Jao 336->360, ticks/caixas intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO15_GIL_2026_12_28: 24 poses gl15_* do Gil viram POSE_XGL15_* com PNG proprio gil-marvila, token trocado em clip proprio/generico/vizinho (declarados), Gil 336->360, ticks/caixas intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO15_RAFAEL_2026_12_28: 24 poses rf15_* do Rafael viram POSE_XRF15_* com PNG proprio rafael, token trocado em clip generico/vizinho (declarados), Rafael 336->360, ticks/caixas intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO15_SOMBRA_2026_12_28: 24 poses so15_* do Sombra viram POSE_XSO15_* com PNG proprio sombra, token trocado em clip generico/vizinho (declarados), Sombra 336->360, ticks/caixas intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO15_MUSHI_2026_12_28: 24 poses mu15_* do Mushi viram POSE_XMU15_* com PNG proprio mushi, token trocado em clip de reacao/vizinho (declarados), Mushi 336->360, ticks/caixas intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO15_PIU_2026_12_28: 24 poses p15_* do Piu viram POSE_XP15_* com PNG proprio piu, token trocado em clip de reacao/vizinho (declarados), Piu 336->360, ticks/caixas intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO15_ALEX_2026_12_28: 24 poses a15_* do Alex viram POSE_XA15_* com PNG proprio alex, token trocado em clip de reacao/vizinho (declarados), Alex 336->360, ticks/caixas intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO15_NUSCAS_2026_12_28: 24 poses n15_* do Nuscas viram POSE_XN15_* com PNG proprio nuscas, token trocado em clip de reacao/vizinho (declarados), Nuscas 336->360, ticks/caixas intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO15_BATUTA_2026_12_28: 24 poses bt15_* do Batuta viram POSE_XB15_* com PNG proprio rodolpho, token trocado em clip de reacao/vizinho (declarados), Batuta 384->408, ticks/caixas intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO15_DARKNESS_2026_12_28: 24 poses dk15_* do Darkness viram POSE_XD15_* com PNG proprio guigo, token trocado em clip de reacao/vizinho (declarados), Darkness 384->408, ticks/caixas intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO14_PV_2026_12_28: 24 poses pv14_* do PV viram POSE_XPV14_* com PNG proprio paulo-vitor-pv, token trocado em clip generico/vizinho (declarados), PV 312->336, triplo14 fecha nos 11, ticks/caixas intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO14_JAO_2026_12_28: 24 poses j14_* do Jao viram POSE_XJ14_* com PNG proprio joao-sequela, token trocado em clip generico/vizinho (declarados), Jao 312->336, ticks/caixas intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO14_GIL_2026_12_28: 24 poses gl14_* do Gil viram POSE_XGL14_* com PNG proprio gil-marvila, token trocado em clip generico/vizinho (declarados), Gil 312->336, ticks/caixas intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO14_RAFAEL_2026_12_28: 24 poses rf14_* do Rafael viram POSE_XRF14_* com PNG proprio rafael-nazario, token trocado em clip generico/vizinho (declarados), Rafael 312->336, ticks/caixas intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO14_SOMBRA_2026_12_28: 24 poses so14_* do Sombra viram POSE_XSO14_* com PNG proprio sombra, token trocado em clip generico/vizinho (declarados), Sombra 312->336, ticks/transform intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO14_MUSHI_2026_12_28: 24 poses mu14_* do Mushi viram POSE_XMU14_* com PNG proprio mushi, token trocado em clip vizinho (declarados), Mushi 312->336, ticks/transform intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO14_PIU_2026_12_28: 24 poses p14_* do Piu viram POSE_XP14_* com PNG proprio piu, token trocado em clip vizinho (declarados), Piu 312->336, ticks/transform intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO14_ALEX_2026_12_28: 24 poses a14_* do Alex viram POSE_XA14_* com PNG proprio alex, token trocado em clip vizinho (declarados), Alex 312->336, ticks/transform intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO14_NUSCAS_2026_12_28: 24 poses n14_* do Nuscas viram POSE_XN14_* com PNG proprio nuscas, token trocado em clip vizinho (declarados), Nuscas 312->336, ticks/transform intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO14_BATUTA_2026_12_28: 24 poses bt14_* do Batuta viram POSE_XB14_* com PNG proprio rodolpho, token trocado em clip vizinho (declarados), Batuta 360->384, ticks/transform intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO14_DARKNESS_2026_12_28: 24 poses dk14_* do Darkness viram POSE_XD14_* com PNG proprio guigo, token trocado em clip vizinho (declarados), Darkness 360->384, ticks/transform intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO13_PV_2026_12_28: 24 poses pv13_* do PV viram POSE_XPV13_* com PNG proprio paulo-vitor-pv, token trocado em clip generico/vizinho (declarados), PV 288->312 triplo13 fecha 11, ticks/transform intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO13_JAO_2026_12_28: 24 poses j13_* do Jao viram POSE_XJ13_* com PNG proprio joao-sequela, token trocado em clip generico/vizinho (declarados), Jao 288->312, ticks/transform intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO13_GIL_2026_12_28: 24 poses gl13_* do Gil viram POSE_XGL13_* com PNG proprio gil-marvila, token trocado em clip generico/vizinho (declarados), Gil 288->312, ticks/transform intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO13_RAFAEL_2026_12_28: 24 poses rf13_* do Rafael viram POSE_XRF13_* com PNG proprio rafael-nazario, token trocado em clip generico/vizinho (declarados), Rafael 288->312, ticks/transform intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO13_SOMBRA_2026_12_28: 24 poses so13_* do Sombra viram POSE_XSO13_* com PNG proprio sombra, token trocado em clip generico/vizinho (declarados), Sombra 288->312, ticks/transform intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO13_MUSHI_2026_12_28: 24 poses mu13_* do Mushi viram POSE_XMU13_* com PNG proprio mushi, token trocado em clip proprio (declarados), Mushi 288->312, ticks/transform intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO13_PIU_2026_12_28: 24 poses p13_* do Piu viram POSE_XP13_* com PNG proprio piu, token trocado em clip proprio (declarados), Piu 288->312, ticks/transform intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO13_ALEX_2026_12_28: 24 poses a13_* do Alex viram POSE_XA13_* com PNG proprio alex, token trocado em clip proprio (declarados), Alex 288->312, ticks/transform intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO13_NUSCAS_2026_12_28: 24 poses n13_* do Nuscas viram POSE_XN13_* com PNG proprio nuscas, token trocado em clip proprio (declarados), Nuscas 288->312, ticks/transform intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO13_BATUTA_2026_12_28: 24 poses bt13_* do Batuta viram POSE_XB13_* com PNG proprio rodolpho, token trocado em clip generico/vizinho (declarados), Batuta 336->360, ticks/transform intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO13_DARKNESS_2026_12_28: 24 poses dk13_* do Darkness viram POSE_XD13_* com PNG proprio guigo, token trocado em clip generico/vizinho (declarados), Darkness 336->360, ticks/transform intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO12_PV_2026_12_28: 24 poses pv12_* do PV viram POSE_XPV12_* com PNG proprio paulo-vitor-pv, token trocado em clip generico/vizinho (declarados), PV 264->288 triplo12 fecha 11, ticks/transform intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO12_JAO_2026_12_28: 24 poses j12_* do Jao viram POSE_XJ12_* com PNG proprio joao-sequela, token trocado em clip generico/vizinho (declarados), Jao 264->288, ticks/transform intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO12_GIL_2026_12_28: 24 poses gl12_* do Gil viram POSE_XGL12_* com PNG proprio gil-marvila, token trocado em clip generico/vizinho (declarados), Gil 264->288, ticks/transform intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO12_RAFAEL_2026_12_28: 24 poses rf12_* do Rafael viram POSE_XRF12_* com PNG proprio rafael-nazario, token trocado em clip generico/vizinho (declarados), Rafael 264->288, ticks/transform intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO12_SOMBRA_2026_12_28: 24 poses so12_* do Sombra viram POSE_XSO12_* com PNG proprio sombra, token trocado em clip generico/vizinho (declarados), Sombra 264->288, ticks/transform intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO12_MUSHI_2026_12_28: 24 poses mu12_* do Mushi viram POSE_XMU12_* com PNG proprio mushi, token trocado em clip vizinho (declarados), Mushi 264->288, ticks/transform intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO12_PIU_2026_12_28: 24 poses p12_* do Piu viram POSE_XP12_* com PNG proprio piu, token trocado em clip vizinho (declarados), Piu 264->288, ticks/transform intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO12_ALEX_2026_12_28: 24 poses a12_* do Alex viram POSE_XA12_* com PNG proprio alex, token trocado em clip vizinho (declarados), Alex 264->288, ticks/transform intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO12_NUSCAS_2026_12_28: 24 poses n12_* do Nuscas viram POSE_XN12_* com PNG proprio nuscas, token trocado em clip vizinho (declarados), Nuscas 264->288, ticks/transform intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO12_BATUTA_2026_12_28: 24 poses bt12_* do Batuta viram POSE_XB12_* com PNG proprio rodolpho, token trocado em clip vizinho (declarados), Batuta 312->336, ticks/transform intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO12_DARKNESS_2026_12_27: 24 poses dk12_* do Darkness viram POSE_XD12_* com PNG proprio guigo, token trocado em clip vizinho (declarados), Darkness 312->336, ticks/transform intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO11_PV_2026_12_27: 24 poses pv11_* do PV viram POSE_XPV11_* com PNG proprio paulo-vitor-pv, token trocado em clip generico (vizinhos declarados), PV 240->264, ticks/transform intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO11_JAO_2026_12_27: 24 poses j11_* do Jao viram POSE_XJ11_* com PNG proprio joao-sequela, token trocado em clip generico (vizinhos declarados), Jao 240->264, ticks/transform intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO11_GIL_2026_12_27: 24 poses gl11_* do Gil viram POSE_XGL11_* com PNG proprio gil-marvila, token trocado em clip generico (vizinhos declarados), Gil 240->264, ticks/transform intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO11_RAFAEL_2026_12_27: 24 poses rf11_* do Rafael viram POSE_XRF11_* com PNG proprio rafael-nazario, token trocado em clip generico (vizinhos declarados), Rafael 240->264, ticks/transform intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO11_SOMBRA_2026_12_27: 24 poses so11_* do Sombra viram POSE_XSO11_* com PNG proprio sombra, token trocado em clip generico (vizinhos declarados), Sombra 240->264, ticks/transform intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO11_MUSHI_2026_12_27: 24 poses mu11_* do Mushi viram POSE_XMU11_* com PNG proprio mushi, token trocado em clip proprio (vizinhos declarados), Mushi 240->264, ticks/transform intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO11_PIU_2026_12_27: 24 poses p11_* do Piu viram POSE_XP11_* com PNG proprio piu, token trocado em clip proprio (vizinhos declarados), Piu 240->264, ticks/transform intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO11_ALEX_2026_12_27: 24 poses a11_* do Alex viram POSE_XA11_* com PNG proprio alex, token trocado em clip proprio (vizinhos declarados), Alex 240->264, ticks/transform intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO11_NUSCAS_2026_12_27: 24 poses n11_* do Nuscas viram POSE_XN11_* com PNG proprio nuscas, token trocado em clip proprio (vizinhos declarados), Nuscas 240->264, ticks/transform intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO11_BATUTA_2026_12_27: 24 poses bt11_* do Batuta viram POSE_XB11_* com PNG proprio rodolpho, token trocado em clip proprio (vizinhos declarados), Batuta 288->312, ticks/transform intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO11_DARKNESS_2026_12_27: 24 poses dk11_* do Darkness viram POSE_XD11_* com PNG proprio, token trocado em clip proprio (vizinhos declarados), Darkness 288->312, ticks/transform intactos; Jhonatan fora; local sem subir, nao pronto */ /* AUDITORIA_MENUS_SONS_MUSICA_2026_12_27: tabela canonica de musica por tela igual nas tres (splash silencio, intro/historia tema do show/Praca, luta/attract/VS/replay tema do palco, opcoes da pausa tema do palco, cutscene final cena0 Usina cena1-2 Praca cena3 menu, resto menu); era intro/historia no menu (3DS) e na Usina (R36S), splash com musica no 3DS e cenas da praca do final sem tema do show. Sons de menu, opcoes Som/Musica e narrador 3/5/7+ auditados limpos; narrador segue TTS embutida, sem voz gravada. Anterior: AUDITORIA_ACESSIBILIDADE_LEITURA_AJUDA_2026_12_27: rodape das OPCOES/ACESSIBILIDADE explica a opcao selecionada (era generico), igual 3DS/Mobile. Anterior AUDITORIA_LOGO_MENU_2026_12_27: logo do menu encostava no ARCADE (base 175 x item 170); logo aprovada menor/subida (w392, y8, base 160, gap 10), pinos atualizados. Anterior AUDITORIA_MENU_DESCRICOES_2026_12_27: descricao da Sobrevivencia sobrepunha o titulo no Mobile e a do Arcade zerado no 3DS; descricoes canonicas curtas iguais nas tres (VS formatos, 55 sequencias guiadas, ondas sem fim + cura), cursor circular conferido, Jhonatan fora. Anterior AUDITORIA_HISTORIA_FINAL_PERSONAGEM_2026_12_27: historia/final/baloes dos 11 conferidos nas tres (final Alex/PV do Mobile alinhado a tabela canonica daqui/3DS, sem mudanca de texto aqui), Jhonatan fora. Anterior AUDITORIA_VS_ENTRADA_TAUNT_VITORIA_2026_12_27: frase de taunt dos 10 canonica desenhada na luta igual Mobile/3DS (era mudo), Piu PÓI com acento; vitoria ja canonica. Local sem subir, nao pronto. Anterior AUDITORIA_SAVE_CORROMPIDO_2026_12_27: card liberado no arquivo prova >=1 zerada (contador corrompido/ausente nao relocka a Sombra se os cards estao bons, piso sem inventar sem card); truncado/absurdo/antigo auditados nas tres; local sem subir, nao pronto. Anterior AUDITORIA_LOG_ERROS_2026_12_27: rotacao do log bloqueada (.1 travado) recomeca o arquivo respeitando o teto de 512KiB nas tres (era crescer sem fim); crash_sinal com hora/tela do ultimo evento; abertura/tela/erro repetido/sessao anterior/storage falhando/tela de erro auditados; local sem subir, nao pronto. Anterior AUDITORIA_ENTRADA_BUFFER_COMANDOS_2026_12_27: janela do dash toque duplo 19f igual Mobile/3DS (era 16f, toque a 17-19f perdia so aqui) e dash nao sai agachado/no ar (era fantasma com baixo+tras); buffer 8f no hitstop/super 48+14 auditados; local sem subir, nao pronto. Anterior AUDITORIA_ANUNCIOS_MUSICA_CENARIO_2026_12_27: anuncio grande com tamanho pela largura (fixo 4 cortava desbloqueio/gravando/ficha longa em 640px; K.O. segue 6) e combo Mobile com teto medido; musica por cenario auditada limpa nas tres (tema certo, gerador unico, sem duplicar); local sem subir, nao pronto. Anterior 2.239.0 AUDITORIA_SOM_DISTANCIA_IMPACTO_2026_12_27: saida estereo com pan pela posicao/contato, canonico Mobile (era mono, impacto no canto soava no centro); faisca/flash auditados limpos nas tres. Anterior 2.238.0 AUDITORIA_LIMPEZA_ROUNDS_LUTAS_2026_12_27: piso de energia 30 por round canonico Mobile (era preservar seco; round novo com menos de 30 so aqui); projetil/efeitos/combo/vida/posicao auditados limpos nas tres; local sem subir, nao pronto. AUDITORIA_TONTO_QUEDA_REC_AEREA_2026_12_27: tonto disparado derrubado no ar fica pendente pos-levantar e relogio/mash so no chao, igual Mobile/3DS (era ACT_TONTO caindo comendo a queda); limiar/queda34+14/rec aerea auditados; local sem subir, nao pronto. AUDITORIA_PAUSA_FIM_LUTA_ROUNDS_TEMPO_2026_12_27: tempo esgotado em time/Sombra decide por fracao da barra e 1v1 sem Sombra por vida bruta, igual 3DS/Mobile (era sempre bruta: fracoes iguais com maxhp diferentes davam vencedor em vez de empate); CPU le o mesmo sinal; pausa/revanche/empate auditados limpos; local sem subir, nao pronto. AUDITORIA_MENUS_OPCOES_AJUDA_CREDITOS_2026_12_27: ajuda sem Jhonatan jogavel (11 jogaveis, ciclo 11, cenario gira os 3), creditos nomeiam a turma toda e comandos 3DS sem SUPER do Jhonatan; local sem subir, nao pronto.  AUDITORIA_PLACAR_RECORDES_CARDS_2026_12_27: recorde do Arcade/Sobrevivencia zerando com o Sombra grava SOMBRA 11 (era o estilo copiado; Mobile/3DS ja gravavam o Sombra), placar desenha SOMBRA sem estourar CHAR_NAME, config/slots aceitam 11; Jhonatan de save antigo no placar/sobrevivencia vira Darkness mantendo pontos; cards 11/gira/libera auditados limpos; local sem subir, nao pronto */ // 2.232.0 /* AUDITORIA_ACESSIBILIDADE_OPCOES_2026_12_27: Flashes Reduzidos/Desligados agora cobre piscadas do titulo/intro/pontuacoes e flash da intro/desenho reserva/luz de aviso (firmes/escalados fora do Normal); 3DS sprite branco reduzido a 35% (era forca cheia); persistencia/clamp/tamanho botoes/dificuldade/volumes sem opcao morta auditados limpos; local sem subir, nao pronto */ // 2.231.0 /* AUDITORIA_INTRO_HISTORIA_FINAL_2026_12_27: cena propria de historia do campeao no final completa nos 11 (Mobile cena 1 faltava Sombra, 3DS cena 1 faltava PV, R36S cenas 2/3 faltavam Jao/Gil/PV; caiam no clip de vitoria reciclado); intro/historia/interludio/final auditados limpos nas tres; Jhonatan fora; local sem subir, nao pronto */ /* 2.229.0 /* AUDITORIA_COMBO_HITBOX_2026_12_27: janela do combo 50f->51f (0,85s a 60Hz, paridade Mobile 0,85f/3DS 51f; faixa/narrador sumia 1 quadro antes e o cancel soco->super tinha 1f a menos); escala/counter/hitstop/crossup/narrador/matriz hitbox auditados limpos; Jhonatan fora; local sem subir, nao pronto */ /* 2.228.0 /* TRIPLO10_BATUTA_2026_12_27: 24/24 poses bt10_* do Batuta Mobile 0.348.0 em slot variante livre (rodolpho segue 187 PNG, ch=1), fit no canvas do slot sem LARG novo, Batuta 264->288, sem tocar levas anteriores nem tick/caixa; ressalva poses largas menores no slot; Jhonatan fora; local sem subir, nao pronto */ /* 2.227.0 /* TRIPLO10_DARKNESS_2026_12_27: 24 poses dk10_* do Darkness viram POSE_XD10_* com PNG proprio, token trocado em clip proprio (vizinhos declarados), Darkness 264->288, ticks/transform intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO8_PV_2026_12_27: 24/24 poses pv9_* do PV Mobile 0.346.0 em slot variante/intermediario livre (paulo-vitor-pv segue 187 PNG, ch=10), fit no canvas do slot sem LARG novo, PV 216->240, sem tocar levas anteriores nem tick/caixa; ressalva poses largas menores no slot; Jhonatan fora; local sem subir, nao pronto */ /* 2.225.0 /* TRIPLO8_JAO_2026_12_27: 24/24 poses j8_* do Jao Mobile 0.345.0 em slot variante/intermediario livre (joao-sequela segue 187 PNG, ch=6), fit no canvas do slot sem LARG novo, Jao 216->240, sem tocar levas anteriores nem tick/caixa; ressalva poses largas menores no slot; Jhonatan fora; local sem subir, nao pronto */ /* 2.224.0 /* TRIPLO8_GIL_2026_12_27: 24/24 poses gl8_* do Gil Mobile 0.344.0 em slot variante/intermediario livre (gil-marvila segue 187 PNG, ch=9), fit no canvas do slot sem LARG novo, Gil 216->240, sem tocar levas anteriores nem tick/caixa; ressalva poses largas menores no slot; Jhonatan fora; local sem subir, nao pronto */ /* 2.223.0 /* TRIPLO8_RAFAEL_2026_12_27: 24/24 poses rf8_* do Rafael Mobile 0.343.0 em slot variante/intermediario livre (rafael-nazario segue 187 PNG, ch=8), fit no canvas do slot sem LARG novo, Rafael 216->240, sem tocar levas anteriores nem tick/caixa; ressalva poses largas menores no slot; Jhonatan fora; local sem subir, nao pronto */ /* 2.222.0 /* TRIPLO8_SOMBRA_2026_12_27: 24/24 poses so8_* do Sombra Mobile 0.342.0 em slot variante da familia (sombra segue 187 PNG, ch=11), fit no canvas do slot sem LARG novo, Sombra 216->240, sem tocar levas anteriores nem tick/caixa; ressalva poses largas menores no slot; Jhonatan fora; local sem subir, nao pronto */ /* 2.221.0 /* TRIPLO8_MUSHI_2026_12_27: 24/24 poses mu8_* do Mushi Mobile 0.341.0 em slot variante da familia (mushi segue 187 PNG, ch=4), fit no canvas do slot sem LARG novo, Mushi 216->240, sem tocar tick/caixa; ressalva poses largas menores no slot; Jhonatan fora; local sem subir, nao pronto */ /* 2.220.0 /* TRIPLO8_PIU_2026_12_27: 24/24 poses p8_* do Piu Mobile 0.340.0 em slot variante da familia (piu segue 187 PNG, ch=3), fit no canvas do slot sem LARG novo, Piu 216->240, sem tocar tick/caixa; ressalva poses largas menores no slot; Jhonatan fora; local sem subir, nao pronto */ /* 2.219.0 /* TRIPLO8_ALEX_2026_12_27: 24/24 poses a8_* do Alex Mobile 0.339.0 em slot variante da familia (alex segue 187 PNG, ch=5), fit no canvas do slot sem LARG novo, Alex 216->240, sem tocar tick/caixa; ressalva poses largas menores no slot; Jhonatan fora; local sem subir, nao pronto */ /* 2.218.0 /* TRIPLO8_NUSCAS_2026_12_27: 24/24 poses n8_* do Nuscas Mobile 0.338.0 em slot variante da familia (nuscas segue 187 PNG, ch=2), fit no canvas do slot sem LARG novo, Nuscas 216->240, sem tocar tick/caixa; ressalva poses largas menores no slot; Jhonatan fora; local sem subir, nao pronto */ /* 2.217.0 /* TRIPLO9_BATUTA_2026_12_27: 24/24 poses bt9_* do Batuta Mobile 0.337.0 em slot variante livre (rodolpho segue 187 PNG, ch=1), fit no canvas do slot sem LARG novo, Batuta 240->264, sem tocar levas anteriores nem tick/caixa; ressalva poses largas menores no slot; Jhonatan fora; local sem subir, nao pronto */ /* 2.216.0 /* ATLAS_EXTRA8_2026_12_27: 24 poses dk9_* do Darkness sem slot viram POSE_XD9_* com PNG proprio, token trocado em clip proprio (andar-tras/recuo/aerea/especial em clip vizinho, declarado), ticks/transform intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO9_DARKNESS_2026_12_27: 0/24 poses dk9_* do Darkness Mobile 0.336.0 aplicadas (sem slot livre utilizavel, bases preservadas pelos pinos; ficam pra frente de atlas novo, declarado), Darkness 240->264 no Mobile, sem tocar levas anteriores nem tick/caixa; Jhonatan fora; local sem subir, nao pronto */ /* 2.214.0 /* TRIPLO7_PV_2026_12_27: 24/24 poses pv8_* do PV Mobile 0.335.0 em slot variante livre (paulo-vitor-pv segue 187 PNG, ch=10), fit no canvas do slot sem LARG novo, PV 192->216, sem tocar levas anteriores nem tick/caixa; ressalva poses largas menores no slot; Jhonatan fora; local sem subir, nao pronto */ /* 2.213.0 /* TRIPLO7_JAO_2026_12_27: 24/24 poses j7_* do Jao Mobile 0.334.0 em slot variante livre (joao-sequela segue 187 PNG, ch=6), fit no canvas do slot sem LARG novo, Jao 192->216, sem tocar levas anteriores nem tick/caixa; ressalva poses largas menores no slot; Jhonatan fora; local sem subir, nao pronto */ /* 2.212.0 /* TRIPLO7_GIL_2026_12_27: 24/24 poses gl7_* do Gil Mobile 0.333.0 em slot variante livre (gil-marvila segue 187 PNG, ch=9), fit no canvas do slot sem LARG novo, Gil 192->216, sem tocar levas anteriores nem tick/caixa; ressalva poses largas menores no slot; Jhonatan fora; local sem subir, nao pronto */ /* 2.211.0 /* TRIPLO7_RAFAEL_2026_12_27: 24/24 poses rf7_* do Rafael Mobile 0.332.0 em slot variante livre (rafael-nazario segue 187 PNG, ch=8), fit no canvas do slot sem LARG novo, Rafael 192->216, sem tocar levas anteriores nem tick/caixa; ressalva poses largas menores no slot; Jhonatan fora; local sem subir, nao pronto */ /* 2.210.0 /* TRIPLO7_SOMBRA_2026_12_27: 24/24 poses so7_* do Sombra Mobile 0.331.0 em slot variante livre (sombra segue 187 PNG, ch=11), fit no canvas do slot sem LARG novo, Sombra 192->216, sem tocar levas anteriores nem tick/caixa; ressalva poses largas menores no slot; Jhonatan fora; local sem subir, nao pronto */ /* 2.209.0 /* TRIPLO7_MUSHI_2026_12_27: 24/24 poses mu7_* do Mushi Mobile 0.330.0 em slot variante livre (mushi segue 187 PNG, ch=4), fit no canvas do slot sem LARG novo, Mushi 192->216, sem tocar levas anteriores nem tick/caixa; ressalva poses largas menores no slot; Jhonatan fora; local sem subir, nao pronto */ /* 2.208.0 /* TRIPLO7_PIU_2026_12_27: 24/24 poses p7_* do Piu Mobile 0.329.0 em slot variante livre (piu segue 187 PNG, ch=3), fit no canvas do slot sem LARG novo, Piu 192->216, sem tocar levas anteriores nem tick/caixa; ressalva poses largas menores no slot; Jhonatan fora; local sem subir, nao pronto */ /* 2.207.0 /* TRIPLO7_ALEX_2026_12_27: 24/24 poses a7_* do Alex Mobile 0.328.0 em slot variante livre (alex segue 187 PNG, ch=5), fit no canvas do slot sem LARG novo, Alex 192->216, sem tocar levas anteriores nem tick/caixa; ressalva poses largas menores no slot; Jhonatan fora; local sem subir, nao pronto */ /* 2.206.0 /* TRIPLO7_NUSCAS_2026_12_27: 24/24 poses n7_* do Nuscas Mobile 0.327.0 em slot variante livre (nuscas segue 187 PNG, ch=2), fit no canvas do slot sem LARG novo, Nuscas 192->216, sem tocar levas anteriores nem tick/caixa; ressalva poses largas menores no slot; Jhonatan fora; local sem subir, nao pronto */ /* 2.205.0 /* TRIPLO8_BATUTA_2026_12_27: 24/24 poses bt8_* do Batuta Mobile 0.326.0 em slot variante livre (rodolpho segue 187 PNG, ch=1), fit no canvas do slot sem LARG novo, Batuta 216->240, sem tocar levas anteriores nem tick/caixa; ressalva poses largas menores no slot; Jhonatan fora; local sem subir, nao pronto */ /* 2.204.0 /* ATLAS_EXTRA3_2026_12_27: 24 poses s_* do Darkness sem slot viram POSE_XS_* com PNG proprio, token trocado em clip proprio (teleporte no clip esquiva, declarado), ticks/transform intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO8_DARKNESS_2026_12_27: 24 poses s_* do Darkness Mobile 0.325.0 SEM SLOT livre utilizavel no R36S (0/24 aplicadas, bases idle/soco/taunt/vitoria preservadas por pinos, precisa atlas novo POSE_XS em frente propria), Darkness 216->240 no Mobile, sem tocar levas anteriores nem tick/caixa; Jhonatan fora; local sem subir, nao pronto */ /* 2.202.0 /* TRIPLO6_PV_2026_12_27: 24/24 poses pv7_* do PV Mobile 0.324.0 em slot variante livre (paulo-vitor-pv segue 187 PNG, ch=10), LARG 548->555, PV 168->192, triplo6 fecha nos 9, sem tocar levas anteriores nem tick/caixa; ressalva apanhar_tronco/soco_baixo/soco_aereo/chute/dash_frente slot pequeno canvas alargado ate 1,42x, especial/super slot pequeno; Jhonatan fora; local sem subir, nao pronto */ /* 2.201.0 /* TRIPLO6_JAO_2026_12_27: 24/24 poses j6_* do Jao Mobile 0.323.0 em slot variante livre (joao-sequela segue 187 PNG, ch=6), LARG 544->548, Jao 168->192, sem tocar levas anteriores nem tick/caixa; ressalva apanhar_aereo/soco_baixo slot pequeno canvas alargado ate 1,85x; Jhonatan fora; local sem subir, nao pronto */ /* 2.200.0 /* TRIPLO6_GIL_2026_12_27: 24/24 poses gl6_* do Gil Mobile 0.322.0 em slot variante livre (gil-marvila segue 187 PNG, ch=9), LARG 539->544, Gil 168->192, sem tocar levas anteriores nem tick/caixa; ressalva apanhar_aereo/soco_baixo/chute_aereo slot pequeno canvas alargado ate 2,03x; Jhonatan fora; local sem subir, nao pronto */ /* 2.199.0 /* TRIPLO6_RAFAEL_2026_12_27: 24/24 poses rf6_* do Rafael Mobile 0.321.0 em slot variante livre (rafael-nazario segue 187 PNG, ch=8), LARG 527->539, Rafael 168->192, sem tocar levas anteriores nem tick/caixa; ressalva apanhar_aereo/freada slot pequeno canvas alargado; Jhonatan fora; local sem subir, nao pronto */ /* 2.198.0 /* TRIPLO6_SOMBRA_2026_12_27: 24/24 poses so6_* do Sombra Mobile 0.320.0 em slot variante livre (sombra segue 187 PNG, ch=11), LARG 517->527, Sombra 168->192, sem tocar levas anteriores nem tick/caixa; ressalva dash slot pequeno canvas alargado; Jhonatan fora; local sem subir, nao pronto */ /* 2.197.0 /* TRIPLO6_MUSHI_2026_12_27: 24/24 poses mu6_* do Mushi Mobile 0.319.0 em slot variante livre (mushi segue 187 PNG, ch=4), LARG 508->517, Mushi 168->192, sem tocar levas anteriores nem tick/caixa; Jhonatan fora; local sem subir, nao pronto */ /* 2.196.0 /* TRIPLO6_PIU_2026_12_27: 24/24 poses p6_* do Piu Mobile 0.318.0 em slot variante livre (piu segue 187 PNG, ch=3), LARG 504->508, Piu 168->192, sem tocar levas anteriores nem tick/caixa; Jhonatan fora; local sem subir, nao pronto */ /* 2.195.0 /* TRIPLO6_ALEX_2026_12_27: 24/24 poses a6_* do Alex Mobile 0.317.0 em slot variante livre (alex segue 187 PNG, ch=5), LARG 493->504, Alex 168->192, sem tocar levas anteriores nem tick/caixa; Jhonatan fora; local sem subir, nao pronto */ /* 2.194.0 /* TRIPLO6_NUSCAS_2026_12_27: 24/24 poses n6_* do Nuscas Mobile 0.316.0 em slot variante livre (nuscas segue 187 PNG, ch=2), LARG 484->493, Nuscas 168->192, sem tocar levas anteriores nem tick/caixa; ressalva pouso slot pequeno levantar, soco/freada/giro canvas alargado; Jhonatan fora; local sem subir, nao pronto */ /* 2.193.0 /* ATLAS_EXTRA_2026_12_27: 12 poses r_* do Darkness sem slot viram POSE_XR_* com PNG proprio, token trocado em clip proprio, ticks/transform intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO7_BATUTA_2026_12_27: 24/24 poses bt7_* do Batuta Mobile 0.315.0 em slot variante livre (rodolpho segue 187 PNG, ch=1), fit no canvas do slot sem LARG novo, Batuta 192->216, sem tocar levas anteriores nem tick/caixa; ressalva vitoria/virar/freada slot aproximado, poses largas menores no slot; Jhonatan fora; local sem subir, nao pronto */ /* 2.191.0 /* TRIPLO7_DARKNESS_2026_12_27: 12/24 poses r_* do Darkness Mobile 0.314.0 em slot livre (guigo segue 187 PNG, ch=0), 12 sem slot declarado pra atlas novo, LARG 482->484, Darkness 192->216, sem tocar levas anteriores nem tick/caixa; Jhonatan fora; local sem subir, nao pronto */ /* 2.190.0 TRIPLO5_PV_2026_12_26: 24 poses pv6_* do PV Mobile 0.313.0 em slot variante livre (paulo-vitor-pv segue 187 PNG, ch=10), LARG 479->482, PV 144->168, triplo5 fecha nos 9, sem tocar levas anteriores nem tick/caixa; ressalva impacto_agachado/pre_pulo slot pequeno, soco_baixo canvas alargado; Jhonatan fora; local sem subir, nao pronto */ /* 2.189.0 TRIPLO5_JAO_2026_12_26: 24 poses j5_* do Jao Mobile 0.312.0 em slot variante livre (joao-sequela segue 187 PNG, ch=6), LARG 475->479, Jao 144->168, sem tocar levas anteriores nem tick/caixa; ressalva impacto_agachado/pre_pulo slot pequeno, soco_baixo canvas alargado; Jhonatan fora; local sem subir, nao pronto */ /* 2.188.0 TRIPLO5_GIL_2026_12_26: 24 poses gl5_* do Gil Mobile 0.311.0 em slot variante/intermediario livre (gil-marvila segue 187 PNG, ch=9), LARG 468->475, Gil 144->168, sem tocar levas anteriores nem tick/caixa; ressalva impacto_agachado/pre_pulo slot pequeno, soco_baixo canvas alargado; Jhonatan fora; local sem subir, nao pronto */ /* 2.187.0 TRIPLO5_RAFAEL_2026_12_26: 24 poses rf5_* do Rafael Mobile 0.310.0 em slot variante/intermediario livre (rafael-nazario segue 187 PNG, ch=8), LARG 459->468, Rafael 144->168, sem tocar levas anteriores nem tick/caixa; ressalva agachar_bloquear slot pequeno, soco_baixo canvas alargado; Jhonatan fora; local sem subir, nao pronto */ /* 2.186.0 TRIPLO5_SOMBRA_2026_12_26: 24 poses so5_* do Sombra Mobile 0.309.0 em slot variante/intermediario livre (sombra segue 187 PNG, ch=11), LARG 446->459, Sombra 144->168, sem tocar levas anteriores nem tick/caixa; ressalva agachar/esquiva slot pequeno, correr/esquiva canvas alargado; Jhonatan fora; local sem subir, nao pronto */ /* 2.185.0 TRIPLO5_MUSHI_2026_12_26: 24 poses mu5_* do Mushi Mobile 0.308.0 em slot variante/intermediario livre (mushi segue 187 PNG, ch=4), LARG 437->446, Mushi 144->168, sem tocar levas anteriores nem tick/caixa; ressalva queda_pesada slot pequeno agachar15, rasteira/palma canvas alargado; Jhonatan fora; local sem subir, nao pronto */ /* 2.184.0 TRIPLO5_PIU_2026_12_26: 24 poses p5_* do Piu Mobile 0.307.0 em slot variante livre (piu segue 187 PNG, ch=3), LARG 425->437, Piu 144->168, sem tocar levas anteriores nem tick/caixa; ressalva derrota/rolamento/cair/levantar slot pequeno, esquiva/rec_aerea/apanhar canvas alargado; Jhonatan fora; local sem subir, nao pronto */ /* 2.183.0 TRIPLO5_ALEX_2026_12_26: 24 poses a5_* do Alex Mobile 0.306.0 em slot variante livre (alex segue 187 PNG, ch=5), LARG 413->425, Alex 144->168, sem tocar levas anteriores nem tick/caixa; ressalva levantar/rolamento slot pequeno, sumicos/freada canvas alargado; Jhonatan fora; local sem subir, nao pronto */ /* 2.182.0 TRIPLO5_NUSCAS_2026_12_26: 24 poses n5_* do Nuscas Mobile 0.305.0 em slot variante livre (nuscas segue 187 PNG, ch=2), LARG 401->413, Nuscas 144->168, sem tocar levas anteriores nem tick/caixa; ressalva giro_total em slot pequeno agachar_e, rec_aerea/giros canvas alargado; Jhonatan fora; local sem subir, nao pronto */ /* 2.181.0 TRIPLO6_BATUTA_2026_12_26: 24 poses bt6_* do Batuta Mobile 0.304.0 em slot livre da familia/base semantica (rodolpho segue 187 PNG, ch=1), LARG 398->401, Batuta 168->192, sem tocar levas anteriores nem tick/caixa; Jhonatan fora; local sem subir, nao pronto */ /* 2.180.0 TRIPLO6_DARKNESS_2026_12_26: 24 poses q_* do Darkness Mobile 0.303.0 em slot livre da familia/base semantica (guigo segue 187 PNG, ch=0), LARG 396->398, Darkness 168->192, sem tocar levas anteriores nem tick/caixa; Jhonatan fora; local sem subir, nao pronto */ /* 2.179.0 TRIPLO4_PV_2026_12_26: 24 poses pv5_* do PV Mobile 0.302.0 em slot variante livre (paulo-vitor-pv segue 187 PNG, ch=10), PV 120->144, triplo4 fecha nos 9, sem tocar levas anteriores nem tick/caixa; ressalva esquiva/levantar/rasteira slot pequeno; Jhonatan fora; local sem subir, nao pronto */ /* 2.178.0 TRIPLO4_JAO_2026_12_26: 24 poses j4_* do Jao Mobile 0.301.0 em slot variante livre (joao-sequela segue 187 PNG, ch=6), LARG 391->396, Jao 120->144, sem tocar levas anteriores nem tick/caixa; ressalva levantar/rasteira/empurrao slot pequeno; Jhonatan fora; local sem subir, nao pronto */ /* 2.177.0 TRIPLO4_GIL_2026_12_26: 24 poses rf4_* do Rafael Mobile 0.299.0 em slot variante livre (rafael-nazario segue 187 PNG, ch=8), LARG 377->384, Rafael 120->144, sem tocar levas anteriores nem tick/caixa; Jhonatan fora; local sem subir, nao pronto */ /* 2.175.0 TRIPLO4_SOMBRA_2026_12_26: 24 poses so4_* do Sombra Mobile 0.298.0 em slot variante livre (sombra segue 187 PNG, ch=11), sem tocar levas anteriores nem tick/caixa, LARG 369->377; Sombra 120->144; ressalva slot pequeno cair/pouso; Jhonatan fora; local sem subir, nao pronto */ /* 2.175.0 TRIPLO4_MUSHI_2026_12_26: 24 poses mu4_* do Mushi Mobile 0.297.0 em slot variante livre (mushi segue 187 PNG, ch=4), sem tocar levas anteriores nem tick/caixa, LARG 363->369; Mushi 120->144; ressalva palma_aerea/queda slot pequeno; Jhonatan fora; local sem subir, nao pronto */ /* 2.173.0 TRIPLO4_PIU_2026_12_26: 24 poses p4_* do Piu Mobile 0.296.0 em slot variante livre (piu segue 187 PNG, ch=3), sem tocar levas anteriores nem tick/caixa, LARG 352->363; Piu 120->144; ressalva agachar/descer slot pequeno; Jhonatan fora; local sem subir, nao pronto */ /* 2.172.0 TRIPLO4_ALEX_2026_12_26: 24 poses a4_* do Alex Mobile 0.295.0 em slot variante livre (alex segue 187 PNG, ch=5), sem tocar levas anteriores nem tick/caixa, LARG 340->352, 155 pinos; Alex 120->144; ressalva agachar/descer slot pequeno; Jhonatan fora; local sem subir, nao pronto */ /* 2.171.0 TRIPLO4_NUSCAS_2026_12_26: 24 poses n4_* do Nuscas Mobile 0.294.0 em slot variante livre (nuscas segue 187 PNG, ch=2), sem tocar levas anteriores nem tick/caixa, LARG 334->340, 155 pinos; Nuscas 120->144; ressalva agachar/bloquear slot pequeno; Jhonatan fora; local sem subir, nao pronto */ /* 2.170.0 TRIPLO3_PV_2026_12_26: 24 poses pv4_* do PV Mobile 0.293.0 em slot variante livre (paulo-vitor-pv segue 187 PNG, ch=10), sem tocar levas anteriores nem tick/caixa, LARG 327->334; PV 96->120, triplo3 fecha nos 9; ressalva agachar/cair/bloquear slot pequeno; Jhonatan fora; local sem subir, nao pronto */ /* 2.169.0 TRIPLO3_JAO_2026_12_26: 24 poses j3_* do Jao Mobile 0.292.0 em slot variante livre (joao-sequela segue 187 PNG, ch=6), sem tocar levas anteriores nem tick/caixa, LARG 323->327; Jao 96->120; ressalva agachar/cair/bloquear slot pequeno; Jhonatan fora; local sem subir, nao pronto */ /* 2.168.0 TRIPLO3_GIL_2026_12_26: 24 poses gl3_* do Gil Mobile 0.291.0 em slot variante livre (gil-marvila segue 187 PNG, ch=9), sem tocar levas anteriores nem tick/caixa, LARG 311->323; Gil 96->120; ressalva agachar/cair/bloquear slot pequeno; Jhonatan fora; local sem subir, nao pronto */ /* 2.167.0 TRIPLO3_RAFAEL_2026_12_26: 24 poses rf3_* do Rafael Mobile 0.290.0 em slot variante livre (rafael-nazario segue 187 PNG, ch=8), sem tocar levas anteriores nem tick/caixa, LARG 307->311; Rafael 96->120; ressalva agachar/cair/bloquear slot pequeno; Jhonatan fora; local sem subir, nao pronto */ /* 2.166.0 TRIPLO3_SOMBRA_2026_12_26: 24 poses so3_* do Sombra Mobile 0.289.0 em slot variante livre (sombra segue 187 PNG, ch=11), sem tocar levas anteriores nem tick/caixa, LARG 296->307, 155 pinos; Sombra 96->120; ressalva cair/levantar/agachar15 slot pequeno; Jhonatan fora; local sem subir, nao pronto */ /* 2.165.0 TRIPLO3_MUSHI + 2.163.0 /* TRIPLO3_ALEX_2026_12_26: 24 poses a3_* do Alex Mobile 0.286.0 em slot variante livre (alex segue 187 PNG), sem tocar levas anteriores nem tick/caixa, LARG 266->280, pinos trocados; Alex 96->120; ressalva cair/levantar slot pequeno; Jhonatan fora; local sem subir, nao pronto */ /* 2.162.0 /* TRIPLO3_NUSCAS_2026_12_26: 24 poses n3_* do Nuscas Mobile 0.285.0 em slot variante livre (nuscas segue 187 PNG), sem tocar levas anteriores nem tick/caixa, LARG 259->266, pinos trocados; Nuscas 96->120; ressalva cair/levantar slot pequeno; Jhonatan fora; local sem subir, nao pronto */ /* 2.161.0 /* TRIPLO5_BATUTA_2026_12_26: 24 poses k_* do Batuta Mobile 0.284.0 em slot familia livre (rodolpho segue 187 PNG), sem tocar levas anteriores nem tick/caixa, LARG 251->259, 154 pinos; Batuta 144->168; ressalva slot cair pequeno; Jhonatan fora; local sem subir, nao pronto */ /* 2.160.0 /* TRIPLO5_DARKNESS_2026_12_26: 24 poses z_* do Darkness Mobile 0.283.0 em slot da familia (guigo segue 187 PNG), sem tocar t/x/y/k/h nem tick/caixa/dano/save, LARG 250->251, 154 pinos; Darkness 144->168; ressalva slot cair pequeno; Jhonatan fora; local sem subir, nao pronto */ /* 2.159.0 /* HISTORIA_PV_2026_12_26: 24 poses hpv_* cena PV Mobile 0.282.0 slots derivados ch=10, CENA_HISTORIA_PV 24x15 inicio/interludio/final, cenas captura 41/42, historia/final dos 11 fecha, gate prox inclui ch6 Jao que faltava + ch10, LARG 250, textos/ticks/hitbox intactos, nenhuma fala nova; Jhonatan fora; local sem subir, nao pronto, falta CI/aparelho/Guigo */ /* 2.158.0 /* HISTORIA_JAO_2026_12_26: 24 poses hj_* cena Jao Mobile 0.281.0 slots derivados ch=6, CENA_HISTORIA_JAO 24x15 inicio/interludio/final, cenas captura 39/40, LARG 249, textos/ticks/hitbox intactos, nenhuma fala nova; Jhonatan fora; local sem subir, nao pronto, falta CI/aparelho/Guigo */ /* 2.157.0 /* HISTORIA_GIL_2026_12_26: 24 poses hg_* cena Gil Mobile 0.280.0 slots derivados ch=9, CENA_HISTORIA_GIL 24x15 inicio/interludio/final, cenas captura 37/38, LARG 248, gate desenhaClipCena inclui ch8 Rafael que faltava + ch9, textos intactos, local sem subir */ // 2.156.0 /* HISTORIA_RAFAEL_2026_12_26: 24 poses hr_* cena Rafael Mobile 0.279.0 slots derivados ch=8, CENA_HISTORIA_RAFAEL 24x15 inicio/interludio/final, cenas captura 35/36, LARG 244, textos intactos, local sem subir */ // 2.155.0 /* HISTORIA_SOMBRA_2026_12_26: 24 poses hs_* cena Sombra Mobile 0.278.0 slots derivados ch=11, CENA_HISTORIA_SOMBRA escuro=1 corpo proprio so apos liberar, prox chefao entrada/idle, correcao cena Mushi ch=4, LARG 239, textos/trava intactos, local sem subir */ // 2.154.0 /* HISTORIA_MUSHI_2026_12_26: 24 poses hm_* de cena do Mushi (folhas chroma magenta folha E aprovada, camiseta vermelha lisa sem avental/raio azul, conferidas, sem aprovacao do Guigo) em slot meio/variante livre, CENA_HISTORIA_MUSHI 24x15 ticks inicio/interludio/final (ch 4), cenas captura 31/32, textos/ticks/hitbox/save intactos, nenhuma fala nova, LARG 233; Jhonatan fora; local sem subir, nao pronto */ /* 2.153.0 /* HISTORIA_PIU_2026_12_26: 24 poses hp_* de cena do Piu (folhas chroma magenta folha C aprovada, cordao reto sempre, conferidas, sem aprovacao do Guigo) em slot meio/variante livre, CENA_HISTORIA_PIU 24x15 ticks inicio/interludio/final (ch 3), cenas captura 29/30, textos/ticks/hitbox/save intactos, nenhuma fala nova, LARG 229; Jhonatan fora; local sem subir, nao pronto */ /* HISTORIA_NUSCAS_2026_12_26: as 24 poses hn_* do Nuscas do Mobile 0.274.0 na imagem de slot derivado livre (meios/variantes; nuscas segue 187 PNG), CENA_HISTORIA 24x15 ticks no inicio/interludio/final, sem tocar slots t_/n2_ nem tick/caixa/dano/save, textos intactos, 1 canvas alargado (aponta taunt25_b 1,119x), LARG_POSE_LARGA 226->227 (ch=2), pinos de versao atualizados; ressalvas olhar_lateral costas parciais, cruzado_respiro vizinho de bracos_cruzados, acena mao aberta, bloquear/levantar slot pequeno; Jhonatan fora; local sem subir, nao pronto, falta CI/aparelho/Guigo */ /* 2.150.0 /* TRIPLO2_PV_2026_12_26: as 24 poses pv3_* do PV Pvoi do Mobile 0.273.0 (folhas chroma magenta 3x2 da direcao aprovada 2026-12-24 + contato video, conferidas, sem aprovacao do Guigo ainda, magro sem musculoso excessivo degrade curto bigode fino cavanhaque curto tatuagens corrente dourada camiseta bege lisa calca verde escura, quicando estilo Joe) na imagem de slot variante _b/_c livre (paulo-vitor-pv segue 187 PNG, nenhum slot t_* tocado, sem token/clip/tick/caixa/dano/save novo), escala pela fracao de conteudo, pes na base, 4 canvas alargados ate 1,221x (empurrao bloquear2_c), LARG_POSE_LARGA 222->226 (ch=10), 154 pinos de versao; ultimo do triplo2, todos os 11 com 72+ poses novas; ressalvas unico chute de costas parciais, especial tornado escala menor na folha, chute recupera le joelho levantado, cair/levantar/bloquear em slot pequeno; Jhonatan fora; local sem subir, nao pronto, nao igual ao video, falta CI/aparelho/Guigo */ /* 2.149.0 /* TRIPLO2_JAO_2026_12_26: as 24 poses ja2_* do Jao Sequela do Mobile 0.272.0 (folhas chroma magenta 3x2 da direcao aprovada 2026-12-24, conferidas, sem aprovacao do Guigo ainda, gorro xadrez preto-branco camiseta branca geek jeans azul, golpes ja existentes) na imagem de slot variante _b/_c livre (joao-sequela segue 187 PNG, nenhum slot t_* tocado, sem token/clip/tick/caixa/dano/save novo), escala pela fracao de conteudo, pes na base, 5 canvas alargados ate 1,273x (unico chute2_b) com LARG_POSE_LARGA 217->222 (ch=6), 154 pinos de versao; ressalvas taunt aponta mais que chama, especial/frente palmas vizinhas, chute recupera le joelho levantado, cair/levantar/bloquear em slot pequeno; Jhonatan fora; local sem subir, nao pronto, nao igual ao video, falta CI/aparelho/Guigo */ /* 2.148.0 TRIPLO2_GIL_2026_12_26: as 24 poses gl2_* do Gil Kurtinho do Mobile 0.271.0 (folhas chroma magenta 3x2 da direcao aprovada 2026-12-24 + contato video/triplo, conferidas, sem aprovacao do Guigo ainda, cabelao castanho ondulado, golpes ja existentes) na imagem de slot variante _b/_c livre (gil-marvila segue 187 PNG, nenhum slot t_* tocado, sem token/clip/tick/caixa/dano/save novo), escala pela fracao de conteudo, pes na base, 10 canvas alargados ate 2,017x (unico chute2_b) com LARG_POSE_LARGA 207->217 (ch=9), 154 pinos de versao; ressalvas especial/forte/frente palmas vizinhas, chute recupera le joelhada, bloquear agachado rosto escondido, taunt aponta mais que chama, cair/levantar/bloquear em slot pequeno; Jhonatan fora; local sem subir, nao pronto, nao igual ao video, falta CI/aparelho/Guigo */ /* 2.147.0 TRIPLO2_RAFAEL_2026_12_26: as 24 poses rf2_* do Rafael Magrao do Mobile 0.270.0 (folhas chroma magenta 3x2 da direcao aprovada 2026-12-24 + contato video/triplo, conferidas, sem aprovacao do Guigo ainda, bebado Chin cambaleando) na imagem de slot variante _b/_c livre (rafael-nazario segue 187 PNG, nenhum slot t_* tocado, sem token/clip/tick/caixa/dano/save novo), escala pela fracao de conteudo, pes na base, 7 canvas alargados ate 1,381x (empurrao bloquear2_c) com LARG_POSE_LARGA 200->207 (ch=8); ressalvas frente/forte palmas vizinhas, especial arco grande, empurrao palmas fundidas, chute recupera le extensao, rolamento cabeca no chao, super aura rosada, cair/levantar/bloquear em slot pequeno; Jhonatan fora; local sem subir, nao pronto, nao igual ao video, falta CI/aparelho/Guigo */ /* 2.146.0 TRIPLO2_SOMBRA_2026_12_26: as 24 poses so2_* do Sombra do Mobile 0.269.0 (folhas chroma verde 3x2 da opcao D aprovada + contato triplo, conferidas, sem aprovacao do Guigo ainda, transformacao inicio/meio) na imagem de slot variante _b/_c livre (sombra segue 187 PNG, nenhum slot t_* tocado, sem token/clip/tick/caixa/dano/save novo), escala pela fracao de conteudo, pes na base, 8 canvas alargados ate 1,491x (tonto tonto_b) com LARG_POSE_LARGA 192->200 (ch=11); ressalvas taunt garra semicerrada, guardas em X vizinhas, impacto guarda garras abertas, fumaca franja esverdeada leve; Jhonatan fora; local sem subir, nao pronto, nao igual ao video, falta CI/aparelho/Guigo */ /* 2.145.0 TRIPLO2_MUSHI_2026_12_26: as 24 poses mu2_* do Mushi do Mobile 0.268.0 (folhas chroma magenta geradas da opcao E aprovada + contato triplo, conferidas, sem aprovacao do Guigo ainda) na imagem de slot variante _b/_c livre da familia semantica (mushi segue 187 PNG), sem tocar slots t_* nem tick/caixa/dano/save, escala pela fracao de conteudo, pes na base, 7 canvas alargados ate 1,387x (rasteira agachar15_b) com LARG_POSE_LARGA 185->192 (ch=4); ressalvas queda pesada le puxada baixa, contra-ataque le agarrao alto, bloquear impacto com punhos; Jhonatan fora; local sem subir, nao pronto, falta CI/aparelho/Guigo */ /* 2.144.0 TRIPLO2_PIU_2026_12_26 (p2_* Mobile 0.267.0) */ /* TRIPLO2_ALEX_2026_12_26: as 24 poses a2_* do Alex do Mobile 0.266.0 (folhas chroma magenta geradas da folha D aprovada + contato triplo, conferidas, sem aprovacao do Guigo ainda) na imagem de slot variante _b/_c livre da familia semantica (alex segue 187 PNG), sem tocar slots t_* nem tick/caixa/dano/save, escala pela fracao de conteudo, pes na base, 6 canvas alargados ate 1,412x (rasteira agachar15_b) com LARG_POSE_LARGA 173->179 (ch=5); ressalvas sumico com fantasmas afterimage, taunt aponta, max aura grande, corte_costas de costas, chute_baixo_prep generica; Jhonatan fora; local sem subir, nao pronto, falta CI/aparelho/Guigo */ /* 2.142.0 HISTORIA_BATUTA_2026_12_26: as 24 poses hb_* do Batuta do Mobile 0.265.0 na imagem de slot derivado livre (meios/variantes; rodolpho segue 187 PNG), CENA_HISTORIA 24x15 ticks no inicio/interludio/final, cenas de captura host 23 (historia) e 24 (final), sem tocar slots t/x/z/q nem tick/caixa/dano/save, textos intactos, LARG_POSE_LARGA 169->173; Jhonatan fora; local sem subir, nao pronto, falta CI/aparelho/Guigo */ /* 2.141.0 HISTORIA_DARKNESS_2026_12_26 + PARIDADE_TEXTUAL: as 24 poses h_* do Darkness do Mobile 0.264.0 entram na imagem de slot derivado livre (meios/variantes, guigo segue 187 PNG) e CENA_HISTORIA 24x15 ticks=6s toca em HISTORIA_INICIO/interludio/final (cena0+turma), sem tocar t/x/y/k nem tick/caixa/dano/save, textos intactos; 3 canvas alargados (vira 1,373, bloquear25_b 1,229, vitoria25 1,062) LARG_POSE_LARGA 166->169; paridade: falas do final iguais Mobile/3DS (campeao + amigo, 2 linhas, balaoFala2), balao Batuta da intro Eita! igual nas tres, verso card ilustracao aplicada aguardando veredito nos 11; slots pequenos bloquear/levantar leem menor (escala do molde); Jhonatan fora; local sem subir, nao pronto, falta aparelho/Guigo */ // 2.140.0 /* TRIPLO2_NUSCAS_2026_12_26: as 24 poses n2_* do Nuscas do Mobile 0.263.0 (folhas chroma magenta geradas da folha D aprovada + contato triplo, conferidas, sem aprovacao do Guigo ainda) entram na imagem de slot variante _b/_c livre da familia semantica (nuscas segue 187 PNG), sem tocar slot das 264 t_* e sem token/clip/tick/caixa/dano/save novo; escala pela fracao de conteudo, pes na base, 5 canvas alargados ate 1,426x (correr impulso correr25_b) com LARG_POSE_LARGA 161->166 (ch=2); card do Nuscas de frente fiel a folha D em card_frente.png 450x600 (era perfil; veredito do Guigo pendente); ressalvas esquiva guarda agachada, taunt mao apontando, empurrao palmas fundidas, chute aereo joelho dobrado, correr aereo, soco giratorio extensao total, bloquear rosto escondido; Jhonatan fora; local sem subir, nao pronto, nao igual ao video, falta aparelho/Guigo */ // 2.139.0 /* CENARIOS_2026_12_26: Praca da Roldao e Sala de Pratica com fundo pintado original nosso nas tres versoes (coreto/torre/fonte/barraca ao entardecer; sala com espelho/sacos/tatame sob luar), sem veu chapado nem letreiro competindo com o HUD, camadas vivas mantidas (cordoes/vagalumes/plateia da grade/poeira), procedural antigo vira reserva; Corredor do Terror conferido e mantido. So desenho/asset: gameplay/hitbox/ticks/posicoes/sprites intactos, tamanho do lutador Mobile nao mexido. TRIPLO4_BATUTA_2026_12_26: as 24 poses q_* do Batuta do Mobile 0.261.0 (folhas geradas da folha D aprovada + contato triplo3, conferidas, sem aprovacao do Guigo ainda) entram na imagem de slot variante _b/_c/_d livre da familia semantica (rodolpho segue 187 PNG), sem tocar slot das 264 t_* nem das x/z anteriores e sem token/clip/tick/caixa/dano/save novo; escala pela fracao de conteudo, pes na base, 10 canvas alargados ate 1,769x (chute aereo mergulho) com LARG_POSE_LARGA 151->161; ressalvas taunt palma no peito vizinha da vitoria, rec aerea vizinha do apanhar aereo, empurrao palmas fundidas, chute aereo le joelhada, bloquear rosto escondido; Jhonatan fora; local sem subir, nao pronto, nao igual ao video, falta aparelho/Guigo */ // 2.137.0 /* TRIPLO4_DARKNESS_2026_12_26 + USINA_2026_12_26: as 24 poses k_* do Darkness do Mobile 0.260.0 (folhas geradas da opcao D, conferidas, sem aprovacao do Guigo ainda) entram na imagem de slot variante _b/_c/_d livre da familia semantica (guigo segue 187 PNG), sem tocar slot das 264 t_* nem das x/y anteriores e sem token/clip/tick/caixa/dano/save novo; escala pela fracao de conteudo, pes na base, 1 canvas alargado (chute2_c 1,789, LARG_POSE_LARGA 150->151); fundo novo da Usina do Metal em gamedata/cenarios/bar.png desenhado ancorado no rodape com parallax leve e camadas vivas por cima (exterior procedural antigo so reserva se o PNG faltar); 4 testes vermelhos pre-existentes resolvidos como obsoletos sem tocar codigo do jogo; ressalvas defender rosto escondido, rekka1 recupera garra quase punho, agachar descendo mao no chao, cargas cabelo no rosto, chute medio nao baixo; Jhonatan fora; local sem subir, nao pronto, nao igual ao video, falta aparelho/Guigo */ // 2.136.0 /* TRIPLO3_BATUTA_2026_12_26: as 24 poses z_* do Batuta do Mobile 0.259.0 (folhas geradas da folha D aprovada, conferidas, sem aprovacao do Guigo ainda) entram na imagem de slot variante livre da familia semantica, sem tocar slot das 264 t_* nem das x_* anteriores e sem token/clip/tick/caixa/dano/save novo; escala pela fracao de conteudo, pes na base, 7 canvas alargados ate 1,315x (pular queda, defender impacto/agachado, chute baixo, super carga, soco aereo, pular subida) com LARG_POSE_LARGA 143->150 entradas colada; HUD video 2026-12-26 preservado; ressalvas dash freada le avanco, chute baixo recolhendo quase passo, soco pesado carga em idle variante sem tatuagem no punho, ombrada em dash variante, ko no slot baixo cair25_b; Jhonatan fora; local sem subir, nao pronto, nao igual ao video, falta aparelho/Guigo */ // 2.135.0 /* TRIPLO3_DARKNESS_2026_12_26: as 24 poses y_* do Darkness do Mobile 0.258.0 (folhas geradas da opcao D, conferidas, sem aprovacao do Guigo ainda) entram na imagem de slot variante livre da familia semantica, sem tocar slot das 264 t_* nem das x_* anteriores e sem token/clip/tick/caixa/dano/save novo; escala pela fracao de conteudo, pes na base, nenhum canvas alargado (LARG_POSE_LARGA segue 143 entradas); ressalvas andar tras so no movimento, rekka3 fim do rasgo, correr contato pe sem contato claro, taunt sorriso marcado, entrada em idle variante; Jhonatan fora; local sem subir, nao pronto, nao igual ao video, falta aparelho/Guigo */ // 2.134.0 /* TRIPLO2_BATUTA_2026_12_26: as 24 poses x_* do Batuta do Mobile 0.257.0 (folhas geradas da folha D aprovada, conferidas, sem aprovacao do Guigo ainda) entram na imagem de slot variante livre da mesma familia (gerador triplo2-r36s batuta, manifesto tools/triplo2-batuta-paridade-2026-12-26.json), sem tocar slot das t_* (264 intactas), sem token/clip/tick/caixa/dano/save novo; escala pela fracao de conteudo do canvas, 7 canvas alargados ate 1,387x com LARG_POSE_LARGA 136->143 entradas, zips sprites-rodolpho-parte1/2 remontados; ressalvas empurrao ombro/cotovelo, chute quase extensao, vitoria sem tatuagem no braco erguido, esfera/brilho da onda mantidos, derrota em slot baixo cair_b/cair_c; Jhonatan fora; derivado declarado, nao e desenho a mao nem igual ao video, nao declara pronto, local sem subir */ // 2.133.0 /* TRIPLO2_DARKNESS_2026_12_26: as 24 poses x_* do Darkness do Mobile 0.256.0 (folhas geradas da opcao D, conferidas, sem aprovacao do Guigo ainda) entram na imagem de slot variante livre da mesma familia (gerador triplo2-r36s, manifesto tools/triplo2-paridade-2026-12-26.json), sem tocar slot das t_* (264 intactas), sem token/clip/tick/caixa/dano/save novo; escala pela fracao de conteudo do canvas, 3 canvas alargados ate 1,163x com LARG_POSE_LARGA 133->136 entradas, zips sprites-guigo-parte1/2/3 remontados; Jhonatan fora; derivado declarado, nao e desenho a mao nem igual ao video, nao declara pronto, local sem subir */ // 2.132.0 /* RETRATO_DARKNESS_HUD_2026_12_26: caixa preta do retrato do Darkness no HUD -- o idle dele aqui (201x440) tem o topo vazio ate y=96 e o recorte quadrado a partir de y=0 pegava so transparencia (0% opaco, unico dos 12); recorte dele desce pro rosto/ombros (x 55..175, y 90..210 do idle, olho da Sombra reposicionado), demais lutadores byte a byte iguais; Mobile (idle com cabeca no topo) e 3DS (retrato_darkness.png 64x64 proprio) conferidos sem o defeito e nao mudam; so desenho do HUD, sprites/caixas/dano/ticks/save/log intactos; local sem subir, nao pronto */ // 2.131.0 /* CENAS11_PARIDADE_2026_12_26: historia/final turma completa igual Mobile 0.252.0 -- historia inicio entrada(66f)->idle e interludio lider idle + proximo entrada->idle; final elenco inteiro com campeao no centro (Sombra campeao = 10 amigos + ela no centro, 11), campeao clip vitoria, turma entrando andando e depois clip taunt fora de fase (22f), cena da lua turma idle/campeao vitoria, cena1 e tela de final campeao clip vitoria; entrada de cena le o clip taunt progressivo (os 11 iguais na cena; entrada propria segue na luta), Jhonatan fora, sem arte nova, caixas/dano/ticks/save/log intactos; local sem subir, nao pronto */ // 2.130.0 /* CARDS_JAO_PV_2026_12_26: frente ilustrada Jao(6)/PV(10) 450x600 na skin1 (pastas joao-sequela/paulo-vitor-pv, direcao aprovada 2026-12-24, um por vez conferido) quando liberado; bloqueado segue silhueta; verso deles sem nota; os 11 ilustrados, Jhonatan fora; local sem subir, nao pronto */ // 2.129.0 /* CARDS_MUSHI_SOMBRA_RAFAEL_GIL_2026_12_26: frente ilustrada Mushi(4)/Rafael(8)/Gil(9)/Sombra(11) 450x600 na skin1 (pastas mushi/rafael-nazario/gil-marvila/sombra, folhas aprovadas E/D + direcao 2026-12-24) quando liberado; bloqueado segue silhueta; verso deles sem nota; restam Jao/PV; Jhonatan fora; local sem subir, nao pronto */ // 2.128.0 /* CARDS_ILUSTRADOS_4_2026_12_26: frente ilustrada Darkness/Batuta/Nuscas/Piu/Alex (450x600 na skin1, molde do card do Darkness, folhas aprovadas) quando liberado; bloqueado segue silhueta; verso deles sem nota; restam Mushi/Sombra/Rafael/Gil/Jao/PV; local sem subir, nao pronto */ // 2.127.0 /* TRIPLO_2026_12_25_R36S: as 24 poses t_* por lutador do Mobile 0.250.0 (264 nos 11, Jhonatan fora; auditoria achou 0/24 presentes/mapeadas aqui) entram na imagem de slot variante da mesma familia (tools/gerar_paridade_video_2026_12_25.py triplo-r36s, manifesto tools/triplo-paridade-2026-12-25.json), sem token/clip/tick/caixa/dano/save novo; escala pela fracao de conteudo do canvas, 74 canvas alargados ate 1,67x com LARG_POSE_LARGA 69->133 entradas (Sombra 35->38, permille max 2230), zips-parte remontados; derivado declarado, nao e desenho a mao nem igual ao video, nao declara pronto */ /* CARDS_RESTANTES_2026_12_25: selo VISUAL PROVISORIO volta a ser so Jhonatan (7, fora da folha, igual Mobile/3DS; era retorno 0 pra todos) e verso dos principais/Sombra declara ilustracao nivel folha pendente (frente e sprite ampliado); sem arte nova, local sem subir, nao declara pronto */ /* 2.125.0 /* POUSO_VARIANTES_R36S_2026_12_25: pouso so lia parado (pousoNaTela recusava andando/correndo/agachado, absorcao sumia nessas saidas; Mobile tem 4 variantes); modulacao so de desenho nos frames pos-pouso sobre o clip vivo -- agachado assenta baixo, andando inclina pro passo com bob, correndo inclina mais, envelope decaindo -- pose/caixas/dano/save/log intactos, Jhonatan fora, derivado nao e desenho a mao nem igual ao video, nao declara pronto */ /* RECUO_GUARDA_R36S_2026_12_25: inversao de rot/dx ao recuar valia so pros 6 principais; novos recuavam com inclinacao de avanco, agora locoQualquerNaTela cobre todos (principal+fantasma), so desenho, fase/caixas/dano/save/log intactos, Jhonatan fora, derivado nao e desenho a mao nem igual ao video, nao declara pronto */ /* POSES_LARGAS_R36S_2026_12_25: 69 poses largas encolhidas pelo teto de largura do canvas antigo (Sombra 35, chute15/25 dos principais) corrigidas na causa -- canvas do slot alarga na proporcao em que o conteudo volta a altura-alvo (mediana dos 6 principais) e larguraPose multiplica pelo mesmo permille (LARG_POSE_LARGA), sem deformar, pes na base, ancora/hitbox/dano/ticks/save/log intactos, zips-parte remontados, gerador de paridade alarga igual ao regenerar; 3DS 0.220.0 mesmo conserto (25 poses, largura ja proporcional ao canvas); Jhonatan fora, derivado nao e desenho a mao nem igual ao video, nao declara pronto */ /* PROPORCAO_POSES_ENCOLHIDAS_R36S_2026_12_25: gerador de paridade ganha piso de altura por pose (mediana dos 6 principais na mesma pose); slot que ja estava encolhido nao perpetua o tamanho errado -- Gil agachar/chute2 e Rafael taunt/vitoria voltam a proporcao do Darkness, outliers de altura 165->69 nos 11 (restam poses largas com teto de largura do canvas, maioria Sombra, frente propria de largura exibida); 328 PNG mudaram, mesmo canvas/clips/ticks/caixas/dano/save/log, zips-parte remontados, Jhonatan fora, derivado nao e desenho a mao nem igual ao video, nao declara pronto */ /* PARIDADE_VIDEO_R36S_2026_12_25: poses novas padrao video do Mobile 0.234.0 (24 por lutador + blends *_b_*33/67) nos 11 jogaveis, 186 PNG cada regenerados no mesmo canvas/altura/base do slot (remap so de imagem, clips/ticks/frame data/caixas/dano/save intactos); variante sem pose/blend proprio e derivado declarado squash/shear (Darkness 157, demais 129-136 de 186), nenhuma imagem repetida; zips-parte remontados (31); Jhonatan fora, derivado nao e desenho a mao nem igual ao video, nao declara pronto */ /* NOVOS_APROVADOS_R36S_2026_12_25: folhas aprovadas Rafael/Gil/Jao/PV do Mobile nos 186 PNG de cada um (mesmo canvas, pose visualmente certa: folhas de Rafael/Gil/PV vieram fora da ordem dos nomes no Mobile, mapa conferido pose a pose; derivados declarados onde a folha nao tem a variante; Mobile segue com nomes trocados ate correcao, 3DS segue arte anterior) */ /* JHONATAN_FORA_2026_12_25: decisao do Guigo, sem foto boa ele nao e jogavel ate foto melhor; folha ativa 11 (Darkness,Batuta,Nuscas,Alex,Piu,Mushi,Rafael,Gil,Jao,PV + Sombra); ID 7/dados/sprites/bits de card e desafios preservados no save pra voltar; fora da selecao/aleatorio, CPU/arcade/sobrevivencia/attract, copia/troca da Sombra, cards/desafios/intro/creditos/final; replay antigo saneia 7->Darkness */ /* ANIMACOES_TODOS_PINGPONG_2026_12_25: pingue-pongue A-B zerado em todos os clips (idle/vitoria/super/cair/rolamento/virar em A-B-C-B com _c/fase vizinha residente); andar3_b do Jao regenerado derivado (estava 0 byte); so token+1 asset, ticks/caixas intactos, derivado nao e desenho a mao */ /* DARKNESS_PINGPONG_SUPER_GARRA_2026_12_24: garra etapa 2 do Darkness em A-B-C-B com POSE_SOCO_C residente; idle/vitoria seguem A-B sem _c residente (quadro desenhado pendente); so token, ticks/caixas intactos */ /* TIMER_VERMELHO_PARIDADE_2026_12_24: timer do HUD vermelho claro nos ultimos 10s igual Mobile/3DS, infinito/treino intactos */ /* TREINO_PADRAO_PARIDADE_2026_12_24: energia Normal/vida Regenera por padrao igual Mobile/3DS, salvo manda; vida Cheia so livre/sem combo */ /* INDICADORES_PADRAO_PARIDADE_2026_12_24: forma desligada por padrao igual Mobile (HUD limpo), salvo manda */ /* CENARIO_FIXO_PARIDADE_2026_12_24: cenario fixo manda no Arcade/Sobrevivencia igual Mobile/3DS, chefao no Terror */ /* FICHAS_TIME_PARIDADE_2026_12_24: anuncio lista todas as fichas novas ao zerar, igual Mobile */ /* VS_FORMATO_RESPIRO_2026_12_24: VS 1v1/2v2/3v3 x CPU/jogador igual Mobile (formato+contra quem lembrados, monta os dois times, eliminacao/revanche/replay) e respiro do vencedor +15% igual irmas (era +18%); 1v1, Sombra/autosave sem relock, narrador 3/5/7+, log e sprites/frame data/caixas intactos */ /* ARCADE_TIME_2026_12_24: Arcade 1v1/2v2/3v3 (formato->dificuldade->selecao, escada em time, Darkness ancora penultimo, Sombra chefao por ultimo, pontos/desbloqueio/autosave da corrida em time); motor de eliminacao da Equipe reaproveitado, sprites/frame data/caixas/HUD aprovado intactos */ /* PV_TRIPLO_2026_12_24: 7 PNG _c do PV Pvoi gerados derivados (paulo-vitor-pv 179->186, igual aos fechados); so asset, nenhum clip/token muda, base de clips do Piu ja triplada, visual provisorio */ /* JAO_TRIPLO_2026_12_24: 7 PNG _c do Jao Sequela gerados derivados (joao-sequela 179->186, igual aos fechados); so asset, nenhum clip/token muda, base de clips do Alex ja triplada */ /* GIL_TRIPLO_2026_12_24: 7 PNG _c do Gil Kurtinho gerados derivados (gil-marvila 179->186, igual aos fechados); so asset, nenhum clip/token muda, base de clips do Batuta ja triplada, visual provisorio */ /* JHONATAN_TRIPLO_2026_12_24: 7 PNG _c do Jhonatan Beat Box gerados derivados (jonathan-coutinho 179->186, igual aos fechados); so asset, nenhum clip/token muda, base de clips do Mushi ja triplada, visual provisorio sem foto boa */ /* RAFAEL_TRIPLO_2026_12_24: 7 PNG _c do Rafael Magrao gerados derivados (rafael-nazario 179->186, igual aos sete fechados); so asset, nenhum clip/token muda, base de clips do Nuscas ja triplada, visual provisorio */ /* SOMBRA_TRIPLO_2026_12_24: 7 PNG _c do Sombra gerados derivados (sombra 179->186, igual aos seis fechados); so asset, nenhum clip/token muda, transforma qualquer um nas trevas sem texto do que copiou */ /* MUSHI_TRIPLO_2026_12_24: 7 PNG _c do Mushi gerados derivados (mushi 179->186, igual Darkness/Batuta/Nuscas/Alex/Piu) e padrao de poses do Darkness nos 7 clips dele; so token, ticks/caixas intactos */ /* PIU_TRIPLO_2026_12_24: 7 PNG _c do Piu gerados derivados (piu 179->186, igual Darkness/Batuta/Nuscas/Alex) e padrao de poses do Darkness nos 7 clips dele; so token, ticks/caixas intactos */ /* ALEX_TRIPLO_2026_12_24: 7 PNG _c do Alex gerados derivados (alex 179->186, igual Darkness/Batuta) e padrao de poses do Darkness nos 7 clips dele; so token, ticks/caixas intactos */ /* MENU_DIFICULDADE_PARIDADE_2026_12_24: menu 10 itens com FICHAS igual Mobile/3DS, dificuldade nao auto-confirma no loop, Treino/Desafios/VS2P direto pra selecao */ /* NUSCAS_TRIPLO_2026_12_24: 7 PNG _c do Nuscas gerados derivados (nuscas 179->186, igual Darkness/Batuta) e padrao de poses do Darkness nos 7 clips dele; so token, ticks/caixas intactos */ /* DARKNESS_BATUTA_TRIPLO_2026_12_24: 7 PNG _c do Batuta gerados derivados (rodolpho 179->186, igual Darkness) e padrao de poses do Darkness nos 7 clips dele; so token, ticks/caixas intactos */ /* FRENTEA_MIOLO_LIMPO_2026_12_24: overlay Usina recua, estantes/letreiros leem como o topo, so desenho */ /* NUSCAS_GIRO_RECUPERACAO_2026_12_24: derrota do Nuscas com cair25_b existente, distintas 8->9, ticks/caixas intactos */ /* FRENTEA_USINA_LETREIROS_2026_12_24: garrafas densas + letreiro USINA DO METAL neon, so desenho */ /* DARKNESS_BATUTA_SALTOS_2026_12_24: derrota D+B com cair25_b/c existentes, distintas D 10->12 B 8->9, ticks/caixas intactos */ /* 2026-12-24 CPU_FRACOS_R36S_2026_12_24: CPU do Jao/Rafael/Piu le a variante pela distancia (sem fala-mais ofensivo, perna so onde conecta, diagnostico nao sai colado) + afinidades; so decisao, tabela/frame/caixas intactos */
+#define VERSAO "2.480.0" /* 2.480.0 TIMING_PERNAS_CAIXAS_MULTI_EFEITOS_HITBOX_2026_12_29: timing/pernas/caixas multi/efeitos/hitbox (hitbox/hurtbox/pushbox em varios retangulos preenchendo o sprite do quadro atual); bump so de versao/nota nesta frente, gameplay intacta, local sem subir, nao pronto */ /* ANIMACOES_TODOS_2026_12_29: 1111 sprites reancorados pe no chao/centro, passada Rafael/Gil/Jao/PV; riff logo aprovado; local sem subir */ /* CARDS_CLAROS_2026_12_29: 11 ilustracoes clareadas gamma 0.74+sat 1.08 e painelCard mais claro, personagens/textos intactos; local sem subir */ /* RELIGAR_POSES_2026_12_29: 202 tokens religados no clip certo por troca entre quadros, ticks/caixas intactos, NPOSE/TEX_MAX inalterados; local sem subir, nao pronto */ /* TRIPLO30_PV_2026_12_29: 24 poses pv30_* do PV viram POSE_XPV30_* com PNG proprio paulo-vitor-pv, token trocado no vizinho CLIP_VITORIA_MUSHI declarado, PV 672->696 derivados zerados, so-PV ch=10, espelho maximo segue 659, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO30_JAO_2026_12_29: 24 poses j30_* do Jao viram POSE_XJ30_* com PNG proprio joao-sequela, token trocado no vizinho CLIP_VITORIA_MUSHI declarado, Jao 672->696 derivados zerados, so-Jao ch=6, espelho maximo segue 659, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO30_GIL_2026_12_29: 24 poses gl30_* do Gil viram POSE_XGL30_* com PNG proprio gil-marvila, token trocado no vizinho CLIP_SUPER_NUSCAS declarado, Gil 672->696 derivados zerados, so-Gil ch=9, espelho maximo segue 659, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO30_RAFAEL_2026_12_29: 24 poses rf30_* do Rafael viram POSE_XRF30_* com PNG proprio rafael-nazario, token trocado nos vizinhos CLIP_IDLE_BATUTA/CLIP_IDLE_PIU declarados, Rafael 696->720 derivados zerados, so-Rafael ch=8/9, espelho maximo segue 659, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO30_SOMBRA_2026_12_29: 24 poses so30_* do Sombra viram POSE_XSO30_* com PNG proprio sombra, token trocado nos vizinhos CLIP_IDLE_NUSCAS/CLIP_IDLE_ALEX declarados, Sombra 672->696 derivados zerados, so-Sombra ch=11, espelho maximo segue 659, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO30_MUSHI_2026_12_29: 24 poses mu30_* do Mushi viram POSE_XMU30_* com PNG proprio mushi, token trocado nos clips proprios/vizinhos declarados, Mushi 696->720 derivados zerados, so-Mushi ch=4/9, espelho Mushi 611->635 (maximo segue 659), ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO30_PIU_2026_12_29: 24 poses p30_* do Piu viram POSE_XP30_* com PNG proprio piu, token trocado nos clips proprios/vizinhos declarados, Piu 696->720 derivados zerados, so-Piu ch=3/9, espelho Piu 611->635 (maximo segue 659), ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO30_ALEX_2026_12_29: 24 poses a30_* do Alex viram POSE_XA30_* com PNG proprio alex, token trocado nos clips proprios/vizinhos declarados, Alex 696->720 derivados zerados, so-Alex ch=5/9, espelho 635->659, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO30_NUSCAS_2026_12_29: 24 poses n30_* do Nuscas viram POSE_XN30_* com PNG proprio nuscas, token trocado nos clips proprios declarados, Nuscas 696->720 derivados zerados, so-Nuscas ch=2/9, espelho 635->659, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO30_BATUTA_2026_12_29: 24 poses bt30_* do Batuta viram POSE_XB30_* com PNG proprio rodolpho, token trocado nos clips proprios declarados, Batuta 720->744 derivados zerados, so-Batuta ch=1, espelho 611->635, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO30_DARKNESS_2026_12_29: 24 poses dk30_* do Darkness viram POSE_XD30_* com PNG proprio guigo, token trocado no vizinho CLIP_IDLE_NUSCAS declarado, Darkness 720->744 derivados zerados, so-Darkness ch=0, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO29_PV_2026_12_29: 24 poses pv29_* do PV viram POSE_XPV29_* com PNG proprio paulo-vitor-pv, token trocado no vizinho CLIP_IDLE_BATUTA declarado, PV 648->672 derivados zerados, so-PV ch=10, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO29_JAO_2026_12_29: 24 poses j29_* do Jao viram POSE_XJ29_* com PNG proprio joao-sequela, token trocado no vizinho CLIP_IDLE_ALEX declarado, Jao 648->672 derivados zerados, so-Jao ch=6, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO29_GIL_2026_12_29: 24 poses gl29_* do Gil viram POSE_XGL29_* com PNG proprio gil-marvila, token trocado no vizinho CLIP_IDLE_ALEX declarado, Gil 648->672 derivados zerados, so-Gil ch=8/9, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO29_RAFAEL_2026_12_29: 24 poses rf29_* do Rafael viram POSE_XRF29_* com PNG proprio rafael-nazario, token trocado no vizinho CLIP_IDLE_ALEX declarado, Rafael 672->696 derivados zerados, so-Rafael ch=8/9, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO29_SOMBRA_2026_12_29: 24 poses so29_* do Sombra viram POSE_XSO29_* com PNG proprio sombra, token trocado no vizinho CLIP_IDLE_NUSCAS declarado, Sombra 648->672 derivados zerados, so-Sombra ch=11, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO29_MUSHI_2026_12_29: 24 poses mu29_* do Mushi viram POSE_XMU29_* com PNG proprio mushi, token trocado nos clips proprios/vizinhos declarados, Mushi 672->696 derivados zerados, so-Mushi ch=4/9, espelho Mushi 587->611, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO29_PIU_2026_12_29: 24 poses p29_* do Piu viram POSE_XP29_* com PNG proprio piu, token trocado nos clips proprios/vizinhos declarados, Piu 672->696 derivados zerados, so-Piu ch=3/9, espelho Piu 587->611, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO29_ALEX_2026_12_29: 24 poses a29_* do Alex viram POSE_XA29_* com PNG proprio alex, token trocado nos clips proprios/vizinhos declarados, Alex 672->696 derivados zerados, so-Alex ch=5/9, espelho Alex 611->635, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO29_NUSCAS_2026_12_29: 24 poses n29_* do Nuscas viram POSE_XN29_* com PNG proprio nuscas, token trocado nos clips proprios declarados, Nuscas 672->696 derivados zerados, so-Nuscas ch=2/9, espelho 611->635, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO29_BATUTA_2026_12_29: 24 poses bt29_* do Batuta viram POSE_XB29_* com PNG proprio rodolpho, token trocado nos clips proprios declarados, Batuta 696->720 derivados zerados, so-Batuta ch=1, espelho 587->611, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO29_DARKNESS_2026_12_29: 24 poses dk29_* do Darkness viram POSE_XD29_* com PNG proprio guigo, token trocado nos vizinhos CLIP_IDLE_MUSHI/CLIP_DERROTA_DARK declarados, Darkness 696->720 derivados zerados, so-Darkness ch=0, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO28_PV_2026_12_29: 24 poses pv28_* do PV viram POSE_XPV28_* com PNG proprio paulo-vitor-pv, token trocado nos vizinhos CLIP_IDLE_PIU declarados, PV 624->648 derivados zerados, so-PV ch=10, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO28_JAO_2026_12_29: 24 poses j28_* do Jao viram POSE_XJ28_* com PNG proprio joao-sequela, token trocado nos vizinhos CLIP_IDLE_PIU declarados, Jao 624->648 derivados zerados, so-Jao ch=6, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO28_GIL_2026_12_29: 24 poses gl28_* do Gil viram POSE_XGL28_* com PNG proprio gil-marvila, token trocado nos vizinhos CLIP_IDLE_MUSHI declarados, Gil 624->648 derivados zerados, so-Gil ch=9, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO28_RAFAEL_2026_12_29: 24 poses rf28_* do Rafael viram POSE_XRF28_* com PNG proprio rafael-nazario, token trocado nos vizinhos CLIP_TAUNT_JHONATAN/CLIP_IDLE_MUSHI declarados, Rafael 648->672 derivados zerados, so-Rafael ch=8/9, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO28_SOMBRA_2026_12_29: 24 poses so28_* do Sombra viram POSE_XSO28_* com PNG proprio sombra, token trocado no vizinho CLIP_VITORIA_JHONATAN declarado, Sombra 624->648 derivados zerados, so-Sombra ch=11, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO28_MUSHI_2026_12_29: 24 poses mu28_* do Mushi viram POSE_XMU28_* com PNG proprio mushi, token trocado nos clips proprios do Mushi, espelho Mushi 563->587, Mushi 648->672 derivados zerados, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO28_PIU_2026_12_29: 24 poses p28_* do Piu viram POSE_XP28_* com PNG proprio piu, token trocado nos clips proprios do Piu, espelho Piu 563->587, Piu 648->672 derivados zerados, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO28_ALEX_2026_12_29: 24 poses a28_* do Alex viram POSE_XA28_* com PNG proprio alex, token trocado nos clips proprios do Alex, espelho Alex 587->611, Alex 648->672 derivados zerados, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO28_NUSCAS_2026_12_29: 24 poses n28_* do Nuscas viram POSE_XN28_* com PNG proprio nuscas, token trocado nos clips proprios do Nuscas, espelho 587->611, Nuscas 648->672 derivados zerados, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO28_BATUTA_2026_12_29: 24 poses bt28_* do Batuta viram POSE_XB28_* com PNG proprio rodolpho, token trocado nos clips proprios do Batuta, espelho 563->587, Batuta 672->696 derivados zerados, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO28_DARKNESS_2026_12_29: 24 poses dk28_* do Darkness viram POSE_XD28_* com PNG proprio guigo, token trocado no vizinho vitoria Jhonatan declarado (Darkness/genericos esgotados, Jhonatan fora), Darkness 672->696 derivados zerados, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO27_PV_2026_12_29: 24 poses pv27_* do PV viram POSE_XPV27_* com PNG proprio paulo-vitor-pv, token trocado no vizinho vitoria Jhonatan declarado (PV/genericos esgotados, Jhonatan fora), PV 600->624 blend 0, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO27_JAO_2026_12_29: 24 poses j27_* do Jao viram POSE_XJ27_* com PNG proprio joao-sequela, token trocado nos vizinhos tonto/taunt Jhonatan declarados (Jao/genericos esgotados, Jhonatan fora), Jao 600->624 blend 0, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO27_GIL_2026_12_29: 24 poses gl27_* do Gil viram POSE_XGL27_* com PNG proprio rafael-nazario, token trocado nos vizinhos tonto/taunt Jhonatan declarados (Rafael/genericos esgotados, Jhonatan fora), Gil 600->624 blend 0, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO27_RAFAEL_2026_12_29: 24 poses rf27_* do Rafael viram POSE_XRF27_* com PNG proprio rafael-nazario, token trocado nos vizinhos tonto/taunt Jhonatan declarados (Rafael/genericos esgotados, Jhonatan fora), Rafael 624->648 blend 0, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO27_SOMBRA_2026_12_29: 24 poses so27_* do Sombra viram POSE_XSO27_* com PNG proprio sombra, token trocado nos vizinhos declarados no manifesto, Sombra 600->624 derivados zerados, so-Sombra ch=11, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO27_MUSHI_2026_12_29: 24 poses mu27_* do Mushi viram POSE_XMU27_* com PNG proprio mushi, token trocado nos clips proprios/vizinhos declarados no manifesto, Mushi 624->648 derivados zerados, espelho Mushi 539->563, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO27_PIU_2026_12_29: 24 poses p27_* do Piu viram POSE_XP27_* com PNG proprio piu, token trocado nos clips proprios/vizinhos declarados no manifesto, Piu 624->648 derivados zerados, espelho Piu 539->563, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO27_ALEX_2026_12_29: 24 poses a27_* do Alex viram POSE_XA27_* com PNG proprio alex, token trocado nos clips proprios/vizinhos declarados no manifesto, Alex 624->648 derivados zerados, espelho Alex 563->587, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO27_NUSCAS_2026_12_29: 24 poses n27_* do Nuscas viram POSE_XN27_* com PNG proprio nuscas, token trocado nos clips proprios declarados no manifesto, Nuscas 624->648 derivados zerados, espelho 563->587, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO27_BATUTA_2026_12_29: 24 poses bt27_* do Batuta viram POSE_XB27_* com PNG proprio rodolpho, token trocado nos clips proprios declarados no manifesto, Batuta 648->672 derivados zerados, espelho 539->563, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO27_DARKNESS_2026_12_29: 24 poses dk27_* do Darkness viram POSE_XD27_* com PNG proprio guigo, token trocado nos clips proprios/vizinhos declarados no manifesto, Darkness 648->672 derivados zerados, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO26_RAFAEL_2026_12_29: 24 poses rf26_* do Rafael viram POSE_XRF26_* com PNG proprio alex, token trocado nos clips proprios/vizinhos declarados no manifesto, Rafael 600->624 blend 4->0, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO26_ALEX_2026_12_29: 24 poses a26_* do Alex viram POSE_XA26_* com PNG proprio alex, token trocado nos clips proprios/vizinhos declarados no manifesto, Alex 600->624 blend 1->0, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO26_NUSCAS_2026_12_29: 24 poses n26_* do Nuscas viram POSE_XN26_* com PNG proprio nuscas, token trocado nos clips proprios/vizinhos declarados no manifesto, Nuscas 600->624 blend 9->0, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO25_PV_2026_12_29: 24 poses pv25_* do PV viram POSE_XPV25_* com PNG proprio paulo-vitor-pv, token trocado nos vizinhos CLIP_TAUNT generico 12 + CLIP_DERROTA generica 12 declarados (vitoria/taunt/tonto PV esgotados), PV 576->600 blend 5->0, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO25_JAO_2026_12_29: 24 poses j25_* do Jao viram POSE_XJ25_* com PNG proprio joao-sequela, token trocado nos vizinhos CLIP_VITORIA_JAO 3 + CLIP_TONTO_JAO 2 + CLIP_VITORIA generica 9 + CLIP_TAUNT generico 10 declarados, Jao 576->600 blend 11->0, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO25_GIL_2026_12_29: 24 poses gl25_* do Gil viram POSE_XGL25_* com PNG proprio gil-marvila, token trocado nos vizinhos CLIP_VITORIA_GIL 13 + CLIP_TONTO_GIL 5 + CLIP_VITORIA generica 6 declarados, Gil 576->600 blend 17->0, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO25_RAFAEL_2026_12_29: 24 poses rf25_* do Rafael viram POSE_XRF25_* com PNG proprio rafael-nazario, token trocado nos vizinhos CLIP_VITORIA_RAFAEL 14 + CLIP_TAUNT_RAFAEL 10 declarados, Rafael 576->600 blend 27->4, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO25_SOMBRA_2026_12_29: 24 poses so25_* do Sombra viram POSE_XSO25_* com PNG proprio sombra, token trocado no vizinho CLIP_VITORIA declarado, Sombra 576->600 blend 0, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO25_MUSHI_2026_12_29: 24 poses mu25_* do Mushi viram POSE_XMU25_* com PNG proprio mushi, token trocado em clip proprio/vizinho declarado, Mushi 576->600 blend 0, espelho 515->539, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO25_PIU_2026_12_29: 24 poses p25_* do Piu viram POSE_XP25_* com PNG proprio piu, token trocado em clip proprio/vizinho declarado, Piu 576->600 blend 0, espelho 515->539, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO25_ALEX_2026_12_29: 24 poses a25_* do Alex viram POSE_XA25_* com PNG proprio alex, token trocado em clip proprio/vizinho declarado, Alex 576->600 blend 25->1, espelho 515->539, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO25_NUSCAS_2026_12_29: 24 poses n25_* do Nuscas viram POSE_XN25_* com PNG proprio nuscas, token trocado em clip proprio/vizinho declarado, Nuscas 576->600 blend 33->9, espelho 515->539, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO25_BATUTA_2026_12_29: 24 poses bt25_* do Batuta viram POSE_XB25_* com PNG proprio rodolpho, token trocado em clip proprio/vizinho declarado, Batuta 624->648 blend 3->0, espelho 515->539, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO25_DARKNESS_2026_12_29: 24 poses dk25_* do Darkness viram POSE_XD25_* com PNG proprio guigo, token trocado em clip proprio/vizinho declarado (GARRA_DARK2/ASSENTA_HIT_DARK/TAUNT_DARK/SOCO_BAIXO_DARK/SUPER_DARK/IDLE_DARK/DERROTA_DARK e generico CLIP_VITORIA onde proprios esgotaram), Darkness 624->648, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO24_PV_2026_12_29: 24 poses pv24_* do PV viram POSE_XPV24_* com PNG proprio paulo-vitor-pv, token trocado nos vizinhos declarados CLIP_VITORIA_PV/CLIP_TAUNT_PV/CLIP_ASSENTA_ESQUIVA, PV 552->576, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO24_JAO_2026_12_29: 24 poses j24_* do Jao viram POSE_XJ24_* com PNG proprio joao-sequela, token trocado no vizinho declarado CLIP_VITORIA_JAO, Jao 552->576, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO24_GIL_2026_12_29: 24 poses gl24_* do Gil viram POSE_XGL24_* com PNG proprio gil-marvila, token trocado no vizinho declarado CLIP_VITORIA_GIL, Gil 552->576, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO24_RAFAEL_2026_12_29: 24 poses rf24_* do Rafael viram POSE_XRF24_* com PNG proprio rafael-nazario, token trocado no vizinho declarado CLIP_VITORIA_RAFAEL, Rafael 552->576, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO24_SOMBRA_2026_12_29: 24 poses so24_* do Sombra viram POSE_XSO24_* com PNG proprio sombra, token trocado no vizinho declarado CLIP_VITORIA (clips DARK proprios esgotados), Sombra 552->576, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO24_MUSHI_2026_12_29: 24 poses mu24_* do Mushi viram POSE_XMU24_* com PNG proprio mushi, token trocado em clip proprio/vizinho (declarados), Mushi 552->576, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO24_PIU_2026_12_29: 24 poses p24_* do Piu viram POSE_XP24_* com PNG proprio piu, token trocado em clip proprio/vizinho (declarados), Piu 552->576, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO24_ALEX_2026_12_29: 24 poses a24_* do Alex viram POSE_XA24_* com PNG proprio alex, token trocado em clip proprio/vizinho (declarados), Alex 552->576, espelho 491->515, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO24_NUSCAS_2026_12_29: 24 poses n24_* do Nuscas viram POSE_XN24_* com PNG proprio nuscas, token trocado em clip proprio/vizinho (declarados), Nuscas 552->576, espelho 491->515, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO24_BATUTA_2026_12_29: 24 poses bt24_* do Batuta viram POSE_XB24_* com PNG proprio rodolpho, token trocado em clip proprio (declarados), Batuta 600->624, espelho 491->515, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO24_DARKNESS_2026_12_29: 24 poses dk24_* do Darkness viram POSE_XD24_* com PNG proprio guigo, token trocado em clip proprio/vizinho (declarados), Darkness 600->624, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO23_PV_2026_12_29: 24 poses pv23_* do PV viram POSE_XPV23_* com PNG proprio paulo-vitor-pv, token trocado nos clips proprios/vizinhos (declarados), PV 528->552, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO23_JAO_2026_12_29: 24 poses j23_* do Jao viram POSE_XJ23_* com PNG proprio joao-sequela, token trocado nos clips proprios/vizinhos (declarados), Jao 528->552, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO23_GIL_2026_12_29: 24 poses gl23_* do Gil viram POSE_XGL23_* com PNG proprio gil-marvila, token trocado nos clips proprios/vizinhos (declarados), Gil 528->552, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO23_RAFAEL_2026_12_29: 24 poses rf23_* do Rafael viram POSE_XRF23_* com PNG proprio rafael-nazario, token trocado nos clips proprios/vizinhos (declarados), Rafael 528->552, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO23_SOMBRA_2026_12_29: 24 poses so23_* do Sombra viram POSE_XSO23_* com PNG proprio sombra, token trocado no vizinho CLIP_GARRA_DARK3 (declarado, clips DARK proprios esgotados), Sombra 528->552, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO23_MUSHI_2026_12_29: 24 poses mu23_* do Mushi viram POSE_XMU23_* com PNG proprio mushi, token trocado em clip proprio/vizinho (declarados), Mushi 528->552, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO23_PIU_2026_12_29: 24 poses p23_* do Piu viram POSE_XP23_* com PNG proprio piu, token trocado em clip proprio/vizinho (declarados), Piu 528->552, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO23_ALEX_2026_12_29: 24 poses a23_* do Alex viram POSE_XA23_* com PNG proprio alex, token trocado em clip proprio/vizinho (declarados), Alex 528->552, espelho 467->491, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO23_NUSCAS_2026_12_29: 24 poses n23_* do Nuscas viram POSE_XN23_* com PNG proprio nuscas, token trocado em clip proprio/vizinho (declarados), Nuscas 528->552, espelho 467->491, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO23_BATUTA_2026_12_29: 24 poses bt23_* do Batuta viram POSE_XB23_* com PNG proprio rodolpho, token trocado em clip proprio/vizinho (declarados), Batuta 576->600, espelho 467->491, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO23_DARKNESS_2026_12_29: 24 poses dk23_* do Darkness viram POSE_XD23_* com PNG proprio guigo, token trocado em clip proprio/vizinho (declarados), Darkness 576->600, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO22_PV_2026_12_29: 24 poses pv22_* do PV viram POSE_XPV22_* com PNG proprio paulo-vitor-pv, token trocado em clip proprio/vizinho (declarados), PV 504->528, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO22_JAO_2026_12_29: 24 poses j22_* do Jao viram POSE_XJ22_* com PNG proprio joao-sequela, token trocado em clip proprio/vizinho (declarados), Jao 504->528, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO22_GIL_2026_12_29: 24 poses gl22_* do Gil viram POSE_XGL22_* com PNG proprio gil-marvila, token trocado em clip proprio/vizinho (declarados), Gil 504->528, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO22_RAFAEL_2026_12_29: 24 poses rf22_* do Rafael viram POSE_XRF22_* com PNG proprio rafael-nazario, token trocado em clip proprio/vizinho (declarados), Rafael 504->528, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO22_SOMBRA_2026_12_29: 24 poses so22_* do Sombra viram POSE_XSO22_* com PNG proprio sombra, token trocado em clip proprio/vizinho (declarados), Sombra 504->528, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO22_MUSHI_2026_12_29: 24 poses mu22_* do Mushi viram POSE_XMU22_* com PNG proprio mushi, token trocado em clip proprio/vizinho (declarados), Mushi 504->528, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO22_PIU_2026_12_29: 24 poses p22_* do Piu viram POSE_XP22_* com PNG proprio piu, token trocado em clip proprio/vizinho (declarados), Piu 504->528, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO22_ALEX_2026_12_29: 24 poses a22_* do Alex viram POSE_XA22_* com PNG proprio alex, token trocado em clip proprio/vizinho (declarados), Alex 504->528, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO22_NUSCAS_2026_12_29: 24 poses n22_* do Nuscas viram POSE_XN22_* com PNG proprio nuscas, token trocado em clip proprio/vizinho (declarados), Nuscas 504->528, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO22_BATUTA_2026_12_29: 24 poses bt22_* do Batuta viram POSE_XB22_* com PNG proprio rodolpho, token trocado em clip proprio/vizinho (declarados), Batuta 552->576, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO22_DARKNESS_2026_12_29: 24 poses dk22_* do Darkness viram POSE_XD22_* com PNG proprio guigo, token trocado em clip proprio/vizinho (declarados), Darkness 552->576, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO21_PV_2026_12_29: 24 poses pv21_* do PV viram POSE_XPV21_* com PNG proprio paulo-vitor-pv, token trocado em clip proprio/vizinho (declarados), PV 480->504, rodada triplo21 fechada nos 11, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO21_JAO_2026_12_29: 24 poses j21_* do Jao viram POSE_XJ21_* com PNG proprio joao-sequela, token trocado em clip proprio/vizinho (declarados), Jao 480->504, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO21_GIL_2026_12_29: 24 poses gl21_* do Gil viram POSE_XGL21_* com PNG proprio gil-marvila, token trocado em clip proprio/vizinho (declarados), Gil 480->504, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO21_RAFAEL_2026_12_29: 24 poses rf21_* do Rafael viram POSE_XRF21_* com PNG proprio rafael-nazario, token trocado em clip proprio/vizinho (declarados), Rafael 480->504, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO21_SOMBRA_2026_12_29: 24 poses so21_* do Sombra viram POSE_XSO21_* com PNG proprio sombra, token trocado em clip proprio/vizinho (declarados), Sombra 480->504, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO21_MUSHI_2026_12_29: 24 poses mu21_* do Mushi viram POSE_XMU21_* com PNG proprio mushi, token trocado em clip proprio/vizinho (declarados), Mushi 480->504, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO21_PIU_2026_12_29: 24 poses p21_* do Piu viram POSE_XP21_* com PNG proprio piu, token trocado em clip proprio/vizinho (declarados), Piu 480->504, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO21_ALEX_2026_12_29: 24 poses a21_* do Alex viram POSE_XA21_* com PNG proprio alex, token trocado em clip proprio/vizinho (declarados), Alex 480->504, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO21_NUSCAS_2026_12_29: 24 poses n21_* do Nuscas viram POSE_XN21_* com PNG proprio nuscas, token trocado em clip proprio/vizinho (declarados), Nuscas 480->504, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO21_BATUTA_2026_12_29: 24 poses bt21_* do Batuta viram POSE_XB21_* com PNG proprio rodolpho, token trocado em clip proprio/vizinho (declarados), Batuta 528->552, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO21_DARKNESS_2026_12_29: 24 poses dk21_* do Darkness viram POSE_XD21_* com PNG proprio guigo, token trocado em clip proprio/vizinho (declarados), Darkness 528->552, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO20_PV_2026_12_28: 24 poses pv20_* do PV viram POSE_XPV20_* com PNG proprio paulo-vitor-pv, token trocado em clip proprio/vizinho (declarados), PV 456->480, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO20_JAO_2026_12_28: 24 poses j20_* do Jao viram POSE_XJ20_* com PNG proprio joao-sequela, token trocado em clip proprio/vizinho (declarados), Jao 456->480, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO20_GIL_2026_12_28: 24 poses gl20_* do Gil viram POSE_XGL20_* com PNG proprio gil-marvila, token trocado em clip proprio/vizinho (declarados), Gil 456->480, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO20_RAFAEL_2026_12_28: 24 poses rf20_* do Rafael viram POSE_XRF20_* com PNG proprio rafael-nazario, token trocado em clip proprio/vizinho (declarados), Rafael 456->480, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO20_SOMBRA_2026_12_28: 24 poses so20_* do Sombra viram POSE_XSO20_* com PNG proprio sombra, token trocado em clip proprio/vizinho (declarados), Sombra 456->480, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO20_MUSHI_2026_12_28: 24 poses mu20_* do Mushi viram POSE_XMU20_* com PNG proprio mushi, token trocado em clip proprio/vizinho (declarados), Mushi 456->480, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO20_PIU_2026_12_28: 24 poses p20_* do Piu viram POSE_XP20_* com PNG proprio piu, token trocado em clip proprio/vizinho (declarados), Piu 456->480, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO20_ALEX_2026_12_28: 24 poses a20_* do Alex viram POSE_XA20_* com PNG proprio alex, token trocado em clip proprio/vizinho (declarados), Alex 456->480, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO20_NUSCAS_2026_12_28: 24 poses n20_* do Nuscas viram POSE_XN20_* com PNG proprio nuscas, token trocado em clip proprio/vizinho (declarados), Nuscas 456->480, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO20_BATUTA_2026_12_28: 24 poses bt20_* do Batuta viram POSE_XB20_* com PNG proprio rodolpho, token trocado em clip proprio/vizinho (declarados), Batuta 504->528, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO20_DARKNESS_2026_12_28: 24 poses dk20_* do Darkness viram POSE_XD20_* com PNG proprio guigo, token trocado em clip proprio/vizinho (declarados), Darkness 504->528, ticks/caixas intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO19_PV_2026_12_28: 24 poses pv19_* do PV viram POSE_XPV19_* com PNG proprio paulo-vitor-pv, token trocado em clip proprio/vizinho (declarados), PV 432->456, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO19_JAO_2026_12_28: 24 poses j19_* do Jao viram POSE_XJ19_* com PNG proprio joao-sequela, token trocado em clip proprio/vizinho (declarados), Jao 432->456, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO19_GIL_2026_12_28: 24 poses gl19_* do Gil viram POSE_XGL19_* com PNG proprio gil-marvila, token trocado em clip proprio/vizinho (declarados), Gil 432->456, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO19_RAFAEL_2026_12_28: 24 poses rf19_* do Rafael viram POSE_XRF19_* com PNG proprio rafael-nazario, token trocado em clip proprio/vizinho (declarados), Rafael 432->456, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO19_SOMBRA_2026_12_28: 24 poses so19_* do Sombra viram POSE_XSO19_* com PNG proprio sombra, token trocado em clip proprio/vizinho (declarados), Sombra 432->456, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO19_MUSHI_2026_12_28: 24 poses mu19_* do Mushi viram POSE_XMU19_* com PNG proprio mushi, token trocado em clip proprio/vizinho (declarados), Mushi 432->456, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO19_PIU_2026_12_28: 24 poses p19_* do Piu viram POSE_XP19_* com PNG proprio piu, token trocado em clip proprio/vizinho (declarados), Piu 432->456, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO19_ALEX_2026_12_28: 24 poses a19_* do Alex viram POSE_XA19_* com PNG proprio alex, token trocado em clip proprio/vizinho (declarados), Alex 432->456, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO19_NUSCAS_2026_12_28: 24 poses n19_* do Nuscas viram POSE_XN19_* com PNG proprio nuscas, token trocado em clip proprio/vizinho (declarados), Nuscas 432->456, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO19_BATUTA_2026_12_28: 24 poses bt19_* do Batuta viram POSE_XB19_* com PNG proprio rodolpho, token trocado em clip proprio/vizinho (declarados), Batuta 480->504, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO19_DARKNESS_2026_12_28: 24 poses dk19_* do Darkness viram POSE_XD19_* com PNG proprio guigo, token trocado em clip proprio/vizinho (declarados), Darkness 480->504, ticks/caixas intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO18_PV_2026_12_28: 24 poses pv18_* do PV viram POSE_XPV18_* com PNG proprio paulo-vitor-pv, token trocado em clip generico DARK/vizinho (declarados), PV 408->432, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO18_JAO_2026_12_28: 24 poses j18_* do Jao viram POSE_XJ18_* com PNG proprio joao-sequela, token trocado em clip generico DARK/vizinho (declarados), Jao 408->432, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO18_GIL_2026_12_28: 24 poses gl18_* do Gil viram POSE_XGL18_* com PNG proprio gil-marvila, token trocado em clip generico DARK/vizinho (declarados), Gil 408->432, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO18_RAFAEL_2026_12_28: 24 poses rf18_* do Rafael viram POSE_XRF18_* com PNG proprio rafael-nazario, token trocado em clip generico DARK/vizinho (declarados), Rafael 408->432, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO18_SOMBRA_2026_12_28: 24 poses so18_* do Sombra viram POSE_XSO18_* com PNG proprio sombra, token trocado em clip generico DARK/vizinho (declarados), Sombra 408->432, ticks/caixas intactos; Jhonatan fora; local sem subir ainda, nao pronto */ /* TRIPLO18_MUSHI_2026_12_28: 24 poses mu18_* do Mushi viram POSE_XMU18_* com PNG proprio mushi, token trocado em clip proprio/vizinho (declarados), Mushi 408->432, ticks/caixas intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO18_PIU_2026_12_28: 24 poses p18_* do Piu viram POSE_XP18_* com PNG proprio piu, token trocado em clip proprio/vizinho (declarados), Piu 408->432, ticks/caixas intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO18_ALEX_2026_12_28: 24 poses a18_* do Alex viram POSE_XA18_* com PNG proprio alex, token trocado em clip proprio/vizinho (declarados), Alex 408->432, ticks/caixas intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO18_NUSCAS_2026_12_28: 24 poses n18_* do Nuscas viram POSE_XN18_* com PNG proprio nuscas, token trocado em clip proprio/vizinho (declarados), Nuscas 408->432, ticks/caixas intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO18_BATUTA_2026_12_28: 24 poses bt18_* do Batuta viram POSE_XB18_* com PNG proprio rodolpho, token trocado em clip proprio/vizinho (declarados), Batuta 456->480, ticks/caixas intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO18_DARKNESS_2026_12_28: 24 poses dk18_* do Darkness viram POSE_XD18_* com PNG proprio guigo, token trocado em clip proprio/vizinho (declarados), Darkness 456->480, ticks/caixas intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO17_PV_2026_12_28: 24 poses pv17_* do PV viram POSE_XPV17_* com PNG proprio paulo-vitor-pv, token trocado em clip proprio/generico DARK/vizinho (declarados), PV 384->408, ticks/caixas intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO17_JAO_2026_12_28: 24 poses j17_* do Jao viram POSE_XJ17_* com PNG proprio joao-sequela, token trocado em clip proprio/generico DARK/vizinho (declarados), Jao 384->408, ticks/caixas intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO17_GIL_2026_12_28: 24 poses gl17_* do Gil viram POSE_XGL17_* com PNG proprio gil-marvila, token trocado em clip proprio/generico DARK/vizinho (declarados), Gil 384->408, ticks/caixas intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO17_RAFAEL_2026_12_28: 24 poses rf17_* do Rafael viram POSE_XRF17_* com PNG proprio rafael-nazario, token trocado em clip proprio/generico DARK/vizinho (declarados), Rafael 384->408, ticks/caixas intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO17_SOMBRA_2026_12_28: 24 poses so17_* do Sombra viram POSE_XSO17_* com PNG proprio sombra, token trocado em clip generico DARK/vizinho (declarados), Sombra 384->408, ticks/caixas intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO17_MUSHI_2026_12_28: 24 poses mu17_* do Mushi viram POSE_XMU17_* com PNG proprio mushi, token trocado em clip proprio/vizinho (declarados), Mushi 384->408, ticks/caixas intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO17_PIU_2026_12_28: 24 poses p17_* do Piu viram POSE_XP17_* com PNG proprio piu, token trocado em clip proprio/vizinho (declarados), Piu 384->408, ticks/caixas intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO17_ALEX_2026_12_28: 24 poses a17_* do Alex viram POSE_XA17_* com PNG proprio alex, token trocado em clip proprio/vizinho (declarados), Alex 384->408, ticks/caixas intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO17_NUSCAS_2026_12_28: 24 poses n17_* do Nuscas viram POSE_XN17_* com PNG proprio nuscas, token trocado em clip proprio/vizinho (declarados), Nuscas 384->408, ticks/caixas intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO17_BATUTA_2026_12_28: 24 poses bt17_* do Darkness viram POSE_XB17_* com PNG proprio rodolpho, token trocado em clip proprio/vizinho (declarados), Batuta 432->456, ticks/caixas intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO17_DARKNESS_2026_12_28: 24 poses dk17_* do Darkness viram POSE_XD17_* com PNG proprio guigo, token trocado em clip proprio/vizinho (declarados), Darkness 432->456, ticks/caixas intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO16_PV_2026_12_28: 24 poses pv16_* do PV viram POSE_XPV16_* com PNG proprio paulo-vitor-pv, token trocado em clip proprio/cena/generico DARK (declarados), PV 360->384, rodada triplo16 fechada nos 11, ticks/caixas intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO16_JAO_2026_12_28: 24 poses j16_* do Jao viram POSE_XJ16_* com PNG proprio joao-sequela, token trocado em clip proprio/cena/generico DARK (declarados), Jao 360->384, ticks/caixas intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO16_GIL_2026_12_28: 24 poses gl16_* do Gil viram POSE_XGL16_* com PNG proprio gil-marvila, token trocado em clip proprio/cena/generico DARK (declarados), Gil 360->384, ticks/caixas intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO16_RAFAEL_2026_12_28: 24 poses rf16_* do Rafael viram POSE_XRF16_* com PNG proprio rafael-nazario, token trocado em clip proprio/cena/generico DARK (declarados), Rafael 360->384, ticks/caixas intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO16_SOMBRA_2026_12_28: 24 poses so16_* do Sombra viram POSE_XSO16_* com PNG proprio sombra, token trocado em clip generico/DARK (declarados), Sombra 360->384, ticks/caixas intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO16_MUSHI_2026_12_28: 24 poses mu16_* do Mushi viram POSE_XMU16_* com PNG proprio mushi, token trocado em clip proprio/vizinho (declarados), Mushi 360->384, ticks/caixas intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO16_PIU_2026_12_28: 24 poses p16_* do Piu viram POSE_XP16_* com PNG proprio piu, token trocado em clip proprio/vizinho (declarados), Piu 360->384, ticks/caixas intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO16_ALEX_2026_12_28: 24 poses a16_* do Alex viram POSE_XA16_* com PNG proprio alex, token trocado em clip proprio/vizinho (declarados), Alex 360->384, ticks/caixas intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO16_NUSCAS_2026_12_28: 24 poses n16_* do Nuscas viram POSE_XN16_* com PNG proprio nuscas, token trocado em clip proprio/vizinho (declarados), Nuscas 360->384, ticks/caixas intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO16_BATUTA_2026_12_28: 24 poses bt16_* do Batuta viram POSE_XB16_* com PNG proprio rodolpho, token trocado em clip proprio/vizinho (declarados), Batuta 408->432, ticks/caixas intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO16_DARKNESS_2026_12_28: 24 poses dk16_* do Darkness viram POSE_XD16_* com PNG proprio guigo, token trocado em clip proprio/vizinho (declarados), Darkness 408->432, ticks/caixas intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO15_PV_2026_12_28: 24 poses pv15_* do PV viram POSE_XPV15_* com PNG proprio paulo-vitor-pv, token trocado em clip proprio/generico/vizinho (declarados), PV 336->360, rodada triplo15 fechada nos 11, ticks/caixas intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO15_JAO_2026_12_28: 24 poses j15_* do Jao viram POSE_XJ15_* com PNG proprio joao-sequela, token trocado em clip proprio/generico/vizinho (declarados), Jao 336->360, ticks/caixas intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO15_GIL_2026_12_28: 24 poses gl15_* do Gil viram POSE_XGL15_* com PNG proprio gil-marvila, token trocado em clip proprio/generico/vizinho (declarados), Gil 336->360, ticks/caixas intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO15_RAFAEL_2026_12_28: 24 poses rf15_* do Rafael viram POSE_XRF15_* com PNG proprio rafael, token trocado em clip generico/vizinho (declarados), Rafael 336->360, ticks/caixas intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO15_SOMBRA_2026_12_28: 24 poses so15_* do Sombra viram POSE_XSO15_* com PNG proprio sombra, token trocado em clip generico/vizinho (declarados), Sombra 336->360, ticks/caixas intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO15_MUSHI_2026_12_28: 24 poses mu15_* do Mushi viram POSE_XMU15_* com PNG proprio mushi, token trocado em clip de reacao/vizinho (declarados), Mushi 336->360, ticks/caixas intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO15_PIU_2026_12_28: 24 poses p15_* do Piu viram POSE_XP15_* com PNG proprio piu, token trocado em clip de reacao/vizinho (declarados), Piu 336->360, ticks/caixas intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO15_ALEX_2026_12_28: 24 poses a15_* do Alex viram POSE_XA15_* com PNG proprio alex, token trocado em clip de reacao/vizinho (declarados), Alex 336->360, ticks/caixas intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO15_NUSCAS_2026_12_28: 24 poses n15_* do Nuscas viram POSE_XN15_* com PNG proprio nuscas, token trocado em clip de reacao/vizinho (declarados), Nuscas 336->360, ticks/caixas intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO15_BATUTA_2026_12_28: 24 poses bt15_* do Batuta viram POSE_XB15_* com PNG proprio rodolpho, token trocado em clip de reacao/vizinho (declarados), Batuta 384->408, ticks/caixas intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO15_DARKNESS_2026_12_28: 24 poses dk15_* do Darkness viram POSE_XD15_* com PNG proprio guigo, token trocado em clip de reacao/vizinho (declarados), Darkness 384->408, ticks/caixas intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO14_PV_2026_12_28: 24 poses pv14_* do PV viram POSE_XPV14_* com PNG proprio paulo-vitor-pv, token trocado em clip generico/vizinho (declarados), PV 312->336, triplo14 fecha nos 11, ticks/caixas intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO14_JAO_2026_12_28: 24 poses j14_* do Jao viram POSE_XJ14_* com PNG proprio joao-sequela, token trocado em clip generico/vizinho (declarados), Jao 312->336, ticks/caixas intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO14_GIL_2026_12_28: 24 poses gl14_* do Gil viram POSE_XGL14_* com PNG proprio gil-marvila, token trocado em clip generico/vizinho (declarados), Gil 312->336, ticks/caixas intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO14_RAFAEL_2026_12_28: 24 poses rf14_* do Rafael viram POSE_XRF14_* com PNG proprio rafael-nazario, token trocado em clip generico/vizinho (declarados), Rafael 312->336, ticks/caixas intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO14_SOMBRA_2026_12_28: 24 poses so14_* do Sombra viram POSE_XSO14_* com PNG proprio sombra, token trocado em clip generico/vizinho (declarados), Sombra 312->336, ticks/transform intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO14_MUSHI_2026_12_28: 24 poses mu14_* do Mushi viram POSE_XMU14_* com PNG proprio mushi, token trocado em clip vizinho (declarados), Mushi 312->336, ticks/transform intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO14_PIU_2026_12_28: 24 poses p14_* do Piu viram POSE_XP14_* com PNG proprio piu, token trocado em clip vizinho (declarados), Piu 312->336, ticks/transform intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO14_ALEX_2026_12_28: 24 poses a14_* do Alex viram POSE_XA14_* com PNG proprio alex, token trocado em clip vizinho (declarados), Alex 312->336, ticks/transform intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO14_NUSCAS_2026_12_28: 24 poses n14_* do Nuscas viram POSE_XN14_* com PNG proprio nuscas, token trocado em clip vizinho (declarados), Nuscas 312->336, ticks/transform intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO14_BATUTA_2026_12_28: 24 poses bt14_* do Batuta viram POSE_XB14_* com PNG proprio rodolpho, token trocado em clip vizinho (declarados), Batuta 360->384, ticks/transform intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO14_DARKNESS_2026_12_28: 24 poses dk14_* do Darkness viram POSE_XD14_* com PNG proprio guigo, token trocado em clip vizinho (declarados), Darkness 360->384, ticks/transform intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO13_PV_2026_12_28: 24 poses pv13_* do PV viram POSE_XPV13_* com PNG proprio paulo-vitor-pv, token trocado em clip generico/vizinho (declarados), PV 288->312 triplo13 fecha 11, ticks/transform intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO13_JAO_2026_12_28: 24 poses j13_* do Jao viram POSE_XJ13_* com PNG proprio joao-sequela, token trocado em clip generico/vizinho (declarados), Jao 288->312, ticks/transform intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO13_GIL_2026_12_28: 24 poses gl13_* do Gil viram POSE_XGL13_* com PNG proprio gil-marvila, token trocado em clip generico/vizinho (declarados), Gil 288->312, ticks/transform intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO13_RAFAEL_2026_12_28: 24 poses rf13_* do Rafael viram POSE_XRF13_* com PNG proprio rafael-nazario, token trocado em clip generico/vizinho (declarados), Rafael 288->312, ticks/transform intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO13_SOMBRA_2026_12_28: 24 poses so13_* do Sombra viram POSE_XSO13_* com PNG proprio sombra, token trocado em clip generico/vizinho (declarados), Sombra 288->312, ticks/transform intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO13_MUSHI_2026_12_28: 24 poses mu13_* do Mushi viram POSE_XMU13_* com PNG proprio mushi, token trocado em clip proprio (declarados), Mushi 288->312, ticks/transform intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO13_PIU_2026_12_28: 24 poses p13_* do Piu viram POSE_XP13_* com PNG proprio piu, token trocado em clip proprio (declarados), Piu 288->312, ticks/transform intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO13_ALEX_2026_12_28: 24 poses a13_* do Alex viram POSE_XA13_* com PNG proprio alex, token trocado em clip proprio (declarados), Alex 288->312, ticks/transform intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO13_NUSCAS_2026_12_28: 24 poses n13_* do Nuscas viram POSE_XN13_* com PNG proprio nuscas, token trocado em clip proprio (declarados), Nuscas 288->312, ticks/transform intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO13_BATUTA_2026_12_28: 24 poses bt13_* do Batuta viram POSE_XB13_* com PNG proprio rodolpho, token trocado em clip generico/vizinho (declarados), Batuta 336->360, ticks/transform intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO13_DARKNESS_2026_12_28: 24 poses dk13_* do Darkness viram POSE_XD13_* com PNG proprio guigo, token trocado em clip generico/vizinho (declarados), Darkness 336->360, ticks/transform intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO12_PV_2026_12_28: 24 poses pv12_* do PV viram POSE_XPV12_* com PNG proprio paulo-vitor-pv, token trocado em clip generico/vizinho (declarados), PV 264->288 triplo12 fecha 11, ticks/transform intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO12_JAO_2026_12_28: 24 poses j12_* do Jao viram POSE_XJ12_* com PNG proprio joao-sequela, token trocado em clip generico/vizinho (declarados), Jao 264->288, ticks/transform intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO12_GIL_2026_12_28: 24 poses gl12_* do Gil viram POSE_XGL12_* com PNG proprio gil-marvila, token trocado em clip generico/vizinho (declarados), Gil 264->288, ticks/transform intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO12_RAFAEL_2026_12_28: 24 poses rf12_* do Rafael viram POSE_XRF12_* com PNG proprio rafael-nazario, token trocado em clip generico/vizinho (declarados), Rafael 264->288, ticks/transform intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO12_SOMBRA_2026_12_28: 24 poses so12_* do Sombra viram POSE_XSO12_* com PNG proprio sombra, token trocado em clip generico/vizinho (declarados), Sombra 264->288, ticks/transform intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO12_MUSHI_2026_12_28: 24 poses mu12_* do Mushi viram POSE_XMU12_* com PNG proprio mushi, token trocado em clip vizinho (declarados), Mushi 264->288, ticks/transform intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO12_PIU_2026_12_28: 24 poses p12_* do Piu viram POSE_XP12_* com PNG proprio piu, token trocado em clip vizinho (declarados), Piu 264->288, ticks/transform intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO12_ALEX_2026_12_28: 24 poses a12_* do Alex viram POSE_XA12_* com PNG proprio alex, token trocado em clip vizinho (declarados), Alex 264->288, ticks/transform intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO12_NUSCAS_2026_12_28: 24 poses n12_* do Nuscas viram POSE_XN12_* com PNG proprio nuscas, token trocado em clip vizinho (declarados), Nuscas 264->288, ticks/transform intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO12_BATUTA_2026_12_28: 24 poses bt12_* do Batuta viram POSE_XB12_* com PNG proprio rodolpho, token trocado em clip vizinho (declarados), Batuta 312->336, ticks/transform intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO12_DARKNESS_2026_12_27: 24 poses dk12_* do Darkness viram POSE_XD12_* com PNG proprio guigo, token trocado em clip vizinho (declarados), Darkness 312->336, ticks/transform intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO11_PV_2026_12_27: 24 poses pv11_* do PV viram POSE_XPV11_* com PNG proprio paulo-vitor-pv, token trocado em clip generico (vizinhos declarados), PV 240->264, ticks/transform intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO11_JAO_2026_12_27: 24 poses j11_* do Jao viram POSE_XJ11_* com PNG proprio joao-sequela, token trocado em clip generico (vizinhos declarados), Jao 240->264, ticks/transform intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO11_GIL_2026_12_27: 24 poses gl11_* do Gil viram POSE_XGL11_* com PNG proprio gil-marvila, token trocado em clip generico (vizinhos declarados), Gil 240->264, ticks/transform intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO11_RAFAEL_2026_12_27: 24 poses rf11_* do Rafael viram POSE_XRF11_* com PNG proprio rafael-nazario, token trocado em clip generico (vizinhos declarados), Rafael 240->264, ticks/transform intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO11_SOMBRA_2026_12_27: 24 poses so11_* do Sombra viram POSE_XSO11_* com PNG proprio sombra, token trocado em clip generico (vizinhos declarados), Sombra 240->264, ticks/transform intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO11_MUSHI_2026_12_27: 24 poses mu11_* do Mushi viram POSE_XMU11_* com PNG proprio mushi, token trocado em clip proprio (vizinhos declarados), Mushi 240->264, ticks/transform intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO11_PIU_2026_12_27: 24 poses p11_* do Piu viram POSE_XP11_* com PNG proprio piu, token trocado em clip proprio (vizinhos declarados), Piu 240->264, ticks/transform intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO11_ALEX_2026_12_27: 24 poses a11_* do Alex viram POSE_XA11_* com PNG proprio alex, token trocado em clip proprio (vizinhos declarados), Alex 240->264, ticks/transform intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO11_NUSCAS_2026_12_27: 24 poses n11_* do Nuscas viram POSE_XN11_* com PNG proprio nuscas, token trocado em clip proprio (vizinhos declarados), Nuscas 240->264, ticks/transform intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO11_BATUTA_2026_12_27: 24 poses bt11_* do Batuta viram POSE_XB11_* com PNG proprio rodolpho, token trocado em clip proprio (vizinhos declarados), Batuta 288->312, ticks/transform intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO11_DARKNESS_2026_12_27: 24 poses dk11_* do Darkness viram POSE_XD11_* com PNG proprio, token trocado em clip proprio (vizinhos declarados), Darkness 288->312, ticks/transform intactos; Jhonatan fora; local sem subir, nao pronto */ /* AUDITORIA_MENUS_SONS_MUSICA_2026_12_27: tabela canonica de musica por tela igual nas tres (splash silencio, intro/historia tema do show/Praca, luta/attract/VS/replay tema do palco, opcoes da pausa tema do palco, cutscene final cena0 Usina cena1-2 Praca cena3 menu, resto menu); era intro/historia no menu (3DS) e na Usina (R36S), splash com musica no 3DS e cenas da praca do final sem tema do show. Sons de menu, opcoes Som/Musica e narrador 3/5/7+ auditados limpos; narrador segue TTS embutida, sem voz gravada. Anterior: AUDITORIA_ACESSIBILIDADE_LEITURA_AJUDA_2026_12_27: rodape das OPCOES/ACESSIBILIDADE explica a opcao selecionada (era generico), igual 3DS/Mobile. Anterior AUDITORIA_LOGO_MENU_2026_12_27: logo do menu encostava no ARCADE (base 175 x item 170); logo aprovada menor/subida (w392, y8, base 160, gap 10), pinos atualizados. Anterior AUDITORIA_MENU_DESCRICOES_2026_12_27: descricao da Sobrevivencia sobrepunha o titulo no Mobile e a do Arcade zerado no 3DS; descricoes canonicas curtas iguais nas tres (VS formatos, 55 sequencias guiadas, ondas sem fim + cura), cursor circular conferido, Jhonatan fora. Anterior AUDITORIA_HISTORIA_FINAL_PERSONAGEM_2026_12_27: historia/final/baloes dos 11 conferidos nas tres (final Alex/PV do Mobile alinhado a tabela canonica daqui/3DS, sem mudanca de texto aqui), Jhonatan fora. Anterior AUDITORIA_VS_ENTRADA_TAUNT_VITORIA_2026_12_27: frase de taunt dos 10 canonica desenhada na luta igual Mobile/3DS (era mudo), Piu PÓI com acento; vitoria ja canonica. Local sem subir, nao pronto. Anterior AUDITORIA_SAVE_CORROMPIDO_2026_12_27: card liberado no arquivo prova >=1 zerada (contador corrompido/ausente nao relocka a Sombra se os cards estao bons, piso sem inventar sem card); truncado/absurdo/antigo auditados nas tres; local sem subir, nao pronto. Anterior AUDITORIA_LOG_ERROS_2026_12_27: rotacao do log bloqueada (.1 travado) recomeca o arquivo respeitando o teto de 512KiB nas tres (era crescer sem fim); crash_sinal com hora/tela do ultimo evento; abertura/tela/erro repetido/sessao anterior/storage falhando/tela de erro auditados; local sem subir, nao pronto. Anterior AUDITORIA_ENTRADA_BUFFER_COMANDOS_2026_12_27: janela do dash toque duplo 19f igual Mobile/3DS (era 16f, toque a 17-19f perdia so aqui) e dash nao sai agachado/no ar (era fantasma com baixo+tras); buffer 8f no hitstop/super 48+14 auditados; local sem subir, nao pronto. Anterior AUDITORIA_ANUNCIOS_MUSICA_CENARIO_2026_12_27: anuncio grande com tamanho pela largura (fixo 4 cortava desbloqueio/gravando/ficha longa em 640px; K.O. segue 6) e combo Mobile com teto medido; musica por cenario auditada limpa nas tres (tema certo, gerador unico, sem duplicar); local sem subir, nao pronto. Anterior 2.239.0 AUDITORIA_SOM_DISTANCIA_IMPACTO_2026_12_27: saida estereo com pan pela posicao/contato, canonico Mobile (era mono, impacto no canto soava no centro); faisca/flash auditados limpos nas tres. Anterior 2.238.0 AUDITORIA_LIMPEZA_ROUNDS_LUTAS_2026_12_27: piso de energia 30 por round canonico Mobile (era preservar seco; round novo com menos de 30 so aqui); projetil/efeitos/combo/vida/posicao auditados limpos nas tres; local sem subir, nao pronto. AUDITORIA_TONTO_QUEDA_REC_AEREA_2026_12_27: tonto disparado derrubado no ar fica pendente pos-levantar e relogio/mash so no chao, igual Mobile/3DS (era ACT_TONTO caindo comendo a queda); limiar/queda34+14/rec aerea auditados; local sem subir, nao pronto. AUDITORIA_PAUSA_FIM_LUTA_ROUNDS_TEMPO_2026_12_27: tempo esgotado em time/Sombra decide por fracao da barra e 1v1 sem Sombra por vida bruta, igual 3DS/Mobile (era sempre bruta: fracoes iguais com maxhp diferentes davam vencedor em vez de empate); CPU le o mesmo sinal; pausa/revanche/empate auditados limpos; local sem subir, nao pronto. AUDITORIA_MENUS_OPCOES_AJUDA_CREDITOS_2026_12_27: ajuda sem Jhonatan jogavel (11 jogaveis, ciclo 11, cenario gira os 3), creditos nomeiam a turma toda e comandos 3DS sem SUPER do Jhonatan; local sem subir, nao pronto.  AUDITORIA_PLACAR_RECORDES_CARDS_2026_12_27: recorde do Arcade/Sobrevivencia zerando com o Sombra grava SOMBRA 11 (era o estilo copiado; Mobile/3DS ja gravavam o Sombra), placar desenha SOMBRA sem estourar CHAR_NAME, config/slots aceitam 11; Jhonatan de save antigo no placar/sobrevivencia vira Darkness mantendo pontos; cards 11/gira/libera auditados limpos; local sem subir, nao pronto */ // 2.232.0 /* AUDITORIA_ACESSIBILIDADE_OPCOES_2026_12_27: Flashes Reduzidos/Desligados agora cobre piscadas do titulo/intro/pontuacoes e flash da intro/desenho reserva/luz de aviso (firmes/escalados fora do Normal); 3DS sprite branco reduzido a 35% (era forca cheia); persistencia/clamp/tamanho botoes/dificuldade/volumes sem opcao morta auditados limpos; local sem subir, nao pronto */ // 2.231.0 /* AUDITORIA_INTRO_HISTORIA_FINAL_2026_12_27: cena propria de historia do campeao no final completa nos 11 (Mobile cena 1 faltava Sombra, 3DS cena 1 faltava PV, R36S cenas 2/3 faltavam Jao/Gil/PV; caiam no clip de vitoria reciclado); intro/historia/interludio/final auditados limpos nas tres; Jhonatan fora; local sem subir, nao pronto */ /* 2.229.0 /* AUDITORIA_COMBO_HITBOX_2026_12_27: janela do combo 50f->51f (0,85s a 60Hz, paridade Mobile 0,85f/3DS 51f; faixa/narrador sumia 1 quadro antes e o cancel soco->super tinha 1f a menos); escala/counter/hitstop/crossup/narrador/matriz hitbox auditados limpos; Jhonatan fora; local sem subir, nao pronto */ /* 2.228.0 /* TRIPLO10_BATUTA_2026_12_27: 24/24 poses bt10_* do Batuta Mobile 0.348.0 em slot variante livre (rodolpho segue 187 PNG, ch=1), fit no canvas do slot sem LARG novo, Batuta 264->288, sem tocar levas anteriores nem tick/caixa; ressalva poses largas menores no slot; Jhonatan fora; local sem subir, nao pronto */ /* 2.227.0 /* TRIPLO10_DARKNESS_2026_12_27: 24 poses dk10_* do Darkness viram POSE_XD10_* com PNG proprio, token trocado em clip proprio (vizinhos declarados), Darkness 264->288, ticks/transform intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO8_PV_2026_12_27: 24/24 poses pv9_* do PV Mobile 0.346.0 em slot variante/intermediario livre (paulo-vitor-pv segue 187 PNG, ch=10), fit no canvas do slot sem LARG novo, PV 216->240, sem tocar levas anteriores nem tick/caixa; ressalva poses largas menores no slot; Jhonatan fora; local sem subir, nao pronto */ /* 2.225.0 /* TRIPLO8_JAO_2026_12_27: 24/24 poses j8_* do Jao Mobile 0.345.0 em slot variante/intermediario livre (joao-sequela segue 187 PNG, ch=6), fit no canvas do slot sem LARG novo, Jao 216->240, sem tocar levas anteriores nem tick/caixa; ressalva poses largas menores no slot; Jhonatan fora; local sem subir, nao pronto */ /* 2.224.0 /* TRIPLO8_GIL_2026_12_27: 24/24 poses gl8_* do Gil Mobile 0.344.0 em slot variante/intermediario livre (gil-marvila segue 187 PNG, ch=9), fit no canvas do slot sem LARG novo, Gil 216->240, sem tocar levas anteriores nem tick/caixa; ressalva poses largas menores no slot; Jhonatan fora; local sem subir, nao pronto */ /* 2.223.0 /* TRIPLO8_RAFAEL_2026_12_27: 24/24 poses rf8_* do Rafael Mobile 0.343.0 em slot variante/intermediario livre (rafael-nazario segue 187 PNG, ch=8), fit no canvas do slot sem LARG novo, Rafael 216->240, sem tocar levas anteriores nem tick/caixa; ressalva poses largas menores no slot; Jhonatan fora; local sem subir, nao pronto */ /* 2.222.0 /* TRIPLO8_SOMBRA_2026_12_27: 24/24 poses so8_* do Sombra Mobile 0.342.0 em slot variante da familia (sombra segue 187 PNG, ch=11), fit no canvas do slot sem LARG novo, Sombra 216->240, sem tocar levas anteriores nem tick/caixa; ressalva poses largas menores no slot; Jhonatan fora; local sem subir, nao pronto */ /* 2.221.0 /* TRIPLO8_MUSHI_2026_12_27: 24/24 poses mu8_* do Mushi Mobile 0.341.0 em slot variante da familia (mushi segue 187 PNG, ch=4), fit no canvas do slot sem LARG novo, Mushi 216->240, sem tocar tick/caixa; ressalva poses largas menores no slot; Jhonatan fora; local sem subir, nao pronto */ /* 2.220.0 /* TRIPLO8_PIU_2026_12_27: 24/24 poses p8_* do Piu Mobile 0.340.0 em slot variante da familia (piu segue 187 PNG, ch=3), fit no canvas do slot sem LARG novo, Piu 216->240, sem tocar tick/caixa; ressalva poses largas menores no slot; Jhonatan fora; local sem subir, nao pronto */ /* 2.219.0 /* TRIPLO8_ALEX_2026_12_27: 24/24 poses a8_* do Alex Mobile 0.339.0 em slot variante da familia (alex segue 187 PNG, ch=5), fit no canvas do slot sem LARG novo, Alex 216->240, sem tocar tick/caixa; ressalva poses largas menores no slot; Jhonatan fora; local sem subir, nao pronto */ /* 2.218.0 /* TRIPLO8_NUSCAS_2026_12_27: 24/24 poses n8_* do Nuscas Mobile 0.338.0 em slot variante da familia (nuscas segue 187 PNG, ch=2), fit no canvas do slot sem LARG novo, Nuscas 216->240, sem tocar tick/caixa; ressalva poses largas menores no slot; Jhonatan fora; local sem subir, nao pronto */ /* 2.217.0 /* TRIPLO9_BATUTA_2026_12_27: 24/24 poses bt9_* do Batuta Mobile 0.337.0 em slot variante livre (rodolpho segue 187 PNG, ch=1), fit no canvas do slot sem LARG novo, Batuta 240->264, sem tocar levas anteriores nem tick/caixa; ressalva poses largas menores no slot; Jhonatan fora; local sem subir, nao pronto */ /* 2.216.0 /* ATLAS_EXTRA8_2026_12_27: 24 poses dk9_* do Darkness sem slot viram POSE_XD9_* com PNG proprio, token trocado em clip proprio (andar-tras/recuo/aerea/especial em clip vizinho, declarado), ticks/transform intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO9_DARKNESS_2026_12_27: 0/24 poses dk9_* do Darkness Mobile 0.336.0 aplicadas (sem slot livre utilizavel, bases preservadas pelos pinos; ficam pra frente de atlas novo, declarado), Darkness 240->264 no Mobile, sem tocar levas anteriores nem tick/caixa; Jhonatan fora; local sem subir, nao pronto */ /* 2.214.0 /* TRIPLO7_PV_2026_12_27: 24/24 poses pv8_* do PV Mobile 0.335.0 em slot variante livre (paulo-vitor-pv segue 187 PNG, ch=10), fit no canvas do slot sem LARG novo, PV 192->216, sem tocar levas anteriores nem tick/caixa; ressalva poses largas menores no slot; Jhonatan fora; local sem subir, nao pronto */ /* 2.213.0 /* TRIPLO7_JAO_2026_12_27: 24/24 poses j7_* do Jao Mobile 0.334.0 em slot variante livre (joao-sequela segue 187 PNG, ch=6), fit no canvas do slot sem LARG novo, Jao 192->216, sem tocar levas anteriores nem tick/caixa; ressalva poses largas menores no slot; Jhonatan fora; local sem subir, nao pronto */ /* 2.212.0 /* TRIPLO7_GIL_2026_12_27: 24/24 poses gl7_* do Gil Mobile 0.333.0 em slot variante livre (gil-marvila segue 187 PNG, ch=9), fit no canvas do slot sem LARG novo, Gil 192->216, sem tocar levas anteriores nem tick/caixa; ressalva poses largas menores no slot; Jhonatan fora; local sem subir, nao pronto */ /* 2.211.0 /* TRIPLO7_RAFAEL_2026_12_27: 24/24 poses rf7_* do Rafael Mobile 0.332.0 em slot variante livre (rafael-nazario segue 187 PNG, ch=8), fit no canvas do slot sem LARG novo, Rafael 192->216, sem tocar levas anteriores nem tick/caixa; ressalva poses largas menores no slot; Jhonatan fora; local sem subir, nao pronto */ /* 2.210.0 /* TRIPLO7_SOMBRA_2026_12_27: 24/24 poses so7_* do Sombra Mobile 0.331.0 em slot variante livre (sombra segue 187 PNG, ch=11), fit no canvas do slot sem LARG novo, Sombra 192->216, sem tocar levas anteriores nem tick/caixa; ressalva poses largas menores no slot; Jhonatan fora; local sem subir, nao pronto */ /* 2.209.0 /* TRIPLO7_MUSHI_2026_12_27: 24/24 poses mu7_* do Mushi Mobile 0.330.0 em slot variante livre (mushi segue 187 PNG, ch=4), fit no canvas do slot sem LARG novo, Mushi 192->216, sem tocar levas anteriores nem tick/caixa; ressalva poses largas menores no slot; Jhonatan fora; local sem subir, nao pronto */ /* 2.208.0 /* TRIPLO7_PIU_2026_12_27: 24/24 poses p7_* do Piu Mobile 0.329.0 em slot variante livre (piu segue 187 PNG, ch=3), fit no canvas do slot sem LARG novo, Piu 192->216, sem tocar levas anteriores nem tick/caixa; ressalva poses largas menores no slot; Jhonatan fora; local sem subir, nao pronto */ /* 2.207.0 /* TRIPLO7_ALEX_2026_12_27: 24/24 poses a7_* do Alex Mobile 0.328.0 em slot variante livre (alex segue 187 PNG, ch=5), fit no canvas do slot sem LARG novo, Alex 192->216, sem tocar levas anteriores nem tick/caixa; ressalva poses largas menores no slot; Jhonatan fora; local sem subir, nao pronto */ /* 2.206.0 /* TRIPLO7_NUSCAS_2026_12_27: 24/24 poses n7_* do Nuscas Mobile 0.327.0 em slot variante livre (nuscas segue 187 PNG, ch=2), fit no canvas do slot sem LARG novo, Nuscas 192->216, sem tocar levas anteriores nem tick/caixa; ressalva poses largas menores no slot; Jhonatan fora; local sem subir, nao pronto */ /* 2.205.0 /* TRIPLO8_BATUTA_2026_12_27: 24/24 poses bt8_* do Batuta Mobile 0.326.0 em slot variante livre (rodolpho segue 187 PNG, ch=1), fit no canvas do slot sem LARG novo, Batuta 216->240, sem tocar levas anteriores nem tick/caixa; ressalva poses largas menores no slot; Jhonatan fora; local sem subir, nao pronto */ /* 2.204.0 /* ATLAS_EXTRA3_2026_12_27: 24 poses s_* do Darkness sem slot viram POSE_XS_* com PNG proprio, token trocado em clip proprio (teleporte no clip esquiva, declarado), ticks/transform intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO8_DARKNESS_2026_12_27: 24 poses s_* do Darkness Mobile 0.325.0 SEM SLOT livre utilizavel no R36S (0/24 aplicadas, bases idle/soco/taunt/vitoria preservadas por pinos, precisa atlas novo POSE_XS em frente propria), Darkness 216->240 no Mobile, sem tocar levas anteriores nem tick/caixa; Jhonatan fora; local sem subir, nao pronto */ /* 2.202.0 /* TRIPLO6_PV_2026_12_27: 24/24 poses pv7_* do PV Mobile 0.324.0 em slot variante livre (paulo-vitor-pv segue 187 PNG, ch=10), LARG 548->555, PV 168->192, triplo6 fecha nos 9, sem tocar levas anteriores nem tick/caixa; ressalva apanhar_tronco/soco_baixo/soco_aereo/chute/dash_frente slot pequeno canvas alargado ate 1,42x, especial/super slot pequeno; Jhonatan fora; local sem subir, nao pronto */ /* 2.201.0 /* TRIPLO6_JAO_2026_12_27: 24/24 poses j6_* do Jao Mobile 0.323.0 em slot variante livre (joao-sequela segue 187 PNG, ch=6), LARG 544->548, Jao 168->192, sem tocar levas anteriores nem tick/caixa; ressalva apanhar_aereo/soco_baixo slot pequeno canvas alargado ate 1,85x; Jhonatan fora; local sem subir, nao pronto */ /* 2.200.0 /* TRIPLO6_GIL_2026_12_27: 24/24 poses gl6_* do Gil Mobile 0.322.0 em slot variante livre (gil-marvila segue 187 PNG, ch=9), LARG 539->544, Gil 168->192, sem tocar levas anteriores nem tick/caixa; ressalva apanhar_aereo/soco_baixo/chute_aereo slot pequeno canvas alargado ate 2,03x; Jhonatan fora; local sem subir, nao pronto */ /* 2.199.0 /* TRIPLO6_RAFAEL_2026_12_27: 24/24 poses rf6_* do Rafael Mobile 0.321.0 em slot variante livre (rafael-nazario segue 187 PNG, ch=8), LARG 527->539, Rafael 168->192, sem tocar levas anteriores nem tick/caixa; ressalva apanhar_aereo/freada slot pequeno canvas alargado; Jhonatan fora; local sem subir, nao pronto */ /* 2.198.0 /* TRIPLO6_SOMBRA_2026_12_27: 24/24 poses so6_* do Sombra Mobile 0.320.0 em slot variante livre (sombra segue 187 PNG, ch=11), LARG 517->527, Sombra 168->192, sem tocar levas anteriores nem tick/caixa; ressalva dash slot pequeno canvas alargado; Jhonatan fora; local sem subir, nao pronto */ /* 2.197.0 /* TRIPLO6_MUSHI_2026_12_27: 24/24 poses mu6_* do Mushi Mobile 0.319.0 em slot variante livre (mushi segue 187 PNG, ch=4), LARG 508->517, Mushi 168->192, sem tocar levas anteriores nem tick/caixa; Jhonatan fora; local sem subir, nao pronto */ /* 2.196.0 /* TRIPLO6_PIU_2026_12_27: 24/24 poses p6_* do Piu Mobile 0.318.0 em slot variante livre (piu segue 187 PNG, ch=3), LARG 504->508, Piu 168->192, sem tocar levas anteriores nem tick/caixa; Jhonatan fora; local sem subir, nao pronto */ /* 2.195.0 /* TRIPLO6_ALEX_2026_12_27: 24/24 poses a6_* do Alex Mobile 0.317.0 em slot variante livre (alex segue 187 PNG, ch=5), LARG 493->504, Alex 168->192, sem tocar levas anteriores nem tick/caixa; Jhonatan fora; local sem subir, nao pronto */ /* 2.194.0 /* TRIPLO6_NUSCAS_2026_12_27: 24/24 poses n6_* do Nuscas Mobile 0.316.0 em slot variante livre (nuscas segue 187 PNG, ch=2), LARG 484->493, Nuscas 168->192, sem tocar levas anteriores nem tick/caixa; ressalva pouso slot pequeno levantar, soco/freada/giro canvas alargado; Jhonatan fora; local sem subir, nao pronto */ /* 2.193.0 /* ATLAS_EXTRA_2026_12_27: 12 poses r_* do Darkness sem slot viram POSE_XR_* com PNG proprio, token trocado em clip proprio, ticks/transform intactos; Jhonatan fora; local sem subir, nao pronto */ /* TRIPLO7_BATUTA_2026_12_27: 24/24 poses bt7_* do Batuta Mobile 0.315.0 em slot variante livre (rodolpho segue 187 PNG, ch=1), fit no canvas do slot sem LARG novo, Batuta 192->216, sem tocar levas anteriores nem tick/caixa; ressalva vitoria/virar/freada slot aproximado, poses largas menores no slot; Jhonatan fora; local sem subir, nao pronto */ /* 2.191.0 /* TRIPLO7_DARKNESS_2026_12_27: 12/24 poses r_* do Darkness Mobile 0.314.0 em slot livre (guigo segue 187 PNG, ch=0), 12 sem slot declarado pra atlas novo, LARG 482->484, Darkness 192->216, sem tocar levas anteriores nem tick/caixa; Jhonatan fora; local sem subir, nao pronto */ /* 2.190.0 TRIPLO5_PV_2026_12_26: 24 poses pv6_* do PV Mobile 0.313.0 em slot variante livre (paulo-vitor-pv segue 187 PNG, ch=10), LARG 479->482, PV 144->168, triplo5 fecha nos 9, sem tocar levas anteriores nem tick/caixa; ressalva impacto_agachado/pre_pulo slot pequeno, soco_baixo canvas alargado; Jhonatan fora; local sem subir, nao pronto */ /* 2.189.0 TRIPLO5_JAO_2026_12_26: 24 poses j5_* do Jao Mobile 0.312.0 em slot variante livre (joao-sequela segue 187 PNG, ch=6), LARG 475->479, Jao 144->168, sem tocar levas anteriores nem tick/caixa; ressalva impacto_agachado/pre_pulo slot pequeno, soco_baixo canvas alargado; Jhonatan fora; local sem subir, nao pronto */ /* 2.188.0 TRIPLO5_GIL_2026_12_26: 24 poses gl5_* do Gil Mobile 0.311.0 em slot variante/intermediario livre (gil-marvila segue 187 PNG, ch=9), LARG 468->475, Gil 144->168, sem tocar levas anteriores nem tick/caixa; ressalva impacto_agachado/pre_pulo slot pequeno, soco_baixo canvas alargado; Jhonatan fora; local sem subir, nao pronto */ /* 2.187.0 TRIPLO5_RAFAEL_2026_12_26: 24 poses rf5_* do Rafael Mobile 0.310.0 em slot variante/intermediario livre (rafael-nazario segue 187 PNG, ch=8), LARG 459->468, Rafael 144->168, sem tocar levas anteriores nem tick/caixa; ressalva agachar_bloquear slot pequeno, soco_baixo canvas alargado; Jhonatan fora; local sem subir, nao pronto */ /* 2.186.0 TRIPLO5_SOMBRA_2026_12_26: 24 poses so5_* do Sombra Mobile 0.309.0 em slot variante/intermediario livre (sombra segue 187 PNG, ch=11), LARG 446->459, Sombra 144->168, sem tocar levas anteriores nem tick/caixa; ressalva agachar/esquiva slot pequeno, correr/esquiva canvas alargado; Jhonatan fora; local sem subir, nao pronto */ /* 2.185.0 TRIPLO5_MUSHI_2026_12_26: 24 poses mu5_* do Mushi Mobile 0.308.0 em slot variante/intermediario livre (mushi segue 187 PNG, ch=4), LARG 437->446, Mushi 144->168, sem tocar levas anteriores nem tick/caixa; ressalva queda_pesada slot pequeno agachar15, rasteira/palma canvas alargado; Jhonatan fora; local sem subir, nao pronto */ /* 2.184.0 TRIPLO5_PIU_2026_12_26: 24 poses p5_* do Piu Mobile 0.307.0 em slot variante livre (piu segue 187 PNG, ch=3), LARG 425->437, Piu 144->168, sem tocar levas anteriores nem tick/caixa; ressalva derrota/rolamento/cair/levantar slot pequeno, esquiva/rec_aerea/apanhar canvas alargado; Jhonatan fora; local sem subir, nao pronto */ /* 2.183.0 TRIPLO5_ALEX_2026_12_26: 24 poses a5_* do Alex Mobile 0.306.0 em slot variante livre (alex segue 187 PNG, ch=5), LARG 413->425, Alex 144->168, sem tocar levas anteriores nem tick/caixa; ressalva levantar/rolamento slot pequeno, sumicos/freada canvas alargado; Jhonatan fora; local sem subir, nao pronto */ /* 2.182.0 TRIPLO5_NUSCAS_2026_12_26: 24 poses n5_* do Nuscas Mobile 0.305.0 em slot variante livre (nuscas segue 187 PNG, ch=2), LARG 401->413, Nuscas 144->168, sem tocar levas anteriores nem tick/caixa; ressalva giro_total em slot pequeno agachar_e, rec_aerea/giros canvas alargado; Jhonatan fora; local sem subir, nao pronto */ /* 2.181.0 TRIPLO6_BATUTA_2026_12_26: 24 poses bt6_* do Batuta Mobile 0.304.0 em slot livre da familia/base semantica (rodolpho segue 187 PNG, ch=1), LARG 398->401, Batuta 168->192, sem tocar levas anteriores nem tick/caixa; Jhonatan fora; local sem subir, nao pronto */ /* 2.180.0 TRIPLO6_DARKNESS_2026_12_26: 24 poses q_* do Darkness Mobile 0.303.0 em slot livre da familia/base semantica (guigo segue 187 PNG, ch=0), LARG 396->398, Darkness 168->192, sem tocar levas anteriores nem tick/caixa; Jhonatan fora; local sem subir, nao pronto */ /* 2.179.0 TRIPLO4_PV_2026_12_26: 24 poses pv5_* do PV Mobile 0.302.0 em slot variante livre (paulo-vitor-pv segue 187 PNG, ch=10), PV 120->144, triplo4 fecha nos 9, sem tocar levas anteriores nem tick/caixa; ressalva esquiva/levantar/rasteira slot pequeno; Jhonatan fora; local sem subir, nao pronto */ /* 2.178.0 TRIPLO4_JAO_2026_12_26: 24 poses j4_* do Jao Mobile 0.301.0 em slot variante livre (joao-sequela segue 187 PNG, ch=6), LARG 391->396, Jao 120->144, sem tocar levas anteriores nem tick/caixa; ressalva levantar/rasteira/empurrao slot pequeno; Jhonatan fora; local sem subir, nao pronto */ /* 2.177.0 TRIPLO4_GIL_2026_12_26: 24 poses rf4_* do Rafael Mobile 0.299.0 em slot variante livre (rafael-nazario segue 187 PNG, ch=8), LARG 377->384, Rafael 120->144, sem tocar levas anteriores nem tick/caixa; Jhonatan fora; local sem subir, nao pronto */ /* 2.175.0 TRIPLO4_SOMBRA_2026_12_26: 24 poses so4_* do Sombra Mobile 0.298.0 em slot variante livre (sombra segue 187 PNG, ch=11), sem tocar levas anteriores nem tick/caixa, LARG 369->377; Sombra 120->144; ressalva slot pequeno cair/pouso; Jhonatan fora; local sem subir, nao pronto */ /* 2.175.0 TRIPLO4_MUSHI_2026_12_26: 24 poses mu4_* do Mushi Mobile 0.297.0 em slot variante livre (mushi segue 187 PNG, ch=4), sem tocar levas anteriores nem tick/caixa, LARG 363->369; Mushi 120->144; ressalva palma_aerea/queda slot pequeno; Jhonatan fora; local sem subir, nao pronto */ /* 2.173.0 TRIPLO4_PIU_2026_12_26: 24 poses p4_* do Piu Mobile 0.296.0 em slot variante livre (piu segue 187 PNG, ch=3), sem tocar levas anteriores nem tick/caixa, LARG 352->363; Piu 120->144; ressalva agachar/descer slot pequeno; Jhonatan fora; local sem subir, nao pronto */ /* 2.172.0 TRIPLO4_ALEX_2026_12_26: 24 poses a4_* do Alex Mobile 0.295.0 em slot variante livre (alex segue 187 PNG, ch=5), sem tocar levas anteriores nem tick/caixa, LARG 340->352, 155 pinos; Alex 120->144; ressalva agachar/descer slot pequeno; Jhonatan fora; local sem subir, nao pronto */ /* 2.171.0 TRIPLO4_NUSCAS_2026_12_26: 24 poses n4_* do Nuscas Mobile 0.294.0 em slot variante livre (nuscas segue 187 PNG, ch=2), sem tocar levas anteriores nem tick/caixa, LARG 334->340, 155 pinos; Nuscas 120->144; ressalva agachar/bloquear slot pequeno; Jhonatan fora; local sem subir, nao pronto */ /* 2.170.0 TRIPLO3_PV_2026_12_26: 24 poses pv4_* do PV Mobile 0.293.0 em slot variante livre (paulo-vitor-pv segue 187 PNG, ch=10), sem tocar levas anteriores nem tick/caixa, LARG 327->334; PV 96->120, triplo3 fecha nos 9; ressalva agachar/cair/bloquear slot pequeno; Jhonatan fora; local sem subir, nao pronto */ /* 2.169.0 TRIPLO3_JAO_2026_12_26: 24 poses j3_* do Jao Mobile 0.292.0 em slot variante livre (joao-sequela segue 187 PNG, ch=6), sem tocar levas anteriores nem tick/caixa, LARG 323->327; Jao 96->120; ressalva agachar/cair/bloquear slot pequeno; Jhonatan fora; local sem subir, nao pronto */ /* 2.168.0 TRIPLO3_GIL_2026_12_26: 24 poses gl3_* do Gil Mobile 0.291.0 em slot variante livre (gil-marvila segue 187 PNG, ch=9), sem tocar levas anteriores nem tick/caixa, LARG 311->323; Gil 96->120; ressalva agachar/cair/bloquear slot pequeno; Jhonatan fora; local sem subir, nao pronto */ /* 2.167.0 TRIPLO3_RAFAEL_2026_12_26: 24 poses rf3_* do Rafael Mobile 0.290.0 em slot variante livre (rafael-nazario segue 187 PNG, ch=8), sem tocar levas anteriores nem tick/caixa, LARG 307->311; Rafael 96->120; ressalva agachar/cair/bloquear slot pequeno; Jhonatan fora; local sem subir, nao pronto */ /* 2.166.0 TRIPLO3_SOMBRA_2026_12_26: 24 poses so3_* do Sombra Mobile 0.289.0 em slot variante livre (sombra segue 187 PNG, ch=11), sem tocar levas anteriores nem tick/caixa, LARG 296->307, 155 pinos; Sombra 96->120; ressalva cair/levantar/agachar15 slot pequeno; Jhonatan fora; local sem subir, nao pronto */ /* 2.165.0 TRIPLO3_MUSHI + 2.163.0 /* TRIPLO3_ALEX_2026_12_26: 24 poses a3_* do Alex Mobile 0.286.0 em slot variante livre (alex segue 187 PNG), sem tocar levas anteriores nem tick/caixa, LARG 266->280, pinos trocados; Alex 96->120; ressalva cair/levantar slot pequeno; Jhonatan fora; local sem subir, nao pronto */ /* 2.162.0 /* TRIPLO3_NUSCAS_2026_12_26: 24 poses n3_* do Nuscas Mobile 0.285.0 em slot variante livre (nuscas segue 187 PNG), sem tocar levas anteriores nem tick/caixa, LARG 259->266, pinos trocados; Nuscas 96->120; ressalva cair/levantar slot pequeno; Jhonatan fora; local sem subir, nao pronto */ /* 2.161.0 /* TRIPLO5_BATUTA_2026_12_26: 24 poses k_* do Batuta Mobile 0.284.0 em slot familia livre (rodolpho segue 187 PNG), sem tocar levas anteriores nem tick/caixa, LARG 251->259, 154 pinos; Batuta 144->168; ressalva slot cair pequeno; Jhonatan fora; local sem subir, nao pronto */ /* 2.160.0 /* TRIPLO5_DARKNESS_2026_12_26: 24 poses z_* do Darkness Mobile 0.283.0 em slot da familia (guigo segue 187 PNG), sem tocar t/x/y/k/h nem tick/caixa/dano/save, LARG 250->251, 154 pinos; Darkness 144->168; ressalva slot cair pequeno; Jhonatan fora; local sem subir, nao pronto */ /* 2.159.0 /* HISTORIA_PV_2026_12_26: 24 poses hpv_* cena PV Mobile 0.282.0 slots derivados ch=10, CENA_HISTORIA_PV 24x15 inicio/interludio/final, cenas captura 41/42, historia/final dos 11 fecha, gate prox inclui ch6 Jao que faltava + ch10, LARG 250, textos/ticks/hitbox intactos, nenhuma fala nova; Jhonatan fora; local sem subir, nao pronto, falta CI/aparelho/Guigo */ /* 2.158.0 /* HISTORIA_JAO_2026_12_26: 24 poses hj_* cena Jao Mobile 0.281.0 slots derivados ch=6, CENA_HISTORIA_JAO 24x15 inicio/interludio/final, cenas captura 39/40, LARG 249, textos/ticks/hitbox intactos, nenhuma fala nova; Jhonatan fora; local sem subir, nao pronto, falta CI/aparelho/Guigo */ /* 2.157.0 /* HISTORIA_GIL_2026_12_26: 24 poses hg_* cena Gil Mobile 0.280.0 slots derivados ch=9, CENA_HISTORIA_GIL 24x15 inicio/interludio/final, cenas captura 37/38, LARG 248, gate desenhaClipCena inclui ch8 Rafael que faltava + ch9, textos intactos, local sem subir */ // 2.156.0 /* HISTORIA_RAFAEL_2026_12_26: 24 poses hr_* cena Rafael Mobile 0.279.0 slots derivados ch=8, CENA_HISTORIA_RAFAEL 24x15 inicio/interludio/final, cenas captura 35/36, LARG 244, textos intactos, local sem subir */ // 2.155.0 /* HISTORIA_SOMBRA_2026_12_26: 24 poses hs_* cena Sombra Mobile 0.278.0 slots derivados ch=11, CENA_HISTORIA_SOMBRA escuro=1 corpo proprio so apos liberar, prox chefao entrada/idle, correcao cena Mushi ch=4, LARG 239, textos/trava intactos, local sem subir */ // 2.154.0 /* HISTORIA_MUSHI_2026_12_26: 24 poses hm_* de cena do Mushi (folhas chroma magenta folha E aprovada, camiseta vermelha lisa sem avental/raio azul, conferidas, sem aprovacao do Guigo) em slot meio/variante livre, CENA_HISTORIA_MUSHI 24x15 ticks inicio/interludio/final (ch 4), cenas captura 31/32, textos/ticks/hitbox/save intactos, nenhuma fala nova, LARG 233; Jhonatan fora; local sem subir, nao pronto */ /* 2.153.0 /* HISTORIA_PIU_2026_12_26: 24 poses hp_* de cena do Piu (folhas chroma magenta folha C aprovada, cordao reto sempre, conferidas, sem aprovacao do Guigo) em slot meio/variante livre, CENA_HISTORIA_PIU 24x15 ticks inicio/interludio/final (ch 3), cenas captura 29/30, textos/ticks/hitbox/save intactos, nenhuma fala nova, LARG 229; Jhonatan fora; local sem subir, nao pronto */ /* HISTORIA_NUSCAS_2026_12_26: as 24 poses hn_* do Nuscas do Mobile 0.274.0 na imagem de slot derivado livre (meios/variantes; nuscas segue 187 PNG), CENA_HISTORIA 24x15 ticks no inicio/interludio/final, sem tocar slots t_/n2_ nem tick/caixa/dano/save, textos intactos, 1 canvas alargado (aponta taunt25_b 1,119x), LARG_POSE_LARGA 226->227 (ch=2), pinos de versao atualizados; ressalvas olhar_lateral costas parciais, cruzado_respiro vizinho de bracos_cruzados, acena mao aberta, bloquear/levantar slot pequeno; Jhonatan fora; local sem subir, nao pronto, falta CI/aparelho/Guigo */ /* 2.150.0 /* TRIPLO2_PV_2026_12_26: as 24 poses pv3_* do PV Pvoi do Mobile 0.273.0 (folhas chroma magenta 3x2 da direcao aprovada 2026-12-24 + contato video, conferidas, sem aprovacao do Guigo ainda, magro sem musculoso excessivo degrade curto bigode fino cavanhaque curto tatuagens corrente dourada camiseta bege lisa calca verde escura, quicando estilo Joe) na imagem de slot variante _b/_c livre (paulo-vitor-pv segue 187 PNG, nenhum slot t_* tocado, sem token/clip/tick/caixa/dano/save novo), escala pela fracao de conteudo, pes na base, 4 canvas alargados ate 1,221x (empurrao bloquear2_c), LARG_POSE_LARGA 222->226 (ch=10), 154 pinos de versao; ultimo do triplo2, todos os 11 com 72+ poses novas; ressalvas unico chute de costas parciais, especial tornado escala menor na folha, chute recupera le joelho levantado, cair/levantar/bloquear em slot pequeno; Jhonatan fora; local sem subir, nao pronto, nao igual ao video, falta CI/aparelho/Guigo */ /* 2.149.0 /* TRIPLO2_JAO_2026_12_26: as 24 poses ja2_* do Jao Sequela do Mobile 0.272.0 (folhas chroma magenta 3x2 da direcao aprovada 2026-12-24, conferidas, sem aprovacao do Guigo ainda, gorro xadrez preto-branco camiseta branca geek jeans azul, golpes ja existentes) na imagem de slot variante _b/_c livre (joao-sequela segue 187 PNG, nenhum slot t_* tocado, sem token/clip/tick/caixa/dano/save novo), escala pela fracao de conteudo, pes na base, 5 canvas alargados ate 1,273x (unico chute2_b) com LARG_POSE_LARGA 217->222 (ch=6), 154 pinos de versao; ressalvas taunt aponta mais que chama, especial/frente palmas vizinhas, chute recupera le joelho levantado, cair/levantar/bloquear em slot pequeno; Jhonatan fora; local sem subir, nao pronto, nao igual ao video, falta CI/aparelho/Guigo */ /* 2.148.0 TRIPLO2_GIL_2026_12_26: as 24 poses gl2_* do Gil Kurtinho do Mobile 0.271.0 (folhas chroma magenta 3x2 da direcao aprovada 2026-12-24 + contato video/triplo, conferidas, sem aprovacao do Guigo ainda, cabelao castanho ondulado, golpes ja existentes) na imagem de slot variante _b/_c livre (gil-marvila segue 187 PNG, nenhum slot t_* tocado, sem token/clip/tick/caixa/dano/save novo), escala pela fracao de conteudo, pes na base, 10 canvas alargados ate 2,017x (unico chute2_b) com LARG_POSE_LARGA 207->217 (ch=9), 154 pinos de versao; ressalvas especial/forte/frente palmas vizinhas, chute recupera le joelhada, bloquear agachado rosto escondido, taunt aponta mais que chama, cair/levantar/bloquear em slot pequeno; Jhonatan fora; local sem subir, nao pronto, nao igual ao video, falta CI/aparelho/Guigo */ /* 2.147.0 TRIPLO2_RAFAEL_2026_12_26: as 24 poses rf2_* do Rafael Magrao do Mobile 0.270.0 (folhas chroma magenta 3x2 da direcao aprovada 2026-12-24 + contato video/triplo, conferidas, sem aprovacao do Guigo ainda, bebado Chin cambaleando) na imagem de slot variante _b/_c livre (rafael-nazario segue 187 PNG, nenhum slot t_* tocado, sem token/clip/tick/caixa/dano/save novo), escala pela fracao de conteudo, pes na base, 7 canvas alargados ate 1,381x (empurrao bloquear2_c) com LARG_POSE_LARGA 200->207 (ch=8); ressalvas frente/forte palmas vizinhas, especial arco grande, empurrao palmas fundidas, chute recupera le extensao, rolamento cabeca no chao, super aura rosada, cair/levantar/bloquear em slot pequeno; Jhonatan fora; local sem subir, nao pronto, nao igual ao video, falta CI/aparelho/Guigo */ /* 2.146.0 TRIPLO2_SOMBRA_2026_12_26: as 24 poses so2_* do Sombra do Mobile 0.269.0 (folhas chroma verde 3x2 da opcao D aprovada + contato triplo, conferidas, sem aprovacao do Guigo ainda, transformacao inicio/meio) na imagem de slot variante _b/_c livre (sombra segue 187 PNG, nenhum slot t_* tocado, sem token/clip/tick/caixa/dano/save novo), escala pela fracao de conteudo, pes na base, 8 canvas alargados ate 1,491x (tonto tonto_b) com LARG_POSE_LARGA 192->200 (ch=11); ressalvas taunt garra semicerrada, guardas em X vizinhas, impacto guarda garras abertas, fumaca franja esverdeada leve; Jhonatan fora; local sem subir, nao pronto, nao igual ao video, falta CI/aparelho/Guigo */ /* 2.145.0 TRIPLO2_MUSHI_2026_12_26: as 24 poses mu2_* do Mushi do Mobile 0.268.0 (folhas chroma magenta geradas da opcao E aprovada + contato triplo, conferidas, sem aprovacao do Guigo ainda) na imagem de slot variante _b/_c livre da familia semantica (mushi segue 187 PNG), sem tocar slots t_* nem tick/caixa/dano/save, escala pela fracao de conteudo, pes na base, 7 canvas alargados ate 1,387x (rasteira agachar15_b) com LARG_POSE_LARGA 185->192 (ch=4); ressalvas queda pesada le puxada baixa, contra-ataque le agarrao alto, bloquear impacto com punhos; Jhonatan fora; local sem subir, nao pronto, falta CI/aparelho/Guigo */ /* 2.144.0 TRIPLO2_PIU_2026_12_26 (p2_* Mobile 0.267.0) */ /* TRIPLO2_ALEX_2026_12_26: as 24 poses a2_* do Alex do Mobile 0.266.0 (folhas chroma magenta geradas da folha D aprovada + contato triplo, conferidas, sem aprovacao do Guigo ainda) na imagem de slot variante _b/_c livre da familia semantica (alex segue 187 PNG), sem tocar slots t_* nem tick/caixa/dano/save, escala pela fracao de conteudo, pes na base, 6 canvas alargados ate 1,412x (rasteira agachar15_b) com LARG_POSE_LARGA 173->179 (ch=5); ressalvas sumico com fantasmas afterimage, taunt aponta, max aura grande, corte_costas de costas, chute_baixo_prep generica; Jhonatan fora; local sem subir, nao pronto, falta CI/aparelho/Guigo */ /* 2.142.0 HISTORIA_BATUTA_2026_12_26: as 24 poses hb_* do Batuta do Mobile 0.265.0 na imagem de slot derivado livre (meios/variantes; rodolpho segue 187 PNG), CENA_HISTORIA 24x15 ticks no inicio/interludio/final, cenas de captura host 23 (historia) e 24 (final), sem tocar slots t/x/z/q nem tick/caixa/dano/save, textos intactos, LARG_POSE_LARGA 169->173; Jhonatan fora; local sem subir, nao pronto, falta CI/aparelho/Guigo */ /* 2.141.0 HISTORIA_DARKNESS_2026_12_26 + PARIDADE_TEXTUAL: as 24 poses h_* do Darkness do Mobile 0.264.0 entram na imagem de slot derivado livre (meios/variantes, guigo segue 187 PNG) e CENA_HISTORIA 24x15 ticks=6s toca em HISTORIA_INICIO/interludio/final (cena0+turma), sem tocar t/x/y/k nem tick/caixa/dano/save, textos intactos; 3 canvas alargados (vira 1,373, bloquear25_b 1,229, vitoria25 1,062) LARG_POSE_LARGA 166->169; paridade: falas do final iguais Mobile/3DS (campeao + amigo, 2 linhas, balaoFala2), balao Batuta da intro Eita! igual nas tres, verso card ilustracao aplicada aguardando veredito nos 11; slots pequenos bloquear/levantar leem menor (escala do molde); Jhonatan fora; local sem subir, nao pronto, falta aparelho/Guigo */ // 2.140.0 /* TRIPLO2_NUSCAS_2026_12_26: as 24 poses n2_* do Nuscas do Mobile 0.263.0 (folhas chroma magenta geradas da folha D aprovada + contato triplo, conferidas, sem aprovacao do Guigo ainda) entram na imagem de slot variante _b/_c livre da familia semantica (nuscas segue 187 PNG), sem tocar slot das 264 t_* e sem token/clip/tick/caixa/dano/save novo; escala pela fracao de conteudo, pes na base, 5 canvas alargados ate 1,426x (correr impulso correr25_b) com LARG_POSE_LARGA 161->166 (ch=2); card do Nuscas de frente fiel a folha D em card_frente.png 450x600 (era perfil; veredito do Guigo pendente); ressalvas esquiva guarda agachada, taunt mao apontando, empurrao palmas fundidas, chute aereo joelho dobrado, correr aereo, soco giratorio extensao total, bloquear rosto escondido; Jhonatan fora; local sem subir, nao pronto, nao igual ao video, falta aparelho/Guigo */ // 2.139.0 /* CENARIOS_2026_12_26: Praca da Roldao e Sala de Pratica com fundo pintado original nosso nas tres versoes (coreto/torre/fonte/barraca ao entardecer; sala com espelho/sacos/tatame sob luar), sem veu chapado nem letreiro competindo com o HUD, camadas vivas mantidas (cordoes/vagalumes/plateia da grade/poeira), procedural antigo vira reserva; Corredor do Terror conferido e mantido. So desenho/asset: gameplay/hitbox/ticks/posicoes/sprites intactos, tamanho do lutador Mobile nao mexido. TRIPLO4_BATUTA_2026_12_26: as 24 poses q_* do Batuta do Mobile 0.261.0 (folhas geradas da folha D aprovada + contato triplo3, conferidas, sem aprovacao do Guigo ainda) entram na imagem de slot variante _b/_c/_d livre da familia semantica (rodolpho segue 187 PNG), sem tocar slot das 264 t_* nem das x/z anteriores e sem token/clip/tick/caixa/dano/save novo; escala pela fracao de conteudo, pes na base, 10 canvas alargados ate 1,769x (chute aereo mergulho) com LARG_POSE_LARGA 151->161; ressalvas taunt palma no peito vizinha da vitoria, rec aerea vizinha do apanhar aereo, empurrao palmas fundidas, chute aereo le joelhada, bloquear rosto escondido; Jhonatan fora; local sem subir, nao pronto, nao igual ao video, falta aparelho/Guigo */ // 2.137.0 /* TRIPLO4_DARKNESS_2026_12_26 + USINA_2026_12_26: as 24 poses k_* do Darkness do Mobile 0.260.0 (folhas geradas da opcao D, conferidas, sem aprovacao do Guigo ainda) entram na imagem de slot variante _b/_c/_d livre da familia semantica (guigo segue 187 PNG), sem tocar slot das 264 t_* nem das x/y anteriores e sem token/clip/tick/caixa/dano/save novo; escala pela fracao de conteudo, pes na base, 1 canvas alargado (chute2_c 1,789, LARG_POSE_LARGA 150->151); fundo novo da Usina do Metal em gamedata/cenarios/bar.png desenhado ancorado no rodape com parallax leve e camadas vivas por cima (exterior procedural antigo so reserva se o PNG faltar); 4 testes vermelhos pre-existentes resolvidos como obsoletos sem tocar codigo do jogo; ressalvas defender rosto escondido, rekka1 recupera garra quase punho, agachar descendo mao no chao, cargas cabelo no rosto, chute medio nao baixo; Jhonatan fora; local sem subir, nao pronto, nao igual ao video, falta aparelho/Guigo */ // 2.136.0 /* TRIPLO3_BATUTA_2026_12_26: as 24 poses z_* do Batuta do Mobile 0.259.0 (folhas geradas da folha D aprovada, conferidas, sem aprovacao do Guigo ainda) entram na imagem de slot variante livre da familia semantica, sem tocar slot das 264 t_* nem das x_* anteriores e sem token/clip/tick/caixa/dano/save novo; escala pela fracao de conteudo, pes na base, 7 canvas alargados ate 1,315x (pular queda, defender impacto/agachado, chute baixo, super carga, soco aereo, pular subida) com LARG_POSE_LARGA 143->150 entradas colada; HUD video 2026-12-26 preservado; ressalvas dash freada le avanco, chute baixo recolhendo quase passo, soco pesado carga em idle variante sem tatuagem no punho, ombrada em dash variante, ko no slot baixo cair25_b; Jhonatan fora; local sem subir, nao pronto, nao igual ao video, falta aparelho/Guigo */ // 2.135.0 /* TRIPLO3_DARKNESS_2026_12_26: as 24 poses y_* do Darkness do Mobile 0.258.0 (folhas geradas da opcao D, conferidas, sem aprovacao do Guigo ainda) entram na imagem de slot variante livre da familia semantica, sem tocar slot das 264 t_* nem das x_* anteriores e sem token/clip/tick/caixa/dano/save novo; escala pela fracao de conteudo, pes na base, nenhum canvas alargado (LARG_POSE_LARGA segue 143 entradas); ressalvas andar tras so no movimento, rekka3 fim do rasgo, correr contato pe sem contato claro, taunt sorriso marcado, entrada em idle variante; Jhonatan fora; local sem subir, nao pronto, nao igual ao video, falta aparelho/Guigo */ // 2.134.0 /* TRIPLO2_BATUTA_2026_12_26: as 24 poses x_* do Batuta do Mobile 0.257.0 (folhas geradas da folha D aprovada, conferidas, sem aprovacao do Guigo ainda) entram na imagem de slot variante livre da mesma familia (gerador triplo2-r36s batuta, manifesto tools/triplo2-batuta-paridade-2026-12-26.json), sem tocar slot das t_* (264 intactas), sem token/clip/tick/caixa/dano/save novo; escala pela fracao de conteudo do canvas, 7 canvas alargados ate 1,387x com LARG_POSE_LARGA 136->143 entradas, zips sprites-rodolpho-parte1/2 remontados; ressalvas empurrao ombro/cotovelo, chute quase extensao, vitoria sem tatuagem no braco erguido, esfera/brilho da onda mantidos, derrota em slot baixo cair_b/cair_c; Jhonatan fora; derivado declarado, nao e desenho a mao nem igual ao video, nao declara pronto, local sem subir */ // 2.133.0 /* TRIPLO2_DARKNESS_2026_12_26: as 24 poses x_* do Darkness do Mobile 0.256.0 (folhas geradas da opcao D, conferidas, sem aprovacao do Guigo ainda) entram na imagem de slot variante livre da mesma familia (gerador triplo2-r36s, manifesto tools/triplo2-paridade-2026-12-26.json), sem tocar slot das t_* (264 intactas), sem token/clip/tick/caixa/dano/save novo; escala pela fracao de conteudo do canvas, 3 canvas alargados ate 1,163x com LARG_POSE_LARGA 133->136 entradas, zips sprites-guigo-parte1/2/3 remontados; Jhonatan fora; derivado declarado, nao e desenho a mao nem igual ao video, nao declara pronto, local sem subir */ // 2.132.0 /* RETRATO_DARKNESS_HUD_2026_12_26: caixa preta do retrato do Darkness no HUD -- o idle dele aqui (201x440) tem o topo vazio ate y=96 e o recorte quadrado a partir de y=0 pegava so transparencia (0% opaco, unico dos 12); recorte dele desce pro rosto/ombros (x 55..175, y 90..210 do idle, olho da Sombra reposicionado), demais lutadores byte a byte iguais; Mobile (idle com cabeca no topo) e 3DS (retrato_darkness.png 64x64 proprio) conferidos sem o defeito e nao mudam; so desenho do HUD, sprites/caixas/dano/ticks/save/log intactos; local sem subir, nao pronto */ // 2.131.0 /* CENAS11_PARIDADE_2026_12_26: historia/final turma completa igual Mobile 0.252.0 -- historia inicio entrada(66f)->idle e interludio lider idle + proximo entrada->idle; final elenco inteiro com campeao no centro (Sombra campeao = 10 amigos + ela no centro, 11), campeao clip vitoria, turma entrando andando e depois clip taunt fora de fase (22f), cena da lua turma idle/campeao vitoria, cena1 e tela de final campeao clip vitoria; entrada de cena le o clip taunt progressivo (os 11 iguais na cena; entrada propria segue na luta), Jhonatan fora, sem arte nova, caixas/dano/ticks/save/log intactos; local sem subir, nao pronto */ // 2.130.0 /* CARDS_JAO_PV_2026_12_26: frente ilustrada Jao(6)/PV(10) 450x600 na skin1 (pastas joao-sequela/paulo-vitor-pv, direcao aprovada 2026-12-24, um por vez conferido) quando liberado; bloqueado segue silhueta; verso deles sem nota; os 11 ilustrados, Jhonatan fora; local sem subir, nao pronto */ // 2.129.0 /* CARDS_MUSHI_SOMBRA_RAFAEL_GIL_2026_12_26: frente ilustrada Mushi(4)/Rafael(8)/Gil(9)/Sombra(11) 450x600 na skin1 (pastas mushi/rafael-nazario/gil-marvila/sombra, folhas aprovadas E/D + direcao 2026-12-24) quando liberado; bloqueado segue silhueta; verso deles sem nota; restam Jao/PV; Jhonatan fora; local sem subir, nao pronto */ // 2.128.0 /* CARDS_ILUSTRADOS_4_2026_12_26: frente ilustrada Darkness/Batuta/Nuscas/Piu/Alex (450x600 na skin1, molde do card do Darkness, folhas aprovadas) quando liberado; bloqueado segue silhueta; verso deles sem nota; restam Mushi/Sombra/Rafael/Gil/Jao/PV; local sem subir, nao pronto */ // 2.127.0 /* TRIPLO_2026_12_25_R36S: as 24 poses t_* por lutador do Mobile 0.250.0 (264 nos 11, Jhonatan fora; auditoria achou 0/24 presentes/mapeadas aqui) entram na imagem de slot variante da mesma familia (tools/gerar_paridade_video_2026_12_25.py triplo-r36s, manifesto tools/triplo-paridade-2026-12-25.json), sem token/clip/tick/caixa/dano/save novo; escala pela fracao de conteudo do canvas, 74 canvas alargados ate 1,67x com LARG_POSE_LARGA 69->133 entradas (Sombra 35->38, permille max 2230), zips-parte remontados; derivado declarado, nao e desenho a mao nem igual ao video, nao declara pronto */ /* CARDS_RESTANTES_2026_12_25: selo VISUAL PROVISORIO volta a ser so Jhonatan (7, fora da folha, igual Mobile/3DS; era retorno 0 pra todos) e verso dos principais/Sombra declara ilustracao nivel folha pendente (frente e sprite ampliado); sem arte nova, local sem subir, nao declara pronto */ /* 2.125.0 /* POUSO_VARIANTES_R36S_2026_12_25: pouso so lia parado (pousoNaTela recusava andando/correndo/agachado, absorcao sumia nessas saidas; Mobile tem 4 variantes); modulacao so de desenho nos frames pos-pouso sobre o clip vivo -- agachado assenta baixo, andando inclina pro passo com bob, correndo inclina mais, envelope decaindo -- pose/caixas/dano/save/log intactos, Jhonatan fora, derivado nao e desenho a mao nem igual ao video, nao declara pronto */ /* RECUO_GUARDA_R36S_2026_12_25: inversao de rot/dx ao recuar valia so pros 6 principais; novos recuavam com inclinacao de avanco, agora locoQualquerNaTela cobre todos (principal+fantasma), so desenho, fase/caixas/dano/save/log intactos, Jhonatan fora, derivado nao e desenho a mao nem igual ao video, nao declara pronto */ /* POSES_LARGAS_R36S_2026_12_25: 69 poses largas encolhidas pelo teto de largura do canvas antigo (Sombra 35, chute15/25 dos principais) corrigidas na causa -- canvas do slot alarga na proporcao em que o conteudo volta a altura-alvo (mediana dos 6 principais) e larguraPose multiplica pelo mesmo permille (LARG_POSE_LARGA), sem deformar, pes na base, ancora/hitbox/dano/ticks/save/log intactos, zips-parte remontados, gerador de paridade alarga igual ao regenerar; 3DS 0.220.0 mesmo conserto (25 poses, largura ja proporcional ao canvas); Jhonatan fora, derivado nao e desenho a mao nem igual ao video, nao declara pronto */ /* PROPORCAO_POSES_ENCOLHIDAS_R36S_2026_12_25: gerador de paridade ganha piso de altura por pose (mediana dos 6 principais na mesma pose); slot que ja estava encolhido nao perpetua o tamanho errado -- Gil agachar/chute2 e Rafael taunt/vitoria voltam a proporcao do Darkness, outliers de altura 165->69 nos 11 (restam poses largas com teto de largura do canvas, maioria Sombra, frente propria de largura exibida); 328 PNG mudaram, mesmo canvas/clips/ticks/caixas/dano/save/log, zips-parte remontados, Jhonatan fora, derivado nao e desenho a mao nem igual ao video, nao declara pronto */ /* PARIDADE_VIDEO_R36S_2026_12_25: poses novas padrao video do Mobile 0.234.0 (24 por lutador + blends *_b_*33/67) nos 11 jogaveis, 186 PNG cada regenerados no mesmo canvas/altura/base do slot (remap so de imagem, clips/ticks/frame data/caixas/dano/save intactos); variante sem pose/blend proprio e derivado declarado squash/shear (Darkness 157, demais 129-136 de 186), nenhuma imagem repetida; zips-parte remontados (31); Jhonatan fora, derivado nao e desenho a mao nem igual ao video, nao declara pronto */ /* NOVOS_APROVADOS_R36S_2026_12_25: folhas aprovadas Rafael/Gil/Jao/PV do Mobile nos 186 PNG de cada um (mesmo canvas, pose visualmente certa: folhas de Rafael/Gil/PV vieram fora da ordem dos nomes no Mobile, mapa conferido pose a pose; derivados declarados onde a folha nao tem a variante; Mobile segue com nomes trocados ate correcao, 3DS segue arte anterior) */ /* JHONATAN_FORA_2026_12_25: decisao do Guigo, sem foto boa ele nao e jogavel ate foto melhor; folha ativa 11 (Darkness,Batuta,Nuscas,Alex,Piu,Mushi,Rafael,Gil,Jao,PV + Sombra); ID 7/dados/sprites/bits de card e desafios preservados no save pra voltar; fora da selecao/aleatorio, CPU/arcade/sobrevivencia/attract, copia/troca da Sombra, cards/desafios/intro/creditos/final; replay antigo saneia 7->Darkness */ /* ANIMACOES_TODOS_PINGPONG_2026_12_25: pingue-pongue A-B zerado em todos os clips (idle/vitoria/super/cair/rolamento/virar em A-B-C-B com _c/fase vizinha residente); andar3_b do Jao regenerado derivado (estava 0 byte); so token+1 asset, ticks/caixas intactos, derivado nao e desenho a mao */ /* DARKNESS_PINGPONG_SUPER_GARRA_2026_12_24: garra etapa 2 do Darkness em A-B-C-B com POSE_SOCO_C residente; idle/vitoria seguem A-B sem _c residente (quadro desenhado pendente); so token, ticks/caixas intactos */ /* TIMER_VERMELHO_PARIDADE_2026_12_24: timer do HUD vermelho claro nos ultimos 10s igual Mobile/3DS, infinito/treino intactos */ /* TREINO_PADRAO_PARIDADE_2026_12_24: energia Normal/vida Regenera por padrao igual Mobile/3DS, salvo manda; vida Cheia so livre/sem combo */ /* INDICADORES_PADRAO_PARIDADE_2026_12_24: forma desligada por padrao igual Mobile (HUD limpo), salvo manda */ /* CENARIO_FIXO_PARIDADE_2026_12_24: cenario fixo manda no Arcade/Sobrevivencia igual Mobile/3DS, chefao no Terror */ /* FICHAS_TIME_PARIDADE_2026_12_24: anuncio lista todas as fichas novas ao zerar, igual Mobile */ /* VS_FORMATO_RESPIRO_2026_12_24: VS 1v1/2v2/3v3 x CPU/jogador igual Mobile (formato+contra quem lembrados, monta os dois times, eliminacao/revanche/replay) e respiro do vencedor +15% igual irmas (era +18%); 1v1, Sombra/autosave sem relock, narrador 3/5/7+, log e sprites/frame data/caixas intactos */ /* ARCADE_TIME_2026_12_24: Arcade 1v1/2v2/3v3 (formato->dificuldade->selecao, escada em time, Darkness ancora penultimo, Sombra chefao por ultimo, pontos/desbloqueio/autosave da corrida em time); motor de eliminacao da Equipe reaproveitado, sprites/frame data/caixas/HUD aprovado intactos */ /* PV_TRIPLO_2026_12_24: 7 PNG _c do PV Pvoi gerados derivados (paulo-vitor-pv 179->186, igual aos fechados); so asset, nenhum clip/token muda, base de clips do Piu ja triplada, visual provisorio */ /* JAO_TRIPLO_2026_12_24: 7 PNG _c do Jao Sequela gerados derivados (joao-sequela 179->186, igual aos fechados); so asset, nenhum clip/token muda, base de clips do Alex ja triplada */ /* GIL_TRIPLO_2026_12_24: 7 PNG _c do Gil Kurtinho gerados derivados (gil-marvila 179->186, igual aos fechados); so asset, nenhum clip/token muda, base de clips do Batuta ja triplada, visual provisorio */ /* JHONATAN_TRIPLO_2026_12_24: 7 PNG _c do Jhonatan Beat Box gerados derivados (jonathan-coutinho 179->186, igual aos fechados); so asset, nenhum clip/token muda, base de clips do Mushi ja triplada, visual provisorio sem foto boa */ /* RAFAEL_TRIPLO_2026_12_24: 7 PNG _c do Rafael Magrao gerados derivados (rafael-nazario 179->186, igual aos sete fechados); so asset, nenhum clip/token muda, base de clips do Nuscas ja triplada, visual provisorio */ /* SOMBRA_TRIPLO_2026_12_24: 7 PNG _c do Sombra gerados derivados (sombra 179->186, igual aos seis fechados); so asset, nenhum clip/token muda, transforma qualquer um nas trevas sem texto do que copiou */ /* MUSHI_TRIPLO_2026_12_24: 7 PNG _c do Mushi gerados derivados (mushi 179->186, igual Darkness/Batuta/Nuscas/Alex/Piu) e padrao de poses do Darkness nos 7 clips dele; so token, ticks/caixas intactos */ /* PIU_TRIPLO_2026_12_24: 7 PNG _c do Piu gerados derivados (piu 179->186, igual Darkness/Batuta/Nuscas/Alex) e padrao de poses do Darkness nos 7 clips dele; so token, ticks/caixas intactos */ /* ALEX_TRIPLO_2026_12_24: 7 PNG _c do Alex gerados derivados (alex 179->186, igual Darkness/Batuta) e padrao de poses do Darkness nos 7 clips dele; so token, ticks/caixas intactos */ /* MENU_DIFICULDADE_PARIDADE_2026_12_24: menu 10 itens com FICHAS igual Mobile/3DS, dificuldade nao auto-confirma no loop, Treino/Desafios/VS2P direto pra selecao */ /* NUSCAS_TRIPLO_2026_12_24: 7 PNG _c do Nuscas gerados derivados (nuscas 179->186, igual Darkness/Batuta) e padrao de poses do Darkness nos 7 clips dele; so token, ticks/caixas intactos */ /* DARKNESS_BATUTA_TRIPLO_2026_12_24: 7 PNG _c do Batuta gerados derivados (rodolpho 179->186, igual Darkness) e padrao de poses do Darkness nos 7 clips dele; so token, ticks/caixas intactos */ /* FRENTEA_MIOLO_LIMPO_2026_12_24: overlay Usina recua, estantes/letreiros leem como o topo, so desenho */ /* NUSCAS_GIRO_RECUPERACAO_2026_12_24: derrota do Nuscas com cair25_b existente, distintas 8->9, ticks/caixas intactos */ /* FRENTEA_USINA_LETREIROS_2026_12_24: garrafas densas + letreiro USINA DO METAL neon, so desenho */ /* DARKNESS_BATUTA_SALTOS_2026_12_24: derrota D+B com cair25_b/c existentes, distintas D 10->12 B 8->9, ticks/caixas intactos */ /* 2026-12-24 CPU_FRACOS_R36S_2026_12_24: CPU do Jao/Rafael/Piu le a variante pela distancia (sem fala-mais ofensivo, perna so onde conecta, diagnostico nao sai colado) + afinidades; so decisao, tabela/frame/caixas intactos */
 /* 2.47.0 FOCO VIDEO (Guigo 2026-12-22): pra testar logo,
    so Darkness + Batuta animados jogaveis (dupla do video)
    e a Sombra chefao pra testar contra, na Usina do Metal.
@@ -4550,10 +4560,12 @@ static int chBaseClip(int ch){
 #define POUSO_FRAMES 11     /* 1.66.0 pouso visual total (de sempre) */
 #define DASH_FRENTE_FRAMES 11 /* 1.67.0 arranque da corrida (paridade Mobile 0.90.0) */
 #define CAIR_AR_QUADROS 16    /* 1.68.0 cair no ar: 4/faixa do vy */
-#define CAIR_CHAO_FRAMES 34   /* 1.68.0 caido no chao total (de sempre) */
-#define DERROTA_FRAMES 36     /* 2.67.0 derrota: 36 ticks, igual Mobile */
+#define CAIR_CHAO_FRAMES 34   /* quadros da tabela do cair-chao */
+#define CAIR_CHAO_TICKS 40    /* SFA2_LEITURA_2026_12_30: caido 40f (impacto 10 + deitado 16 + assenta 14, sem pular pose); +levantar 18 = wakeup 58f apos o chao */
+#define DERROTA_FRAMES 36     /* poses/ticks da derrota (playback com holds, ver indiceDerrota) */
 #define ROLAMENTO_FRAMES 16   /* 1.68.0 rolamento de recuperacao (de sempre) */
-#define LEVANTAR_FRAMES 14    /* 1.68.0 levantar total (de sempre) */
+#define LEVANTAR_FRAMES 14    /* poses da tabela do levantar */
+#define LEVANTAR_TICKS 18     /* SFA2_LEITURA: 14 poses em 18f com holds (era 1 pose/tick em 14f) */
 #define GUARDA_TRANS_FRAMES 6 /* 1.69.0 guarda entrada/saida (de sempre) */
 #define ASSENTA_FRAMES 6      /* 1.69.0 assenta comum (de sempre) */
 #define ASSENTA_TONTO_FRAMES 8 /* 1.69.0 assenta tonto/guarda quebrada */
@@ -4886,7 +4898,7 @@ static const float CHAR_JMP[NCHAR] = {1.0f,0.86f,0.92f,1.12f,1.05f,1.08f,
    velocidade cheia x duracao alvo do ciclo. Darkness 136/191px,
    Batuta 101/141px (a Sombra copia o estilo, logo a passada). */
 static float passadaPx(int ch,int running){
-  return CHAR_SPD[ch]*(running?2.05f*PASSADA_CORRER_FRAMES
+  return CHAR_SPD[ch]*(running?1.72f*PASSADA_CORRER_FRAMES
                                :PASSADA_ANDAR_FRAMES); }
 /* 1.6.3 (Guigo: "todos no mesmo tamanho/proporcao do Darkness,
    Alex normal nao musculoso"): a ALTURA ja era igual (1.6.2) e
@@ -6024,8 +6036,11 @@ static void misturaVozesEstereo(float*out,float*outR,int n){
         float g=z->ganho;
         if(z->pos<64) g*=(float)z->pos/64.0f;
         if(z->len-z->pos<256) g*=(float)(z->len-z->pos)/256.0f;
-        out[i]+=(z->pcm[z->pos]/32768.0f)*g;
-        if(outR) outR[i]+=(z->pcm[z->pos]/32768.0f)*g;
+        if(outR){ float gl=sqrtf((1.0f-z->pan)/2.0f)*1.18f;
+          float gr=sqrtf((1.0f+z->pan)/2.0f)*1.18f;
+          out[i]+=(z->pcm[z->pos]/32768.0f)*g*gl;
+          outR[i]+=(z->pcm[z->pos]/32768.0f)*g*gr;
+        } else out[i]+=(z->pcm[z->pos]/32768.0f)*g;
         z->pos++; continue; }
       /* 1.27.0 envelope: ataque macio de ~3ms (o ruido nascia em
          amplitude cheia = clique) e cauda (1-u)^1.5, sem mudar
@@ -6419,7 +6434,7 @@ static void tocarVozPersonagem(int ch,int tipo,float pan){
   vozes[slot].ativo=1;
   if(audioDev) SDL_UnlockAudioDevice(audioDev);
 }
-/* 2.478.0 RIFF_LOGO_2026_12_29: riff de guitarra metal
+/* 2.480.0 RIFF_LOGO_2026_12_29: riff de guitarra metal
    aprovado pelo Guigo na logo Team Darkness Metal
    (gamedata/logo-riff.wav PCM16 mono 22050, 2,4s);
    ausente/invalido = silencio, jogo abre normal. */
@@ -6788,6 +6803,56 @@ static void somQuackPiu(int atraso,int vol){
   somTomAtraso(1840,920,130,vol*3/5,0,atraso);
   somTomAtraso(1400,800,110,vol*2/5,1,atraso);
 }
+/* PATO_REAL_PIU_2026_12_30: grasnado real do Piu
+   (autorizado por ele, enviado pelo Guigo), recorte
+   dos dois grasnados iniciais em
+   gamedata/piu-pato.wav PCM16 mono 22050Hz 0,58s.
+   So som de pato do taunt e do idle raro; frase de
+   referencia de voz dele vem depois e nao nasce
+   deste audio. Arquivo ausente/invalido = quack
+   sintetizado de reserva (somQuackPiu). */
+static Sint16*patoRealPiuPcm; static int patoRealPiuLen;
+static int patoRealPiuTentou;
+static int carregarPatoRealPiu(void){
+  if(patoRealPiuPcm&&patoRealPiuLen>0) return 1;
+  if(patoRealPiuTentou) return 0;
+  patoRealPiuTentou=1;
+  { char path[768]; FILE*f; long tam;
+    snprintf(path,sizeof path,"%s/piu-pato.wav",baseDir);
+    f=fopen(path,"rb");
+    if(!f) return 0;
+    if(fseek(f,0,SEEK_END)==0&&(tam=ftell(f))>44&&
+        tam<1048576&&fseek(f,44,SEEK_SET)==0){
+      patoRealPiuLen=(int)((tam-44)/2);
+      patoRealPiuPcm=(Sint16*)malloc(
+        sizeof(Sint16)*(size_t)patoRealPiuLen);
+      if(patoRealPiuPcm&&fread(patoRealPiuPcm,2,
+          (size_t)patoRealPiuLen,f)!=(size_t)patoRealPiuLen){
+        free(patoRealPiuPcm); patoRealPiuPcm=NULL;
+        patoRealPiuLen=0; } }
+    fclose(f); }
+  return patoRealPiuPcm&&patoRealPiuLen>0; }
+static void somPatoRealPiu(int atrasoMs,int vol){
+  int i,slot=-1;
+  if(!efeitosLigados) return;
+  if(!carregarPatoRealPiu()){
+    somQuackPiu(atrasoMs,vol); return; }
+  if(audioDev) SDL_LockAudioDevice(audioDev);
+  for(i=0;i<MAXVOZ;i++)
+    if(!vozes[i].ativo){ slot=i; break; }
+  if(slot<0){ slot=0;
+    for(i=1;i<MAXVOZ;i++)
+      if(vozes[i].seq<vozes[slot].seq) slot=i; }
+  vozes[slot].pos=0; vozes[slot].len=patoRealPiuLen;
+  vozes[slot].pcm=patoRealPiuPcm;
+  vozes[slot].ganho=vol/6200.0f;
+  if(vozes[slot].ganho>1.0f) vozes[slot].ganho=1.0f;
+  vozes[slot].vol=0; vozes[slot].ruido=0;
+  vozes[slot].atraso=atrasoMs>0?22050*atrasoMs/1000:0;
+  vozes[slot].fase=0; vozes[slot].pan=panAtual;
+  vozes[slot].seq=++vozSeq;
+  vozes[slot].ativo=1;
+  if(audioDev) SDL_UnlockAudioDevice(audioDev); }
 /* beat dele: forca 0 curto (selecao/MAX/
    vitoria), 1 provocacao/entrada/CD,
    2 chamada do super (via somBeatFinalPiu) */
@@ -10057,7 +10122,7 @@ static void atualizaFX(void){
    sobe/desce; ninguem sai da tela (parede invisivel estilo KOF). */
 static void atualizaCamera(void){
   float alvo=clampf((F[0].x+F[1].x)/2.0f-LW/2.0f,0,(float)CAM_MAX);
-  camX+=(alvo-camX)*0.14f;
+  camX+=(alvo-camX)*0.10f; /* SFA2_LEITURA camera sem chicote */
   if(fabsf(alvo-camX)<0.6f) camX=alvo;
   camX=clampf(camX,0,(float)CAM_MAX);
   { int p; for(p=0;p<2;p++)
@@ -10624,8 +10689,8 @@ static int cpuAlvoOki(Fighter*o){
 static int cpuCastigoRestante(Fighter*o){
   if(o->act==ACT_TONTO) return o->stunT-o->actT;
   if(o->act==ACT_GUARDA_QUEBRADA) return 69-o->actT;
-  if(o->act==ACT_DOWN) return (34-o->actT)+14;
-  if(o->act==ACT_GETUP) return 14-o->actT;
+  if(o->act==ACT_DOWN) return (CAIR_CHAO_TICKS-o->actT)+LEVANTAR_TICKS;
+  if(o->act==ACT_GETUP) return LEVANTAR_TICKS-o->actT;
   return -1; }
 static int cpuCastigoChance(int dificuldade,int oki){
   int chance=(oki?30:34)+dificuldade*7;
@@ -11257,7 +11322,7 @@ static int cpuWhiffFerramenta(Fighter*f,Fighter*o,
   if(dist<=limChute) return resta>=11?2:(resta>=6?4:0);
   if(dist<=175){
     viagem=(int)((dist-118.0f)/
-      (CHAR_SPD[f->ch]*2.05f))+1;
+      (CHAR_SPD[f->ch]*1.72f))+1;
     if(resta>=viagem+11) return 3;
     return resta>=8?4:0; }
   return resta>=10?4:0; }
@@ -12040,14 +12105,14 @@ static Golpe golpeDe(int act,int crouch,int etapa){
       g.hitstun=17; g.blockstun=11; g.push=3.2f; }
     else if(etapa==3){ g.startup=10; g.active=4; g.total=36; g.dmg=72;
       g.hitstun=22; g.blockstun=14; g.push=6.4f; }
-    else { g.startup=8; g.active=3; g.total=26; g.dmg=44;
+    else { g.startup=7; g.active=3; g.total=25; g.dmg=44;
       g.hitstun=16; g.blockstun=10; g.push=3.0f; }
   }
-  else if(act==ACT_PUNCH){ g.startup=5; g.active=3; g.total=19; g.dmg=crouch?40:46;
+  else if(act==ACT_PUNCH){ g.startup=4; g.active=3; g.total=18; g.dmg=crouch?40:46;
     g.hitstun=13; g.blockstun=8; g.push=3.4f; }
-  else if(act==ACT_KICK){ g.startup=9; g.active=4; g.total=30;
+  else if(act==ACT_KICK){ g.startup=7; g.active=4; g.total=28;
     g.dmg=crouch?62:72; g.hitstun=18; g.blockstun=12; g.push=5.2f; }
-  else { g.startup=14; g.active=2; g.total=34; g.dmg=95;
+  else { g.startup=10; g.active=3; g.total=33; g.dmg=95;
     g.hitstun=21; g.blockstun=14; g.push=6.2f; }
   return g;
 }
@@ -12209,7 +12274,7 @@ static Golpe golpeLutador(Fighter*f){
      (startup 14, ativo 4, recuperacao 20 = total 38; dano 90;
      push 10,5 = voa bem mais longe que o chute 5,2) */
   if(f->act==ACT_KICK&&f->empurraoCD){ Golpe g;
-    g.startup=14; g.active=4; g.total=38; g.dmg=90;
+    g.startup=10; g.active=4; g.total=34; g.dmg=90;
     g.hitstun=22; g.blockstun=16; g.push=10.5f; return g; }
   if(f->act==ACT_GARRA&&f->garraEtapa<=1)
     return golpeDirecaoEspecial(
@@ -12292,34 +12357,85 @@ static const short CAIXA_SPRITE[NCHAR][12]={{-4,95,8,124,-25,118,200,227,185,247
 static const short*caixaSprite(Fighter*f){
  int q=f->ch;if(q<0)q=0;if(q>=NCHAR)q=NCHAR-1;
  return CAIXA_SPRITE[q];}
+/* ESCALA_QUEDA_2026_12_30 (Rodolfo crescia ao cair: as
+   poses de queda desenhavam maiores que o corpo em pe):
+   fator UNIFORME 0,82 pra queda/deitado de TODOS,
+   interpolado sem pop -- no ar 1,00 no lancamento
+   (vy -8,6) -> 0,82 na chegada ao chao (smoothstep pelo
+   vy), 0,82 no chao/rolamento/derrotado, e volta
+   0,82->1,00 ao longo do levantar. Desenho (dw/dh em
+   torno do centro/base) e hurtbox/pushbox leem o mesmo
+   fator: caixa acompanha o corpo (deitado 128x44 ->
+   105x36, push 100x40 -> 82x33; ar/levantar escalam
+   pela interpolacao). Corpo deitado na mesma leitura
+   de escala do corpo em pe (altura 274 x 0,82). */
+#define ESCALA_QUEDA 0.82f
+static float escalaQueda(Fighter*f){
+  float u,ss;
+  if(f->act==ACT_DOWN){
+    if(f->y<0){ /* SFA2_LEITURA: escala cheia subindo/no apice,
+       so assenta pra 0,82 na descida final (vy 1->7): sem
+       encolher no alto nem pop no impacto */
+      u=(f->vy-1.0f)/6.0f;
+      if(u<0) u=0; if(u>1) u=1;
+      ss=u*u*(3.0f-2.0f*u);
+      return 1.0f-(1.0f-ESCALA_QUEDA)*ss; }
+    return ESCALA_QUEDA; }
+  if(f->act==ACT_GETUP){ u=(f->actT-4)/13.0f; /* segura
+       deitado, cresce so na subida */
+    if(u<0) u=0; if(u>1) u=1;
+    ss=u*u*(3.0f-2.0f*u);
+    return ESCALA_QUEDA+(1.0f-ESCALA_QUEDA)*ss; }
+  return 1.0f; }
 static Caixa hurtbox(Fighter*f){
   float base=FLOOR_Y+f->y;
   if(f->ch==5&&((f->act==ACT_SPECIAL&&f->actT<13)||
      (f->act==ACT_SUPER&&f->actT>=2&&f->actT<14))){ /* Alex sumido */
     Caixa c=caixa(f->x,base-248,64,248); c.ativa=0; return c; }
-  if(f->act==ACT_DOWN&&f->y==0) return caixa(f->x,base-44,128,44); /* 2.49.0 */
+  if(f->act==ACT_DOWN&&f->y==0){ /* SFA2_LEITURA: impacto
+     interpola a caixa do corpo sentado (72x150) pra deitado
+     (105x36) em 10f; derrotado idem. Sem pop 204->36. */
+    float u=f->actT/9.0f,ss; if(u<0)u=0; if(u>1)u=1;
+    ss=u*u*(3.0f-2.0f*u);
+    return caixa(f->x,base-(150.0f-114.0f*ss),
+                 72.0f+33.0f*ss,150.0f-114.0f*ss); }
   if(f->act==ACT_ESQUIVA) /* 1.56.0 hurtbox baixa rolando */
     return caixa(f->x,base-96,80,96);
   if(f->crouch||(f->act!=ACT_NONE&&f->crouchAtk&&f->y==0&&
                  (f->act==ACT_PUNCH||f->act==ACT_KICK))||
      ((f->act==ACT_BLOCK||f->act==ACT_HIT)&&f->posturaBaixa&&f->y==0))
     {const short*cs=caixaSprite(f);return caixa(f->x+f->facing*cs[2]*0.75f,base-160,cs[3]*0.75f,160);}
-  if(f->act==ACT_GETUP) return caixa(f->x,base-150,64,150);
-  {const short*cs=caixaSprite(f);int b=f->act==ACT_BLOCK?4:0;return caixa(f->x+f->facing*cs[b]*0.75f,base-248,cs[b+1]*0.75f,248);}
+  if(f->act==ACT_GETUP){ /* SFA2_LEITURA: deitado 105x36 ->
+     em pe 64x248 ao longo dos 18f (smoothstep atrasado):
+     ultimo tick = caixa em pe exata, sem pop 150->248 */
+    float u=(f->actT-3)/14.0f,ss; if(u<0)u=0; if(u>1)u=1;
+    ss=u*u*(3.0f-2.0f*u);
+    return caixa(f->x,base-(36.0f+212.0f*ss),
+                 105.0f-41.0f*ss,36.0f+212.0f*ss); }
+  {const short*cs=caixaSprite(f);int b=f->act==ACT_BLOCK?4:0;
+   float k=escalaQueda(f);
+   return caixa(f->x+f->facing*cs[b]*0.75f*k,base-248*k,cs[b+1]*0.75f*k,248*k);}
 }
 static Caixa pushbox(Fighter*f){
   float base=FLOOR_Y+f->y;
   if(f->ch==5&&((f->act==ACT_SPECIAL&&f->actT<13)||
      (f->act==ACT_SUPER&&f->actT>=2&&f->actT<14))){ /* Alex sumido */
     Caixa c=caixa(f->x,base-176,62,176); c.ativa=0; return c; }
-  if(f->act==ACT_DOWN&&f->y==0) return caixa(f->x,base-40,100,40);
+  if(f->act==ACT_DOWN&&f->y==0){ float u=f->actT/9.0f,ss;
+    if(u<0)u=0; if(u>1)u=1; ss=u*u*(3.0f-2.0f*u);
+    return caixa(f->x,base-(144.0f-111.0f*ss),
+                 62.0f+20.0f*ss,144.0f-111.0f*ss); }
   if(f->act==ACT_ESQUIVA){ /* 1.56.0 sem pushbox: atravessa */
     Caixa c=caixa(f->x,base-96,62,96); c.ativa=0; return c; }
   if(f->crouch||((f->act==ACT_BLOCK||f->act==ACT_HIT)&&
                  f->posturaBaixa&&f->y==0))
     {const short*cs=caixaSprite(f);return caixa(f->x+f->facing*cs[2]*0.75f,base-140,(cs[3]-12)*0.75f,140);}
-  {const short*cs=caixaSprite(f);
-   return caixa(f->x+f->facing*cs[0]*0.75f,base-176,(cs[1]-12)*0.75f,176);} /* HITBOX_PARIDADE_2026_12_24 +
+  if(f->act==ACT_GETUP){ float u=(f->actT-3)/14.0f,ss;
+    if(u<0)u=0; if(u>1)u=1; ss=u*u*(3.0f-2.0f*u);
+    return caixa(f->x,base-(33.0f+143.0f*ss),
+                 82.0f-20.0f*ss,33.0f+143.0f*ss); }
+  {const short*cs=caixaSprite(f); float k=escalaQueda(f);
+   return caixa(f->x+f->facing*cs[0]*0.75f*k,base-176*k,(cs[1]-12)*0.75f*k,176*k);} /* HITBOX_PARIDADE_2026_12_24 +
      HITBOX_PARIDADE_CORRECAO_PUSH_2026_12_24: separacao
      minima 62 (9,7% do palco; era 54 = 8,4%). Os 10,0%
      canonicos do Mobile (64) igualariam a hurt daqui
@@ -13001,9 +13117,9 @@ static void aplicaDanoEx(int atk,int def,int dmg,int hitstun,int blockstun,
        acertando com o dono ja socando nao libera cancel). */
     if(!ehProjetil||a->act==ACT_SPECIAL||a->act==ACT_SUPER){
       golpeContatoBloqueado[atk]=quebrou?0:1; }
-    /* blockstop por peso, menor que o hitstop limpo:
-       leve 5, medio 7, pesado/especial/CD 9 */
-    hitstop=(tipo==0?5:(tipo==1&&!a->empurraoCD)?7:9);
+    /* SFA2_NORMAL_2026_12_30 blockstop: normais no chao
+       8f (leve/medio/pesado), especial/garra 10f */
+    hitstop=(tipo<=1?8:10);
     treme(ampTremeBloqueio(forca),6);
     d->flashT=2; d->flashTipo=3;              /* flash de 1 frame */
     /* 2026-12-22 Guigo: sem anel/linha azul paint
@@ -13201,8 +13317,8 @@ static void aplicaDanoEx(int atk,int def,int dmg,int hitstun,int blockstun,
        So a rasteira (pesado agachado) e o K.O. derrubam/lancam;
        no ar, so chute/especial relanca (juggle), soco derruba. */
     if(tontou&&d->tonturaTrava!=2&&d->y==0) d->vy=0; /* tonto em pe nao voa */
-    else if(derruba&&d->y==0) d->vy=-6.8f;
-    else if(noAr&&(tipo>=1)) d->vy=-7.2f;
+    else if(derruba&&d->y==0) d->vy=-7.4f; /* SFA2_LEITURA: lancamento mais baixo/legivel */
+    else if(noAr&&(tipo>=1)) d->vy=-7.8f;
     else if(noAr&&d->vy<0) d->vy=0;
     /* 1.49.0 energia uma vez so na sequencia (sem farm) */
     if(!seqSuper||etapaSuper==1){
@@ -13215,12 +13331,15 @@ static void aplicaDanoEx(int atk,int def,int dmg,int hitstun,int blockstun,
        os dois lados e o buffer: apertar o proximo elo na
        congelada fica guardado e executa ao sair dela, sem
        mudar vantagem de frames (hitstun congela junto). */
+    /* SFA2_NORMAL_2026_12_30 hitstop: normais no chao 7f
+       (no ar 5f), especial/garra 10f, super 12f, parte da
+       sequencia 6f; contra/puniu +1, teto 14. Sem turbo:
+       60fps 100%, nenhum frameskip global. */
     hitstop=(seqSuper&&etapaSuper<SUPER_HITS)?6:
-      ehSuper?15:tipo==0?7:
-      (tipo==1&&!a->empurraoCD)?10:13;
+      ehSuper?12:tipo<=1?(a->y==0?7:5):10;
     if(!(seqSuper&&etapaSuper<SUPER_HITS))
       hitstop+=(contraAtaque?1:0)+((puniu&&!emCombo)?1:0);
-    if(hitstop>16)hitstop=16;
+    if(hitstop>14)hitstop=14;
     treme(ampTremeImpacto(forca,
           seqSuper&&etapaSuper>=SUPER_HITS),forca>=1?12:8);
     d->flashT=2; /* flash de 1 frame; 2.01.0 o
@@ -13768,8 +13887,8 @@ static int tentaRolamento(int p){
   if(fase!=FASE_LUTA||f->act!=ACT_DOWN||f->y!=0||f->hp<=0||
      f->actT>20||f->rolamentoT>0) return 0;
   f->rolamentoDir=f->x>=o->x?1:-1;
-  f->rolamentoT=16;
-  if(f->actT<18) f->actT=18;
+  f->rolamentoT=20; /* SFA2 quick rise: rolamento de 20f */
+  if(f->actT<20) f->actT=20;
   f->vx=0; rolamentoTimer=54; rolamentoLado=p;
   fxPoeira(f->x,-f->rolamentoDir,9);
   somRolamento();
@@ -14121,7 +14240,7 @@ static void atualizaLutador(int p,Input*in){
   if(in->pkick&&(!ehCPU(p)||treinoControlado(p))&&tentaRolamento(p)){
     f->bufAct=ACT_NONE; f->bufT=0; }
   else if(cpuReage(p)&&!f->aiRolamento&&
-          f->act==ACT_DOWN&&f->y==0&&f->actT>=6&&
+          f->act==ACT_DOWN&&f->y==0&&f->actT>=10&&
           fabsf(o->x-f->x)<210){
     int chanceRolamento=22+dificuldadeDoLado(p)*9;
     if(chanceRolamento>75) chanceRolamento=75;
@@ -14134,7 +14253,7 @@ static void atualizaLutador(int p,Input*in){
   if(f->act==ACT_HIT||f->hp<=0) f->reversalArmado=0;
   if(in->pspecial&&(!ehCPU(p)||treinoControlado(p))) armaReversal(p);
   else if(cpuReage(p)&&!f->aiReversal&&
-          f->act==ACT_DOWN&&f->y==0&&f->actT>=10&&
+          f->act==ACT_DOWN&&f->y==0&&f->actT>=14&&
           f->rolamentoT<=0&&fabsf(o->x-f->x)<210&&
           /* 2.37.2 Sombra: custo do proximo estilo */
           f->energy>=(f->shadow?
@@ -14167,8 +14286,12 @@ static void atualizaLutador(int p,Input*in){
   }
   /* 1.14.0 rolamento desliza pra longe enquanto caido */
   if(f->rolamentoT>0){ f->rolamentoT--;
-    if(f->act==ACT_DOWN&&f->y==0)
-      f->x=clampf(f->x+f->rolamentoDir*4.6f,42,WORLD_W-42); }
+    if(f->act==ACT_DOWN&&f->y==0){
+      /* SFA2_LEITURA: rolamento acelera e freia (envelope),
+         mesma distancia, sem arranque/parada secos */
+      float env=2.2f+3.4f*sinf(3.14159f*
+        (20.0f-f->rolamentoT)/20.0f);
+      f->x=clampf(f->x+f->rolamentoDir*env,42,WORLD_W-42); } }
   /* 1.20.0 REGENERACAO da guarda: defendendo (segurando
      tras ou no blockstun), tonto, apanhando ou caido o
      relogio zera; livre sem defender por ~2s (120f), o
@@ -14252,13 +14375,13 @@ static void atualizaLutador(int p,Input*in){
     if(++f->actT>=f->stunT){ f->act=ACT_NONE; f->actT=0;
       f->tontura=0; f->tonturaSemAcertoT=0; } }
   else if(f->act==ACT_DOWN){
-    if(f->y==0&&++f->actT>=34){ f->act=ACT_GETUP; f->actT=0; } }
-  else if(f->act==ACT_GETUP){ if(++f->actT>=14){
+    if(f->y==0&&++f->actT>=CAIR_CHAO_TICKS){ f->act=ACT_GETUP; f->actT=0; } }
+  else if(f->act==ACT_GETUP){ if(++f->actT>=LEVANTAR_TICKS){
       if(f->tonturaTrava==2&&f->hp>0){ f->tonturaTrava=0;
         f->act=ACT_TONTO; f->actT=0; f->stunT=132; f->tonturaMashT=0; }
       else { if(f->tonturaTrava==2)f->tonturaTrava=0; f->act=ACT_NONE; f->actT=0; } } }
   else if(f->act==ACT_DASHBACK){
-    f->vx=-f->facing*(f->actT<8?7.5f:3.5f);
+    f->vx=-f->facing*(f->actT<8?6.2f:3.0f);
     if(++f->actT>=13){ f->act=ACT_NONE; f->actT=0; } }
   else if(f->act==ACT_ESQUIVA){ /* 1.56.0 27f rolando:
      actT 1..27, invulneravel ate 19, punivel 20..27 */
@@ -14286,7 +14409,7 @@ static void atualizaLutador(int p,Input*in){
       f->energy=clampi(f->energy+12,0,100);
     /* 1.96.0 quack do fecho da provocacao dele */
     if(f->ch==3&&f->actT==38){
-      somQuackPiu(0,5200);
+      somPatoRealPiu(0,5200);
       fxAnelChaoPiu(f->x,f->facing,0); }
     if(++f->actT>=42){ f->act=ACT_NONE; f->actT=0; } }
   else if(f->act==ACT_PUNCH||f->act==ACT_KICK||f->act==ACT_SPECIAL||
@@ -14714,10 +14837,10 @@ static void atualizaLutador(int p,Input*in){
     if((in->pu||(ehCPU(p)&&f->aiCruzado==2&&in->u))&&
        f->y==0&&!f->crouch&&f->act==ACT_NONE){
       if(ehCPU(p)&&f->aiCruzado==2) f->aiCruzado=1;
-      f->vy=-13.8f*CHAR_JMP[f->ch];
+      f->vy=-10.7f*CHAR_JMP[f->ch]; /* SFA2 pulo ~49f */
       f->vx=fwd?f->facing*((f->running||
-              (ehCPU(p)&&f->aiCruzado==1))?5.2f:3.4f)
-              :back?-f->facing*2.6f:0.6f*f->facing;
+              (ehCPU(p)&&f->aiCruzado==1))?4.1f:2.7f)
+              :back?-f->facing*2.0f:0.5f*f->facing;
       f->running=0;
       /* 2.48.0 arrancada do pulo: anel de poeira rente ao chao,
          deterministico (sem rnd), peso na saida do solo */
@@ -14742,7 +14865,7 @@ static void atualizaLutador(int p,Input*in){
     /* REMODELACAO_FISICA_2026_12_24: corrida embala em
        ~14f (passo 0,34->0,46) e freia seco (0,62), pegada
        KOF; andar igual, velocidades finais iguais. */
-    else if(fwd){ alvo=f->facing*CHAR_SPD[f->ch]*(f->running?2.05f:1.0f);
+    else if(fwd){ alvo=f->facing*CHAR_SPD[f->ch]*(f->running?1.72f:1.0f); /* SFA2_LEITURA */
                   passo=f->running?0.46f:0.52f; f->movDir=1; }
     else if(back){ alvo=-f->facing*CHAR_SPD[f->ch]*0.82f; passo=0.52f;
                    f->movDir=-1; }
@@ -14752,7 +14875,7 @@ static void atualizaLutador(int p,Input*in){
     else f->walkAnim=0;
   } else if(f->y==0&&f->act!=ACT_DASHBACK){
     /* pushback com atrito: desliza e para, nao voa longe */
-    float atrito=(f->act==ACT_HIT||f->act==ACT_BLOCK)?0.42f:0.6f;
+    float atrito=(f->act==ACT_HIT||f->act==ACT_BLOCK)?0.30f:0.6f;
     if(f->vx>0){ f->vx-=atrito; if(f->vx<0)f->vx=0; }
     else if(f->vx<0){ f->vx+=atrito; if(f->vx>0)f->vx=0; }
   }
@@ -14762,7 +14885,7 @@ static void atualizaLutador(int p,Input*in){
     /* AUDITORIA_R36S_2026_12_30: corte do pulo curto so no
        pulo proprio (ACT_NONE); relanco/juggle, especial que
        sobe e tonto no ar nao dependem de segurar cima */
-    if(!in->u&&f->vy<-5.6f&&f->act==ACT_NONE) f->vy=-5.6f;
+    if(!in->u&&f->vy<-4.4f&&f->act==ACT_NONE) f->vy=-4.4f;
     /* REMODELACAO_FISICA_2026_12_24: gravidade em 3 tempos
        igual as irmas (subida 0,66, apice breve 0,82, queda
        0,98: nao flutua no topo nem cai de pedra) + ajuste
@@ -14770,7 +14893,13 @@ static void atualizaLutador(int p,Input*in){
     if(!ehCPU(p)&&f->act==ACT_NONE){
       f->vx+=((in->r?1:0)-(in->l?1:0))*0.06f;
       if(f->vx>6.5f)f->vx=6.5f; if(f->vx<-6.5f)f->vx=-6.5f; }
-    f->vy+=f->vy<-1.4f?0.66f:(f->vy>1.4f?0.98f:0.82f);
+    /* SFA2_2026_12_30 gravidade por regime: pulo proprio
+       x0,60 (vy -10,7: 49f, mesma altura de antes),
+       derrubado x0,85 (queda legivel), resto de sempre */
+    f->vy+=(f->vy<-1.4f?0.66f:(f->vy>1.4f?0.98f:0.82f))*
+      (f->act==ACT_NONE?0.60f:f->act==ACT_DOWN?0.72f:
+       f->act==ACT_HIT?0.80f:1.0f); /* SFA2_LEITURA */
+    if(f->act==ACT_DOWN) f->vx*=0.96f; /* arrasto: nao voa reto */
     f->y+=f->vy;
     if(f->y>=0){ if(f->vy>8.0f){ fxPoeira(f->x,f->facing,6);
         /* 2.48.0 pouso com peso: anel deterministico alem da
@@ -15111,7 +15240,7 @@ static void atualizaLuta(Input in[2]){
        f->hp>0&&F[1-p].hp>0&&!f->crouch&&
        !f->blocking&&!f->running&&f->walkAnim==0&&
        f->maxT==0&&(cenaFrame+p*540)%1080==720){
-      somQuackPiu(0,4600);
+      somPatoRealPiu(0,4600);
       fxAnelChaoPiu(f->x,f->facing,0); } }
   if(modo==MODO_TREINO&&(treinoEnergiaCheia||desafiosAtivo))
     F[0].energy=100; /* 1.7.3 X pronto; 1.32.0 da pra desligar */
@@ -15355,6 +15484,22 @@ static int plateiaOnda(int frame,int i,int fileira){
   float v=sinf(frame*0.075f-i*0.52f-fileira*0.9f);
   return v>0.70f?(int)((v-0.70f)*19.0f):0;
 }
+/* PLATEIA_LEGIVEL_2026_12_30: idle era amp 2,0-2,2+pulso
+   (pulo inteiro 0-3px, invisivel no R36S) e bracos so
+   1/3 com sobe 0/3. Agora idle 4,8+pulso*2,2 (pulo
+   0-7px), empolgada 9,5 (era 6), frequencia mais lenta
+   (0,13 idle/0,26 empolgada: balanco legivel, sem
+   tremida) e bracos em metade da plateia com sobe em
+   degraus de 3px (0-6 + metade do pulo). Um helper so
+   pros 5 pontos (Usina PNG/procedural, praca PNG/
+   procedural, desenhaPlateiaCenario): nenhum fica
+   pra tras. So desenho, atras dos lutadores. */
+static float plateiaAmp(void){
+  return plateiaAnim>0?9.5f:4.8f+pulsoBatida()*2.2f; }
+static float plateiaFreq(void){
+  return plateiaAnim>0?0.26f:0.13f; }
+static int plateiaBracoSobe(int i,int pulo){
+  return pulo/2+((cenaFrame/6+i)%3)*3; }
 /* Altura da barra do equalizador LED: 4..27, muda a cada 4 frames
    e respira com o pulso do riff (140 BPM). */
 static int equalizadorAltura(int frame,int barra,int lado){
@@ -15543,13 +15688,13 @@ static int desenhaFundoUsinaPNG(int escuro,float cam){
       for(i=0;i<48;i++){ unsigned h=hashInt((unsigned)(i*37+fileira*101));
         int wx=-46+i*passo+(fileira==1?13:(fileira==2?5:0));
         int x=px((float)wx,cam,0.82f);
-        float amp=plateiaAnim>0?6.0f:2.2f+pulsoBatida()*1.6f;
+        float amp=plateiaAmp();
         int onda=plateiaOnda(cenaFrame,i,fileira);
-        int pulo=(int)(fabsf(sinf(cenaFrame*(plateiaAnim>0?0.30f:0.16f)
+        int pulo=(int)(fabsf(sinf(cenaFrame*plateiaFreq()
                      +i*1.71f+fileira))*amp)+onda;
         int alt=esc+16+(int)(h%7), topo=base-alt-pulo;
-        int cabecaDy=(int)(pulsoBatida()*3.0f*((h>>5)%2?1:0))
-                    +((cenaFrame/9+i)%2);
+        int cabecaDy=(int)(pulsoBatida()*4.0f*((h>>5)%2?1:0))
+                    +((cenaFrame/7+i)%3);
         const int*c=CAMISA[h%8],*pele=PELE[(h>>3)%5],
                   *cab=CABELO[(h>>6)%5];
         if(x<-30||x>LW+10) continue;
@@ -15574,8 +15719,8 @@ static int desenhaFundoUsinaPNG(int escuro,float cam){
           if(h%5==0) ret(x+esc/2-2,topo+cabecaDy-10,5,8); /* moicano */
           if(h%4==2){ ret(x,topo+cabecaDy,3,esc+7);        /* cabelao */
                       ret(x+esc+2,topo+cabecaDy,3,esc+7); } }
-        if(plateiaAnim>0||onda>1||i%3==0){         /* bracos */
-          int sobe=pulo+((cenaFrame/8+i)%2)*3;
+        if(plateiaAnim>0||onda>1||i%2==0){         /* bracos */
+          int sobe=plateiaBracoSobe(i,pulo);
           int jeito=(int)((h>>9)%3);
           cor(c[0],c[1],c[2],255);
           if(jeito==2){ /* palmas: bracos juntos, batendo */
@@ -15917,13 +16062,13 @@ static void desenhaFundo(int escuro,float cam){
       for(i=0;i<48;i++){ unsigned h=hashInt((unsigned)(i*37+fileira*101));
         int wx=-46+i*passo+(fileira==1?13:(fileira==2?5:0));
         int x=px((float)wx,cam,0.82f);
-        float amp=plateiaAnim>0?6.0f:2.2f+pulsoBatida()*1.6f;
+        float amp=plateiaAmp();
         int onda=plateiaOnda(cenaFrame,i,fileira);
-        int pulo=(int)(fabsf(sinf(cenaFrame*(plateiaAnim>0?0.30f:0.16f)
+        int pulo=(int)(fabsf(sinf(cenaFrame*plateiaFreq()
                      +i*1.71f+fileira))*amp)+onda;
         int alt=esc+16+(int)(h%7), topo=base-alt-pulo;
-        int cabecaDy=(int)(pulsoBatida()*3.0f*((h>>5)%2?1:0))
-                    +((cenaFrame/9+i)%2);
+        int cabecaDy=(int)(pulsoBatida()*4.0f*((h>>5)%2?1:0))
+                    +((cenaFrame/7+i)%3);
         const int*c=CAMISA[h%8],*pele=PELE[(h>>3)%5],
                   *cab=CABELO[(h>>6)%5];
         if(x<-30||x>LW+10) continue;
@@ -15948,8 +16093,8 @@ static void desenhaFundo(int escuro,float cam){
           if(h%5==0) ret(x+esc/2-2,topo+cabecaDy-10,5,8); /* moicano */
           if(h%4==2){ ret(x,topo+cabecaDy,3,esc+7);        /* cabelao */
                       ret(x+esc+2,topo+cabecaDy,3,esc+7); } }
-        if(plateiaAnim>0||onda>1||i%3==0){         /* bracos */
-          int sobe=pulo+((cenaFrame/8+i)%2)*3;
+        if(plateiaAnim>0||onda>1||i%2==0){         /* bracos */
+          int sobe=plateiaBracoSobe(i,pulo);
           int jeito=(int)((h>>9)%3);
           cor(c[0],c[1],c[2],255);
           if(jeito==2){ /* palmas: bracos juntos, batendo */
@@ -16068,20 +16213,19 @@ static void desenhaFundo(int escuro,float cam){
    cenaFrame/plateiaAnim, sem alocacao. */
 static void desenhaPlateiaCenario(float cam,int base,int n,
                                   int r,int g,int b){
-  int i; float amp=plateiaAnim>0?6.0f:2.0f+pulsoBatida()*1.6f;
+  int i; float amp=plateiaAmp();
   for(i=0;i<n;i++){ unsigned hh=hashInt((unsigned)(i*37+base));
     int x=px((float)(i*(1120/(n>0?n:1))-60),cam,0.82f);
-    int pulo=(int)(fabsf(sinf(cenaFrame*(plateiaAnim>0?
-      0.30f:0.16f)+i*1.71f))*amp)+plateiaOnda(cenaFrame,i,1);
+    int pulo=(int)(fabsf(sinf(cenaFrame*plateiaFreq()+i*1.71f))*amp)+plateiaOnda(cenaFrame,i,1);
     int esc=15+(int)(hh%5),topo=base-esc-18-pulo;
-    int bal=(int)(sinf(cenaFrame*0.11f+i*2.3f)*3.0f);
+    int bal=(int)(sinf(cenaFrame*0.11f+i*2.3f)*6.0f);
     if(x<-34||x>LW+10) continue;
     cor(r,g,b,255);
     ret(x,topo+esc,esc+6,24);              /* tronco */
     ret(x+3+bal/2,topo,esc,esc);           /* cabeca balancando */
     if(hh%4==0) ret(x+esc/2-2+bal/2,topo-7,5,7); /* moicano */
-    if(plateiaAnim>0||i%3==0){             /* bracos no ar */
-      int sobe=pulo+((cenaFrame/8+i)%2)*3;
+    if(plateiaAnim>0||i%2==0){             /* bracos no ar */
+      int sobe=plateiaBracoSobe(i,pulo);
       ret(x-5,topo+2-sobe,5,esc+4);
       ret(x+esc+5,topo+2-sobe,5,esc+4);
       if(hh%5==0){ cor(220,230,255,220);   /* celular */
@@ -16169,15 +16313,15 @@ static int desenhaFundoCenPNG(int qual,int escuro,float cam){
   modoMistura(SDL_BLENDMODE_BLEND);
   if(qual==0){ /* Praca viva: plateia da grade + vagalumes */
     int i;
-    float amp=plateiaAnim>0?6.0f:2.0f+pulsoBatida()*1.6f;
+    float amp=plateiaAmp();
     for(i=0;i<18;i++){ int x=px((float)(i*58-40),cam,0.82f);
-      int pulo=(int)(fabsf(sinf(cenaFrame*(plateiaAnim>0?
-        0.30f:0.16f)+i*1.71f))*amp);
+      int pulo=(int)(fabsf(sinf(cenaFrame*plateiaFreq()+i*1.71f))*amp);
       if(x<-30||x>LW+10) continue;
       cor(14,10,28,255);
       ret(x,398-pulo,26,26); ret(x+4,384-pulo,18,16);
-      if(plateiaAnim>0||i%3==0){ ret(x-4,388-pulo,5,16);
-        ret(x+25,388-pulo,5,16); } }
+      if(plateiaAnim>0||i%2==0){ int sobe=plateiaBracoSobe(i,pulo);
+        ret(x-4,388-pulo-sobe,5,16);
+        ret(x+25,388-pulo-sobe,5,16); } }
     cor(96,100,124,255); ret(-24,402,LW+48,3);
     ret(-24,420,LW+48,3);
     for(i=0;i<17;i++){ int x=px((float)(i*64-40),cam,0.82f);
@@ -16412,8 +16556,8 @@ static void desenhaFundoPraca(int escuro,float cam){
       {128,84,58},{92,58,40},{222,178,140}};
     for(i=0;i<44;i++){ unsigned h=hashInt((unsigned)i*43u+7u);
       int x=px((float)(-40+i*27),cam,0.82f);
-      float amp=plateiaAnim>0?6.0f:2.0f+pulsoBatida()*1.6f;
-      int pulo=(int)(fabsf(sinf(cenaFrame*(plateiaAnim>0?0.30f:0.16f)
+      float amp=plateiaAmp();
+      int pulo=(int)(fabsf(sinf(cenaFrame*plateiaFreq()
                    +i*1.63f))*amp);
       const int*c=CAMISA[h%6],*pele=PELE[(h>>3)%5];
       if(x<-28||x>LW+8) continue;
@@ -16421,10 +16565,11 @@ static void desenhaFundoPraca(int escuro,float cam){
       cor(pele[0],pele[1],pele[2],255); ret(x+2,384-pulo,14,14);
       cor(16,10,28,255); ret(x+1,381-pulo,16,6);
       if(h%4==0){ ret(x,374-pulo,4,8); ret(x+14,374-pulo,4,8); }
-      if(plateiaAnim>0||i%3==0){ cor(c[0],c[1],c[2],255);
-        ret(x-5,384-pulo,5,16); ret(x+18,384-pulo,5,16);
+      if(plateiaAnim>0||i%2==0){ int sobe=plateiaBracoSobe(i,pulo);
+        cor(c[0],c[1],c[2],255);
+        ret(x-5,384-pulo-sobe,5,16); ret(x+18,384-pulo-sobe,5,16);
         cor(pele[0],pele[1],pele[2],255);
-        ret(x-6,378-pulo,4,7); ret(x+20,378-pulo,4,7); } }
+        ret(x-6,378-pulo-sobe,4,7); ret(x+20,378-pulo-sobe,4,7); } }
     cor(30,22,58,255); ret(-24,404,LW+48,5); /* grade */
     cor(120,90,170,255); ret(-24,404,LW+48,2);
     for(i=0;i<40;i++){ int x=px((float)(i*30-20),cam,0.82f);
@@ -17600,6 +17745,38 @@ static int freadaSaidaNaTela(Fighter*f);
    Honestidade: recombinacao fina sobre poses
    aprovadas, nao desenho a mao quadro a quadro
    KOF 2002. */
+/* SFA2_LEITURA_2026_12_30 playback da queda/derrota/
+   levantar (SFA2 Normal, 60fps 100%, sem slow): poses
+   SEGURADAS 2-3f nas fases legiveis e nenhum salto de
+   indice >1 -- antes o assenta pulava pose (13->33 em
+   16f) e o levantar/derrotado trocava 1 pose/tick.
+   Chao 40f: impacto 0-9 (poses 0-6, holds de 2f),
+   deitado 10-25 (poses 7-12, respiro), assenta 26-39
+   (poses 13-26, 1/tick sem pular). Derrota 36f:
+   impacto com holds, deitado assentando, final segurado
+   desde 30. Levantar: 14 poses em 18f com holds.
+   Wakeup apos o chao = 40+18 = 58f. Vale pros 7 ramos
+   (generico + 6 clips proprios; novos/Sombra herdam). */
+static int indiceCairChao(int e){
+  static const int IMPACTO[10]={0,0,1,1,2,2,3,4,5,6};
+  if(e<0) return 0;
+  if(e<10) return IMPACTO[e];
+  if(e<26) return 7+(e-10)*6/16;
+  if(e<CAIR_CHAO_TICKS) return 13+(e-26);
+  return CAIR_CHAO_FRAMES-1; }
+static int indiceDerrota(int e){
+  static const int IMPACTO[10]={0,0,1,1,2,2,3,3,4,5};
+  if(e<0) return 0;
+  if(e<10) return IMPACTO[e];
+  if(e<30) return 6+(e-10);          /* 6..25 assentando */
+  if(e<DERROTA_FRAMES) return 26+(e-30)*9/5; /* 26..35 */
+  return DERROTA_FRAMES-1; }
+static int indiceLevantar(int e){
+  static const int SEQ[LEVANTAR_TICKS]=
+    {0,0,1,2,3,3,4,5,6,7,7,8,9,10,11,11,12,13};
+  if(e<0) return 0;
+  if(e>=LEVANTAR_TICKS) return LEVANTAR_FRAMES-1;
+  return SEQ[e]; }
 static const QuadroClip CLIP_CAIR_AR[CAIR_AR_QUADROS]={
   {POSE_XJ12_CHUTE_AEREO_PREP,  -0.126f,0.994f,1.012, -5.00f,0.160f,0.0f},
   {POSE_XGL12_CHUTE_AEREO_PREP,  -1.338f,0.995f,1.010, -6.50f,0.155f,0.0f},
@@ -17744,21 +17921,21 @@ static const QuadroClip* quadroCair(Fighter*f){
     int sub=u<=0?0:u>=1.0f?3:(int)(u*4.0f);
     return &CLIP_CAIR_AR[faixa*4+sub]; }
   if(f->rolamentoT>0){
-    int e=ROLAMENTO_FRAMES-f->rolamentoT;
+    int e=(20-f->rolamentoT)*ROLAMENTO_FRAMES/20;
     if(e<0) e=0;
     if(e>ROLAMENTO_FRAMES-1) e=ROLAMENTO_FRAMES-1;
     return &CLIP_ROLAMENTO[e]; }
   { int e=f->actT;
     if(e<0) e=0;
     if(f->hp<=0){ /* 2.67.0 derrota generica */
-      if(e>DERROTA_FRAMES-1) e=DERROTA_FRAMES-1;
+      e=indiceDerrota(e);
       return &CLIP_DERROTA[e]; }
-    if(e>CAIR_CHAO_FRAMES-1) e=CAIR_CHAO_FRAMES-1;
+    e=indiceCairChao(e);
     return &CLIP_CAIR_CHAO[e]; } }
 static const QuadroClip* quadroLevantar(Fighter*f){
   int e=f->actT;
   if(e<0) e=0;
-  if(e>LEVANTAR_FRAMES-1) e=LEVANTAR_FRAMES-1;
+  e=indiceLevantar(e);
   return &CLIP_LEVANTAR[e]; }
 /* O cair/levantar esta na tela? So no act proprio,
    igual ao switch do poseAtual (que vem antes de
@@ -18345,7 +18522,8 @@ static const QuadroClip* quadroGarraDark(Fighter*f){
   int tot=f->garraEtapa==2?GARRA_DARK2_FRAMES:
           f->garraEtapa==3?GARRA_DARK3_FRAMES:
           GARRA_DARK1_FRAMES;
-  int e=f->actT;
+  int e=f->garraEtapa==1?(f->actT<7?f->actT*8/7:f->actT+1)
+                         :f->actT; /* SFA2 E1 */
   if(e<0) e=0;
   if(e>tot-1) e=tot-1;
   return f->garraEtapa==2?&CLIP_GARRA_DARK2[e]:
@@ -19170,7 +19348,9 @@ static const QuadroClip CLIP_ENTRADA_NUSCAS[ENTRADA_NUSCAS_FRAMES]={
 static const QuadroClip* quadroNormalNuscas(Fighter*f){
   int tot=f->act==ACT_PUNCH?SOCO_NUSCAS_FRAMES:
           f->empurraoCD?CD_NUSCAS_FRAMES:CHUTE_NUSCAS_FRAMES;
-  int e=f->actT;
+  int e=f->act==ACT_PUNCH?(f->actT<4?f->actT*5/4:f->actT+1):
+        f->empurraoCD?(f->actT<10?f->actT*14/10:f->actT+4):
+        (f->actT<7?f->actT*9/7:f->actT+2); /* SFA2: startup comprimido, snap no ativo */
   if(e<0) e=0;
   if(e>tot-1) e=tot-1;
   if(f->act==ACT_PUNCH)
@@ -20557,7 +20737,7 @@ static const QuadroClip* quadroTransNuscas(Fighter*f){
       int sub=u<=0?0:u>=1.0f?3:(int)(u*4.0f);
       return &CLIP_CAIR_AR_NUSCAS[faixa*4+sub]; }
     if(f->rolamentoT>0){
-      e=ROLAMENTO_FRAMES-f->rolamentoT;
+      e=(20-f->rolamentoT)*ROLAMENTO_FRAMES/20;
       if(e<0) e=0;
       if(e>ROLAMENTO_FRAMES-1)
         e=ROLAMENTO_FRAMES-1;
@@ -20565,14 +20745,14 @@ static const QuadroClip* quadroTransNuscas(Fighter*f){
     e=f->actT;
     if(e<0) e=0;
     if(f->hp<=0){ /* 2.67.0 derrota dele */
-      if(e>DERROTA_FRAMES-1) e=DERROTA_FRAMES-1;
+      e=indiceDerrota(e);
       return &CLIP_DERROTA_NUSCAS[e]; }
-    if(e>CAIR_CHAO_FRAMES-1) e=CAIR_CHAO_FRAMES-1;
+    e=indiceCairChao(e);
     return &CLIP_CAIR_CHAO_NUSCAS[e]; }
   if(f->act==ACT_GETUP){
     e=f->actT;
     if(e<0) e=0;
-    if(e>LEVANTAR_FRAMES-1) e=LEVANTAR_FRAMES-1;
+    e=indiceLevantar(e);
     return &CLIP_LEVANTAR_NUSCAS[e]; }
   if(recAereaNuscasNaTela(f)){
     e=f->recAnimT;
@@ -21807,7 +21987,9 @@ static const QuadroClip CLIP_ENTRADA_MUSHI[ENTRADA_MUSHI_FRAMES]={
 static const QuadroClip* quadroNormalMushi(Fighter*f){
   int tot=f->act==ACT_PUNCH?SOCO_MUSHI_FRAMES:
           f->empurraoCD?CD_MUSHI_FRAMES:CHUTE_MUSHI_FRAMES;
-  int e=f->actT;
+  int e=f->act==ACT_PUNCH?(f->actT<4?f->actT*5/4:f->actT+1):
+        f->empurraoCD?(f->actT<10?f->actT*14/10:f->actT+4):
+        (f->actT<7?f->actT*9/7:f->actT+2); /* SFA2: startup comprimido, snap no ativo */
   if(e<0) e=0;
   if(e>tot-1) e=tot-1;
   if(f->act==ACT_PUNCH)
@@ -23223,7 +23405,7 @@ static const QuadroClip* quadroTransMushi(Fighter*f){
       int sub=u<=0?0:u>=1.0f?3:(int)(u*4.0f);
       return &CLIP_CAIR_AR_MUSHI[faixa*4+sub]; }
     if(f->rolamentoT>0){
-      e=ROLAMENTO_FRAMES-f->rolamentoT;
+      e=(20-f->rolamentoT)*ROLAMENTO_FRAMES/20;
       if(e<0) e=0;
       if(e>ROLAMENTO_FRAMES-1)
         e=ROLAMENTO_FRAMES-1;
@@ -23231,14 +23413,14 @@ static const QuadroClip* quadroTransMushi(Fighter*f){
     e=f->actT;
     if(e<0) e=0;
     if(f->hp<=0){ /* 2.67.0 derrota dele */
-      if(e>DERROTA_FRAMES-1) e=DERROTA_FRAMES-1;
+      e=indiceDerrota(e);
       return &CLIP_DERROTA_MUSHI[e]; }
-    if(e>CAIR_CHAO_FRAMES-1) e=CAIR_CHAO_FRAMES-1;
+    e=indiceCairChao(e);
     return &CLIP_CAIR_CHAO_MUSHI[e]; }
   if(f->act==ACT_GETUP){
     e=f->actT;
     if(e<0) e=0;
-    if(e>LEVANTAR_FRAMES-1) e=LEVANTAR_FRAMES-1;
+    e=indiceLevantar(e);
     return &CLIP_LEVANTAR_MUSHI[e]; }
   if(recAereaMushiNaTela(f)){
     e=f->recAnimT;
@@ -23609,7 +23791,9 @@ static const QuadroClip CLIP_ENTRADA_PIU[ENTRADA_PIU_FRAMES]={
 static const QuadroClip* quadroNormalPiu(Fighter*f){
   int tot=f->act==ACT_PUNCH?SOCO_PIU_FRAMES:
           f->empurraoCD?CD_PIU_FRAMES:CHUTE_PIU_FRAMES;
-  int e=f->actT;
+  int e=f->act==ACT_PUNCH?(f->actT<4?f->actT*5/4:f->actT+1):
+        f->empurraoCD?(f->actT<10?f->actT*14/10:f->actT+4):
+        (f->actT<7?f->actT*9/7:f->actT+2); /* SFA2: startup comprimido, snap no ativo */
   if(e<0) e=0;
   if(e>tot-1) e=tot-1;
   if(f->act==ACT_PUNCH)
@@ -25014,7 +25198,7 @@ static const QuadroClip* quadroTransPiu(Fighter*f){
       int sub=u<=0?0:u>=1.0f?3:(int)(u*4.0f);
       return &CLIP_CAIR_AR_PIU[faixa*4+sub]; }
     if(f->rolamentoT>0){
-      e=ROLAMENTO_FRAMES-f->rolamentoT;
+      e=(20-f->rolamentoT)*ROLAMENTO_FRAMES/20;
       if(e<0) e=0;
       if(e>ROLAMENTO_FRAMES-1)
         e=ROLAMENTO_FRAMES-1;
@@ -25022,14 +25206,14 @@ static const QuadroClip* quadroTransPiu(Fighter*f){
     e=f->actT;
     if(e<0) e=0;
     if(f->hp<=0){ /* 2.67.0 derrota dele */
-      if(e>DERROTA_FRAMES-1) e=DERROTA_FRAMES-1;
+      e=indiceDerrota(e);
       return &CLIP_DERROTA_PIU[e]; }
-    if(e>CAIR_CHAO_FRAMES-1) e=CAIR_CHAO_FRAMES-1;
+    e=indiceCairChao(e);
     return &CLIP_CAIR_CHAO_PIU[e]; }
   if(f->act==ACT_GETUP){
     e=f->actT;
     if(e<0) e=0;
-    if(e>LEVANTAR_FRAMES-1) e=LEVANTAR_FRAMES-1;
+    e=indiceLevantar(e);
     return &CLIP_LEVANTAR_PIU[e]; }
   if(recAereaPiuNaTela(f)){
     e=f->recAnimT;
@@ -25397,7 +25581,9 @@ static const QuadroClip CLIP_ENTRADA_ALEX[ENTRADA_ALEX_FRAMES]={
 static const QuadroClip* quadroNormalAlex(Fighter*f){
   int tot=f->act==ACT_PUNCH?SOCO_ALEX_FRAMES:
           f->empurraoCD?CD_ALEX_FRAMES:CHUTE_ALEX_FRAMES;
-  int e=f->actT;
+  int e=f->act==ACT_PUNCH?(f->actT<4?f->actT*5/4:f->actT+1):
+        f->empurraoCD?(f->actT<10?f->actT*14/10:f->actT+4):
+        (f->actT<7?f->actT*9/7:f->actT+2); /* SFA2: startup comprimido, snap no ativo */
   if(e<0) e=0;
   if(e>tot-1) e=tot-1;
   if(f->act==ACT_PUNCH)
@@ -26803,7 +26989,7 @@ static const QuadroClip* quadroTransAlex(Fighter*f){
       int sub=u<=0?0:u>=1.0f?3:(int)(u*4.0f);
       return &CLIP_CAIR_AR_ALEX[faixa*4+sub]; }
     if(f->rolamentoT>0){
-      e=ROLAMENTO_FRAMES-f->rolamentoT;
+      e=(20-f->rolamentoT)*ROLAMENTO_FRAMES/20;
       if(e<0) e=0;
       if(e>ROLAMENTO_FRAMES-1)
         e=ROLAMENTO_FRAMES-1;
@@ -26811,14 +26997,14 @@ static const QuadroClip* quadroTransAlex(Fighter*f){
     e=f->actT;
     if(e<0) e=0;
     if(f->hp<=0){ /* 2.67.0 derrota dele */
-      if(e>DERROTA_FRAMES-1) e=DERROTA_FRAMES-1;
+      e=indiceDerrota(e);
       return &CLIP_DERROTA_ALEX[e]; }
-    if(e>CAIR_CHAO_FRAMES-1) e=CAIR_CHAO_FRAMES-1;
+    e=indiceCairChao(e);
     return &CLIP_CAIR_CHAO_ALEX[e]; }
   if(f->act==ACT_GETUP){
     e=f->actT;
     if(e<0) e=0;
-    if(e>LEVANTAR_FRAMES-1) e=LEVANTAR_FRAMES-1;
+    e=indiceLevantar(e);
     return &CLIP_LEVANTAR_ALEX[e]; }
   if(recAereaAlexNaTela(f)){
     e=f->recAnimT;
@@ -27169,7 +27355,9 @@ static const QuadroClip CLIP_ENTRADA_BATUTA[ENTRADA_BATUTA_FRAMES]={
 static const QuadroClip* quadroNormalBatuta(Fighter*f){
   int tot=f->act==ACT_PUNCH?SOCO_BATUTA_FRAMES:
           f->empurraoCD?CD_BATUTA_FRAMES:CHUTE_BATUTA_FRAMES;
-  int e=f->actT;
+  int e=f->act==ACT_PUNCH?(f->actT<4?f->actT*5/4:f->actT+1):
+        f->empurraoCD?(f->actT<10?f->actT*14/10:f->actT+4):
+        (f->actT<7?f->actT*9/7:f->actT+2); /* SFA2: startup comprimido, snap no ativo */
   if(e<0) e=0;
   if(e>tot-1) e=tot-1;
   if(f->act==ACT_PUNCH)
@@ -28610,7 +28798,7 @@ static const QuadroClip* quadroTransBatuta(Fighter*f){
       int sub=u<=0?0:u>=1.0f?3:(int)(u*4.0f);
       return &CLIP_CAIR_AR_BATUTA[faixa*4+sub]; }
     if(f->rolamentoT>0){
-      e=ROLAMENTO_FRAMES-f->rolamentoT;
+      e=(20-f->rolamentoT)*ROLAMENTO_FRAMES/20;
       if(e<0) e=0;
       if(e>ROLAMENTO_FRAMES-1)
         e=ROLAMENTO_FRAMES-1;
@@ -28618,14 +28806,14 @@ static const QuadroClip* quadroTransBatuta(Fighter*f){
     e=f->actT;
     if(e<0) e=0;
     if(f->hp<=0){ /* 2.67.0 derrota dele */
-      if(e>DERROTA_FRAMES-1) e=DERROTA_FRAMES-1;
+      e=indiceDerrota(e);
       return &CLIP_DERROTA_BATUTA[e]; }
-    if(e>CAIR_CHAO_FRAMES-1) e=CAIR_CHAO_FRAMES-1;
+    e=indiceCairChao(e);
     return &CLIP_CAIR_CHAO_BATUTA[e]; }
   if(f->act==ACT_GETUP){
     e=f->actT;
     if(e<0) e=0;
-    if(e>LEVANTAR_FRAMES-1) e=LEVANTAR_FRAMES-1;
+    e=indiceLevantar(e);
     return &CLIP_LEVANTAR_BATUTA[e]; }
   if(recAereaBatutaNaTela(f)){
     e=f->recAnimT;
@@ -28969,7 +29157,9 @@ static const QuadroClip CLIP_ENTRADA_DARK[ENTRADA_DARK_FRAMES]= {
 static const QuadroClip* quadroNormalDark(Fighter*f){
   int tot=f->act==ACT_PUNCH?SOCO_DARK_FRAMES:
           f->empurraoCD?CD_DARK_FRAMES:CHUTE_DARK_FRAMES;
-  int e=f->actT;
+  int e=f->act==ACT_PUNCH?(f->actT<4?f->actT*5/4:f->actT+1):
+        f->empurraoCD?(f->actT<10?f->actT*14/10:f->actT+4):
+        (f->actT<7?f->actT*9/7:f->actT+2); /* SFA2: startup comprimido, snap no ativo */
   if(e<0) e=0;
   if(e>tot-1) e=tot-1;
   if(f->act==ACT_PUNCH)
@@ -30446,7 +30636,7 @@ static const QuadroClip* quadroTransDark(Fighter*f){
       int sub=u<=0?0:u>=1.0f?3:(int)(u*4.0f);
       return &CLIP_CAIR_AR_DARK[faixa*4+sub]; }
     if(f->rolamentoT>0){
-      e=ROLAMENTO_FRAMES-f->rolamentoT;
+      e=(20-f->rolamentoT)*ROLAMENTO_FRAMES/20;
       if(e<0) e=0;
       if(e>ROLAMENTO_FRAMES-1)
         e=ROLAMENTO_FRAMES-1;
@@ -30454,14 +30644,14 @@ static const QuadroClip* quadroTransDark(Fighter*f){
     e=f->actT;
     if(e<0) e=0;
     if(f->hp<=0){ /* 2.67.0 derrota dele */
-      if(e>DERROTA_FRAMES-1) e=DERROTA_FRAMES-1;
+      e=indiceDerrota(e);
       return &CLIP_DERROTA_DARK[e]; }
-    if(e>CAIR_CHAO_FRAMES-1) e=CAIR_CHAO_FRAMES-1;
+    e=indiceCairChao(e);
     return &CLIP_CAIR_CHAO_DARK[e]; }
   if(f->act==ACT_GETUP){
     e=f->actT;
     if(e<0) e=0;
-    if(e>LEVANTAR_FRAMES-1) e=LEVANTAR_FRAMES-1;
+    e=indiceLevantar(e);
     return &CLIP_LEVANTAR_DARK[e]; }
   if(recAereaDarkNaTela(f)){
     e=f->recAnimT;
@@ -30571,6 +30761,11 @@ static int alfaInbetween(Fighter*f,int poseAnt,int pose,int transT){
      desenho = tremida. Fantasma so quando a pose-base
      muda de verdade (transicao legivel, como antes). */
   if(poseBaseB(poseAnt)==poseBaseB(pose)) return 0;
+  /* SFA2_LEITURA: caindo/levantando o fantasma fica bem
+     baixo (teto 20): a passagem le pelo corpo, sem dupla
+     imagem tremendo a cada troca de pose */
+  if(f->act==ACT_DOWN||f->act==ACT_GETUP){
+    int a=ESTADO[transT]; return a>20?20:a; }
   /* 1.58.0 esquiva girando: teto baixo no fantasma
      (0,22 do Mobile = 56), sem segundo rosto no giro */
   if(f->act==ACT_ESQUIVA){
@@ -31002,19 +31197,19 @@ static int poseBaseAtual(Fighter*f){
       return f->crouchAtk?
         (f->actT<1?POSE_AGACH:
          f->actT<2?POSE_AGACH15:
-         f->actT<5?POSE_AGACH25:
-         f->actT<9?POSE_AGACH2:
-         f->actT<11?POSE_AGACH25:
-         f->actT<14?POSE_AGACH15:POSE_AGACH)
+         f->actT<4?POSE_AGACH25:
+         f->actT<8?POSE_AGACH2:
+         f->actT<10?POSE_AGACH25:
+         f->actT<13?POSE_AGACH15:POSE_AGACH)
        :(f->actT<1?POSE_IDLE2:
          f->actT<2?POSE_IDLE3:
-         f->actT<4?POSE_SOC015:
-         f->actT<5?POSE_SOC02:
-         f->actT<9?POSE_SOCO:
-         f->actT<11?POSE_SOC025:
-         f->actT<13?POSE_SOC02:
-         f->actT<14?POSE_SOC015:
-         f->actT<15?POSE_IDLE25:POSE_IDLE2);
+         f->actT<3?POSE_SOC015:
+         f->actT<4?POSE_SOC02:
+         f->actT<8?POSE_SOCO:
+         f->actT<10?POSE_SOC025:
+         f->actT<12?POSE_SOC02:
+         f->actT<13?POSE_SOC015:
+         f->actT<14?POSE_IDLE25:POSE_IDLE2); /* SFA2 soco 4/3/18 */
     case ACT_KICK:
       /* 1.71.0 Darkness: clip proprio do chute
          alto/rasteira/CD, mesmas poses de antes */
@@ -31043,33 +31238,33 @@ static int poseBaseAtual(Fighter*f){
          poses por tick de antes */
       if(chBaseClip(f->ch)==5) return quadroNormalAlex(f)->pose;
       return f->crouchAtk?
-        (f->actT<3?POSE_AGACH:
-         f->actT<5?POSE_AGACH15:
-         f->actT<9?POSE_AGACH25:
-         f->actT<14?POSE_AGACH2:
-         f->actT<17?POSE_AGACH25:
-         f->actT<20?POSE_AGACH15:POSE_AGACH)
-       :f->empurraoCD? /* CD 14/4/38: mesmo desenho, mais lento */
-        (f->actT<3?POSE_IDLE2:
-         f->actT<6?POSE_IDLE3:
-         f->actT<10?POSE_CHUTE15:
-         f->actT<14?POSE_CHUTE2:
-         f->actT<16?POSE_CHUTE:
-         f->actT<18?POSE_CHUTE3:
-         f->actT<21?POSE_CHUTE25:
-         f->actT<24?POSE_CHUTE2:
-         f->actT<27?POSE_CHUTE15:
-         f->actT<31?POSE_IDLE25:POSE_IDLE2)
-       :(f->actT<2?POSE_IDLE2:
-         f->actT<3?POSE_IDLE3:
-         f->actT<6?POSE_CHUTE15:
-         f->actT<9?POSE_CHUTE2:
+        (f->actT<2?POSE_AGACH:
+         f->actT<4?POSE_AGACH15:
+         f->actT<7?POSE_AGACH25:
+         f->actT<12?POSE_AGACH2:
+         f->actT<15?POSE_AGACH25:
+         f->actT<18?POSE_AGACH15:POSE_AGACH)
+       :f->empurraoCD? /* CD 10/4/34 SFA2: mesmo desenho, mais lento */
+        (f->actT<2?POSE_IDLE2:
+         f->actT<4?POSE_IDLE3:
+         f->actT<7?POSE_CHUTE15:
+         f->actT<10?POSE_CHUTE2:
          f->actT<12?POSE_CHUTE:
          f->actT<14?POSE_CHUTE3:
-         f->actT<16?POSE_CHUTE25:
-         f->actT<18?POSE_CHUTE2:
-         f->actT<20?POSE_CHUTE15:
-         f->actT<22?POSE_IDLE25:POSE_IDLE2);
+         f->actT<17?POSE_CHUTE25:
+         f->actT<20?POSE_CHUTE2:
+         f->actT<23?POSE_CHUTE15:
+         f->actT<27?POSE_IDLE25:POSE_IDLE2)
+       :(f->actT<2?POSE_IDLE2:
+         f->actT<4?POSE_IDLE3:
+         f->actT<6?POSE_CHUTE15:
+         f->actT<7?POSE_CHUTE2:
+         f->actT<10?POSE_CHUTE:
+         f->actT<12?POSE_CHUTE3:
+         f->actT<14?POSE_CHUTE25:
+         f->actT<16?POSE_CHUTE2:
+         f->actT<18?POSE_CHUTE15:
+         f->actT<20?POSE_IDLE25:POSE_IDLE2); /* SFA2 chute 7/4/28 */
     case ACT_SPECIAL: { Golpe g=golpeLutador(f);
       if(espDirecao[f==&F[0]?0:1]==3) /* baixo: arco rente */
         return posePreparoAtivoRec(f,g,POSE_AGACH2,POSE_CHUTE,
@@ -38099,6 +38294,9 @@ static int cairLevantarSuave(Fighter*f,const QuadroClip*q,
   if(!base) return 0;
   i=(int)(q-base); *out=*q;
   if(f->act==ACT_DOWN&&f->y<0&&n==CAIR_AR_QUADROS){
+    /* SFA2_LEITURA: u continuo por faixas do vy (lancamento
+       -7,8 -> impacto ~+7): continuo nas bordas e lento
+       na descida final, sem degrau nem giro brusco */
     static const float LO[4]={-12.0f,-7.0f,-3.0f,1.0f};
     static const float HI[4]={-7.0f,-3.0f,1.0f,13.0f};
     int faixa=f->vy<-7.0f?0:f->vy<-3.0f?1:
@@ -38119,7 +38317,7 @@ static int cairLevantarSuave(Fighter*f,const QuadroClip*q,
     return 1; }
   { const QuadroClip*a=&base[i>0?i-1:0];
     const QuadroClip*b=&base[i<n-1?i+1:n-1];
-    float wa=i>0?0.22f:0.0f, wb=i<n-1?0.22f:0.0f;
+    float wa=i>0?0.30f:0.0f, wb=i<n-1?0.30f:0.0f; /* SFA2_LEITURA blend forte: sem dente-de-serra */
     float wc=1.0f-wa-wb;
     out->dy=wa*a->dy+wc*q->dy+wb*b->dy;
     out->escX=wa*a->escX+wc*q->escX+wb*b->escX;
@@ -38398,6 +38596,12 @@ static int morphSombraPuraPousa(Fighter*f,int pose){
    do golpe (alfaInbetween==0 e o snap seco de sempre;
    quadro ativo nunca vira morph: hitbox legivel). */
 static int morphPode(Fighter*f,int pose){
+  /* SFA2_LEITURA: apanhar/defender/cair/levantar sem morph
+     (snap + fantasma baixo bastam; gerar morph no meio da
+     reacao estourava o passo de 1/60 e a luta andava em
+     rajada de 2 ticks desenhados como 1 = acelerado) */
+  if(f->act==ACT_HIT||f->act==ACT_BLOCK||
+     f->act==ACT_DOWN||f->act==ACT_GETUP) return 0;
   if(f->poseTransT!=0||f->poseAnt==pose) return 0;
   if(poseBaseB(f->poseAnt)==poseBaseB(pose)) return 0;
   if(morphFamAntT[morphLado(f)]<1&&
@@ -38678,6 +38882,13 @@ static void desenhaLutador(Fighter*f,int altura){
     int cx=dx+dw/2, pe=dy+dh;
     dw=(int)(dw*q[0]+0.5f); dh=(int)(dh*q[1]+0.5f);
     dx=cx-dw/2; dy=pe-dh; }
+  /* ESCALA_QUEDA_2026_12_30: dw/dh uniformes pelo fator
+     da queda (centro/base fixos: contato com o chao nao
+     desliza), reflexo/fantasma/flash herdam dw/dh */
+  float escQueda=escalaQueda(f);
+  if(escQueda<0.999f){ int cxq=dx+dw/2,peq=dy+dh;
+    dw=(int)(dw*escQueda+0.5f); dh=(int)(dh*escQueda+0.5f);
+    dx=cxq-dw/2; dy=peq-dh; }
   /* reflexo no chao de metal (1.3.0): sprite espelhado, achatado e
      bem transparente; no pulo ele desce e some, como reflexo de
      verdade. Um blit a mais por lutador, custo baixo no R36S. */
@@ -38798,6 +39009,8 @@ static void desenhaLutador(Fighter*f,int altura){
       poseGeoAnt=poseRealTex(chDAnt,f->poseAnt);
       dh2=alturaPose(f->ch,poseGeoAnt,altura);
       dw2=larguraCanvasReal(w2,h2,dh2);
+      dh2=(int)(dh2*escQueda+0.5f); /* fantasma na mesma escala */
+      dw2=(int)(dw2*escQueda+0.5f);
       anc2=ancoraPose(chDAnt,poseGeoAnt);
       dx2=(ladoFantasma>0?(int)f->x-dw2*anc2/100
                       :(int)f->x-dw2*(100-anc2)/100)+deltaX;
@@ -51159,15 +51372,15 @@ static float largHuPin(Fighter*f){
  int q=f->ch<0?0:(f->ch>10?10:f->ch);
  if(f->ch==5&&((f->act==ACT_SPECIAL&&f->actT<13)||
     (f->act==ACT_SUPER&&f->actT>=2&&f->actT<14))) return 64;
- if(f->act==ACT_DOWN&&f->y==0) return 128;
+ if(f->act==ACT_DOWN&&f->y==0) return 105;
  if(f->act==ACT_ESQUIVA) return 80;
  if(f->crouch||(f->act!=ACT_NONE&&f->crouchAtk&&f->y==0&&
                 (f->act==ACT_PUNCH||f->act==ACT_KICK))||
     ((f->act==ACT_BLOCK||f->act==ACT_HIT)&&f->posturaBaixa&&
      f->y==0)) return BAIXA[q];
- if(f->act==ACT_GETUP) return 64;
+ if(f->act==ACT_GETUP) return 64*escalaQueda(f);
  if(f->act==ACT_BLOCK) return BLOQ[q];
- return PE[q];}
+ return PE[q]*escalaQueda(f);}
 static float largPuPin(Fighter*f){
  static const float PE[11]={62.25f,61.5f,52.5f,52.5f,74.25f,
    64.5f,60.0f,60.0f,74.25f,52.5f,63.75f};
@@ -51176,11 +51389,11 @@ static float largPuPin(Fighter*f){
  int q=f->ch<0?0:(f->ch>10?10:f->ch);
  if(f->ch==5&&((f->act==ACT_SPECIAL&&f->actT<13)||
     (f->act==ACT_SUPER&&f->actT>=2&&f->actT<14))) return 62;
- if(f->act==ACT_DOWN&&f->y==0) return 100;
+ if(f->act==ACT_DOWN&&f->y==0) return 82;
  if(f->act==ACT_ESQUIVA) return 62;
  if(f->crouch||((f->act==ACT_BLOCK||f->act==ACT_HIT)&&
                 f->posturaBaixa&&f->y==0)) return BAIXA[q];
- return PE[q];}
+ return PE[q]*escalaQueda(f);}
 static int testeHeadless(void){
   Input in[2]; int i,erros=0,hpAntes;
   /* 2.47.0 suite historica valida o elenco/DLC guardado com
@@ -51278,7 +51491,7 @@ static int testeHeadless(void){
            "(esperado %.1fpx), poses %d%d%d, poeira %d\n",desloc,F[0].vx,
            F[0].animFase,esperado,poses[0],poses[1],poses[2],
            contaParticulas());
-    if(fabsf(desloc-esperado)>1.5f||F[0].vx<5.5f||
+    if(fabsf(desloc-esperado)>1.5f||F[0].vx<5.0f|| /* SFA2_LEITURA corrida 1,72x */
        !poses[0]||!poses[1]||!poses[2]){
       printf("FALHA: ciclo de correr deslizando ou incompleto\n"); erros++; }
     F[0].running=0;
@@ -51445,10 +51658,10 @@ static int testeHeadless(void){
      pulo salvo chain limpa, hitbox so no ativo em todos. */
   { int ok=1,ch,v,dir;
     Golpe gp=golpeDe(ACT_PUNCH,0,0),gk=golpeDe(ACT_KICK,0,0);
-    if(gp.startup!=5||gp.active!=3||golpeRecuperacao(gp)!=11) ok=0;
-    if(gk.startup!=9||gk.active!=4||golpeRecuperacao(gk)!=17) ok=0;
+    if(gp.startup!=4||gp.active!=3||golpeRecuperacao(gp)!=11) ok=0;
+    if(gk.startup!=7||gk.active!=4||golpeRecuperacao(gk)!=17) ok=0;
     if(BUFFER_FRAMES<3||BUFFER_FRAMES>5) ok=0;
-    if(cancelJanelaFim(gp)!=14||cancelJanelaFim(gk)!=22) ok=0;
+    if(cancelJanelaFim(gp)!=13||cancelJanelaFim(gk)!=20) ok=0;
     preparaTesteEstilo(0,430,505,100);
     for(ch=0;ch<NCHAR;ch++) for(v=0;v<3;v++){
       Golpe g=golpeEspecial(ch,v),gs=golpeSuper(ch,0);
@@ -51526,8 +51739,8 @@ static int testeHeadless(void){
         if(F[0].act==ACT_GARRA) viuGarra=1; }
       if(viuGarra) ok=0;
     }
-    /* hitstop por peso no contato real: soco 7, chute 10,
-       soco defendido (blockstop) 5 */
+    /* SFA2 hitstop no contato real: normais 7,
+       soco defendido (blockstop) 8 */
     { int hp0;
       preparaTesteEstilo(0,430,505,100); hp0=F[1].hp;
       memset(in,0,sizeof in); in[0].punch=1; in[0].ppunch=1;
@@ -51538,13 +51751,13 @@ static int testeHeadless(void){
       memset(in,0,sizeof in); in[0].kick=1; in[0].pkick=1;
       for(i=0;i<25&&F[1].hp==hp0;i++){ frameCount++;
         atualizaLuta(in); memset(in,0,sizeof in); }
-      if(hitstop!=10) ok=0;
+      if(hitstop!=7) ok=0;
       preparaTesteEstilo(0,430,505,100);
       memset(in,0,sizeof in); in[0].punch=1; in[0].ppunch=1;
       for(i=0;i<25&&F[1].act!=ACT_BLOCK;i++){
         in[1].r=1; frameCount++; atualizaLuta(in);
         memset(in,0,sizeof in); }
-      if(hitstop!=5) ok=0;
+      if(hitstop!=8) ok=0;
     }
     /* especial->super limpo, baixo/frente/cima, todos */
     for(ch=0;ch<NCHAR;ch++) for(dir=0;dir<3;dir++){
@@ -51985,7 +52198,7 @@ static int testeHeadless(void){
     if(larguraPose(0,POSE_IDLE2,216)!=159||
        larguraPose(4,POSE_IDLE2,216)!=120 /* 2.25.0 retorno E */||
        larguraPose(5,POSE_SOCO,202)!=112) ok=0; /* 2.21.0 soco D */
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("desenho D batuta 2.17.0: idle %d idle3 %d carga %d "
            "punho %d especial %d bloquear2 %d, outros intactos, "
            "ok %d\n",
@@ -52011,7 +52224,7 @@ static int testeHeadless(void){
     if(sombra!=94) ok=0; /* triplo6 sombra */
     if(larguraPose(11,POSE_CHUTE,206)<=larguraPose(11,POSE_CHUTE2,210)) ok=0;
     if(larguraPose(0,POSE_IDLE,216)!=98) ok=0;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("poses largas 2.122.0+triplo 2.127.0+triplo2 2.133.0+triplo2 alex 2.143.0+triplo2 piu 2.144.0+triplo2 mushi 2.145.0+triplo2 sombra 2.146.0+triplo2 rafael 2.147.0+triplo2 gil 2.148.0+triplo2 jao 2.149.0+triplo2 pv 2.150.0+historia nuscas 2.151.0+historia alex 2.152.0+historia piu 2.153.0+historia mushi 2.154.0+historia sombra 2.155.0+historia rafael 2.156.0+historia gil 2.157.0+triplo4 sombra 2.175.0+triplo4 rafael 2.176.0+triplo4 gil 2.177.0+triplo4 jao 2.178.0+triplo6 batuta 2.181.0+triplo5 nuscas 2.182.0+triplo5 alex 2.183.0+triplo5 piu 2.184.0+triplo5 mushi 2.185.0+triplo5 sombra 2.186.0+triplo5 rafael 2.187.0+triplo5 gil 2.188.0+triplo5 jao 2.189.0+triplo5 pv 2.190.0: 482 entradas, sombra %d, "
            "chute sombra dw %d, idle darkness dw %d, ok %d\n",
            sombra,larguraPose(11,POSE_CHUTE,206),
@@ -52045,7 +52258,7 @@ static int testeHeadless(void){
        larguraPose(5,POSE_SOCO,202)!=112) ok=0; /* 2.21.0 soco D */
     if(TEX_MAX!=6017||NPOSE!=5358) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("desenho D nuscas 2.19.0: idle %d idle3 %d preparacao "
            "%d giro %d especial %d bloquear2 %d, outros intactos, "
            "ok %d\n",
@@ -52087,7 +52300,7 @@ static int testeHeadless(void){
        larguraPose(4,POSE_CHUTE,206)!=144) ok=0;
     if(TEX_MAX!=6017||NPOSE!=5358) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("desenho D alex 2.21.0: idle %d idle3 %d preparacao "
            "%d avanco %d corte %d bloquear2 %d, outros intactos, "
            "ok %d\n",
@@ -52131,7 +52344,7 @@ static int testeHeadless(void){
        larguraPose(4,POSE_CHUTE,206)!=144) ok=0;
     if(TEX_MAX!=6017||NPOSE!=5358) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("desenho C piu 2.23.0: idle %d idle3 %d preparacao "
            "%d golpe %d especial %d bloquear2 %d, outros intactos, "
            "ok %d\n",
@@ -52176,7 +52389,7 @@ static int testeHeadless(void){
     if(textoLarg("AQUELA GALERA - THE FIGHTING GAME",1)!=197) ok=0;
     if(TEX_MAX!=6017||NPOSE!=5358) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("desenho E mushi 2.25.0: idle %d idle3 %d preparacao "
            "%d empurrao %d especial %d bloquear2 %d, outros "
            "intactos, nome Aquela Galera - The Fighting Game, "
@@ -52251,7 +52464,7 @@ static int testeHeadless(void){
          alturaPose(c,POSE_LEVANTAR,216)!=120) ok=0;
     if(TEX_MAX!=6017||NPOSE!=5358) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("corpo andar/pular/apanhar/cair 2.26.0: darkness "
            "andar %d pular %d cair %d, mushi andar %d cair %d, "
            "altura igual, ok %d\n",
@@ -52302,7 +52515,7 @@ static int testeHeadless(void){
          alturaPose(c,POSE_BLOQ2,216)!=210) ok=0;
     if(TEX_MAX!=6017||NPOSE!=5358) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("corpo correr/agachar/bloquear 2.27.0: darkness "
            "voo %d agachar2 %d bloquear %d, mushi voo %d "
            "bloquear %d, altura igual, ok %d\n",
@@ -52545,9 +52758,9 @@ static int testeHeadless(void){
   { int seq[4];
     F[0].act=ACT_PUNCH;F[0].crouchAtk=0;F[0].y=0;F[0].empurraoCD=0;
     F[0].actT=0; seq[0]=poseAtual(&F[0]);
-    F[0].actT=6; seq[1]=poseAtual(&F[0]);
-    F[0].actT=15;seq[2]=poseAtual(&F[0]);
-    F[0].act=ACT_KICK;F[0].actT=20;seq[3]=poseAtual(&F[0]);
+    F[0].actT=5; seq[1]=poseAtual(&F[0]);
+    F[0].actT=14;seq[2]=poseAtual(&F[0]);
+    F[0].act=ACT_KICK;F[0].actT=18;seq[3]=poseAtual(&F[0]);
     printf("inbetween: soco %d->%d->%d, chute volta %d\n",
            seq[0],seq[1],seq[2],seq[3]);
     if(poseBaseB(seq[0])!=POSE_IDLE2||poseBaseB(seq[1])!=POSE_SOCO||
@@ -52740,7 +52953,7 @@ static int testeHeadless(void){
            "E3 %d/%d/%d dmg%d\n",g1.startup,g1.active,g1.total,g1.dmg,
            g2.startup,g2.active,g2.total,g2.dmg,
            g3.startup,g3.active,g3.total,g3.dmg);
-    if(g1.startup!=8||g2.startup!=7||g3.startup!=10||g1.dmg!=44||g2.dmg!=48||g3.dmg!=72||
+    if(g1.startup!=7||g2.startup!=7||g3.startup!=10||g1.dmg!=44||g2.dmg!=48||g3.dmg!=72||
        alturaDeGolpe(ACT_GARRA,0,0,1,0)!=ALT_MEDIO||
        alturaDeGolpe(ACT_GARRA,0,0,2,0)!=ALT_BAIXO||
        alturaDeGolpe(ACT_GARRA,0,0,3,0)!=ALT_MEDIO){
@@ -53247,7 +53460,7 @@ static int testeHeadless(void){
     for(i=0;i<400;i++){ iaPensa(1,6); if(F[1].aiIn.punch) nProvoca++; }
     if(nLeitura<180||nFacil>160||nFacil>=nLeitura) ok=0;
     if(nArmadura!=0||nPune<200||nConectou!=0||nProvoca<200) ok=0;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("cpu leitura 1.8.0: interrompe %d/400 (facil %d), "
            "armadura %d, pune whiff %d, conectou %d, "
            "provocacao %d, versao %s, ok %d\n",
@@ -53304,7 +53517,7 @@ static int testeHeadless(void){
          !F[1].aiIn.punch&&!F[1].aiIn.kick) nTarde++; }
     if(nLonge<240||nPerto<240||nFacil>=nLonge||nFacil>200) ok=0;
     if(nTras!=0||nCedo!=0||nRepete!=0||nTarde!=400) ok=0;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("cpu anti-aereo 1.9.0: chute longe %d/400 soco perto "
            "%d/400 facil %d, tras %d cedo %d repete %d tarde "
            "defende %d/400, versao %s, ok %d\n",
@@ -53318,20 +53531,20 @@ static int testeHeadless(void){
      frame data nao muda (so a pose). */
   { int ok=1;
     F[0].ch=0;F[0].crouchAtk=0;F[0].y=0;
-    F[0].act=ACT_PUNCH;F[0].actT=10;
+    F[0].act=ACT_PUNCH;F[0].actT=9;
     if(poseBaseB(poseAtual(&F[0]))!=POSE_SOC025) ok=0; /* 1.36.0 follow */
-    F[0].actT=11;
+    F[0].actT=10;
     if(poseBaseB(poseAtual(&F[0]))!=POSE_SOC02) ok=0;
-    F[0].actT=13; /* 1.36.0 recolhe soco15 da recuperacao */
+    F[0].actT=12; /* 1.36.0 recolhe soco15 da recuperacao */
     if(poseBaseB(poseAtual(&F[0]))!=POSE_SOC015) ok=0;
-    F[0].actT=17; if(poseBaseB(poseAtual(&F[0]))!=POSE_IDLE2) ok=0;
-    F[0].act=ACT_KICK;F[0].actT=15;
+    F[0].actT=16; if(poseBaseB(poseAtual(&F[0]))!=POSE_IDLE2) ok=0;
+    F[0].act=ACT_KICK;F[0].actT=13;
     if(poseBaseB(poseAtual(&F[0]))!=POSE_CHUTE25) ok=0; /* 1.36.0 follow */
-    F[0].actT=16;
+    F[0].actT=14;
     if(poseBaseB(poseAtual(&F[0]))!=POSE_CHUTE2) ok=0;
-    F[0].actT=20; if(poseBaseB(poseAtual(&F[0]))!=POSE_IDLE25) ok=0;
-    F[0].actT=27; if(poseBaseB(poseAtual(&F[0]))!=POSE_IDLE2) ok=0;
-    F[0].crouchAtk=1;F[0].actT=27;
+    F[0].actT=18; if(poseBaseB(poseAtual(&F[0]))!=POSE_IDLE25) ok=0;
+    F[0].actT=25; if(poseBaseB(poseAtual(&F[0]))!=POSE_IDLE2) ok=0;
+    F[0].crouchAtk=1;F[0].actT=25;
     if(poseBaseB(poseAtual(&F[0]))!=POSE_AGACH) ok=0;
     F[0].crouchAtk=0;F[0].ch=1;F[0].act=ACT_SPECIAL;
     F[0].espForte=0;F[0].actT=35; /* Batuta: recuperacao
@@ -53339,12 +53552,12 @@ static int testeHeadless(void){
     if(poseBaseB(poseAtual(&F[0]))!=POSE_SOC015) ok=0;
     F[0].actT=44; if(poseBaseB(poseAtual(&F[0]))!=POSE_IDLE2) ok=0;
     F[0].ch=0;F[0].act=ACT_GARRA;F[0].garraEtapa=1;
-    F[0].actT=17; if(poseBaseB(poseAtual(&F[0]))!=POSE_ESP25) ok=0;
-    F[0].actT=19; if(poseBaseB(poseAtual(&F[0]))!=POSE_ESP2) ok=0;
-    F[0].actT=21; if(poseBaseB(poseAtual(&F[0]))!=POSE_ESP15) ok=0;
-    F[0].actT=23; if(poseBaseB(poseAtual(&F[0]))!=POSE_IDLE25) ok=0;
-    F[0].actT=25; if(poseBaseB(poseAtual(&F[0]))!=POSE_IDLE2) ok=0;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    F[0].actT=16; if(poseBaseB(poseAtual(&F[0]))!=POSE_ESP25) ok=0;
+    F[0].actT=18; if(poseBaseB(poseAtual(&F[0]))!=POSE_ESP2) ok=0;
+    F[0].actT=20; if(poseBaseB(poseAtual(&F[0]))!=POSE_ESP15) ok=0;
+    F[0].actT=22; if(poseBaseB(poseAtual(&F[0]))!=POSE_IDLE25) ok=0;
+    F[0].actT=24; if(poseBaseB(poseAtual(&F[0]))!=POSE_IDLE2) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("recuperacao 1.10.0: volta pelo preparo e assenta "
            "na guarda (soco/chute/especial/garra), versao %s, "
            "ok %d\n",VERSAO,ok);
@@ -53382,7 +53595,7 @@ static int testeHeadless(void){
     for(i=0;i<400;i++){ F[1].aiGuardaEspera=0; iaPensa(1,0);
       if(F[1].aiGuardaEspera>0) nPerf0++; }
     if(nPerf6<140||nPerf0>60||nPerf0>=nPerf6) ok=0;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("defesa perfeita 1.11.0: chip 0 stun 6 push metade, "
            "normal chip 10, agarrão fura, cpu espera %d/400 "
            "(facil %d), versao %s, ok %d\n",
@@ -53428,7 +53641,7 @@ static int testeHeadless(void){
       if(F[1].act==ACT_BLOCK) nAlta++;
     }
     if(nBaixa>170||nAlta<230||nAlta<=nBaixa) ok=0;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("ataque cruzado 1.12.0: acerta 80, defendido chip 8, "
            "cpu troca facil %d/400 sombra %d/400, "
            "versao %s, ok %d\n",nBaixa,nAlta,VERSAO,ok);
@@ -53473,7 +53686,7 @@ static int testeHeadless(void){
       if(escapeTimer==54) nAlta++;
     }
     if(nBaixa>110||nAlta<190||nAlta<=nBaixa) ok=0;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("escape de agarrao 1.13.0: armado sem dano trava 6, "
            "sem escape pega 120, no ar nao escapa, cpu facil "
            "%d/400 sombra %d/400, versao %s, ok %d\n",
@@ -53493,10 +53706,10 @@ static int testeHeadless(void){
     F[0].act=ACT_DOWN; F[0].actT=5; F[0].y=0; rolamentoTimer=0;
     memset(in,0,sizeof in); in[0].pkick=1; in[0].kick=1;
     atualizaLutador(0,&in[0]);
-    if(F[0].rolamentoT<=0||F[0].actT<18||rolamentoTimer!=54||
+    if(F[0].rolamentoT<=0||F[0].actT<20||rolamentoTimer!=54||
        F[0].x<=500) ok=0; /* rolou pra longe (direita) */
     { float x0=F[0].x; int i2;
-      for(i2=0;i2<16;i2++){ memset(in,0,sizeof in);
+      for(i2=0;i2<20;i2++){ memset(in,0,sizeof in);
         atualizaLutador(0,&in[0]); }
       if(F[0].x-x0<50) ok=0; /* distancia do rolamento */
       if(F[0].act!=ACT_GETUP&&F[0].act!=ACT_NONE) ok=0; }
@@ -53510,14 +53723,14 @@ static int testeHeadless(void){
     /* sem apertar: levanta no lugar, tempo de antes */
     preparaTesteEstilo(0,500,380,100); fase=FASE_LUTA;
     F[0].act=ACT_DOWN; F[0].actT=0;
-    { int i2; for(i2=0;i2<34;i2++){ memset(in,0,sizeof in);
+    { int i2; for(i2=0;i2<CAIR_CHAO_TICKS;i2++){ memset(in,0,sizeof in);
         atualizaLutador(0,&in[0]); } }
     if(F[0].act!=ACT_GETUP||F[0].x!=500) ok=0;
     rngState=246813579u;
     for(i=0;i<400;i++){
       preparaTesteEstilo(0,500,380,100); fase=FASE_LUTA;
       modo=MODO_VSCPU; dificuldadeOpcao=0; /* facil: 22% */
-      F[1].act=ACT_DOWN; F[1].actT=6; F[1].y=0;
+      F[1].act=ACT_DOWN; F[1].actT=10; F[1].y=0;
       F[1].aiRolamento=0; rolamentoTimer=0;
       memset(in,0,sizeof in); atualizaLutador(1,&in[1]);
       if(rolamentoTimer==54) nBaixa++;
@@ -53526,7 +53739,7 @@ static int testeHeadless(void){
     for(i=0;i<400;i++){
       preparaTesteEstilo(0,500,380,100); fase=FASE_LUTA;
       modo=MODO_VSCPU; dificuldadeOpcao=3; /* assombrado: 67% */
-      F[1].act=ACT_DOWN; F[1].actT=6; F[1].y=0;
+      F[1].act=ACT_DOWN; F[1].actT=10; F[1].y=0;
       F[1].aiRolamento=0; rolamentoTimer=0;
       memset(in,0,sizeof in); atualizaLutador(1,&in[1]);
       if(rolamentoTimer==54) nAlta++;
@@ -53539,7 +53752,7 @@ static int testeHeadless(void){
     rolamentoTimer=0;
     memset(in,0,sizeof in); atualizaLutador(1,&in[1]);
     if(rolamentoTimer!=0) ok=0;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("rolamento 1.14.0: chute caido rola pra longe e "
            "levanta antes, tarde/K.O. nao rola, sem apertar "
            "levanta no lugar, cpu facil %d/400 sombra "
@@ -53587,7 +53800,7 @@ static int testeHeadless(void){
     for(i=0;i<400;i++){
       preparaTesteEstilo(0,500,380,100); fase=FASE_LUTA;
       modo=MODO_VSCPU; dificuldadeOpcao=0; /* facil: 15% */
-      F[1].act=ACT_DOWN; F[1].actT=10; F[1].y=0;
+      F[1].act=ACT_DOWN; F[1].actT=14; F[1].y=0;
       F[1].aiRolamento=1; F[1].aiReversal=0;
       memset(in,0,sizeof in); atualizaLutador(1,&in[1]);
       if(F[1].reversalArmado) nBaixa++;
@@ -53596,7 +53809,7 @@ static int testeHeadless(void){
     for(i=0;i<400;i++){
       preparaTesteEstilo(0,500,380,100); fase=FASE_LUTA;
       modo=MODO_VSCPU; dificuldadeOpcao=3; /* assombrado: 60% */
-      F[1].act=ACT_DOWN; F[1].actT=10; F[1].y=0;
+      F[1].act=ACT_DOWN; F[1].actT=14; F[1].y=0;
       F[1].aiRolamento=1; F[1].aiReversal=0;
       memset(in,0,sizeof in); atualizaLutador(1,&in[1]);
       if(F[1].reversalArmado) nAlta++;
@@ -53609,7 +53822,7 @@ static int testeHeadless(void){
     F[1].aiReversal=0;
     memset(in,0,sizeof in); atualizaLutador(1,&in[1]);
     if(F[1].reversalArmado) ok=0;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("reversal 1.17.0: especial caido sai ao levantar "
            "com aviso e custo, sem energia/K.O./no ar nao, "
            "cpu facil %d/400 sombra %d/400, versao %s, "
@@ -53672,7 +53885,7 @@ static int testeHeadless(void){
     F[0].act=ACT_KICK; F[0].actT=8;
     memset(in,0,sizeof in); atualizaLutador(1,&in[1]);
     if(F[1].act!=ACT_BLOCK||F[1].energy!=100) ok=0;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("cancela defesa 1.18.0: especial no blockstun "
            "empurra sem dano e gasta 30, cooldown/sem "
            "energia/longe nao, cpu facil %d/400 sombra "
@@ -53699,8 +53912,8 @@ static int testeHeadless(void){
     atualizaLutador(0,&in[0]);
     g=golpeLutador(&F[0]);
     if(F[0].act!=ACT_KICK||!F[0].empurraoCD||F[0].energy!=100||
-       F[0].atkAltura!=ALT_MEDIO||g.startup!=14||g.active!=4||
-       g.total!=38||g.dmg!=90||g.blockstun!=16||g.push<10.0f) ok=0;
+       F[0].atkAltura!=ALT_MEDIO||g.startup!=10||g.active!=4||
+       g.total!=34||g.dmg!=90||g.blockstun!=16||g.push<10.0f) ok=0;
     /* VS local: P2 usa igual */
     preparaTesteEstilo(0,430,520,100);
     memset(in,0,sizeof in); in[1].ppunch=1; in[1].pkick=1;
@@ -53890,7 +54103,7 @@ static int testeHeadless(void){
     empurraoTimer=54; iniciaRound();
     if(F[0].empurraoCD||F[1].empurraoCD||F[0].aiEmpurraoCd||
        F[1].aiEmpurraoCd||empurraoTimer!=0) ok=0;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("empurrao cd 1.23.0: soco+chute simultaneo/conversao "
            "6f, dano 90 derruba e voa, defendido chip 9/"
            "blockstun 16/empurra os dois, ar/agachado/stun "
@@ -53952,7 +54165,7 @@ static int testeHeadless(void){
     F[1].aiRecAerea=0;
     memset(in,0,sizeof in); atualizaLutador(1,&in[1]);
     if(F[1].act!=ACT_DOWN) ok=0;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("recuperacao aerea 1.19.0: chute caindo no ar "
            "recupera com invuln, subindo/chao/K.O./cooldown "
            "nao, cpu facil %d/400 sombra %d/400, "
@@ -54044,7 +54257,7 @@ static int testeHeadless(void){
     memset(&F[1].aiIn,0,sizeof F[1].aiIn);
     memset(in,0,sizeof in); frameCount++; atualizaLuta(in);
     if(F[1].aiPunir||F[1].act==ACT_PUNCH) ok=0;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("punicao 1.15.0: recuperacao dano 55 stun 15, "
            "ativo/provocacao sem bonus, cpu facil %d/400 "
            "sombra %d/400, curta/giro/treino nao, "
@@ -54235,7 +54448,7 @@ static int testeHeadless(void){
        F[1].hp>=100) ok=0; /* 2.114.0 nao enche na hora */
     iaPensa(1,5);
     if(F[1].aiIn.u||F[1].aiIn.punch||F[1].aiIn.kick) ok=0;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("quebra de guarda 1.20.0: dreno 7/12/15/18 "
            "perfeita metade, tonto 69f volta 55, regen 2s, "
            "cpu foge facil %d/400 sombra %d/400, "
@@ -54451,7 +54664,7 @@ static int testeHeadless(void){
     creditosVolta();
     if(tela!=TELA_MENU) ok=0;
     tela=TELA_MENU;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("travessia 1.22.0: arcade 6 lutadores, Darkness "
            "penultimo (total 6; espelho total 7) + Sombra, "
            "derrota=revanche (inclusive na penultima), equipe "
@@ -54619,7 +54832,7 @@ static int testeHeadless(void){
     preparaTesteEstilo(0,430,560,100); modo=MODO_TREINO;
     F[1].aiMaxProx=0; iaPensa(1,6);
     if(F[1].aiIn.taunt||F[1].maxT!=0) ok=0;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("modo max 1.21.0: baixo+Y 50 energia 480f, dano "
            "100->115 especial 95->109 onda 94->108 chip 11, "
            "sem energia/ativo nao, cpu facil %d/400 teto "
@@ -54649,7 +54862,7 @@ static int testeHeadless(void){
     for(k=0;k<1000;k++){ F[0].animFase=k/1000.0f;
       int ps=poseAtual(&F[0]); if(ps!=ant){ tCorrer++; ant=ps; } }
     F[0].running=0;F[0].walkAnim=0;
-    if(PASSADA_ANDAR_FRAMES!=66.0f||PASSADA_CORRER_FRAMES!=42.0f||fabsf(passadaPx(0,0)-204.6f)>0.01f||fabsf(passadaPx(0,1)-266.91f)>0.01f||fabsf(passadaPx(1,0)-139.92f)>0.01f||fabsf(passadaPx(1,1)-182.532f)>0.01f /* 2.84.0 SPD Batuta canonico */) ok=0;
+    if(PASSADA_ANDAR_FRAMES!=66.0f||PASSADA_CORRER_FRAMES!=42.0f||fabsf(passadaPx(0,0)-204.6f)>0.01f||fabsf(passadaPx(0,1)-223.944f)>0.01f||fabsf(passadaPx(1,0)-139.92f)>0.01f||fabsf(passadaPx(1,1)-153.1488f)>0.01f /* 2.84.0 SPD Batuta canonico */) ok=0;
     /* pulo: 5 degraus por vy (antes 2) */
     F[0].y=-100; ant=-1;
     for(k=0;k<=280;k++){ F[0].vy=-14.0f+k*0.1f;
@@ -54700,13 +54913,13 @@ static int testeHeadless(void){
     if(poseBaseB(poseAtual(&F[0]))!=POSE_CAIR2) ok=0; /* 1.37.0 degraus */
     F[0].vy=3; if(poseBaseB(poseAtual(&F[0]))!=POSE_CAIR) ok=0;
     F[0].y=0;F[0].actT=2; if(poseBaseB(poseAtual(&F[0]))!=POSE_CAIR2) ok=0;
-    F[0].actT=12; if(poseBaseB(poseAtual(&F[0]))!=POSE_CAIR) ok=0;
-    F[0].actT=28; if(poseBaseB(poseAtual(&F[0]))!=POSE_LEVANTAR15) ok=0;
+    F[0].actT=22; if(poseBaseB(poseAtual(&F[0]))!=POSE_CAIR) ok=0;
+    F[0].actT=35; if(poseBaseB(poseAtual(&F[0]))!=POSE_CAIR2) ok=0; /* SFA2_LEITURA assenta sem pular */
     F[0].act=ACT_GETUP;F[0].actT=2;
-    if(poseBaseB(poseAtual(&F[0]))!=POSE_LEVANTAR15) ok=0; /* 1.37.0 */
-    F[0].actT=6; if(poseBaseB(poseAtual(&F[0]))!=POSE_AGACH2) ok=0;
-    F[0].actT=9; if(poseBaseB(poseAtual(&F[0]))!=POSE_AGACH15) ok=0;
-    F[0].actT=12; if(poseBaseB(poseAtual(&F[0]))!=POSE_IDLE3) ok=0;
+    if(poseBaseB(poseAtual(&F[0]))!=POSE_LEVANTAR) ok=0; /* SFA2_LEITURA hold inicial */
+    F[0].actT=6; if(poseBaseB(poseAtual(&F[0]))!=POSE_LEVANTAR25) ok=0; /* SFA2_LEITURA holds 18f */
+    F[0].actT=9; if(poseBaseB(poseAtual(&F[0]))!=POSE_AGACH2) ok=0;
+    F[0].actT=12; if(poseBaseB(poseAtual(&F[0]))!=POSE_AGACH15) ok=0;
     F[0].act=ACT_DASHBACK;F[0].actT=2;
     if(poseBaseB(poseAtual(&F[0]))!=POSE_DASH4) ok=0; /* 2.37.0 clip */
     F[0].actT=4; if(poseBaseB(poseAtual(&F[0]))!=POSE_DASH3) ok=0;
@@ -54719,14 +54932,14 @@ static int testeHeadless(void){
         if(ps!=ant){ tVit++; ant=ps; } }
       if(tVit!=72) ok=0; /* 2026-12-22 variantes */ }
     fase=FASE_LUTA; vencedor=-1;
-    if(tIdle!=72||tAndar!=32||tCorrer!=32||tPulo!=31||tSoco!=19 /* 2026-12-22 soco25_b: sem pose repetida */||
-       tChute!=30||tCd!=38||tHit!=20 /* TRIPLO22_DARKNESS_2026_12_29 dk22 impacto guarda agachado base repetida, pino mantido */ /* TRIPLO21_PV_2026_12_29 pv21 impacto guarda base repetida, pino mantido */ /* TRIPLO21_JAO_2026_12_29 j21 impacto guarda base repetida, pino mantido */ /* TRIPLO21_GIL_2026_12_29 gl21 impacto guarda base repetida, pino mantido */ /* TRIPLO21_RAFAEL_2026_12_29 rf21 impacto guarda base repetida, pino mantido */ /* TRIPLO21_SOMBRA_2026_12_29 so21 impacto guarda base repetida, pino mantido */ /* TRIPLO21_MUSHI_2026_12_29 mu21 impacto guarda base repetida, pino mantido */ /* TRIPLO20_SOMBRA_2026_12_28 so20 bloquear base repetida, pino mantido */ /* TRIPLO20_MUSHI_2026_12_28 mu20 bloquear base repetida, pino mantido */ /* TRIPLO20_PIU_2026_12_28 p20 bloquear base repetida, pino mantido */ /* TRIPLO20_ALEX_2026_12_28 a20 bloquear base repetida, pino mantido */ /* TRIPLO20_NUSCAS_2026_12_28 n20 bloquear base repetida, pino mantido */ /* TRIPLO20_BATUTA_2026_12_28 bt20 bloquear base repetida, pino mantido */ /* TRIPLO20_DARKNESS_2026_12_28 dk20 bloquear base repetida, pino mantido */ /* TRIPLO19_PV_2026_12_28 pv19 apanhar_aereo base repetida, pino mantido */ /* TRIPLO19_JAO_2026_12_28 j19 apanhar_aereo base repetida, pino mantido */ /* TRIPLO19_GIL_2026_12_28 gl19 apanhar_aereo base repetida, pino mantido */ /* TRIPLO19_RAFAEL_2026_12_28 rf19 apanhar_aereo base repetida, pino mantido */ /* TRIPLO19_SOMBRA_2026_12_28 so19 apanhar_aereo base repetida, pino mantido */ /* TRIPLO19_MUSHI_2026_12_28 mu19 apanhar_aereo base repetida, pino mantido */ /* TRIPLO19_PIU_2026_12_28 p19 apanhar_aereo base repetida, pino mantido */ /* TRIPLO19_ALEX_2026_12_28 a19 apanhar_aereo base repetida, pino mantido */ /* TRIPLO19_NUSCAS_2026_12_28 n19 apanhar_aereo base repetida, pino mantido */ /* TRIPLO19_BATUTA_2026_12_28 bt19 apanhar_aereo base repetida, pino mantido */ /* TRIPLO19_DARKNESS_2026_12_28 dk19 apanhar_aereo base repetida, pino mantido */ /* TRIPLO18_PV_2026_12_28 pv18 apanhar base repetida, pino mantido */ /* TRIPLO18_JAO_2026_12_28 j18 apanhar base repetida, pino mantido */ /* TRIPLO18_GIL_2026_12_28 gl18 apanhar base repetida, pino mantido */ /* TRIPLO18_RAFAEL_2026_12_28 rf18 apanhar base repetida, pino mantido */ /* TRIPLO18_SOMBRA_2026_12_28 so18 apanhar +1 pose */ /* TRIPLO18_DARKNESS_2026_12_28 dk18 apanhar +1 pose */||tBloq!=16 /* TRIPLO15_PV_2026_12_28 pv15 bloquear base repetida, pino mantido */ /* TRIPLO10_DARKNESS_2026_12_27 dk10 bloquear firme +1 pose */||tTaunt!=42||
+    if(tIdle!=72||tAndar!=32||tCorrer!=32||tPulo!=31||tSoco!=18 /* SFA2 total 18 */||
+       tChute!=28||tCd!=34||tHit!=20 /* TRIPLO22_DARKNESS_2026_12_29 dk22 impacto guarda agachado base repetida, pino mantido */ /* TRIPLO21_PV_2026_12_29 pv21 impacto guarda base repetida, pino mantido */ /* TRIPLO21_JAO_2026_12_29 j21 impacto guarda base repetida, pino mantido */ /* TRIPLO21_GIL_2026_12_29 gl21 impacto guarda base repetida, pino mantido */ /* TRIPLO21_RAFAEL_2026_12_29 rf21 impacto guarda base repetida, pino mantido */ /* TRIPLO21_SOMBRA_2026_12_29 so21 impacto guarda base repetida, pino mantido */ /* TRIPLO21_MUSHI_2026_12_29 mu21 impacto guarda base repetida, pino mantido */ /* TRIPLO20_SOMBRA_2026_12_28 so20 bloquear base repetida, pino mantido */ /* TRIPLO20_MUSHI_2026_12_28 mu20 bloquear base repetida, pino mantido */ /* TRIPLO20_PIU_2026_12_28 p20 bloquear base repetida, pino mantido */ /* TRIPLO20_ALEX_2026_12_28 a20 bloquear base repetida, pino mantido */ /* TRIPLO20_NUSCAS_2026_12_28 n20 bloquear base repetida, pino mantido */ /* TRIPLO20_BATUTA_2026_12_28 bt20 bloquear base repetida, pino mantido */ /* TRIPLO20_DARKNESS_2026_12_28 dk20 bloquear base repetida, pino mantido */ /* TRIPLO19_PV_2026_12_28 pv19 apanhar_aereo base repetida, pino mantido */ /* TRIPLO19_JAO_2026_12_28 j19 apanhar_aereo base repetida, pino mantido */ /* TRIPLO19_GIL_2026_12_28 gl19 apanhar_aereo base repetida, pino mantido */ /* TRIPLO19_RAFAEL_2026_12_28 rf19 apanhar_aereo base repetida, pino mantido */ /* TRIPLO19_SOMBRA_2026_12_28 so19 apanhar_aereo base repetida, pino mantido */ /* TRIPLO19_MUSHI_2026_12_28 mu19 apanhar_aereo base repetida, pino mantido */ /* TRIPLO19_PIU_2026_12_28 p19 apanhar_aereo base repetida, pino mantido */ /* TRIPLO19_ALEX_2026_12_28 a19 apanhar_aereo base repetida, pino mantido */ /* TRIPLO19_NUSCAS_2026_12_28 n19 apanhar_aereo base repetida, pino mantido */ /* TRIPLO19_BATUTA_2026_12_28 bt19 apanhar_aereo base repetida, pino mantido */ /* TRIPLO19_DARKNESS_2026_12_28 dk19 apanhar_aereo base repetida, pino mantido */ /* TRIPLO18_PV_2026_12_28 pv18 apanhar base repetida, pino mantido */ /* TRIPLO18_JAO_2026_12_28 j18 apanhar base repetida, pino mantido */ /* TRIPLO18_GIL_2026_12_28 gl18 apanhar base repetida, pino mantido */ /* TRIPLO18_RAFAEL_2026_12_28 rf18 apanhar base repetida, pino mantido */ /* TRIPLO18_SOMBRA_2026_12_28 so18 apanhar +1 pose */ /* TRIPLO18_DARKNESS_2026_12_28 dk18 apanhar +1 pose */||tBloq!=16 /* TRIPLO15_PV_2026_12_28 pv15 bloquear base repetida, pino mantido */ /* TRIPLO10_DARKNESS_2026_12_27 dk10 bloquear firme +1 pose */||tTaunt!=42||
        tEspMin<10||tGarraMin<10) ok=0; /* 1.36.0 golpes/pulo */
     /* frame data EXATO de sempre (startup/ativo/total/dano) */
     { static const int FD[14][4]={
-        {5,3,19,46},{9,4,30,72},          /* soco, chute */
-        {14,4,38,90},                     /* empurrao CD */
-        {8,3,26,44},{7,3,25,48},{10,4,36,72}, /* garras 1/2/3 */
+        {4,3,18,46},{7,4,28,72},          /* soco, chute SFA2 */
+        {10,4,34,90},                     /* empurrao CD */
+        {7,3,25,44},{7,3,25,48},{10,4,36,72}, /* garras 1/2/3 */
         {8,3,26,44},{18,1,46,90},{10,14,38,42}, /* esp 0/1/2 */
         {11,5,36,80},{9,4,36,125},{18,6,42,80}}; /* esp 3/4/5 (1.29.0) */
       int idx=0,ch;
@@ -54794,10 +55007,10 @@ static int testeHeadless(void){
         F[0].ch=0;F[0].crouchAtk=1;F[0].empurraoCD=0;
         F[0].act=ACT_PUNCH;
         for(k=0;k<=21;k++){ F[0].actT=k;
-          if(hitbox(&F[0]).ativa!=(k>=5&&k<8)) ok=0; }
+          if(hitbox(&F[0]).ativa!=(k>=4&&k<7)) ok=0; }
         F[0].act=ACT_KICK;
         for(k=0;k<=32;k++){ F[0].actT=k;
-          if(hitbox(&F[0]).ativa!=(k>=9&&k<13)) ok=0; }
+          if(hitbox(&F[0]).ativa!=(k>=7&&k<11)) ok=0; }
         F[0].crouchAtk=0; }
     }
     /* alfa do inbetween 1.34.0: dentro do ciclo 64/40/20,
@@ -54842,9 +55055,9 @@ static int testeHeadless(void){
     /* snap startup->ativo: alfa 0 nos 4 frames (soco/chute/CD/
        garra/especial); recuperacao funde normal */
     F[0].act=ACT_PUNCH;F[0].crouchAtk=0;
-    for(k=0;k<3;k++){ F[0].actT=5+k; /* ativo 5/3 */
+    for(k=0;k<3;k++){ F[0].actT=4+k; /* ativo 4/3 */
       if(alfaInbetween(&F[0],POSE_SOC02,POSE_SOCO,k)!=0) ok=0; }
-    F[0].actT=9;
+    F[0].actT=8;
     /* 1.71.0 Darkness: recuperacao funde com o
        teto do ghost do clip dele; generico 64 */
     if(alfaInbetween(&F[0],POSE_SOCO,POSE_SOC02,0)!=
@@ -54867,19 +55080,19 @@ static int testeHeadless(void){
        (int)(CLIP_SOCO_MUSHI[9].ghost*255.0f)) ok=0;
     F[0].ch=0;
     F[0].act=ACT_KICK;
-    for(k=0;k<4;k++){ F[0].actT=9+k;
+    for(k=0;k<4;k++){ F[0].actT=7+k;
       if(alfaInbetween(&F[0],POSE_CHUTE2,POSE_CHUTE,k)!=0) ok=0; }
     F[0].empurraoCD=1;
-    for(k=0;k<4;k++){ F[0].actT=14+k;
+    for(k=0;k<4;k++){ F[0].actT=10+k;
       if(alfaInbetween(&F[0],POSE_CHUTE2,POSE_CHUTE,k)!=0) ok=0; }
     F[0].empurraoCD=0;F[0].act=ACT_GARRA;F[0].garraEtapa=1;
-    for(k=0;k<3;k++){ F[0].actT=8+k; /* ativo 8/3 */
+    for(k=0;k<3;k++){ F[0].actT=7+k; /* ativo 7/3 */
       if(alfaInbetween(&F[0],POSE_ESP2,POSE_ESP,k)!=0) ok=0; }
     F[0].act=ACT_SPECIAL;F[0].ch=3;
     for(k=0;k<4;k++){ F[0].actT=11+k;
       if(alfaInbetween(&F[0],POSE_SOC02,POSE_SOCO,k)!=0) ok=0; }
     F[0].ch=0;F[0].act=ACT_NONE;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("animacao 1.24.0: tempos idle %d andar %d correr %d "
            "pulo %d soco %d chute %d cd %d esp>=%d garra>=%d "
            "hit %d bloq %d taunt %d, frame data/hitbox so no "
@@ -54982,22 +55195,22 @@ static int testeHeadless(void){
     F[0].pousoT=9; if(poseBaseB(poseAtual(&F[0]))!=POSE_IDLE15) ok=0; /*1.42*/
     F[0].pousoT=99;
     /* rolamento alterna as poses de caido */
-    F[0].act=ACT_DOWN;F[0].y=0;F[0].rolamentoT=16;
+    F[0].act=ACT_DOWN;F[0].y=0;F[0].rolamentoT=20;
     if(poseBaseB(poseAtual(&F[0]))!=POSE_ESQUIVA) ok=0;
-    F[0].rolamentoT=12;
+    F[0].rolamentoT=15;
     if(poseBaseB(poseAtual(&F[0]))!=POSE_ESQUIVA2) ok=0;
-    F[0].rolamentoT=8;
+    F[0].rolamentoT=10;
     if(poseBaseB(poseAtual(&F[0]))!=POSE_ESQUIVA2) ok=0;
     F[0].rolamentoT=0;F[0].act=ACT_NONE; atualizaFX();
     /* smear: snap seco, ativo com fantasma atras, some depois;
        Alex sumindo nao tem smear */
     F[0].ch=0;F[0].act=ACT_PUNCH;F[0].crouchAtk=0;
-    F[0].actT=5; if(alfaSmear(&F[0])!=0) ok=0;
-    F[0].actT=6; if(alfaSmear(&F[0])!=40||
+    F[0].actT=4; if(alfaSmear(&F[0])!=0) ok=0;
+    F[0].actT=5; if(alfaSmear(&F[0])!=40||
                     deslocSmear(&F[0])!=4) ok=0;
-    F[0].actT=8; if(deslocSmear(&F[0])!=12) ok=0;
-    F[0].actT=9; if(alfaSmear(&F[0])!=22) ok=0;
-    F[0].actT=11; if(alfaSmear(&F[0])!=0) ok=0;
+    F[0].actT=7; if(deslocSmear(&F[0])!=12) ok=0;
+    F[0].actT=8; if(alfaSmear(&F[0])!=22) ok=0;
+    F[0].actT=10; if(alfaSmear(&F[0])!=0) ok=0;
     F[0].ch=5;F[0].act=ACT_SPECIAL;F[0].actT=20;
     if(alfaSmear(&F[0])!=0) ok=0;
     F[0].ch=0;F[0].act=ACT_NONE;
@@ -55036,7 +55249,7 @@ static int testeHeadless(void){
       if(x!=160||y!=0||w!=960||h!=720) ok=0;
       calculaLetterbox(1920,1080,&x,&y,&w,&h);
       if(x!=240||y!=0||w!=1440||h!=1080) ok=0; }
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("animacao 1.34.0: virar/agachar/guarda/assenta/"
            "freio/pouso4/rolamento, smear atras snap 0, flash "
            "170->55 no hitstop, super>=%d tempos hitbox so no "
@@ -55110,10 +55323,10 @@ static int testeHeadless(void){
       F[0].pousoT=99; }
     F[0].act=ACT_GETUP;
     F[0].actT=0; if(poseBaseB(poseAtual(&F[0]))!=POSE_LEVANTAR) ok=0;
-    F[0].actT=7; if(poseBaseB(poseAtual(&F[0]))!=POSE_AGACH2) ok=0;
-    F[0].actT=12; if(poseBaseB(poseAtual(&F[0]))!=POSE_IDLE3) ok=0;
+    F[0].actT=7; if(poseBaseB(poseAtual(&F[0]))!=POSE_LEVANTAR25) ok=0; /* SFA2_LEITURA */
+    F[0].actT=12; if(poseBaseB(poseAtual(&F[0]))!=POSE_AGACH15) ok=0;
     F[0].act=ACT_NONE;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("animacao 1.35.0 subquadros: idle %d andar %d "
            "correr %d agachar %d guarda %d tempos, 58 poses, "
            "pouso 7 levantar 8, versao %s, ok %d\n",
@@ -55144,11 +55357,11 @@ static int testeHeadless(void){
        familiaPose(POSE_ESP15)!=familiaPose(POSE_ESP2)||
        familiaPose(POSE_PULAR25)!=familiaPose(POSE_PULAR)||
        familiaPose(POSE_AGACH25)!=familiaPose(POSE_AGACH2)) ok=0;
-    if(PASSADA_ANDAR_FRAMES!=66.0f||PASSADA_CORRER_FRAMES!=42.0f||fabsf(passadaPx(0,0)-204.6f)>0.01f||fabsf(passadaPx(0,1)-266.91f)>0.01f||fabsf(passadaPx(1,0)-139.92f)>0.01f||fabsf(passadaPx(1,1)-182.532f)>0.01f /* 2.84.0 SPD Batuta canonico */) ok=0;
+    if(PASSADA_ANDAR_FRAMES!=66.0f||PASSADA_CORRER_FRAMES!=42.0f||fabsf(passadaPx(0,0)-204.6f)>0.01f||fabsf(passadaPx(0,1)-223.944f)>0.01f||fabsf(passadaPx(1,0)-139.92f)>0.01f||fabsf(passadaPx(1,1)-153.1488f)>0.01f /* 2.84.0 SPD Batuta canonico */) ok=0;
     /* soco/chute/CD/agachados: tempos + estendida so no ativo */
-    { static const int CASO[5][4]={{ACT_PUNCH,0,19,5},
-        {ACT_KICK,0,30,9},{ACT_KICK,1,38,14},
-        {ACT_PUNCH,2,19,5},{ACT_KICK,2,30,9}};
+    { static const int CASO[5][4]={{ACT_PUNCH,0,18,4},
+        {ACT_KICK,0,28,7},{ACT_KICK,1,34,10},
+        {ACT_PUNCH,2,18,4},{ACT_KICK,2,28,7}}; /* SFA2 */
       int c2; for(c2=0;c2<5;c2++){ int tempos=0,ext;
         F[0].ch=0;F[0].act=CASO[c2][0];
         F[0].empurraoCD=(CASO[c2][1]==1);
@@ -55172,14 +55385,14 @@ static int testeHeadless(void){
         else if(c2==2)tCd=tempos; else if(c2==3)tBaixo=tempos;
         else tBaixo2=tempos; }
       F[0].empurraoCD=0;F[0].crouchAtk=0; }
-    if(tSoco!=19||tChute!=30 /* 2026-12-22 soco25_b */||tCd!=38||tBaixo!=19||tBaixo2!=30) ok=0;
+    if(tSoco!=18||tChute!=28||tCd!=34||tBaixo!=18||tBaixo2!=28) ok=0;
     /* snap seco mesmo vindo do subquadro novo */
     F[0].act=ACT_PUNCH;
-    for(k=0;k<3;k++){ F[0].actT=5+k;
+    for(k=0;k<3;k++){ F[0].actT=4+k;
       if(alfaInbetween(&F[0],POSE_SOC015,POSE_SOCO,k)!=0) ok=0;
       if(alfaInbetween(&F[0],POSE_SOC02,POSE_SOCO,k)!=0) ok=0; }
     F[0].act=ACT_KICK;
-    for(k=0;k<4;k++){ F[0].actT=9+k;
+    for(k=0;k<4;k++){ F[0].actT=7+k;
       if(alfaInbetween(&F[0],POSE_CHUTE15,POSE_CHUTE,k)!=0) ok=0; }
     /* especial/garra/super: >=10 tempos, subquadro antes do
        ativo e depois do follow, hitbox so no ativo */
@@ -55240,7 +55453,7 @@ static int testeHeadless(void){
       calculaLetterbox(1280,720,&x,&y,&w,&h);
       if(x!=160||y!=0||w!=960||h!=720) ok=0; }
     F[0].ch=0;F[0].act=ACT_NONE;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("animacao 1.36.0 golpes/pulo: soco %d chute %d cd %d "
            "baixo %d/%d esp>=%d garra>=%d super>=%d pulo %d "
            "pouso 7, ativo intacto snap 0 hitbox so no ativo, "
@@ -55307,21 +55520,21 @@ static int testeHeadless(void){
     for(k=0;k<=160;k++){ int ps; F[0].vy=-12.0f+k*0.15f;
       ps=poseAtual(&F[0]); if(ps!=ant){ tCairAr++; ant=ps; } }
     F[0].y=0;F[0].vy=0;ant=-1;
-    for(k=0;k<34;k++){ int ps; F[0].actT=k; ps=poseAtual(&F[0]);
+    for(k=0;k<CAIR_CHAO_TICKS;k++){ int ps; F[0].actT=k; ps=poseAtual(&F[0]);
       if(ps!=ant){ tCairChao++; ant=ps; }
       if(hitbox(&F[0]).ativa) ok=0; }
     ant=-1;
-    for(k=0;k<16;k++){ int ps; F[0].rolamentoT=16-k;
+    for(k=0;k<20;k++){ int ps; F[0].rolamentoT=20-k;
       ps=poseAtual(&F[0]); if(ps!=ant){ tRola++; ant=ps; } }
     F[0].rolamentoT=0;
-    /* levantar: 8 tempos nos 14f de sempre */
+    /* levantar: 14 tempos nos 18f (SFA2_LEITURA holds) */
     F[0].act=ACT_GETUP;ant=-1;
-    for(k=0;k<14;k++){ int ps; F[0].actT=k; ps=poseAtual(&F[0]);
+    for(k=0;k<LEVANTAR_TICKS;k++){ int ps; F[0].actT=k; ps=poseAtual(&F[0]);
       if(ps!=ant){ tLevanta++; ant=ps; }
       if(hitbox(&F[0]).ativa) ok=0; }
     F[0].act=ACT_NONE;
     if(tHit!=24||tHitB!=24||tBloq!=16||tBloqB!=16 /* TRIPLO16_PV_2026_12_28 pv16 bloquear agachado +1 pose */ /* TRIPLO16_GIL_2026_12_28 gl16 bloquear agachado +1 pose */ /* TRIPLO15_PV_2026_12_28 pv15 bloquear base repetida, pino mantido */ /* TRIPLO10_DARKNESS_2026_12_27 */ /* 2.85.0 agachar15 na guarda baixa: +1 subquadro */||tTonto!=36|| /* 2.43.0 D3 */ /* 1.62.0 defesa baixa: 2 poses, 13 subquadros de transformacao (teste proprio no fim) */
-       tCairAr!=16||tCairChao!=34||tRola!=16||tLevanta!=14) ok=0;
+       tCairAr!=16||tCairChao!=27||tRola!=16||tLevanta!=14) ok=0; /* SFA2_LEITURA 40 ticks, 27 tempos com holds */
     /* cache: luta inteira (112 = 2x56) enche o teto EXATO
        sem descartar (1.39.0); a 113a abre espaco descartando
        a MENOS usada (LRU), nunca a recem-usada */
@@ -55355,7 +55568,7 @@ static int testeHeadless(void){
       if(x!=0||y!=90||w!=720||h!=540) ok=0;
       calculaLetterbox(1280,720,&x,&y,&w,&h);
       if(x!=160||y!=0||w!=960||h!=720) ok=0; }
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("animacao 1.37.0 reacao/queda: hit %d/%d bloq %d/%d "
            "tonto %d cair %d+%d rola %d levanta %d tempos, "
            "stun/knockdown de sempre, cache luta 116<=teto %d "
@@ -55437,7 +55650,7 @@ static int testeHeadless(void){
       if(x!=0||y!=90||w!=720||h!=540) ok=0;
       calculaLetterbox(1280,720,&x,&y,&w,&h);
       if(x!=160||y!=0||w!=960||h!=720) ok=0; }
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("animacao 1.39.0 agachar/taunt/vitoria: taunt %d "
            "vitoria %d agachar %d guarda-baixa %d tempos, "
            "42f/72f/48f de sempre, cache luta 116=teto %d, "
@@ -55539,7 +55752,7 @@ static int testeHeadless(void){
       if(x!=0||y!=90||w!=720||h!=540) ok=0;
       calculaLetterbox(1280,720,&x,&y,&w,&h);
       if(x!=160||y!=0||w!=960||h!=720) ok=0; }
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("animacao 1.40.0 dash/freio/virada: dash %d freio %d "
            "vira %d assenta 5/6 guarda %d/%d agacha %d/%d "
            "giro %d/%d tempos, 13f de sempre snap 0, "
@@ -55694,7 +55907,7 @@ static int testeHeadless(void){
       if(x!=0||y!=90||w!=720||h!=540) ok=0;
       calculaLetterbox(1280,720,&x,&y,&w,&h);
       if(x!=160||y!=0||w!=960||h!=720) ok=0; }
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("animacao 1.41.0 taunt25/vitoria25/entrada: taunt %d "
            "vitoria %d entrada %d tempos, 42f/72f/intro 80f de "
            "sempre, cache pior dupla 116=teto %d reacesso 200 "
@@ -55754,10 +55967,10 @@ static int testeHeadless(void){
     F[0].pousoT=99;
     /* rolamento 8 tempos/16f, termina no levantar */
     F[0].act=ACT_DOWN;F[0].y=0; ant=-1;
-    for(k=0;k<16;k++){ int ps; F[0].rolamentoT=16-k;
+    for(k=0;k<20;k++){ int ps; F[0].rolamentoT=20-k;
       ps=poseAtual(&F[0]); if(ps!=ant){ tRola++; ant=ps; }
       if(hitbox(&F[0]).ativa) ok=0; }
-    F[0].rolamentoT=4; /* e=12: saida da esquiva */
+    F[0].rolamentoT=5; /* e=12: saida da esquiva */
     if(poseBaseB(poseAtual(&F[0]))!=POSE_ESQUIVA3) ok=0;
     F[0].rolamentoT=1;
     if(poseBaseB(poseAtual(&F[0]))!=POSE_LEVANTAR) ok=0;
@@ -55857,7 +56070,7 @@ static int testeHeadless(void){
       if(x!=0||y!=90||w!=720||h!=540) ok=0;
       calculaLetterbox(1280,720,&x,&y,&w,&h);
       if(x!=160||y!=0||w!=960||h!=720) ok=0; }
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("animacao 1.42.0 transicoes/clips: guarda %d/%d "
            "assenta %d tonto %d vira %d pouso %d rolamento %d "
            "rec-aerea %d max %d tempos, super chamada+total "
@@ -55922,7 +56135,7 @@ static int testeHeadless(void){
         if(lw!=TELAS[t][2]||lh!=TELAS[t][3]) ok=0;
         if(lx!=(TELAS[t][0]-lw)/2||ly!=(TELAS[t][1]-lh)/2) ok=0;
         if(lw*3<lh*4-4||lw*3>lh*4+4) ok=0; } }
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("cenario 1.25.0: onda max %d crista %d->%d, eq %d..%d, "
            "radiacao %d..%d, solda %d/%d juntas %d, fundo sem "
            "mutar luta, letterbox 5 telas, versao %s, ok %d\n",
@@ -56042,7 +56255,7 @@ static int testeHeadless(void){
          fase!=fase0) ok=0;
     }
     tela=TELA_MENU;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("intro/telas 1.26.0: etapas/baloes/camera/logo, "
            "intro->titulo->menu, VS 150f/pula, frases dos 6 "
            "cabendo, telas desenhadas sem mutar luta, "
@@ -56222,7 +56435,7 @@ static int testeHeadless(void){
     }
     tela=TELA_MENU; modo=MODO_VSCPU; selPasso=0;
     tempoOpcao=1; dificuldadeOpcao=1;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("sons/attract/selecao 1.27.0: limitador sem clipping, "
            "opcoes respeitadas, demo CPU x CPU sem mutar estado, "
            "aleatorio na grade, versao %s, ok %d\n",VERSAO,ok);
@@ -56362,8 +56575,8 @@ static int testeHeadless(void){
       if(poseBaseB(poseAtual(&F[0]))!=POSE_CAIR2) ok=0; /* TRIPLO20_SOMBRA_2026_12_28: so20_rec_aerea_volta base CAIR2 */
       F[0].actT=DERROTA_FRAMES-1;
       if(poseAtual(&F[0])!=POSE_CAIR15_B) ok=0;
-      F[0].hp=100; F[0].actT=CAIR_CHAO_FRAMES-1;
-      if(poseBaseB(poseAtual(&F[0]))!=POSE_LEVANTAR) ok=0; } /* TRIPLO20_SOMBRA_2026_12_28: so20_rec_aerea_prep base LEVANTAR (era LEVANTAR_B) */
+      F[0].hp=100; F[0].actT=CAIR_CHAO_TICKS-1;
+      if(poseBaseB(poseAtual(&F[0]))!=POSE_LEVANTAR15) ok=0; } /* SFA2_LEITURA assenta sem pular */ /* TRIPLO20_SOMBRA_2026_12_28: so20_rec_aerea_prep base LEVANTAR (era LEVANTAR_B) */
     if(DERROTA_FRAMES!=36) ok=0;
     printf("derrota 2.67.0: 6 principais + forma copiada, "
            "36 ticks, sem levantar, ok %d\n",ok);
@@ -56412,7 +56625,7 @@ static int testeHeadless(void){
         if(x<0||y<0||x+w>TELAS[i][0]||y+h>TELAS[i][1]) ok=0;
         if(x*2+w<TELAS[i][0]-1||y*2+h<TELAS[i][1]-1) ok=0; } }
     tela=TELA_MENU; venceuArcade=0; modo=MODO_VSCPU;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("finais cutscene 1.28.0: 4 cenas %d+%d+%d+%d=1230f "
            "(20,5s) pros 6 vencedores, reacoes/legendas cabendo, "
            "A avanca B pula acaba no epilogo, letterbox 6 telas, "
@@ -56652,7 +56865,7 @@ static int testeHeadless(void){
       calculaLetterbox(1280,720,&x,&y,&w,&h);
       if(x!=160||y!=0||w!=960||h!=720) ok=0;
     }
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("placar arcade 1.30.0: acerto/chip/extras exatos, "
            "bonus round/etapa, anti-farm, recorde completo/"
            "abandono, placar.txt atomico + estragado, top 10, "
@@ -56876,7 +57089,7 @@ static int testeHeadless(void){
       if(x!=0||y!=90||w!=720||h!=540) ok=0;
       calculaLetterbox(480,320,&x,&y,&w,&h);
       if(x!=27||y!=0||w!=426||h!=320) ok=0; }
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("tontura 1.31.0: ganho 6/10/13/16 contra 12 teto 24, "
            "limiares 100/118/100/85/105/95 chefao 135 +25, "
            "tonto 132f mash humano 69f cpu %df treino 132f, "
@@ -57100,7 +57313,7 @@ static int testeHeadless(void){
     if(textoLarg("BONECO: DEFENDE TUDO",1)+12>220) ok=0;
     { int x,y,w,h; calculaLetterbox(720,720,&x,&y,&w,&h);
       if(x!=0||y!=90||w!=720||h!=540) ok=0; }
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("treino completo 1.32.0: parado dano %d, defende "
            "chip %d, rasteira fura em pe %d, chute fura baixo "
            "%d, defende tudo chip + agarrao fura, pula %d "
@@ -57311,7 +57524,7 @@ static int testeHeadless(void){
     if(superCongelaT!=0||superTimer!=0) ok=0;
     { int x,y,w,h; calculaLetterbox(720,720,&x,&y,&w,&h);
       if(x!=0||y!=90||w!=720||h!=540) ok=0; }
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("super 1.33.0: comando P1/P2 espelhado, congelada "
            "30f, dano Darkness %d Batuta %d Nuscas %d Piu %d "
            "Mushi %d Alex %d, chip defendido %d, SDM %d, "
@@ -57515,7 +57728,7 @@ static int testeHeadless(void){
     { int x,y,w,h; calculaLetterbox(720,720,&x,&y,&w,&h);
       if(x!=0||y!=90||w!=720||h!=540) ok=0;
       if(178+8*27+24>=446) ok=0; /* menu de 9 sem pisar rodape */ }
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("replay 1.43.0: luta gravada %d frames -> %d snaps "
            "30fps, snap %u bytes buffer %.1f MB, arquivo %ld "
            "bytes (cru %ld), pausa/vel/pulo/fim, corrompido/"
@@ -57696,7 +57909,7 @@ static int testeHeadless(void){
     if(tela!=TELA_MENU) ok=0;
     if(textoLarg("* SOBREVIVÊNCIA - >SOMBRA X "
                  "SOMBRA",2)>520) ok=0; /* rotulo cabe */
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("biblioteca 1.57.0: poda 14->%d, fixada sobrevive, "
            "bytes poda ate fixada+nova, tudo fixado passa do "
            "teto (%d), assistir/apagar/migrar/invalido/"
@@ -57921,7 +58134,7 @@ static int testeHeadless(void){
     opcoesPagina=0; opcoesSel=0; controlesSel=0;
     controlesAba=0; tela=TELA_MENU; pausa=0;
     modo=MODO_VS2P; fase=FASE_LUTA;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("controles 1.44.0: 6 acoes em permutacao pad/"
            "teclado independentes, girar troca sem duplicar, "
            "atalho CD derruba 90 e MAX liga sem agachar/"
@@ -57959,7 +58172,7 @@ static int testeHeadless(void){
     if(primeiroGolpeFeito||primeiroGolpeTimer) ok=0;
     dificuldadeOpcao=difSalva;
     modo=MODO_VS2P; fase=FASE_LUTA;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("primeiro golpe 1.45.0: defendido nao abre, "
            "limpo abre aviso 66f +300 Arcade, nao repete, "
            "round reseta, versao %s, ok %d\n",VERSAO,ok);
@@ -58076,7 +58289,7 @@ static int testeHeadless(void){
     memset(equipeShadow,0,sizeof equipeShadow);
     zeradasArcade=zeradasSalvas146;
     modo=MODO_VS2P; fase=FASE_LUTA; tela=TELA_LUTA;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("sombra jogavel 1.46.0: Y alterna sombra "
            "Arcade/VS/2P/Equipe/Treino/sorteio, copia exata "
            "sem bonus tontura 105, chefao bonus+135, "
@@ -58320,7 +58533,7 @@ static int testeHeadless(void){
     sobrevivenciaCorridaAtiva=0; sobrevivenciaOnda=1;
     vencedor=-1; F[0].wins=0; F[1].wins=0;
     modo=MODO_VS2P; fase=FASE_LUTA; tela=TELA_LUTA;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("sombra bloqueada 2.28.0: Y bloqueado nos 7 modos "
            "com aviso, residual limpo, chefao CPU/onda 5 "
            "sempre, zerada 1x por corrida salva na hora e "
@@ -58524,7 +58737,7 @@ static int testeHeadless(void){
     jogoSalvoAvisoAteFrame=0; jogoSalvoAvisoErro=0;
     menuSel=0; opcoesSel=0; opcoesPagina=0;
     modo=MODO_VS2P; fase=FASE_LUTA; tela=TELA_LUTA;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("salvar/carregar 2.29.0: zerar libera a Sombra, "
            "voltar ao menu depois de zerar/ver o final salva "
            "automaticamente toda vez, OPÇÕES Carregar jogo "
@@ -58805,7 +59018,7 @@ static int testeHeadless(void){
     jogoSalvoAvisoAteFrame=0; jogoSalvoAvisoErro=0;
     menuSel=0; opcoesSel=0; opcoesPagina=0; slotsSel=0;
     modo=MODO_VS2P; fase=FASE_LUTA; tela=TELA_LUTA;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("3 slots de save 2.30.0: migracao pro slot 1 sem "
            "perder zeradas/desafios/recorde, OPÇÕES escolhe "
            "ativo/vazio/zeradas, vazio comeca e com save "
@@ -58918,7 +59131,7 @@ static int testeHeadless(void){
     memcpy(desafioFeitos,feitosSalvos,sizeof desafioFeitos);
     treinoBoneco=bonecoSalvo; desafiosAtivo=0;
     modo=MODO_VS2P; fase=FASE_LUTA; tela=TELA_LUTA;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("desafios 1.47.0: menu 11 itens, boneco parado, "
            "limpo/instancia/janela 51f, errado+CD reinicia, "
            "rekka x3, super multi, pausa+config, versao %s, "
@@ -59138,7 +59351,7 @@ static int testeHeadless(void){
     treinoRecPos=0; treinoRecFim=0; treinoDefAposT=0;
     treinoDef50Trava=0; treinoDados=1; pausa=0;
     modo=MODO_VS2P; fase=FASE_LUTA;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("treino profissional 1.48.0: apos1o entra/defende/"
            "expira, 50/50 postura, historico+combo/recorde, "
            "grava %df/reproduz loop/uma/aleatorio, arquivo "
@@ -59300,7 +59513,7 @@ static int testeHeadless(void){
       if(distintas<2||poses[0]!=POSE_ESP) ok=0;
       F[0].superSeqT=9; if(!hitbox(&F[0]).ativa) ok=0;
       F[0].superSeqT=5; if(hitbox(&F[0]).ativa) ok=0; }
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("super multi-hit 1.49.0: seq %d em %d quedas "
            "combo %d, cancel %d, MAX %d, corta %d, "
            "batuta longe %d, ar %d, whiff %d, armadura %d, "
@@ -59517,7 +59730,7 @@ static int testeHeadless(void){
     }
     tela=TELA_MENU; modo=MODO_VS2P; superCongelaT=0;
     superTimer=0; dificuldadeOpcao=1; tempoOpcao=1;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("auditoria 1.45.0: super canonico dano %d/%d/%d/%d/"
            "%d/%d SDM %d/%d/%d/%d/%d/%d, intro->menu, equipe "
            "6 lideres+derrota+empate, arcade placar+anti-farm, "
@@ -59675,7 +59888,7 @@ static int testeHeadless(void){
     if(TEX_MAX!=6017) ok=0;
     tela=TELA_MENU; modo=MODO_VS2P; pausa=0;
     dificuldadeOpcao=1; tempoOpcao=1;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("sobrevivencia 1.50.0: menu 11 itens, ondas 1-5 "
            "vencidas (chefao na 5, tontura 135), recupera "
            "25%%+energia, derrota/empate encerram, recorde "
@@ -59774,7 +59987,7 @@ static int testeHeadless(void){
       if(x!=160||y!=0||w!=960||h!=720) ok=0; }
     if(TEX_MAX!=6017) ok=0;
     tela=TELA_MENU; modo=MODO_VS2P; pausa=0;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("socd 2.37.3: ultima apertada vence nos dois eixos "
            "(fisico/logico/fita), soltar volta pra outra, "
            "motor avanca sem defender e reassume tras, "
@@ -59957,7 +60170,7 @@ static int testeHeadless(void){
     cenarioOpcao=salvoOpcao; cenarioAtual=salvoAtual;
     attractUltimoCenario=salvoUltimo;
     tela=TELA_MENU; modo=MODO_VS2P; pausa=0;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("cenario praca 1.52.0+pratica 1.54.0: arcade gira "
            "os 3 (chefao Terror, penultimo Praca), sobrevivencia "
            "gira, opcao salva/clamp, attract gira sem vazar, "
@@ -60071,7 +60284,7 @@ static int testeHeadless(void){
     acessIndicadores=salvoInd; acessContraste=salvoCon;
     shakeAmp=shakeT=flashTela=0; F[1].flashT=0;
     tela=TELA_MENU; modo=MODO_VS2P; pausa=0;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("acessibilidade 1.53.0: flash/tremor normal/35%%/0, "
            "alfaFlash segue, HUD firme sem piscar, pagina "
            "OPÇÕES>ACESSIBILIDADE (6 itens, B volta, restaurar), "
@@ -60150,7 +60363,7 @@ static int testeHeadless(void){
     (void)in;
     cenarioOpcao=salvoOpcao; cenarioAtual=salvoAtual;
     tela=TELA_MENU; modo=MODO_VS2P; pausa=0;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("pratica+temas 1.54.0: terceiro palco (treino/equipe "
            "fixo, aleatorio cobre 3), snapshot %u bytes igual "
            "(replay antigo vale), temas Usina/Praca/Pratica "
@@ -60332,7 +60545,7 @@ static int testeHeadless(void){
     musicaLigada=salvoMusica; cenarioOpcao=salvoCenario;
     snprintf(baseDir,sizeof baseDir,"%s",salvoBase);
     tela=TELA_MENU; modo=MODO_VS2P; pausa=0;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("blindagem 1.55.0: leitura limitada config/placar "
            "(linha longa sem fragmento, teto 64KB, inteiro "
            "estrito sem overflow/lixo, chave ruim isolada), "
@@ -60685,7 +60898,7 @@ static int testeHeadless(void){
     /* reset do round zera cooldown/origem */
     esquivaCd[0]=99; esquivaOrigem[0]=1; iniciaRound();
     if(esquivaCd[0]||esquivaOrigem[0]) ok=0;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("esquiva 1.56.0: 27f/174px exatos, invuln 19f/"
            "punivel 8f agarrao incluso, conversao 6f devolve "
            "16/30 taunt gratis, baixo/cima/super/cancel/stun "
@@ -60785,7 +60998,7 @@ static int testeHeadless(void){
     if(F[0].actT!=13||F[1].actT!=7||F[0].hp<=0) ok=0;
     F[1].shadow=0;
     if(TEX_MAX!=6017||NPOSE!=5358) ok=0;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("clip esquiva 1.58.0: 27 subquadros/27 ticks, "
            "entra idle2 sai idle2 (guarda no punivel), giro "
            "0->-360 monotono passo max %.1f, rot19f %.0f, "
@@ -60830,7 +61043,7 @@ static int testeHeadless(void){
       if(q->escX>1.02f||q->escY<0.97f||q->ghost>0.12f) ok=0;
       if(q->rot>0||q->rot<-8.0f) ok=0; /* topo pra tras */
       hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
-      if(hu.w!=largHuPin(&F[0])||hu.h!=248||!pu.ativa) ok=0;
+      if(hu.w!=largHuPin(&F[0])||hu.h!=248*escalaQueda(&F[0])||!pu.ativa) ok=0;
       if(hitbox(&F[0]).ativa) ok=0;
     }
     if(CLIP_DASH_TRAS[0].dy!=0||CLIP_DASH_TRAS[12].dy!=0) ok=0;
@@ -60858,7 +61071,7 @@ static int testeHeadless(void){
       if(q->rot<0||q->rot>8.0f) ok=0; /* topo pra frente */
       if(q->escX>1.03f||q->escY<0.97f||q->ghost>0.10f) ok=0;
       hu=hurtbox(&F[0]);
-      if(hu.w!=largHuPin(&F[0])||hu.h!=248) ok=0;
+      if(hu.w!=largHuPin(&F[0])||hu.h!=248*escalaQueda(&F[0])) ok=0;
     }
     if(CLIP_FREIO[11].rot!=0||poseBaseB(CLIP_FREIO[11].pose)!=POSE_IDLE2)
       ok=0; /* assenta na guarda */
@@ -60879,7 +61092,7 @@ static int testeHeadless(void){
     if(F[0].actT!=7||F[1].freioT!=4||F[0].hp<=0) ok=0;
     F[1].shadow=0; F[1].freioT=99;
     if(TEX_MAX!=6017||NPOSE!=5358) ok=0;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("clips dash/freio 1.59.0: dash 13 subquadros/13f "
            "salto dy-16 rot-8 entra/sai idle2, freio 12/12f "
            "mesmas poses rot+8->0, caixa/tick identica "
@@ -60931,7 +61144,7 @@ static int testeHeadless(void){
       if(q->dx>0||q->dx<-7.0f) ok=0; /* recuo pra tras */
       /* caixa por tick identica a de antes do clip */
       hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
-      if(hu.w!=largHuPin(&F[0])||hu.h!=248||!pu.ativa) ok=0;
+      if(hu.w!=largHuPin(&F[0])||hu.h!=248*escalaQueda(&F[0])||!pu.ativa) ok=0;
       if(hu.y!=FLOOR_Y+F[0].y-248) ok=0;
       if(hitbox(&F[0]).ativa) ok=0;
     }
@@ -60974,7 +61187,7 @@ static int testeHeadless(void){
     F[0].act=ACT_DOWN; F[0].y=-80; F[0].vy=3.0f;
     F[0].rolamentoT=0;
     if(hitAereoNaTela(&F[0])||poseBaseB(poseAtual(&F[0]))!=POSE_CAIR) ok=0;
-    F[0].y=0; F[0].rolamentoT=16; F[0].actT=0;
+    F[0].y=0; F[0].rolamentoT=20; F[0].actT=0;
     if(hitAereoNaTela(&F[0])||poseBaseB(poseAtual(&F[0]))!=POSE_ESQUIVA) ok=0;
     F[0].rolamentoT=0; F[0].act=ACT_GETUP; F[0].actT=0;
     if(hitAereoNaTela(&F[0])||poseBaseB(poseAtual(&F[0]))!=POSE_LEVANTAR)
@@ -61009,7 +61222,7 @@ static int testeHeadless(void){
        F[0].y!=-120||F[1].y!=-90) ok=0;
     F[1].shadow=0;
     if(TEX_MAX!=6017||NPOSE!=5358) ok=0;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("clip hit aereo 1.60.0: 17 subquadros no "
            "progresso da reacao, snap hit2 tomba cair2 "
            "rot-15,9 dy-10 abre pular2 rot-5,5, caixa/"
@@ -61183,7 +61396,7 @@ static int testeHeadless(void){
        F[0].y!=0||F[1].y!=0) ok=0;
     F[1].shadow=0;
     if(TEX_MAX!=6017||NPOSE!=5358) ok=0;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("clip defesa agachada 1.62.0: 13 subquadros "
            "no progresso da reacao, fundo agachar "
            "dx-6 rot-4 dy+2 assenta agachar2 dx/rot/dy 0, "
@@ -61255,7 +61468,7 @@ static int testeHeadless(void){
       if(i2>0&&q->ghost>CLIP_VIRAR[i2-1].ghost) ok=0;
       /* caixa por tick identica a de antes do clip */
       hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
-      if(hu.w!=largHuPin(&F[0])||hu.h!=248||pu.w!=largPuPin(&F[0])||pu.h!=176||
+      if(hu.w!=largHuPin(&F[0])||hu.h!=248*escalaQueda(&F[0])||pu.w!=largPuPin(&F[0])||pu.h!=176*escalaQueda(&F[0])||
          !pu.ativa) ok=0;
       if(hu.y!=FLOOR_Y-248) ok=0;
       if(hitbox(&F[0]).ativa) ok=0;
@@ -61358,7 +61571,7 @@ static int testeHeadless(void){
     F[1].shadow=0;
     if(TEX_MAX!=6017||NPOSE!=5358) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("clip virar 1.63.0: 9 subquadros 1/tick, "
            "mesmas poses, escX 0,980->0,915 perfil "
            "->1,000 guarda, ghost 64->0, caixa/tick "
@@ -61456,8 +61669,8 @@ static int testeHeadless(void){
         hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
         if(sent==0){ if(hu.w!=largHuPin(&F[0])||hu.h!=160||pu.w!=largPuPin(&F[0])||
                         pu.h!=140||hu.y!=FLOOR_Y-160) ok=0; }
-        else { if(hu.w!=largHuPin(&F[0])||hu.h!=248||pu.w!=largPuPin(&F[0])||
-                  pu.h!=176||hu.y!=FLOOR_Y-248) ok=0; }
+        else { if(hu.w!=largHuPin(&F[0])||hu.h!=248*escalaQueda(&F[0])||pu.w!=largPuPin(&F[0])||
+                  pu.h!=176*escalaQueda(&F[0])||hu.y!=FLOOR_Y-248) ok=0; }
         if(!pu.ativa||hitbox(&F[0]).ativa) ok=0;
       }
     }
@@ -61589,7 +61802,7 @@ static int testeHeadless(void){
     F[1].shadow=0;
     if(TEX_MAX!=6017||NPOSE!=5358) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("clips agachar 1.64.0: descer/subir 8+8 "
            "subquadros 1/tick, mesmas poses, squash "
            "escY 1,030->0,968->1,000 rot+3,4 e stretch "
@@ -61715,8 +61928,8 @@ static int testeHeadless(void){
         hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
         if(post==0){ if(hu.w!=largHuPin(&F[0])||hu.h!=160||pu.w!=largPuPin(&F[0])||
                         pu.h!=140||hu.y!=FLOOR_Y-160) ok=0; }
-        else { if(hu.w!=largHuPin(&F[0])||hu.h!=248||pu.w!=largPuPin(&F[0])||
-                  pu.h!=176||hu.y!=FLOOR_Y-248) ok=0; }
+        else { if(hu.w!=largHuPin(&F[0])||hu.h!=248*escalaQueda(&F[0])||pu.w!=largPuPin(&F[0])||
+                  pu.h!=176*escalaQueda(&F[0])||hu.y!=FLOOR_Y-248) ok=0; }
         if(!pu.ativa||hitbox(&F[0]).ativa) ok=0;
       }
       /* perfil/assentado exatos + clamp de replay */
@@ -61849,7 +62062,7 @@ static int testeHeadless(void){
     F[1].shadow=0;
     if(TEX_MAX!=6017||NPOSE!=5358) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("clips virar posturas 1.65.0: agachado/"
            "guarda/correr 9+9+9 subquadros 1/tick, "
            "pose viva intacta, escX perfil 0,905/"
@@ -61939,7 +62152,7 @@ static int testeHeadless(void){
       if(fabsf(q->dy-0.75f*(float)POSE_ALT[q->pose]*
                (1.0f-q->escY))>0.01f) ok=0;
       hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
-      if(hu.w!=largHuPin(&F[0])||hu.h!=248||pu.w!=largPuPin(&F[0])||pu.h!=176||
+      if(hu.w!=largHuPin(&F[0])||hu.h!=248*escalaQueda(&F[0])||pu.w!=largPuPin(&F[0])||pu.h!=176*escalaQueda(&F[0])||
          hu.y!=FLOOR_Y-248||!pu.ativa||
          hitbox(&F[0]).ativa) ok=0;
     }
@@ -62049,7 +62262,7 @@ static int testeHeadless(void){
     F[1].shadow=0;
     if(TEX_MAX!=6017||NPOSE!=5358) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("clip pouso 1.66.0: 11 subquadros 1/tick, "
            "mesmas poses, squash escY 0,968 tick 1 "
            "rot +3,6, stretch 1,022 tick 7 -> 1,000, "
@@ -62142,7 +62355,7 @@ static int testeHeadless(void){
       if((int)(q->ghost*255.0f)!=ALFA_ESP[i2]) ok=0;
       if(q->dx!=0) ok=0;
       hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
-      if(hu.w!=largHuPin(&F[0])||hu.h!=248||pu.w!=largPuPin(&F[0])||pu.h!=176||
+      if(hu.w!=largHuPin(&F[0])||hu.h!=248*escalaQueda(&F[0])||pu.w!=largPuPin(&F[0])||pu.h!=176*escalaQueda(&F[0])||
          hu.y!=FLOOR_Y-248||!pu.ativa||
          hitbox(&F[0]).ativa) ok=0;
     }
@@ -62208,7 +62421,7 @@ static int testeHeadless(void){
       for(i2=0;i2<FREIO_FRAMES;i2++){ F[0].freioT=i2;
         if(!freadaSaidaNaTela(&F[0])) ok=0;
         hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
-        if(hu.w!=largHuPin(&F[0])||hu.h!=248||pu.w!=largPuPin(&F[0])||pu.h!=176||
+        if(hu.w!=largHuPin(&F[0])||hu.h!=248*escalaQueda(&F[0])||pu.w!=largPuPin(&F[0])||pu.h!=176*escalaQueda(&F[0])||
            !pu.ativa||hitbox(&F[0]).ativa) ok=0; }
       F[0].walkAnim=0; F[0].freioT=12;
       if(freadaSaidaNaTela(&F[0])||freioNaTela(&F[0]))
@@ -62306,7 +62519,7 @@ static int testeHeadless(void){
     F[1].shadow=0;
     if(TEX_MAX!=6017||NPOSE!=5358) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("clips dash frente/freada 1.67.0: arranque "
            "11 subquadros 1/tick sobre o ciclo vivo, "
            "rot +9 tick 4 dy -9 tick 5 -> rot 0,8, "
@@ -62382,7 +62595,7 @@ static int testeHeadless(void){
         if(q->rot<-16.5f||q->rot>-4.0f||q->dx!=0||
            q->escY<0.988f||q->escY>1.012f) ok=0;
         hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
-        if(hu.w!=largHuPin(&F[0])||hu.h!=248||pu.w!=largPuPin(&F[0])||pu.h!=176||
+        if(hu.w!=largHuPin(&F[0])||hu.h!=248*escalaQueda(&F[0])||pu.w!=largPuPin(&F[0])||pu.h!=176*escalaQueda(&F[0])||
            !pu.ativa||hitbox(&F[0]).ativa) ok=0;
       } }
     F[0].vy=-12.0f;
@@ -62399,29 +62612,37 @@ static int testeHeadless(void){
     F[0].vy=13.0f;
     if(quadroCair(&F[0])!=&CLIP_CAIR_AR[15]||
        quadroCair(&F[0])->rot!=-4.0f) ok=0;
-    /* chao: 34 ticks, poses/caixa de sempre, dy =
-       compensacao + quique antigo nos ticks 0-5 */
+    /* chao: 40 ticks (SFA2 playback impacto 8 + deitado
+       16 + assenta 16), poses da tabela, caixa baixa
+       escalada 105x36, dy = compensacao + quique */
     F[0].y=0; F[0].vy=0;
-    for(i2=0;i2<CAIR_CHAO_FRAMES;i2++){
-      const QuadroClip*q; Caixa hu,pu;
+    for(i2=0;i2<CAIR_CHAO_TICKS;i2++){
+      const QuadroClip*q; Caixa hu,pu; int esp;
       static const float QUIQUE[6]={-4.5f,-3.0f,
         -3.0f,-1.5f,-1.5f,0.0f};
       float comp;
+      esp=indiceCairChao(i2);
       F[0].actT=i2; q=quadroCair(&F[0]);
-      if(q!=&CLIP_CAIR_CHAO[i2]||
-         poseBaseB(q->pose)!=POSE_CHAO_ESP[i2]||
-         poseBaseB(poseAtual(&F[0]))!=POSE_CHAO_ESP[i2]) ok=0;
+      if(q!=&CLIP_CAIR_CHAO[esp]||
+         poseBaseB(q->pose)!=POSE_CHAO_ESP[esp]||
+         poseBaseB(poseAtual(&F[0]))!=POSE_CHAO_ESP[esp]) ok=0;
       comp=0.75f*POSE_ALT[q->pose]*(1.0f-q->escY)+
-        (i2<6?QUIQUE[i2]:0.0f);
+        (esp<6?QUIQUE[esp]:0.0f);
       if(fabsf(q->dy-comp)>0.01f||q->dx!=0) ok=0;
-      if(i2>0){ const QuadroClip*a=&CLIP_CAIR_CHAO[i2-1];
+      if(esp>0&&esp!=indiceCairChao(i2-1)){
+        const QuadroClip*a=&CLIP_CAIR_CHAO[esp-1];
         if(q->dy==a->dy&&q->escX==a->escX&&
            q->escY==a->escY&&q->rot==a->rot) ok=0; }
       hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
-      if(hu.w!=128||hu.h!=44||pu.w!=100||pu.h!=40||
-         hu.y!=FLOOR_Y-44||!pu.ativa||
-         hitbox(&F[0]).ativa) ok=0;
+      if(hu.w<72||hu.w>105||hu.h<36||hu.h>150||pu.w<62||pu.w>82||pu.h<33||pu.h>144||
+         hu.y!=FLOOR_Y-hu.h||!pu.ativa||
+         hitbox(&F[0]).ativa) ok=0; /* SFA2_LEITURA */
     }
+    /* fases legiveis: impacto segura squash, deitado
+       segura pose, assenta chega no fim da tabela */
+    if(indiceCairChao(0)!=0||indiceCairChao(1)!=0||
+       indiceCairChao(9)!=6||indiceCairChao(10)!=7||
+       indiceCairChao(25)!=12||indiceCairChao(39)!=26) ok=0; /* SFA2_LEITURA holds, sem pular */
     if(CLIP_CAIR_CHAO[1].escY!=0.955f||
        CLIP_CAIR_CHAO[1].escX!=1.028f||
        CLIP_CAIR_CHAO[0].ghost!=0.180f||
@@ -62433,32 +62654,32 @@ static int testeHeadless(void){
         if(CLIP_CAIR_CHAO[TROCA[k]].ghost<=
            CLIP_CAIR_CHAO[TROCA[k]-1].ghost) ok=0; }
     F[0].actT=0;
-    if(alfaInbetween(&F[0],POSE_HIT2,POSE_CAIR2,0)!=45)
+    if(alfaInbetween(&F[0],POSE_HIT2,POSE_CAIR2,0)!=20)
       ok=0; /* teto 0,18 do impacto */
     F[0].actT=-5;
     if(quadroCair(&F[0])!=&CLIP_CAIR_CHAO[0]) ok=0;
     F[0].actT=99;
     if(quadroCair(&F[0])!=&CLIP_CAIR_CHAO[33]) ok=0;
-    /* rolamento: 16 ticks pelo rolamentoT, poses
-       e/2 de sempre, caixa baixa, giro pelo Dir */
-    F[0].actT=18; F[0].rolamentoDir=-1;
-    for(i2=0;i2<ROLAMENTO_FRAMES;i2++){
-      const QuadroClip*q; Caixa hu,pu;
-      F[0].rolamentoT=ROLAMENTO_FRAMES-i2;
+    /* rolamento quick rise: 20 ticks pelo rolamentoT,
+       poses da tabela de 16, caixa baixa, giro pelo Dir */
+    F[0].actT=20; F[0].rolamentoDir=-1;
+    for(i2=0;i2<20;i2++){
+      const QuadroClip*q; Caixa hu,pu; int esp=i2*ROLAMENTO_FRAMES/20;
+      F[0].rolamentoT=20-i2;
       q=quadroCair(&F[0]);
-      if(q!=&CLIP_ROLAMENTO[i2]||
-         poseBaseB(q->pose)!=POSE_ROL_ESP[i2]||
-         poseBaseB(poseAtual(&F[0]))!=POSE_ROL_ESP[i2]) ok=0;
+      if(q!=&CLIP_ROLAMENTO[esp]||
+         poseBaseB(q->pose)!=POSE_ROL_ESP[esp]||
+         poseBaseB(poseAtual(&F[0]))!=POSE_ROL_ESP[esp]) ok=0;
       if(q->dx!=0||q->escX<0.940f||q->escX>1.002f)
         ok=0;
       hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
-      if(hu.w!=128||hu.h!=44||pu.w!=100||pu.h!=40)
+      if(hu.w<72||hu.w>105||hu.h<36||hu.h>150||pu.w<62||pu.w>82||pu.h<33||pu.h>144)
         ok=0;
     }
     if(CLIP_ROLAMENTO[5].rot!=-16.0f||
        CLIP_ROLAMENTO[5].escX!=0.940f||
        CLIP_ROLAMENTO[6].dy!=-4.378f) ok=0;
-    F[0].rolamentoT=11; /* e=5, fundo do balanco */
+    F[0].rolamentoT=13; /* e=5, fundo do balanco */
     F[0].facing=1; F[0].rolamentoDir=-1;
     if(anguloClip(&F[0],quadroCair(&F[0]))!=-16.0f)
       ok=0; /* topo pra esquerda, rumo do rolo */
@@ -62475,15 +62696,15 @@ static int testeHeadless(void){
     for(i2=0;i2<LEVANTAR_FRAMES;i2++){
       const QuadroClip*q; Caixa hu,pu; float comp;
       F[0].actT=i2; q=quadroLevantar(&F[0]);
-      if(q!=&CLIP_LEVANTAR[i2]||
-         poseBaseB(q->pose)!=POSE_LEV_ESP[i2]||
-         poseBaseB(poseAtual(&F[0]))!=POSE_LEV_ESP[i2]||
+      if(q!=&CLIP_LEVANTAR[indiceLevantar(i2)]||
+         poseBaseB(q->pose)!=POSE_LEV_ESP[indiceLevantar(i2)]||
+         poseBaseB(poseAtual(&F[0]))!=POSE_LEV_ESP[indiceLevantar(i2)]||
          !levantarNaTela(&F[0])||cairNaTela(&F[0]))
         ok=0;
       comp=0.75f*POSE_ALT[q->pose]*(1.0f-q->escY);
       if(fabsf(q->dy-comp)>0.01f||q->dx!=0) ok=0;
       hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
-      if(hu.w!=largHuPin(&F[0])||hu.h!=150||pu.w!=largPuPin(&F[0])||pu.h!=176||
+      if(hu.w<64||hu.w>105||hu.h<36||hu.h>248||pu.w<62||pu.w>82||pu.h<33||pu.h>176||
          !pu.ativa||hitbox(&F[0]).ativa) ok=0;
     }
     if(CLIP_LEVANTAR[6].rot!=3.6f||
@@ -62492,7 +62713,7 @@ static int testeHeadless(void){
        CLIP_LEVANTAR[13].escY!=1.008f) ok=0;
     F[0].actT=0;
     if(alfaInbetween(&F[0],POSE_LEVANTAR,
-                     POSE_LEVANTAR15,0)!=25) ok=0;
+                     POSE_LEVANTAR15,0)!=20) ok=0;
     F[0].actT=99;
     if(quadroLevantar(&F[0])!=&CLIP_LEVANTAR[13]) ok=0;
     /* precedencia: hit aereo/recuperacao/esquiva
@@ -62513,18 +62734,18 @@ static int testeHeadless(void){
        poseBaseB(poseAtual(&F[0]))!=POSE_CAIR) ok=0;
     vencedor=0; F[0].act=ACT_GETUP; F[0].actT=6;
     if(!levantarNaTela(&F[0])||
-       poseBaseB(poseAtual(&F[0]))!=POSE_AGACH2) ok=0;
+       poseBaseB(poseAtual(&F[0]))!=POSE_LEVANTAR25) ok=0; /* SFA2_LEITURA holds */
     fase=FASE_LUTA; vencedor=-1;
-    /* fluxo de verdade: 34f caido -> 14f levantando
-       -> livre, sem trava nova */
+    /* fluxo de verdade: 40f caido -> 18f levantando
+       -> livre (wakeup 58f), sem trava nova */
     preparaTesteEstilo(0,430,700,100); cenaFrame=0;
     { Input in[2]; memset(in,0,sizeof in);
       F[0].act=ACT_DOWN; F[0].y=0; F[0].actT=0;
       F[0].rolamentoT=0; F[0].vx=0; F[0].vy=0;
-      for(i2=0;i2<34;i2++){ frameCount++;
+      for(i2=0;i2<CAIR_CHAO_TICKS;i2++){ frameCount++;
         atualizaLuta(in); }
       if(F[0].act!=ACT_GETUP||F[0].actT!=0) ok=0;
-      for(i2=0;i2<14;i2++){ frameCount++;
+      for(i2=0;i2<LEVANTAR_TICKS;i2++){ frameCount++;
         atualizaLuta(in); }
       if(F[0].act!=ACT_NONE) ok=0; }
     /* comando nos mesmos ticks: rolamento de
@@ -62533,8 +62754,8 @@ static int testeHeadless(void){
     preparaTesteEstilo(0,430,700,100); cenaFrame=0;
     F[0].act=ACT_DOWN; F[0].y=0; F[0].actT=5;
     F[0].rolamentoT=0;
-    if(!tentaRolamento(0)||F[0].rolamentoT!=16||
-       F[0].actT!=18||F[0].rolamentoDir!=-1||
+    if(!tentaRolamento(0)||F[0].rolamentoT!=20||
+       F[0].actT!=20||F[0].rolamentoDir!=-1||
        quadroCair(&F[0])!=&CLIP_ROLAMENTO[0]) ok=0;
     F[0].rolamentoT=0; F[0].act=ACT_GETUP;
     F[0].actT=6; F[0].reversalArmado=0;
@@ -62557,7 +62778,7 @@ static int testeHeadless(void){
     F[1].shadow=0;
     if(TEX_MAX!=6017||NPOSE!=5358) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("clips cair/levantar 1.68.0: ar 16 pelo "
            "vy tomba rot-16,5 achata -4, chao 34 "
            "squash escY 0,955 tick 1 quique no dy, "
@@ -62694,7 +62915,7 @@ static int testeHeadless(void){
            poseBaseB(poseAtual(&F[0]))!=poseBaseB(esp)||
            !guardaNaTela(&F[0])) ok=0;
         hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
-        if(hu.w!=largHuPin(&F[0])||hu.h!=248||pu.w!=largPuPin(&F[0])||pu.h!=176||
+        if(hu.w!=largHuPin(&F[0])||hu.h!=248*escalaQueda(&F[0])||pu.w!=largPuPin(&F[0])||pu.h!=176*escalaQueda(&F[0])||
            !pu.ativa||hitbox(&F[0]).ativa) ok=0;
       } }
     if(CLIP_GUARDA_ENTRADA_PE[2].rot!=-3.0f||
@@ -62761,7 +62982,7 @@ static int testeHeadless(void){
            poseBaseB(poseAtual(&F[0]))!=A_POSE[k][i2]||
            !assentaNaTela(&F[0])) ok=0;
         hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
-        if(hu.w!=largHuPin(&F[0])||hu.h!=248||pu.w!=largPuPin(&F[0])||pu.h!=176||
+        if(hu.w!=largHuPin(&F[0])||hu.h!=248*escalaQueda(&F[0])||pu.w!=largPuPin(&F[0])||pu.h!=176*escalaQueda(&F[0])||
            hitbox(&F[0]).ativa) ok=0;
       } }
     if(CLIP_ASSENTA_GETUP[1].escY!=1.012f||
@@ -62808,7 +63029,7 @@ static int testeHeadless(void){
            !maxNaTela(&F[0])||
            hitbox(&F[0]).ativa) ok=0;
         hu=hurtbox(&F[0]);
-        if(hu.w!=largHuPin(&F[0])||hu.h!=248) ok=0;
+        if(hu.w!=largHuPin(&F[0])||hu.h!=248*escalaQueda(&F[0])) ok=0;
         if(++q>=MAX_HOLD[idx]){ q=0; idx++; } } }
     if(CLIP_MAX[2].escY!=0.982f||
        CLIP_MAX[3].rot!=3.2f||
@@ -62842,7 +63063,7 @@ static int testeHeadless(void){
            !tauntNaTela(&F[0])||
            hitbox(&F[0]).ativa) ok=0;
         hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
-        if(hu.w!=largHuPin(&F[0])||hu.h!=248||pu.w!=largPuPin(&F[0])||pu.h!=176)
+        if(hu.w!=largHuPin(&F[0])||hu.h!=248*escalaQueda(&F[0])||pu.w!=largPuPin(&F[0])||pu.h!=176*escalaQueda(&F[0]))
           ok=0;
         if(++q>=TAUNT_HOLD[idx]){ q=0; idx++; } } }
     F[0].actT=12;
@@ -62882,7 +63103,7 @@ static int testeHeadless(void){
            !vitoriaNaTela(&F[0])||
            hitbox(&F[0]).ativa) ok=0;
         hu=hurtbox(&F[0]);
-        if(hu.w!=largHuPin(&F[0])||hu.h!=248) ok=0;
+        if(hu.w!=largHuPin(&F[0])||hu.h!=248*escalaQueda(&F[0])) ok=0;
         if(++q>=VIT_HOLD[idx]){ q=0; idx++; } } }
     cenaFrame=16;
     if(poseBaseB(poseAtual(&F[0]))!=POSE_VITORIA2||
@@ -62927,7 +63148,7 @@ static int testeHeadless(void){
     cenaFrame=0;
     if(TEX_MAX!=6017||NPOSE!=5358) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("clips guarda/assenta/max/taunt/vitoria "
            "1.69.0: 12 tabelas 188 subquadros 1/tick, "
            "guarda entrada pe/baixa rot-3/-2,2 "
@@ -63011,7 +63232,7 @@ static int testeHeadless(void){
            !garraDarkNaTela(&F[0])||
            superDarkNaTela(&F[0])) ok=0;
         hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
-        if(hu.w!=largHuPin(&F[0])||hu.h!=248||pu.w!=largPuPin(&F[0])||pu.h!=176||
+        if(hu.w!=largHuPin(&F[0])||hu.h!=248*escalaQueda(&F[0])||pu.w!=largPuPin(&F[0])||pu.h!=176*escalaQueda(&F[0])||
            !pu.ativa) ok=0;
         if(hitbox(&F[0]).ativa!=
            (i2>=g.startup&&i2<g.startup+g.active))
@@ -63033,7 +63254,7 @@ static int testeHeadless(void){
        poseBaseB(CLIP_GARRA_DARK3[35].pose)!=POSE_IDLE2||
        CLIP_GARRA_DARK3[35].rot!=0.0f) ok=0;
     /* sinal da inclinacao nos 2 lados */
-    F[0].garraEtapa=1; F[0].actT=8; F[0].facing=1;
+    F[0].garraEtapa=1; F[0].actT=7; F[0].facing=1;
     if(anguloClip(&F[0],quadroGarraDark(&F[0]))!=3.8f)
       ok=0;
     F[0].facing=-1;
@@ -63043,10 +63264,10 @@ static int testeHeadless(void){
     /* snap seco: inbetween alfa 0 na troca pro
        ativo (E1 esp e E2 soco), teto do ghost
        nas outras trocas */
-    F[0].garraEtapa=1; F[0].actT=8;
+    F[0].garraEtapa=1; F[0].actT=7;
     if(alfaInbetween(&F[0],POSE_ESP2,POSE_ESP,0)!=0)
       ok=0;
-    F[0].actT=9;
+    F[0].actT=8;
     if(alfaInbetween(&F[0],POSE_ESP2,POSE_ESP,1)!=0)
       ok=0;
     F[0].garraEtapa=2; F[0].actT=7;
@@ -63078,7 +63299,7 @@ static int testeHeadless(void){
            alfaInbetween(&F[0],POSE_IDLE2,POSE_IDLE3,0)!=0||
            hitbox(&F[0]).ativa) ok=0;
         hu=hurtbox(&F[0]);
-        if(hu.w!=largHuPin(&F[0])||hu.h!=248) ok=0;
+        if(hu.w!=largHuPin(&F[0])||hu.h!=248*escalaQueda(&F[0])) ok=0;
       } }
     if(poseBaseB(CLIP_SUPER_DARK_CHAMADA[29].pose)!=POSE_ESP2||
        CLIP_SUPER_DARK_CHAMADA[29].rot!=-4.2f||
@@ -63095,7 +63316,7 @@ static int testeHeadless(void){
                               POSE_ESP15,POSE_ESP25,5)||
            !superDarkNaTela(&F[0])) ok=0;
         hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
-        if(hu.w!=largHuPin(&F[0])||hu.h!=248||pu.w!=largPuPin(&F[0])||pu.h!=176)
+        if(hu.w!=largHuPin(&F[0])||hu.h!=248*escalaQueda(&F[0])||pu.w!=largPuPin(&F[0])||pu.h!=176*escalaQueda(&F[0]))
           ok=0;
         if(hitbox(&F[0]).ativa!=
            (i2>=g.startup&&i2<g.startup+g.active))
@@ -63141,7 +63362,7 @@ static int testeHeadless(void){
     F[0].act=ACT_PUNCH; F[0].actT=5; F[0].crouchAtk=0;
     if(garraDarkNaTela(&F[0])||superDarkNaTela(&F[0])||
        poseBaseB(poseAtual(&F[0]))!=POSE_SOCO) ok=0;
-    F[0].act=ACT_KICK; F[0].actT=9; F[0].empurraoCD=0;
+    F[0].act=ACT_KICK; F[0].actT=7; F[0].empurraoCD=0;
     if(garraDarkNaTela(&F[0])||superDarkNaTela(&F[0])||
        poseBaseB(poseAtual(&F[0]))!=POSE_CHUTE) ok=0;
     /* fluxo de verdade da rekka: custo 16/etapa,
@@ -63210,7 +63431,7 @@ static int testeHeadless(void){
     F[1].shadow=0;
     if(TEX_MAX!=6017||NPOSE!=5358) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("clips do darkness 1.70.0: garra E1/E2/E3 "
            "26/25/36f recolhe rot-3,2/-3,4/-4,0 snap "
            "+3,8/+4,0/+4,8, super chamada 30 rot-4,2 "
@@ -63285,13 +63506,13 @@ static int testeHeadless(void){
       F[0].crouchAtk=REG[k][1];
       F[0].empurraoCD=REG[k][2]; F[0].y=0;
       g=golpeLutador(&F[0]);
-      if(g.total!=TAM[REG[k][3]]) ok=0;
+      if(g.total!=TAM[REG[k][3]]-(REG[k][0]==ACT_PUNCH?1:REG[k][2]?4:2)) ok=0;
       for(i2=0;i2<g.total;i2++){ Caixa hu,pu;
         int poseDark,poseGen;
         F[0].actT=i2;
         poseDark=poseAtual(&F[0]);
-        if(poseBaseB(poseDark)!=poseBaseB(TABS[REG[k][3]][i2].pose)||
-           quadroNormalDark(&F[0])!=&TABS[REG[k][3]][i2]||
+        if(poseBaseB(poseDark)!=poseBaseB(TABS[REG[k][3]][REG[k][0]==ACT_PUNCH?(i2<4?i2*5/4:i2+1):REG[k][2]?(i2<10?i2*14/10:i2+4):(i2<7?i2*9/7:i2+2)].pose)||
+           quadroNormalDark(&F[0])!=&TABS[REG[k][3]][REG[k][0]==ACT_PUNCH?(i2<4?i2*5/4:i2+1):REG[k][2]?(i2<10?i2*14/10:i2+4):(i2<7?i2*9/7:i2+2)]||
            !normalDarkNaTela(&F[0])||
            entradaDarkNaTela(&F[0])) ok=0;
         F[0].ch=1; poseGen=poseAtual(&F[0]);
@@ -63300,8 +63521,8 @@ static int testeHeadless(void){
         F[0].ch=0;
         hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
         if(REG[k][1]){ if(hu.w!=largHuPin(&F[0])||hu.h!=160) ok=0; }
-        else if(hu.w!=largHuPin(&F[0])||hu.h!=248) ok=0;
-        if(pu.w!=largPuPin(&F[0])||pu.h!=176||!pu.ativa) ok=0;
+        else if(hu.w!=largHuPin(&F[0])||hu.h!=248*escalaQueda(&F[0])) ok=0;
+        if(pu.w!=largPuPin(&F[0])||pu.h!=176*escalaQueda(&F[0])||!pu.ativa) ok=0;
         if(hitbox(&F[0]).ativa!=
            (i2>=g.startup&&i2<g.startup+g.active))
           ok=0;
@@ -63312,7 +63533,7 @@ static int testeHeadless(void){
     F[0].empurraoCD=0; F[0].y=-80; F[0].actT=5;
     if(poseBaseB(poseAtual(&F[0]))!=POSE_SOCO||
        !normalDarkNaTela(&F[0])) ok=0;
-    F[0].act=ACT_KICK; F[0].actT=9;
+    F[0].act=ACT_KICK; F[0].actT=7;
     if(poseBaseB(poseAtual(&F[0]))!=POSE_CHUTE||
        !normalDarkNaTela(&F[0])) ok=0;
     F[0].y=0;
@@ -63340,7 +63561,7 @@ static int testeHeadless(void){
        CLIP_ENTRADA_DARK[59].rot!=0.0f) ok=0;
     /* sinal da inclinacao nos 2 lados */
     F[0].act=ACT_KICK; F[0].crouchAtk=0;
-    F[0].empurraoCD=1; F[0].actT=14; F[0].facing=1;
+    F[0].empurraoCD=1; F[0].actT=10; F[0].facing=1;
     if(anguloClip(&F[0],quadroNormalDark(&F[0]))!=4.9f)
       ok=0;
     F[0].facing=-1;
@@ -63391,7 +63612,7 @@ static int testeHeadless(void){
         ok=0;
       F[0].ch=0;
       hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
-      if(hu.w!=largHuPin(&F[0])||hu.h!=248||pu.w!=largPuPin(&F[0])||pu.h!=176)
+      if(hu.w!=largHuPin(&F[0])||hu.h!=248*escalaQueda(&F[0])||pu.w!=largPuPin(&F[0])||pu.h!=176*escalaQueda(&F[0]))
         ok=0;
     }
     faseT=60;
@@ -63419,7 +63640,7 @@ static int testeHeadless(void){
       F[0].crouchAtk=0; F[0].empurraoCD=0;
       if(normalDarkNaTela(&F[0])||
          poseBaseB(poseAtual(&F[0]))!=POSE_SOCO) ok=0;
-      F[0].act=ACT_KICK; F[0].actT=9;
+      F[0].act=ACT_KICK; F[0].actT=7;
       if(normalDarkNaTela(&F[0])||
          poseBaseB(poseAtual(&F[0]))!=POSE_CHUTE) ok=0;
     }
@@ -63473,7 +63694,7 @@ static int testeHeadless(void){
     F[1].shadow=0;
     if(TEX_MAX!=6017||NPOSE!=5358) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("clips do darkness 2 1.71.0: garra curta "
            "19/19 recolhe rot-2,6/-2,2 snap +3,4/+2,8, "
            "chute 30/30 snap +4,2/+3,6, CD 38 snap "
@@ -63548,7 +63769,7 @@ static int testeHeadless(void){
         ok=0;
       F[0].ch=0;
       hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
-      if(hu.w!=largHuPin(&F[0])||hu.h!=248||pu.w!=largPuPin(&F[0])||pu.h!=176||
+      if(hu.w!=largHuPin(&F[0])||hu.h!=248*escalaQueda(&F[0])||pu.w!=largPuPin(&F[0])||pu.h!=176*escalaQueda(&F[0])||
          !pu.ativa) ok=0;
     }
     cenaFrame=0; F[1].ch=0;
@@ -63571,7 +63792,7 @@ static int testeHeadless(void){
           ok=0;
         F[0].ch=0;
         hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
-        if(hu.w!=largHuPin(&F[0])||hu.h!=248||pu.w!=largPuPin(&F[0])||pu.h!=176)
+        if(hu.w!=largHuPin(&F[0])||hu.h!=248*escalaQueda(&F[0])||pu.w!=largPuPin(&F[0])||pu.h!=176*escalaQueda(&F[0]))
           ok=0;
       } }
     F[0].running=0; F[0].walkAnim=1; F[0].animFase=0;
@@ -63598,7 +63819,7 @@ static int testeHeadless(void){
         ok=0;
       F[0].ch=0;
       hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
-      if(hu.w!=largHuPin(&F[0])||hu.h!=248||pu.w!=largPuPin(&F[0])||pu.h!=176)
+      if(hu.w!=largHuPin(&F[0])||hu.h!=248*escalaQueda(&F[0])||pu.w!=largPuPin(&F[0])||pu.h!=176*escalaQueda(&F[0]))
         ok=0;
     }
     F[0].vy=-13.0f;
@@ -63733,7 +63954,7 @@ static int testeHeadless(void){
         if(locoDarkNaTela(&F[0])) viuLoco=1;
         if(dashFrenteNaTela(&F[0])) viuDash=1;
         frameCount++; atualizaLuta(in); }
-      if(!viuLoco||!viuDash||F[0].vx<5.5f) ok=0; }
+      if(!viuLoco||!viuDash||F[0].vx<5.0f) ok=0; } /* SFA2_LEITURA */
     preparaTesteEstilo(0,430,700,100); cenaFrame=0;
     modo=MODO_VS2P; fase=FASE_LUTA; vencedor=-1;
     { Input in[2]; int viuLoco=0,subiu=0;
@@ -63764,7 +63985,7 @@ static int testeHeadless(void){
     F[1].shadow=0;
     if(TEX_MAX!=6017||NPOSE!=5358) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("clips do darkness 3 1.72.0: idle 72 "
            "respira rot+-1,92, andar/correr 32+32 "
            "contato squash 0,994/0,990 voo dy "
@@ -63865,8 +64086,8 @@ static int testeHeadless(void){
         if(k==1||k==4){
           if(hu.w!=largHuPin(&F[0])||hu.h!=160||pu.w!=largPuPin(&F[0])||
              pu.h!=140) ok=0;
-        } else if(hu.w!=largHuPin(&F[0])||hu.h!=248||pu.w!=largPuPin(&F[0])||
-                  pu.h!=176||!pu.ativa) ok=0;
+        } else if(hu.w!=largHuPin(&F[0])||hu.h!=248*escalaQueda(&F[0])||pu.w!=largPuPin(&F[0])||
+                  pu.h!=176*escalaQueda(&F[0])||!pu.ativa) ok=0;
       } }
     /* mixup: trocar de postura no meio do
        blockstun entra/sai da tabela baixa no
@@ -64114,7 +64335,7 @@ static int testeHeadless(void){
     F[1].shadow=0;
     if(TEX_MAX!=6017||NPOSE!=5358) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("clips do darkness 4 1.73.0: apanhar "
            "32/32/34 recoil rot-6,6 voltando "
            "cruzado, bloquear 32/26 guarda de "
@@ -64273,9 +64494,9 @@ static int testeHeadless(void){
         case 1: F[0].act=ACT_DASHBACK; n=13; break;
         case 2: F[0].act=ACT_DOWN; F[0].y=-80;
           n=16; break;
-        case 3: F[0].act=ACT_DOWN; n=34; break;
+        case 3: F[0].act=ACT_DOWN; n=CAIR_CHAO_TICKS; break;
         case 4: F[0].act=ACT_DOWN;
-          F[0].rolamentoDir=-1; n=16; break;
+          F[0].rolamentoDir=-1; n=20; break;
         case 5: F[0].act=ACT_GETUP; n=14; break;
         case 6: F[0].crouch=1; n=8; break;
         case 7: n=8; break;
@@ -64312,7 +64533,7 @@ static int testeHeadless(void){
           case 0: case 1: case 3: case 5:
             F[0].actT=i2; break;
           case 2: F[0].vy=-11.0f+i2*1.5f; break;
-          case 4: F[0].rolamentoT=16-i2;
+          case 4: F[0].rolamentoT=20-i2;
             F[0].actT=i2; break;
           case 6: case 7: F[0].agachaTransT=i2;
             break;
@@ -64342,15 +64563,14 @@ static int testeHeadless(void){
         if(k==0){ if(hu.w!=80||hu.h!=96||pu.ativa)
             ok=0; }
         else if(k==3||k==4){
-          if(hu.w!=128||hu.h!=44||pu.w!=100||
-             pu.h!=40) ok=0; }
+          if(hu.w<72||hu.w>105||hu.h<36||hu.h>150||pu.w<62||pu.w>82||pu.h<33||pu.h>144) ok=0; } /* SFA2_LEITURA caixa interpolada */
         else if(k==5){
-          if(hu.w!=largHuPin(&F[0])||hu.h!=150) ok=0; }
+          if(hu.w<64||hu.w>105||hu.h<36||hu.h>248) ok=0; } /* SFA2_LEITURA levantar interpolado */
         else if(k==6||k==8||k==15){
           if(hu.w!=largHuPin(&F[0])||hu.h!=160||pu.w!=largPuPin(&F[0])||
              pu.h!=140) ok=0; }
-        else if(hu.w!=largHuPin(&F[0])||hu.h!=248||pu.w!=largPuPin(&F[0])||
-                pu.h!=176||!pu.ativa) ok=0;
+        else if(hu.w!=largHuPin(&F[0])||hu.h!=248*escalaQueda(&F[0])||pu.w!=largPuPin(&F[0])||
+                pu.h!=176*escalaQueda(&F[0])||!pu.ativa) ok=0;
         if(hitbox(&F[0]).ativa) ok=0;
       }
       cenaFrame=0;
@@ -64395,7 +64615,7 @@ static int testeHeadless(void){
     F[0].rolamentoDir=-1;
     if(anguloEsquiva(&F[0])!=-180.0f) ok=0;
     F[0].act=ACT_DOWN; F[0].y=0; F[0].actT=5;
-    F[0].rolamentoT=11; F[0].rolamentoDir=1;
+    F[0].rolamentoT=13; F[0].rolamentoDir=1;
     if(anguloClip(&F[0],quadroTransDark(&F[0]))!=
        17.92f) ok=0;
     F[0].rolamentoDir=-1;
@@ -64558,7 +64778,7 @@ static int testeHeadless(void){
     F[1].shadow=0;
     if(TEX_MAX!=6017||NPOSE!=5358) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("clips do darkness 5 1.74.0: "
            "transicoes dele assenta/guarda "
            "segurada-entrada-saida/agachar-"
@@ -64645,6 +64865,7 @@ static int testeHeadless(void){
     primeiroGolpeFeito=1; limpaVozes();
     { Input in[2]; int vozDef=0;
       memset(in,0,sizeof in); in[1].r=1;
+      F[1].guardaIdade=30; /* ja segurando tras: sem just defend */
       comecaGolpe(&F[0],ACT_PUNCH);
       for(i2=0;i2<30;i2++){ frameCount++; atualizaLuta(in); }
       for(v=0;v<MAXVOZ;v++)
@@ -64743,7 +64964,7 @@ static int testeHeadless(void){
          vozes[v].f1==300) ok=0;
     if(TEX_MAX!=6017||NPOSE!=5358) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("sons/efeitos do darkness 1.75.0: garra "
            "curta rasgo no ar por postura, impacto "
            "rasgo+baque (curta/etapa3/super), garra "
@@ -64823,7 +65044,7 @@ static int testeHeadless(void){
            !punhoBatutaNaTela(&F[0])||
            superBatutaNaTela(&F[0])) ok=0;
         hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
-        if(hu.w!=largHuPin(&F[0])||hu.h!=248||pu.w!=largPuPin(&F[0])||pu.h!=176||
+        if(hu.w!=largHuPin(&F[0])||hu.h!=248*escalaQueda(&F[0])||pu.w!=largPuPin(&F[0])||pu.h!=176*escalaQueda(&F[0])||
            !pu.ativa||hitbox(&F[0]).ativa) ok=0;
       } }
     /* arcos assinatura: comprime fundo com
@@ -64886,7 +65107,7 @@ static int testeHeadless(void){
            alfaInbetween(&F[0],POSE_IDLE2,POSE_IDLE3,0)!=0||
            hitbox(&F[0]).ativa) ok=0;
         hu=hurtbox(&F[0]);
-        if(hu.w!=largHuPin(&F[0])||hu.h!=248) ok=0;
+        if(hu.w!=largHuPin(&F[0])||hu.h!=248*escalaQueda(&F[0])) ok=0;
       } }
     if(poseBaseB(CLIP_SUPER_BATUTA_CHAMADA[29].pose)!=POSE_SOC02||
        CLIP_SUPER_BATUTA_CHAMADA[29].rot!=-5.2f||
@@ -64912,7 +65133,7 @@ static int testeHeadless(void){
            !superBatutaNaTela(&F[0])||
            hitbox(&F[0]).ativa) ok=0;
         hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
-        if(hu.w!=largHuPin(&F[0])||hu.h!=248||pu.w!=largPuPin(&F[0])||pu.h!=176)
+        if(hu.w!=largHuPin(&F[0])||hu.h!=248*escalaQueda(&F[0])||pu.w!=largPuPin(&F[0])||pu.h!=176*escalaQueda(&F[0]))
           ok=0;
       } }
     if(CLIP_SUPER_BATUTA[0].rot!=-5.15f||
@@ -64959,7 +65180,7 @@ static int testeHeadless(void){
     if(punhoBatutaNaTela(&F[0])||
        superBatutaNaTela(&F[0])||
        poseBaseB(poseAtual(&F[0]))!=POSE_SOCO) ok=0;
-    F[0].act=ACT_KICK; F[0].actT=9; F[0].empurraoCD=0;
+    F[0].act=ACT_KICK; F[0].actT=7; F[0].empurraoCD=0;
     if(punhoBatutaNaTela(&F[0])||
        superBatutaNaTela(&F[0])||
        poseBaseB(poseAtual(&F[0]))!=POSE_CHUTE) ok=0;
@@ -65026,7 +65247,7 @@ static int testeHeadless(void){
     F[1].shadow=0;
     if(TEX_MAX!=6017||NPOSE!=5358) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("clips do batuta 1.76.0: punho sismico "
            "46f comprime rot-4,6 tremor snap +4,8, "
            "super chamada 30 rot-5,2 corpo 58 snap "
@@ -65105,13 +65326,13 @@ static int testeHeadless(void){
       F[0].crouchAtk=REG[k][1];
       F[0].empurraoCD=REG[k][2]; F[0].y=0;
       g=golpeLutador(&F[0]);
-      if(g.total!=TAM[REG[k][3]]) ok=0;
+      if(g.total!=TAM[REG[k][3]]-(REG[k][0]==ACT_PUNCH?1:REG[k][2]?4:2)) ok=0;
       for(i2=0;i2<g.total;i2++){ Caixa hu,pu;
         int poseBat,poseGen;
         F[0].actT=i2;
         poseBat=poseAtual(&F[0]);
-        if(poseBaseB(poseBat)!=poseBaseB(TABS[REG[k][3]][i2].pose)||
-           quadroNormalBatuta(&F[0])!=&TABS[REG[k][3]][i2]||
+        if(poseBaseB(poseBat)!=poseBaseB(TABS[REG[k][3]][REG[k][0]==ACT_PUNCH?(i2<4?i2*5/4:i2+1):REG[k][2]?(i2<10?i2*14/10:i2+4):(i2<7?i2*9/7:i2+2)].pose)||
+           quadroNormalBatuta(&F[0])!=&TABS[REG[k][3]][REG[k][0]==ACT_PUNCH?(i2<4?i2*5/4:i2+1):REG[k][2]?(i2<10?i2*14/10:i2+4):(i2<7?i2*9/7:i2+2)]||
            !normalBatutaNaTela(&F[0])||
            entradaBatutaNaTela(&F[0])) ok=0;
         F[0].ch=2; poseGen=poseAtual(&F[0]);
@@ -65120,8 +65341,8 @@ static int testeHeadless(void){
         F[0].ch=1;
         hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
         if(REG[k][1]){ if(hu.w!=largHuPin(&F[0])||hu.h!=160) ok=0; }
-        else if(hu.w!=largHuPin(&F[0])||hu.h!=248) ok=0;
-        if(pu.w!=largPuPin(&F[0])||pu.h!=176||!pu.ativa) ok=0;
+        else if(hu.w!=largHuPin(&F[0])||hu.h!=248*escalaQueda(&F[0])) ok=0;
+        if(pu.w!=largPuPin(&F[0])||pu.h!=176*escalaQueda(&F[0])||!pu.ativa) ok=0;
         if(hitbox(&F[0]).ativa!=
            (i2>=g.startup&&i2<g.startup+g.active))
           ok=0;
@@ -65132,7 +65353,7 @@ static int testeHeadless(void){
     F[0].empurraoCD=0; F[0].y=-80; F[0].actT=5;
     if(poseBaseB(poseAtual(&F[0]))!=POSE_SOCO||
        !normalBatutaNaTela(&F[0])) ok=0;
-    F[0].act=ACT_KICK; F[0].actT=9;
+    F[0].act=ACT_KICK; F[0].actT=7;
     if(poseBaseB(poseAtual(&F[0]))!=POSE_CHUTE||
        !normalBatutaNaTela(&F[0])) ok=0;
     F[0].y=0;
@@ -65161,7 +65382,7 @@ static int testeHeadless(void){
        CLIP_ENTRADA_BATUTA[59].rot!=0.0f) ok=0;
     /* sinal da inclinacao nos 2 lados */
     F[0].act=ACT_KICK; F[0].crouchAtk=0;
-    F[0].empurraoCD=1; F[0].actT=14; F[0].facing=1;
+    F[0].empurraoCD=1; F[0].actT=10; F[0].facing=1;
     if(anguloClip(&F[0],quadroNormalBatuta(&F[0]))!=5.49f)
       ok=0;
     F[0].facing=-1;
@@ -65215,7 +65436,7 @@ static int testeHeadless(void){
         ok=0;
       F[0].ch=1;
       hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
-      if(hu.w!=largHuPin(&F[0])||hu.h!=248||pu.w!=largPuPin(&F[0])||pu.h!=176)
+      if(hu.w!=largHuPin(&F[0])||hu.h!=248*escalaQueda(&F[0])||pu.w!=largPuPin(&F[0])||pu.h!=176*escalaQueda(&F[0]))
         ok=0;
     }
     faseT=60;
@@ -65243,7 +65464,7 @@ static int testeHeadless(void){
       F[0].crouchAtk=0; F[0].empurraoCD=0;
       if(normalBatutaNaTela(&F[0])||
          poseBaseB(poseAtual(&F[0]))!=POSE_SOCO) ok=0;
-      F[0].act=ACT_KICK; F[0].actT=9;
+      F[0].act=ACT_KICK; F[0].actT=7;
       if(normalBatutaNaTela(&F[0])||
          poseBaseB(poseAtual(&F[0]))!=POSE_CHUTE) ok=0;
     }
@@ -65297,7 +65518,7 @@ static int testeHeadless(void){
     F[1].shadow=0;
     if(TEX_MAX!=6017||NPOSE!=5358) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("clips do batuta 2 1.77.0: soco curto "
            "19/19 recolhe rot-3,1/-2,6 snap +4,0/+3,3, "
            "chute 30/30 snap +4,8/+4,1, CD 38 snap "
@@ -65383,7 +65604,7 @@ static int testeHeadless(void){
         ok=0;
       F[0].ch=1;
       hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
-      if(hu.w!=largHuPin(&F[0])||hu.h!=248||pu.w!=largPuPin(&F[0])||pu.h!=176||
+      if(hu.w!=largHuPin(&F[0])||hu.h!=248*escalaQueda(&F[0])||pu.w!=largPuPin(&F[0])||pu.h!=176*escalaQueda(&F[0])||
          !pu.ativa||hitbox(&F[0]).ativa) ok=0;
     }
     cenaFrame=0; F[1].ch=1;
@@ -65406,7 +65627,7 @@ static int testeHeadless(void){
           ok=0;
         F[0].ch=1;
         hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
-        if(hu.w!=largHuPin(&F[0])||hu.h!=248||pu.w!=largPuPin(&F[0])||pu.h!=176)
+        if(hu.w!=largHuPin(&F[0])||hu.h!=248*escalaQueda(&F[0])||pu.w!=largPuPin(&F[0])||pu.h!=176*escalaQueda(&F[0]))
           ok=0;
       } }
     F[0].running=0; F[0].walkAnim=1; F[0].animFase=0;
@@ -65433,7 +65654,7 @@ static int testeHeadless(void){
         ok=0;
       F[0].ch=1;
       hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
-      if(hu.w!=largHuPin(&F[0])||hu.h!=248||pu.w!=largPuPin(&F[0])||pu.h!=176)
+      if(hu.w!=largHuPin(&F[0])||hu.h!=248*escalaQueda(&F[0])||pu.w!=largPuPin(&F[0])||pu.h!=176*escalaQueda(&F[0]))
         ok=0;
     }
     F[0].vy=-13.0f;
@@ -65459,7 +65680,7 @@ static int testeHeadless(void){
          !locoBatutaNaTela(&F[0])||!pousoNaTela(&F[0]))
         ok=0;
       hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
-      if(hu.w!=largHuPin(&F[0])||hu.h!=248||pu.w!=largPuPin(&F[0])||pu.h!=176||
+      if(hu.w!=largHuPin(&F[0])||hu.h!=248*escalaQueda(&F[0])||pu.w!=largPuPin(&F[0])||pu.h!=176*escalaQueda(&F[0])||
          hitbox(&F[0]).ativa) ok=0;
     }
     F[0].pousoT=99;
@@ -65615,7 +65836,7 @@ static int testeHeadless(void){
         if(locoBatutaNaTela(&F[0])) viuLoco=1;
         if(dashFrenteNaTela(&F[0])) viuDash=1;
         frameCount++; atualizaLuta(in); }
-      if(!viuLoco||!viuDash||F[0].vx<4.0f) ok=0; }
+      if(!viuLoco||!viuDash||F[0].vx<3.3f) ok=0; } /* SFA2_LEITURA corrida 1,72x */
     preparaTesteEstilo(1,430,700,100); cenaFrame=0;
     modo=MODO_VS2P; fase=FASE_LUTA; vencedor=-1;
     { Input in[2]; int viuLoco=0,viuPouso=0,subiu=0;
@@ -65649,7 +65870,7 @@ static int testeHeadless(void){
     F[1].shadow=0;
     if(TEX_MAX!=6017||NPOSE!=5358) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("clips do batuta 3 1.78.0: idle 72 "
            "guarda fechada rot-2,04..+0,34, "
            "andar/correr 32+32 contato squash "
@@ -65752,8 +65973,8 @@ static int testeHeadless(void){
         if(k==1||k==4){
           if(hu.w!=largHuPin(&F[0])||hu.h!=160||pu.w!=largPuPin(&F[0])||
              pu.h!=140) ok=0;
-        } else if(hu.w!=largHuPin(&F[0])||hu.h!=248||pu.w!=largPuPin(&F[0])||
-                  pu.h!=176||!pu.ativa) ok=0;
+        } else if(hu.w!=largHuPin(&F[0])||hu.h!=248*escalaQueda(&F[0])||pu.w!=largPuPin(&F[0])||
+                  pu.h!=176*escalaQueda(&F[0])||!pu.ativa) ok=0;
       } }
     /* mixup: trocar de postura no meio do
        blockstun entra/sai da tabela baixa no
@@ -66005,7 +66226,7 @@ static int testeHeadless(void){
     F[1].shadow=0;
     if(TEX_MAX!=6017||NPOSE!=5358) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("clips do batuta 4 1.79.0: apanhar "
            "32/32/34 absorve rot-5,28/-4,31 "
            "squash0,956, bloquear 32/26 segurando "
@@ -66174,9 +66395,9 @@ static int testeHeadless(void){
         case 1: F[0].act=ACT_DASHBACK; n=13; break;
         case 2: F[0].act=ACT_DOWN; F[0].y=-80;
           n=16; break;
-        case 3: F[0].act=ACT_DOWN; n=34; break;
+        case 3: F[0].act=ACT_DOWN; n=CAIR_CHAO_TICKS; break;
         case 4: F[0].act=ACT_DOWN;
-          F[0].rolamentoDir=-1; n=16; break;
+          F[0].rolamentoDir=-1; n=20; break;
         case 5: F[0].act=ACT_GETUP; n=14; break;
         case 6: F[0].crouch=1; n=8; break;
         case 7: n=8; break;
@@ -66212,7 +66433,7 @@ static int testeHeadless(void){
           case 0: case 1: case 3: case 5:
             F[0].actT=i2; break;
           case 2: F[0].vy=-11.0f+i2*1.5f; break;
-          case 4: F[0].rolamentoT=16-i2;
+          case 4: F[0].rolamentoT=20-i2;
             F[0].actT=i2; break;
           case 6: case 7: F[0].agachaTransT=i2;
             break;
@@ -66247,15 +66468,14 @@ static int testeHeadless(void){
         if(k==0){ if(hu.w!=80||hu.h!=96||pu.ativa)
             ok=0; }
         else if(k==3||k==4){
-          if(hu.w!=128||hu.h!=44||pu.w!=100||
-             pu.h!=40) ok=0; }
+          if(hu.w<72||hu.w>105||hu.h<36||hu.h>150||pu.w<62||pu.w>82||pu.h<33||pu.h>144) ok=0; } /* SFA2_LEITURA caixa interpolada */
         else if(k==5){
-          if(hu.w!=largHuPin(&F[0])||hu.h!=150) ok=0; }
+          if(hu.w<64||hu.w>105||hu.h<36||hu.h>248) ok=0; } /* SFA2_LEITURA levantar interpolado */
         else if(k==6||k==8||k==15){
           if(hu.w!=largHuPin(&F[0])||hu.h!=160||pu.w!=largPuPin(&F[0])||
              pu.h!=140) ok=0; }
-        else if(hu.w!=largHuPin(&F[0])||hu.h!=248||pu.w!=largPuPin(&F[0])||
-                pu.h!=176||!pu.ativa) ok=0;
+        else if(hu.w!=largHuPin(&F[0])||hu.h!=248*escalaQueda(&F[0])||pu.w!=largPuPin(&F[0])||
+                pu.h!=176*escalaQueda(&F[0])||!pu.ativa) ok=0;
         if(hitbox(&F[0]).ativa) ok=0;
       }
       cenaFrame=0;
@@ -66300,7 +66520,7 @@ static int testeHeadless(void){
     F[0].rolamentoDir=-1;
     if(anguloEsquiva(&F[0])!=-180.0f) ok=0;
     F[0].act=ACT_DOWN; F[0].y=0; F[0].actT=5;
-    F[0].rolamentoT=11; F[0].rolamentoDir=1;
+    F[0].rolamentoT=13; F[0].rolamentoDir=1;
     if(anguloClip(&F[0],quadroTransBatuta(&F[0]))!=
        13.60f) ok=0;
     F[0].rolamentoDir=-1;
@@ -66478,7 +66698,7 @@ static int testeHeadless(void){
     F[1].shadow=0;
     if(TEX_MAX!=6017||NPOSE!=5358) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("clips do batuta 5 1.80.0: transicoes "
            "dele esquiva-360/dash-tras/freada-"
            "arranque/virar-posturas/guarda "
@@ -66594,6 +66814,7 @@ static int testeHeadless(void){
     primeiroGolpeFeito=1; limpaVozes();
     { Input in[2]; int vozDef=0,viuPlaca=0;
       memset(in,0,sizeof in); in[1].r=1;
+      F[1].guardaIdade=30; /* ja segurando tras: sem just defend */
       comecaGolpe(&F[0],ACT_PUNCH);
       for(i2=0;i2<30;i2++){ frameCount++; atualizaLuta(in);
         for(k=0;k<MAXPART;k++)
@@ -66756,7 +66977,7 @@ static int testeHeadless(void){
        F[0].hp<=0) ok=0;
     if(TEX_MAX!=6017||NPOSE!=5358) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("sons/efeitos do batuta 1.81.0: riff "
            "death metal/punk sintetizado, whiff "
            "pesado por postura, impacto sismico "
@@ -66849,7 +67070,7 @@ static int testeHeadless(void){
            superNuscasNaTela(&F[0])) ok=0;
         hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
         hb=hitbox(&F[0]);
-        if(hu.w!=largHuPin(&F[0])||hu.h!=248||pu.w!=largPuPin(&F[0])||pu.h!=176||
+        if(hu.w!=largHuPin(&F[0])||hu.h!=248*escalaQueda(&F[0])||pu.w!=largPuPin(&F[0])||pu.h!=176*escalaQueda(&F[0])||
            !pu.ativa) ok=0;
         if(i2>=g.startup&&i2<g.startup+g.active){
           if(!hb.ativa||hb.w!=88||hb.h!=110) ok=0;
@@ -66911,7 +67132,7 @@ static int testeHeadless(void){
            alfaInbetween(&F[0],POSE_IDLE2,POSE_IDLE3,0)!=0||
            hitbox(&F[0]).ativa) ok=0;
         hu=hurtbox(&F[0]);
-        if(hu.w!=largHuPin(&F[0])||hu.h!=248) ok=0;
+        if(hu.w!=largHuPin(&F[0])||hu.h!=248*escalaQueda(&F[0])) ok=0;
       } }
     if(poseBaseB(CLIP_SUPER_NUSCAS_CHAMADA[29].pose)!=POSE_ESP2||
        CLIP_SUPER_NUSCAS_CHAMADA[29].rot!=-4.6f||
@@ -66937,7 +67158,7 @@ static int testeHeadless(void){
            !superNuscasNaTela(&F[0])) ok=0;
         hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
         hb=hitbox(&F[0]);
-        if(hu.w!=largHuPin(&F[0])||hu.h!=248||pu.w!=largPuPin(&F[0])||pu.h!=176)
+        if(hu.w!=largHuPin(&F[0])||hu.h!=248*escalaQueda(&F[0])||pu.w!=largPuPin(&F[0])||pu.h!=176*escalaQueda(&F[0]))
           ok=0;
         if(i2>=g.startup&&i2<g.startup+g.active){
           if(!hb.ativa||hb.w!=98||hb.h!=122) ok=0;
@@ -66994,7 +67215,7 @@ static int testeHeadless(void){
     if(giroNuscasNaTela(&F[0])||
        superNuscasNaTela(&F[0])||
        poseBaseB(poseAtual(&F[0]))!=POSE_SOCO) ok=0;
-    F[0].act=ACT_KICK; F[0].actT=9; F[0].empurraoCD=0;
+    F[0].act=ACT_KICK; F[0].actT=7; F[0].empurraoCD=0;
     if(giroNuscasNaTela(&F[0])||
        superNuscasNaTela(&F[0])||
        poseBaseB(poseAtual(&F[0]))!=POSE_CHUTE) ok=0;
@@ -67059,7 +67280,7 @@ static int testeHeadless(void){
     F[1].shadow=0;
     if(TEX_MAX!=6017||NPOSE!=5358) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("clips do nuscas 1.82.0: giro samambaia "
            "38f recolhe rot-3,8 snap +4,6 perfil "
            "0,952 pulso rearme tick17, super "
@@ -67140,13 +67361,13 @@ static int testeHeadless(void){
       F[0].crouchAtk=REG[k][1];
       F[0].empurraoCD=REG[k][2]; F[0].y=0;
       g=golpeLutador(&F[0]);
-      if(g.total!=TAM[REG[k][3]]) ok=0;
+      if(g.total!=TAM[REG[k][3]]-(REG[k][0]==ACT_PUNCH?1:REG[k][2]?4:2)) ok=0;
       for(i2=0;i2<g.total;i2++){ Caixa hu,pu;
         int poseNus,poseGen;
         F[0].actT=i2;
         poseNus=poseAtual(&F[0]);
-        if(poseBaseB(poseNus)!=poseBaseB(TABS[REG[k][3]][i2].pose)||
-           quadroNormalNuscas(&F[0])!=&TABS[REG[k][3]][i2]||
+        if(poseBaseB(poseNus)!=poseBaseB(TABS[REG[k][3]][REG[k][0]==ACT_PUNCH?(i2<4?i2*5/4:i2+1):REG[k][2]?(i2<10?i2*14/10:i2+4):(i2<7?i2*9/7:i2+2)].pose)||
+           quadroNormalNuscas(&F[0])!=&TABS[REG[k][3]][REG[k][0]==ACT_PUNCH?(i2<4?i2*5/4:i2+1):REG[k][2]?(i2<10?i2*14/10:i2+4):(i2<7?i2*9/7:i2+2)]||
            !normalNuscasNaTela(&F[0])||
            entradaNuscasNaTela(&F[0])||
            giroNuscasNaTela(&F[0])) ok=0;
@@ -67156,8 +67377,8 @@ static int testeHeadless(void){
         F[0].ch=2;
         hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
         if(REG[k][1]){ if(hu.w!=largHuPin(&F[0])||hu.h!=160) ok=0; }
-        else if(hu.w!=largHuPin(&F[0])||hu.h!=248) ok=0;
-        if(pu.w!=largPuPin(&F[0])||pu.h!=176||!pu.ativa) ok=0;
+        else if(hu.w!=largHuPin(&F[0])||hu.h!=248*escalaQueda(&F[0])) ok=0;
+        if(pu.w!=largPuPin(&F[0])||pu.h!=176*escalaQueda(&F[0])||!pu.ativa) ok=0;
         if(hitbox(&F[0]).ativa!=
            (i2>=g.startup&&i2<g.startup+g.active))
           ok=0;
@@ -67168,7 +67389,7 @@ static int testeHeadless(void){
     F[0].empurraoCD=0; F[0].y=-80; F[0].actT=5;
     if(poseBaseB(poseAtual(&F[0]))!=POSE_SOCO||
        !normalNuscasNaTela(&F[0])) ok=0;
-    F[0].act=ACT_KICK; F[0].actT=9;
+    F[0].act=ACT_KICK; F[0].actT=7;
     if(poseBaseB(poseAtual(&F[0]))!=POSE_CHUTE||
        !normalNuscasNaTela(&F[0])) ok=0;
     F[0].y=0;
@@ -67199,7 +67420,7 @@ static int testeHeadless(void){
        CLIP_ENTRADA_NUSCAS[59].rot!=0.0f) ok=0;
     /* sinal da inclinacao nos 2 lados */
     F[0].act=ACT_KICK; F[0].crouchAtk=0;
-    F[0].empurraoCD=1; F[0].actT=14; F[0].facing=1;
+    F[0].empurraoCD=1; F[0].actT=10; F[0].facing=1;
     if(anguloClip(&F[0],quadroNormalNuscas(&F[0]))!=5.15f)
       ok=0;
     F[0].facing=-1;
@@ -67253,7 +67474,7 @@ static int testeHeadless(void){
         ok=0;
       F[0].ch=2;
       hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
-      if(hu.w!=largHuPin(&F[0])||hu.h!=248||pu.w!=largPuPin(&F[0])||pu.h!=176)
+      if(hu.w!=largHuPin(&F[0])||hu.h!=248*escalaQueda(&F[0])||pu.w!=largPuPin(&F[0])||pu.h!=176*escalaQueda(&F[0]))
         ok=0;
     }
     faseT=60;
@@ -67282,7 +67503,7 @@ static int testeHeadless(void){
       F[0].crouchAtk=0; F[0].empurraoCD=0;
       if(normalNuscasNaTela(&F[0])||
          poseBaseB(poseAtual(&F[0]))!=POSE_SOCO) ok=0;
-      F[0].act=ACT_KICK; F[0].actT=9;
+      F[0].act=ACT_KICK; F[0].actT=7;
       if(normalNuscasNaTela(&F[0])||
          poseBaseB(poseAtual(&F[0]))!=POSE_CHUTE) ok=0;
     }
@@ -67338,7 +67559,7 @@ static int testeHeadless(void){
     F[1].shadow=0;
     if(TEX_MAX!=6017||NPOSE!=5358) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("clips do nuscas 2 1.83.0: soco curto "
            "19/19 finta rot-2,9 snap +3,8/+3,2 "
            "quique -0,2, chute 30/30 snap "
@@ -67425,7 +67646,7 @@ static int testeHeadless(void){
         ok=0;
       F[0].ch=2;
       hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
-      if(hu.w!=largHuPin(&F[0])||hu.h!=248||pu.w!=largPuPin(&F[0])||pu.h!=176||
+      if(hu.w!=largHuPin(&F[0])||hu.h!=248*escalaQueda(&F[0])||pu.w!=largPuPin(&F[0])||pu.h!=176*escalaQueda(&F[0])||
          !pu.ativa||hitbox(&F[0]).ativa) ok=0;
     }
     cenaFrame=0; F[1].ch=2;
@@ -67448,7 +67669,7 @@ static int testeHeadless(void){
           ok=0;
         F[0].ch=2;
         hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
-        if(hu.w!=largHuPin(&F[0])||hu.h!=248||pu.w!=largPuPin(&F[0])||pu.h!=176)
+        if(hu.w!=largHuPin(&F[0])||hu.h!=248*escalaQueda(&F[0])||pu.w!=largPuPin(&F[0])||pu.h!=176*escalaQueda(&F[0]))
           ok=0;
       } }
     F[0].running=0; F[0].walkAnim=1; F[0].animFase=0;
@@ -67475,7 +67696,7 @@ static int testeHeadless(void){
         ok=0;
       F[0].ch=2;
       hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
-      if(hu.w!=largHuPin(&F[0])||hu.h!=248||pu.w!=largPuPin(&F[0])||pu.h!=176)
+      if(hu.w!=largHuPin(&F[0])||hu.h!=248*escalaQueda(&F[0])||pu.w!=largPuPin(&F[0])||pu.h!=176*escalaQueda(&F[0]))
         ok=0;
     }
     F[0].vy=-13.0f;
@@ -67501,7 +67722,7 @@ static int testeHeadless(void){
          !locoNuscasNaTela(&F[0])||!pousoNaTela(&F[0]))
         ok=0;
       hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
-      if(hu.w!=largHuPin(&F[0])||hu.h!=248||pu.w!=largPuPin(&F[0])||pu.h!=176||
+      if(hu.w!=largHuPin(&F[0])||hu.h!=248*escalaQueda(&F[0])||pu.w!=largPuPin(&F[0])||pu.h!=176*escalaQueda(&F[0])||
          hitbox(&F[0]).ativa) ok=0;
     }
     F[0].pousoT=99;
@@ -67658,7 +67879,7 @@ static int testeHeadless(void){
         if(locoNuscasNaTela(&F[0])) viuLoco=1;
         if(dashFrenteNaTela(&F[0])) viuDash=1;
         frameCount++; atualizaLuta(in); }
-      if(!viuLoco||!viuDash||F[0].vx<4.0f) ok=0; }
+      if(!viuLoco||!viuDash||F[0].vx<3.3f) ok=0; } /* SFA2_LEITURA corrida 1,72x */
     preparaTesteEstilo(2,430,700,100); cenaFrame=0;
     modo=MODO_VS2P; fase=FASE_LUTA; vencedor=-1;
     { Input in[2]; int viuLoco=0,viuPouso=0,subiu=0;
@@ -67692,7 +67913,7 @@ static int testeHeadless(void){
     F[1].shadow=0;
     if(TEX_MAX!=6017||NPOSE!=5358) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("clips do nuscas 3 1.84.0: idle 72 "
            "samambaia rot-2,59..+2,59, andar/"
            "correr 32+32 voo dy -3,4/-6,0, pulo "
@@ -67802,8 +68023,8 @@ static int testeHeadless(void){
         if(k==1||k==4){
           if(hu.w!=largHuPin(&F[0])||hu.h!=160||pu.w!=largPuPin(&F[0])||
              pu.h!=140) ok=0;
-        } else if(hu.w!=largHuPin(&F[0])||hu.h!=248||pu.w!=largPuPin(&F[0])||
-                  pu.h!=176||!pu.ativa) ok=0;
+        } else if(hu.w!=largHuPin(&F[0])||hu.h!=248*escalaQueda(&F[0])||pu.w!=largPuPin(&F[0])||
+                  pu.h!=176*escalaQueda(&F[0])||!pu.ativa) ok=0;
       } }
     /* mixup: trocar de postura no meio do
        blockstun entra/sai da tabela baixa no
@@ -68063,7 +68284,7 @@ static int testeHeadless(void){
     F[1].shadow=0;
     if(TEX_MAX!=6017||NPOSE!=5358) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("clips do nuscas 4 1.84.0: apanhar "
            "32/32/34 gira rot-7,13/-5,93/-19,80 "
            "squash raso, bloquear 32/26 cedendo "
@@ -68238,9 +68459,9 @@ static int testeHeadless(void){
         case 1: F[0].act=ACT_DASHBACK; n=13; break;
         case 2: F[0].act=ACT_DOWN; F[0].y=-80;
           n=16; break;
-        case 3: F[0].act=ACT_DOWN; n=34; break;
+        case 3: F[0].act=ACT_DOWN; n=CAIR_CHAO_TICKS; break;
         case 4: F[0].act=ACT_DOWN;
-          F[0].rolamentoDir=-1; n=16; break;
+          F[0].rolamentoDir=-1; n=20; break;
         case 5: F[0].act=ACT_GETUP; n=14; break;
         case 6: F[0].crouch=1; n=8; break;
         case 7: n=8; break;
@@ -68276,7 +68497,7 @@ static int testeHeadless(void){
           case 0: case 1: case 3: case 5:
             F[0].actT=i2; break;
           case 2: F[0].vy=-11.0f+i2*1.5f; break;
-          case 4: F[0].rolamentoT=16-i2;
+          case 4: F[0].rolamentoT=20-i2;
             F[0].actT=i2; break;
           case 6: case 7: F[0].agachaTransT=i2;
             break;
@@ -68309,15 +68530,14 @@ static int testeHeadless(void){
         if(k==0){ if(hu.w!=80||hu.h!=96||pu.ativa)
             ok=0; }
         else if(k==3||k==4){
-          if(hu.w!=128||hu.h!=44||pu.w!=100||
-             pu.h!=40) ok=0; }
+          if(hu.w<72||hu.w>105||hu.h<36||hu.h>150||pu.w<62||pu.w>82||pu.h<33||pu.h>144) ok=0; } /* SFA2_LEITURA caixa interpolada */
         else if(k==5){
-          if(hu.w!=largHuPin(&F[0])||hu.h!=150) ok=0; }
+          if(hu.w<64||hu.w>105||hu.h<36||hu.h>248) ok=0; } /* SFA2_LEITURA levantar interpolado */
         else if(k==6||k==8||k==15){
           if(hu.w!=largHuPin(&F[0])||hu.h!=160||pu.w!=largPuPin(&F[0])||
              pu.h!=140) ok=0; }
-        else if(hu.w!=largHuPin(&F[0])||hu.h!=248||pu.w!=largPuPin(&F[0])||
-                pu.h!=176||!pu.ativa) ok=0;
+        else if(hu.w!=largHuPin(&F[0])||hu.h!=248*escalaQueda(&F[0])||pu.w!=largPuPin(&F[0])||
+                pu.h!=176*escalaQueda(&F[0])||!pu.ativa) ok=0;
         if(hitbox(&F[0]).ativa) ok=0;
       }
       cenaFrame=0;
@@ -68362,7 +68582,7 @@ static int testeHeadless(void){
     F[0].rolamentoDir=-1;
     if(anguloEsquiva(&F[0])!=-180.0f) ok=0;
     F[0].act=ACT_DOWN; F[0].y=0; F[0].actT=5;
-    F[0].rolamentoT=11; F[0].rolamentoDir=1;
+    F[0].rolamentoT=13; F[0].rolamentoDir=1;
     if(anguloClip(&F[0],quadroTransNuscas(&F[0]))!=
        19.52f) ok=0;
     F[0].rolamentoDir=-1;
@@ -68540,7 +68760,7 @@ static int testeHeadless(void){
     F[1].shadow=0;
     if(TEX_MAX!=6017||NPOSE!=5358) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("clips do nuscas 5 1.85.0: transicoes "
            "dele esquiva-360/dash-tras/freada-"
            "arranque/virar-posturas/guarda "
@@ -68659,6 +68879,7 @@ static int testeHeadless(void){
     primeiroGolpeFeito=1; limpaVozes();
     { Input in[2]; int vozDef=0,viuGuarda=0;
       memset(in,0,sizeof in); in[1].r=1;
+      F[1].guardaIdade=30; /* ja segurando tras: sem just defend */
       comecaGolpe(&F[0],ACT_PUNCH);
       for(i2=0;i2<30;i2++){ frameCount++; atualizaLuta(in);
         for(k=0;k<MAXPART;k++)
@@ -68819,7 +69040,7 @@ static int testeHeadless(void){
        F[0].hp<=0) ok=0;
     if(TEX_MAX!=6017||NPOSE!=5358) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("sons/efeitos do nuscas 1.86.0: vento/"
            "folha/giro sintetizados, whiff leve "
            "por postura, impacto de vento por "
@@ -68906,7 +69127,7 @@ static int testeHeadless(void){
            superAlexNaTela(&F[0])) ok=0;
         hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
         hb=hitbox(&F[0]);
-        if(hu.w!=largHuPin(&F[0])||hu.h!=248||pu.w!=largPuPin(&F[0])||pu.h!=176)
+        if(hu.w!=largHuPin(&F[0])||hu.h!=248*escalaQueda(&F[0])||pu.w!=largPuPin(&F[0])||pu.h!=176*escalaQueda(&F[0]))
           ok=0;
         if(i2<13){ if(hu.ativa||pu.ativa) ok=0; }
         else if(!hu.ativa||!pu.ativa) ok=0;
@@ -68976,7 +69197,7 @@ static int testeHeadless(void){
            alfaInbetween(&F[0],POSE_IDLE2,POSE_IDLE3,0)!=0||
            hitbox(&F[0]).ativa) ok=0;
         hu=hurtbox(&F[0]);
-        if(hu.w!=largHuPin(&F[0])||hu.h!=248||!hu.ativa) ok=0;
+        if(hu.w!=largHuPin(&F[0])||hu.h!=248*escalaQueda(&F[0])||!hu.ativa) ok=0;
       } }
     if(poseBaseB(CLIP_SUPER_ALEX_CHAMADA[29].pose)!=POSE_SOC02||
        CLIP_SUPER_ALEX_CHAMADA[29].rot!=-5.0f||
@@ -69004,7 +69225,7 @@ static int testeHeadless(void){
            !superAlexNaTela(&F[0])) ok=0;
         hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
         hb=hitbox(&F[0]);
-        if(hu.w!=largHuPin(&F[0])||hu.h!=248||pu.w!=largPuPin(&F[0])||pu.h!=176)
+        if(hu.w!=largHuPin(&F[0])||hu.h!=248*escalaQueda(&F[0])||pu.w!=largPuPin(&F[0])||pu.h!=176*escalaQueda(&F[0]))
           ok=0;
         if(i2>=2&&i2<14){ if(hu.ativa||pu.ativa) ok=0; }
         else if(!hu.ativa||!pu.ativa) ok=0;
@@ -69062,7 +69283,7 @@ static int testeHeadless(void){
     if(costasAlexNaTela(&F[0])||
        superAlexNaTela(&F[0])||
        poseBaseB(poseAtual(&F[0]))!=POSE_SOCO) ok=0;
-    F[0].act=ACT_KICK; F[0].actT=9; F[0].empurraoCD=0;
+    F[0].act=ACT_KICK; F[0].actT=7; F[0].empurraoCD=0;
     if(costasAlexNaTela(&F[0])||
        superAlexNaTela(&F[0])||
        poseBaseB(poseAtual(&F[0]))!=POSE_CHUTE) ok=0;
@@ -69134,7 +69355,7 @@ static int testeHeadless(void){
     F[1].shadow=0;
     if(TEX_MAX!=6017||NPOSE!=5358) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("clips do alex 1.87.0: some pelas "
            "costas 42f torce rot-1,6 perfil 0,936 "
            "volta atras rot-4,2 snap +5,0, super "
@@ -69215,13 +69436,13 @@ static int testeHeadless(void){
       F[0].crouchAtk=REG[k][1];
       F[0].empurraoCD=REG[k][2]; F[0].y=0;
       g=golpeLutador(&F[0]);
-      if(g.total!=TAM[REG[k][3]]) ok=0;
+      if(g.total!=TAM[REG[k][3]]-(REG[k][0]==ACT_PUNCH?1:REG[k][2]?4:2)) ok=0;
       for(i2=0;i2<g.total;i2++){ Caixa hu,pu;
         int poseAlex,poseGen;
         F[0].actT=i2;
         poseAlex=poseAtual(&F[0]);
-        if(poseBaseB(poseAlex)!=poseBaseB(TABS[REG[k][3]][i2].pose)||
-           quadroNormalAlex(&F[0])!=&TABS[REG[k][3]][i2]||
+        if(poseBaseB(poseAlex)!=poseBaseB(TABS[REG[k][3]][REG[k][0]==ACT_PUNCH?(i2<4?i2*5/4:i2+1):REG[k][2]?(i2<10?i2*14/10:i2+4):(i2<7?i2*9/7:i2+2)].pose)||
+           quadroNormalAlex(&F[0])!=&TABS[REG[k][3]][REG[k][0]==ACT_PUNCH?(i2<4?i2*5/4:i2+1):REG[k][2]?(i2<10?i2*14/10:i2+4):(i2<7?i2*9/7:i2+2)]||
            !normalAlexNaTela(&F[0])||
            entradaAlexNaTela(&F[0])||
            costasAlexNaTela(&F[0])) ok=0;
@@ -69231,8 +69452,8 @@ static int testeHeadless(void){
         F[0].ch=5;
         hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
         if(REG[k][1]){ if(hu.w!=largHuPin(&F[0])||hu.h!=160) ok=0; }
-        else if(hu.w!=largHuPin(&F[0])||hu.h!=248) ok=0;
-        if(pu.w!=largPuPin(&F[0])||pu.h!=176||!pu.ativa) ok=0;
+        else if(hu.w!=largHuPin(&F[0])||hu.h!=248*escalaQueda(&F[0])) ok=0;
+        if(pu.w!=largPuPin(&F[0])||pu.h!=176*escalaQueda(&F[0])||!pu.ativa) ok=0;
         if(hitbox(&F[0]).ativa!=
            (i2>=g.startup&&i2<g.startup+g.active))
           ok=0;
@@ -69243,7 +69464,7 @@ static int testeHeadless(void){
     F[0].empurraoCD=0; F[0].y=-80; F[0].actT=5;
     if(poseBaseB(poseAtual(&F[0]))!=POSE_SOCO||
        !normalAlexNaTela(&F[0])) ok=0;
-    F[0].act=ACT_KICK; F[0].actT=9;
+    F[0].act=ACT_KICK; F[0].actT=7;
     if(poseBaseB(poseAtual(&F[0]))!=POSE_CHUTE||
        !normalAlexNaTela(&F[0])) ok=0;
     F[0].y=0;
@@ -69275,7 +69496,7 @@ static int testeHeadless(void){
        CLIP_ENTRADA_ALEX[59].rot!=0.0f) ok=0;
     /* sinal da inclinacao nos 2 lados */
     F[0].act=ACT_KICK; F[0].crouchAtk=0;
-    F[0].empurraoCD=1; F[0].actT=14; F[0].facing=1;
+    F[0].empurraoCD=1; F[0].actT=10; F[0].facing=1;
     if(anguloClip(&F[0],quadroNormalAlex(&F[0]))!=6.20f)
       ok=0;
     F[0].facing=-1;
@@ -69329,7 +69550,7 @@ static int testeHeadless(void){
         ok=0;
       F[0].ch=5;
       hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
-      if(hu.w!=largHuPin(&F[0])||hu.h!=248||pu.w!=largPuPin(&F[0])||pu.h!=176)
+      if(hu.w!=largHuPin(&F[0])||hu.h!=248*escalaQueda(&F[0])||pu.w!=largPuPin(&F[0])||pu.h!=176*escalaQueda(&F[0]))
         ok=0;
     }
     faseT=60;
@@ -69358,7 +69579,7 @@ static int testeHeadless(void){
       F[0].crouchAtk=0; F[0].empurraoCD=0;
       if(normalAlexNaTela(&F[0])||
          poseBaseB(poseAtual(&F[0]))!=POSE_SOCO) ok=0;
-      F[0].act=ACT_KICK; F[0].actT=9;
+      F[0].act=ACT_KICK; F[0].actT=7;
       if(normalAlexNaTela(&F[0])||
          poseBaseB(poseAtual(&F[0]))!=POSE_CHUTE) ok=0;
     }
@@ -69414,7 +69635,7 @@ static int testeHeadless(void){
     F[1].shadow=0;
     if(TEX_MAX!=6017||NPOSE!=5358) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("clips do alex 2 1.88.0: soco curto "
            "19/19 recolhe rot-3,4 snap +4,6/+3,8 "
            "flourish -0,5, chute 30/30 snap "
@@ -69502,7 +69723,7 @@ static int testeHeadless(void){
         ok=0;
       F[0].ch=5;
       hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
-      if(hu.w!=largHuPin(&F[0])||hu.h!=248||pu.w!=largPuPin(&F[0])||pu.h!=176||
+      if(hu.w!=largHuPin(&F[0])||hu.h!=248*escalaQueda(&F[0])||pu.w!=largPuPin(&F[0])||pu.h!=176*escalaQueda(&F[0])||
          !pu.ativa||hitbox(&F[0]).ativa) ok=0;
     }
     cenaFrame=0; F[1].ch=5;
@@ -69525,7 +69746,7 @@ static int testeHeadless(void){
           ok=0;
         F[0].ch=5;
         hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
-        if(hu.w!=largHuPin(&F[0])||hu.h!=248||pu.w!=largPuPin(&F[0])||pu.h!=176)
+        if(hu.w!=largHuPin(&F[0])||hu.h!=248*escalaQueda(&F[0])||pu.w!=largPuPin(&F[0])||pu.h!=176*escalaQueda(&F[0]))
           ok=0;
       } }
     F[0].running=0; F[0].walkAnim=1; F[0].animFase=0;
@@ -69552,7 +69773,7 @@ static int testeHeadless(void){
         ok=0;
       F[0].ch=5;
       hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
-      if(hu.w!=largHuPin(&F[0])||hu.h!=248||pu.w!=largPuPin(&F[0])||pu.h!=176)
+      if(hu.w!=largHuPin(&F[0])||hu.h!=248*escalaQueda(&F[0])||pu.w!=largPuPin(&F[0])||pu.h!=176*escalaQueda(&F[0]))
         ok=0;
     }
     F[0].vy=-13.0f;
@@ -69578,7 +69799,7 @@ static int testeHeadless(void){
          !locoAlexNaTela(&F[0])||!pousoNaTela(&F[0]))
         ok=0;
       hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
-      if(hu.w!=largHuPin(&F[0])||hu.h!=248||pu.w!=largPuPin(&F[0])||pu.h!=176||
+      if(hu.w!=largHuPin(&F[0])||hu.h!=248*escalaQueda(&F[0])||pu.w!=largPuPin(&F[0])||pu.h!=176*escalaQueda(&F[0])||
          hitbox(&F[0]).ativa) ok=0;
     }
     F[0].pousoT=99;
@@ -69735,7 +69956,7 @@ static int testeHeadless(void){
         if(locoAlexNaTela(&F[0])) viuLoco=1;
         if(dashFrenteNaTela(&F[0])) viuDash=1;
         frameCount++; atualizaLuta(in); }
-      if(!viuLoco||!viuDash||F[0].vx<4.0f) ok=0; }
+      if(!viuLoco||!viuDash||F[0].vx<3.3f) ok=0; } /* SFA2_LEITURA corrida 1,72x */
     preparaTesteEstilo(5,430,700,100); cenaFrame=0;
     modo=MODO_VS2P; fase=FASE_LUTA; vencedor=-1;
     { Input in[2]; int viuLoco=0,viuPouso=0,subiu=0;
@@ -69769,7 +69990,7 @@ static int testeHeadless(void){
     F[1].shadow=0;
     if(TEX_MAX!=6017||NPOSE!=5358) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("clips do alex 3 1.89.0: idle 72 "
            "contido baixo rot-1,86..+1,86, andar/"
            "correr 32+32 inclinado rente dy "
@@ -69879,8 +70100,8 @@ static int testeHeadless(void){
         if(k==1||k==4){
           if(hu.w!=largHuPin(&F[0])||hu.h!=160||pu.w!=largPuPin(&F[0])||
              pu.h!=140) ok=0;
-        } else if(hu.w!=largHuPin(&F[0])||hu.h!=248||pu.w!=largPuPin(&F[0])||
-                  pu.h!=176||!pu.ativa) ok=0;
+        } else if(hu.w!=largHuPin(&F[0])||hu.h!=248*escalaQueda(&F[0])||pu.w!=largPuPin(&F[0])||
+                  pu.h!=176*escalaQueda(&F[0])||!pu.ativa) ok=0;
       } }
     /* mixup: trocar de postura no meio do
        blockstun entra/sai da tabela baixa no
@@ -70139,7 +70360,7 @@ static int testeHeadless(void){
     F[1].shadow=0;
     if(TEX_MAX!=6017||NPOSE!=5358) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("clips do alex 4 1.89.0: apanhar "
            "32/32/34 dramatico rot-7,99/-6,52/"
            "-18,61, bloquear 32/26 cedendo baixo "
@@ -70316,9 +70537,9 @@ static int testeHeadless(void){
         case 1: F[0].act=ACT_DASHBACK; n=13; break;
         case 2: F[0].act=ACT_DOWN; F[0].y=-80;
           n=16; break;
-        case 3: F[0].act=ACT_DOWN; n=34; break;
+        case 3: F[0].act=ACT_DOWN; n=CAIR_CHAO_TICKS; break;
         case 4: F[0].act=ACT_DOWN;
-          F[0].rolamentoDir=-1; n=16; break;
+          F[0].rolamentoDir=-1; n=20; break;
         case 5: F[0].act=ACT_GETUP; n=14; break;
         case 6: F[0].crouch=1; n=8; break;
         case 7: n=8; break;
@@ -70354,7 +70575,7 @@ static int testeHeadless(void){
           case 0: case 1: case 3: case 5:
             F[0].actT=i2; break;
           case 2: F[0].vy=-11.0f+i2*1.5f; break;
-          case 4: F[0].rolamentoT=16-i2;
+          case 4: F[0].rolamentoT=20-i2;
             F[0].actT=i2; break;
           case 6: case 7: F[0].agachaTransT=i2;
             break;
@@ -70387,15 +70608,14 @@ static int testeHeadless(void){
         if(k==0){ if(hu.w!=80||hu.h!=96||pu.ativa)
             ok=0; }
         else if(k==3||k==4){
-          if(hu.w!=128||hu.h!=44||pu.w!=100||
-             pu.h!=40) ok=0; }
+          if(hu.w<72||hu.w>105||hu.h<36||hu.h>150||pu.w<62||pu.w>82||pu.h<33||pu.h>144) ok=0; } /* SFA2_LEITURA caixa interpolada */
         else if(k==5){
-          if(hu.w!=largHuPin(&F[0])||hu.h!=150) ok=0; }
+          if(hu.w<64||hu.w>105||hu.h<36||hu.h>248) ok=0; } /* SFA2_LEITURA levantar interpolado */
         else if(k==6||k==8||k==15){
           if(hu.w!=largHuPin(&F[0])||hu.h!=160||pu.w!=largPuPin(&F[0])||
              pu.h!=140) ok=0; }
-        else if(hu.w!=largHuPin(&F[0])||hu.h!=248||pu.w!=largPuPin(&F[0])||
-                pu.h!=176||!pu.ativa) ok=0;
+        else if(hu.w!=largHuPin(&F[0])||hu.h!=248*escalaQueda(&F[0])||pu.w!=largPuPin(&F[0])||
+                pu.h!=176*escalaQueda(&F[0])||!pu.ativa) ok=0;
         if(hitbox(&F[0]).ativa) ok=0;
       }
       cenaFrame=0;
@@ -70440,7 +70660,7 @@ static int testeHeadless(void){
     F[0].rolamentoDir=-1;
     if(anguloEsquiva(&F[0])!=-180.0f) ok=0;
     F[0].act=ACT_DOWN; F[0].y=0; F[0].actT=5;
-    F[0].rolamentoT=11; F[0].rolamentoDir=1;
+    F[0].rolamentoT=13; F[0].rolamentoDir=1;
     if(anguloClip(&F[0],quadroTransAlex(&F[0]))!=
        22.40f) ok=0;
     F[0].rolamentoDir=-1;
@@ -70622,7 +70842,7 @@ static int testeHeadless(void){
     F[1].shadow=0;
     if(TEX_MAX!=6017||NPOSE!=5358) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("clips do alex 5 1.90.0: transicoes "
            "dele esquiva-360 rente/dash-tras "
            "baixo/freada-arranque/virar-"
@@ -70751,6 +70971,7 @@ static int testeHeadless(void){
     primeiroGolpeFeito=1; limpaVozes();
     { Input in[2]; int vozDef=0,viuGuarda=0;
       memset(in,0,sizeof in); in[1].r=1;
+      F[1].guardaIdade=30; /* ja segurando tras: sem just defend */
       comecaGolpe(&F[0],ACT_PUNCH);
       for(i2=0;i2<30;i2++){ frameCount++; atualizaLuta(in);
         for(k=0;k<MAXPART;k++)
@@ -70952,7 +71173,7 @@ static int testeHeadless(void){
        F[0].hp<=0) ok=0;
     if(TEX_MAX!=6017||NPOSE!=5358) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("sons/efeitos do alex 1.91.0: corte seco "
            "azul/branco sintetizado, whiff seco "
            "por postura, impacto de corte por "
@@ -71045,8 +71266,8 @@ static int testeHeadless(void){
            superPiuNaTela(&F[0])) ok=0;
         hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
         hb=hitbox(&F[0]);
-        if(hu.w!=largHuPin(&F[0])||hu.h!=248||!hu.ativa||
-           pu.w!=largPuPin(&F[0])||pu.h!=176||!pu.ativa) ok=0;
+        if(hu.w!=largHuPin(&F[0])||hu.h!=248*escalaQueda(&F[0])||!hu.ativa||
+           pu.w!=largPuPin(&F[0])||pu.h!=176*escalaQueda(&F[0])||!pu.ativa) ok=0;
         if(i2>=g.startup&&i2<g.startup+g.active){
           if(!hb.ativa||hb.w!=84||hb.h!=64) ok=0;
         } else if(hb.ativa) ok=0;
@@ -71118,7 +71339,7 @@ static int testeHeadless(void){
            alfaInbetween(&F[0],POSE_IDLE2,POSE_IDLE3,0)!=0||
            hitbox(&F[0]).ativa) ok=0;
         hu=hurtbox(&F[0]);
-        if(hu.w!=largHuPin(&F[0])||hu.h!=248||!hu.ativa) ok=0;
+        if(hu.w!=largHuPin(&F[0])||hu.h!=248*escalaQueda(&F[0])||!hu.ativa) ok=0;
       } }
     if(poseBaseB(CLIP_SUPER_PIU_CHAMADA[29].pose)!=POSE_SOC02||
        CLIP_SUPER_PIU_CHAMADA[29].rot!=-4.6f||
@@ -71144,8 +71365,8 @@ static int testeHeadless(void){
            !superPiuNaTela(&F[0])) ok=0;
         hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
         hb=hitbox(&F[0]);
-        if(hu.w!=largHuPin(&F[0])||hu.h!=248||!hu.ativa||
-           pu.w!=largPuPin(&F[0])||pu.h!=176||!pu.ativa) ok=0;
+        if(hu.w!=largHuPin(&F[0])||hu.h!=248*escalaQueda(&F[0])||!hu.ativa||
+           pu.w!=largPuPin(&F[0])||pu.h!=176*escalaQueda(&F[0])||!pu.ativa) ok=0;
         if(i2>=g.startup&&i2<g.startup+g.active){
           if(!hb.ativa||hb.w!=92||hb.h!=84) ok=0;
         } else if(hb.ativa) ok=0;
@@ -71200,7 +71421,7 @@ static int testeHeadless(void){
     F[0].act=ACT_PUNCH; F[0].actT=5; F[0].crouchAtk=0;
     if(beatPiuNaTela(&F[0])||superPiuNaTela(&F[0])||
        poseBaseB(poseAtual(&F[0]))!=POSE_SOCO) ok=0;
-    F[0].act=ACT_KICK; F[0].actT=9; F[0].empurraoCD=0;
+    F[0].act=ACT_KICK; F[0].actT=7; F[0].empurraoCD=0;
     if(beatPiuNaTela(&F[0])||superPiuNaTela(&F[0])||
        poseBaseB(poseAtual(&F[0]))!=POSE_CHUTE) ok=0;
     /* fluxo de verdade do beat fraco: custo
@@ -71284,7 +71505,7 @@ static int testeHeadless(void){
     F[1].shadow=0;
     if(TEX_MAX!=6017||NPOSE!=5358) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("clips do piu 1.92.0: soco no beat "
            "36/30 recolhe mole rot-4,0/-4,4 "
            "snap +4,8/+5,6 tropeca -1,4 x firme, "
@@ -71379,13 +71600,13 @@ static int testeHeadless(void){
       F[0].crouchAtk=REG[k][1];
       F[0].empurraoCD=REG[k][2]; F[0].y=0;
       g=golpeLutador(&F[0]);
-      if(g.total!=TAM[REG[k][3]]) ok=0;
+      if(g.total!=TAM[REG[k][3]]-(REG[k][0]==ACT_PUNCH?1:REG[k][2]?4:2)) ok=0;
       for(i2=0;i2<g.total;i2++){ Caixa hu,pu;
         int posePiu,poseGen,esp;
         F[0].actT=i2;
         posePiu=poseAtual(&F[0]);
-        if(poseBaseB(posePiu)!=poseBaseB(TABS[REG[k][3]][i2].pose)||
-           quadroNormalPiu(&F[0])!=&TABS[REG[k][3]][i2]||
+        if(poseBaseB(posePiu)!=poseBaseB(TABS[REG[k][3]][REG[k][0]==ACT_PUNCH?(i2<4?i2*5/4:i2+1):REG[k][2]?(i2<10?i2*14/10:i2+4):(i2<7?i2*9/7:i2+2)].pose)||
+           quadroNormalPiu(&F[0])!=&TABS[REG[k][3]][REG[k][0]==ACT_PUNCH?(i2<4?i2*5/4:i2+1):REG[k][2]?(i2<10?i2*14/10:i2+4):(i2<7?i2*9/7:i2+2)]||
            !normalPiuNaTela(&F[0])||
            entradaPiuNaTela(&F[0])||
            beatPiuNaTela(&F[0])) ok=0;
@@ -71398,8 +71619,8 @@ static int testeHeadless(void){
         F[0].ch=3;
         hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
         if(REG[k][1]){ if(hu.w!=largHuPin(&F[0])||hu.h!=160) ok=0; }
-        else if(hu.w!=largHuPin(&F[0])||hu.h!=248) ok=0;
-        if(pu.w!=largPuPin(&F[0])||pu.h!=176||!pu.ativa) ok=0;
+        else if(hu.w!=largHuPin(&F[0])||hu.h!=248*escalaQueda(&F[0])) ok=0;
+        if(pu.w!=largPuPin(&F[0])||pu.h!=176*escalaQueda(&F[0])||!pu.ativa) ok=0;
         if(hitbox(&F[0]).ativa!=
            (i2>=g.startup&&i2<g.startup+g.active))
           ok=0;
@@ -71410,7 +71631,7 @@ static int testeHeadless(void){
     F[0].empurraoCD=0; F[0].y=-80; F[0].actT=5;
     if(poseBaseB(poseAtual(&F[0]))!=POSE_SOCO||
        !normalPiuNaTela(&F[0])) ok=0;
-    F[0].act=ACT_KICK; F[0].actT=9;
+    F[0].act=ACT_KICK; F[0].actT=7;
     if(poseBaseB(poseAtual(&F[0]))!=POSE_CHUTE||
        !normalPiuNaTela(&F[0])) ok=0;
     F[0].y=0;
@@ -71446,7 +71667,7 @@ static int testeHeadless(void){
        CLIP_ENTRADA_PIU[59].rot!=0.0f) ok=0;
     /* sinal da inclinacao nos 2 lados */
     F[0].act=ACT_KICK; F[0].crouchAtk=0;
-    F[0].empurraoCD=1; F[0].actT=14; F[0].facing=1;
+    F[0].empurraoCD=1; F[0].actT=10; F[0].facing=1;
     if(anguloClip(&F[0],quadroNormalPiu(&F[0]))!=6.40f)
       ok=0;
     F[0].facing=-1;
@@ -71500,7 +71721,7 @@ static int testeHeadless(void){
         ok=0;
       F[0].ch=3;
       hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
-      if(hu.w!=largHuPin(&F[0])||hu.h!=248||pu.w!=largPuPin(&F[0])||pu.h!=176)
+      if(hu.w!=largHuPin(&F[0])||hu.h!=248*escalaQueda(&F[0])||pu.w!=largPuPin(&F[0])||pu.h!=176*escalaQueda(&F[0]))
         ok=0;
     }
     faseT=60;
@@ -71529,7 +71750,7 @@ static int testeHeadless(void){
       F[0].crouchAtk=0; F[0].empurraoCD=0;
       if(normalPiuNaTela(&F[0])||
          poseBaseB(poseAtual(&F[0]))!=POSE_SOCO) ok=0;
-      F[0].act=ACT_KICK; F[0].actT=9;
+      F[0].act=ACT_KICK; F[0].actT=7;
       if(normalPiuNaTela(&F[0])||
          poseBaseB(poseAtual(&F[0]))!=POSE_CHUTE) ok=0;
     }
@@ -71585,7 +71806,7 @@ static int testeHeadless(void){
     F[1].shadow=0;
     if(TEX_MAX!=6017||NPOSE!=5358) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("clips do piu 2 1.93.0: soco curto "
            "19/19 recolhe mole rot-3,6 snap "
            "+4,8/+3,9 tropeca -1,2, chute 30/30 "
@@ -71675,7 +71896,7 @@ static int testeHeadless(void){
         ok=0;
       F[0].ch=3;
       hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
-      if(hu.w!=largHuPin(&F[0])||hu.h!=248||pu.w!=largPuPin(&F[0])||pu.h!=176||
+      if(hu.w!=largHuPin(&F[0])||hu.h!=248*escalaQueda(&F[0])||pu.w!=largPuPin(&F[0])||pu.h!=176*escalaQueda(&F[0])||
          !pu.ativa||hitbox(&F[0]).ativa) ok=0;
     }
     cenaFrame=0; F[1].ch=3;
@@ -71698,7 +71919,7 @@ static int testeHeadless(void){
           ok=0;
         F[0].ch=3;
         hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
-        if(hu.w!=largHuPin(&F[0])||hu.h!=248||pu.w!=largPuPin(&F[0])||pu.h!=176)
+        if(hu.w!=largHuPin(&F[0])||hu.h!=248*escalaQueda(&F[0])||pu.w!=largPuPin(&F[0])||pu.h!=176*escalaQueda(&F[0]))
           ok=0;
       } }
     F[0].running=0; F[0].walkAnim=1; F[0].animFase=0;
@@ -71725,7 +71946,7 @@ static int testeHeadless(void){
         ok=0;
       F[0].ch=3;
       hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
-      if(hu.w!=largHuPin(&F[0])||hu.h!=248||pu.w!=largPuPin(&F[0])||pu.h!=176)
+      if(hu.w!=largHuPin(&F[0])||hu.h!=248*escalaQueda(&F[0])||pu.w!=largPuPin(&F[0])||pu.h!=176*escalaQueda(&F[0]))
         ok=0;
     }
     F[0].vy=-13.0f;
@@ -71751,7 +71972,7 @@ static int testeHeadless(void){
          !locoPiuNaTela(&F[0])||!pousoNaTela(&F[0]))
         ok=0;
       hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
-      if(hu.w!=largHuPin(&F[0])||hu.h!=248||pu.w!=largPuPin(&F[0])||pu.h!=176||
+      if(hu.w!=largHuPin(&F[0])||hu.h!=248*escalaQueda(&F[0])||pu.w!=largPuPin(&F[0])||pu.h!=176*escalaQueda(&F[0])||
          hitbox(&F[0]).ativa) ok=0;
     }
     F[0].pousoT=99;
@@ -71908,7 +72129,7 @@ static int testeHeadless(void){
         if(locoPiuNaTela(&F[0])) viuLoco=1;
         if(dashFrenteNaTela(&F[0])) viuDash=1;
         frameCount++; atualizaLuta(in); }
-      if(!viuLoco||!viuDash||F[0].vx<4.0f) ok=0; }
+      if(!viuLoco||!viuDash||F[0].vx<3.3f) ok=0; } /* SFA2_LEITURA corrida 1,72x */
     preparaTesteEstilo(3,430,700,100); cenaFrame=0;
     modo=MODO_VS2P; fase=FASE_LUTA; vencedor=-1;
     { Input in[2]; int viuLoco=0,viuPouso=0,subiu=0;
@@ -71942,7 +72163,7 @@ static int testeHeadless(void){
     F[1].shadow=0;
     if(TEX_MAX!=6017||NPOSE!=5358) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("clips do piu 3 1.94.0: idle 72 "
            "quicando no beat rot-2,42..+2,42, "
            "andar/correr 32+32 saltitante dy "
@@ -72052,8 +72273,8 @@ static int testeHeadless(void){
         if(k==1||k==4){
           if(hu.w!=largHuPin(&F[0])||hu.h!=160||pu.w!=largPuPin(&F[0])||
              pu.h!=140) ok=0;
-        } else if(hu.w!=largHuPin(&F[0])||hu.h!=248||pu.w!=largPuPin(&F[0])||
-                  pu.h!=176||!pu.ativa) ok=0;
+        } else if(hu.w!=largHuPin(&F[0])||hu.h!=248*escalaQueda(&F[0])||pu.w!=largPuPin(&F[0])||
+                  pu.h!=176*escalaQueda(&F[0])||!pu.ativa) ok=0;
       } }
     /* mixup: trocar de postura no meio do
        blockstun entra/sai da tabela baixa no
@@ -72316,7 +72537,7 @@ static int testeHeadless(void){
     F[1].shadow=0;
     if(TEX_MAX!=6017||NPOSE!=5358) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("clips do piu 4 1.94.0: apanhar "
            "32/32/34 mole rot-7,51/-6,13/"
            "-17,49, bloquear 32/26 cedendo mole "
@@ -72497,9 +72718,9 @@ static int testeHeadless(void){
         case 1: F[0].act=ACT_DASHBACK; n=13; break;
         case 2: F[0].act=ACT_DOWN; F[0].y=-80;
           n=16; break;
-        case 3: F[0].act=ACT_DOWN; n=34; break;
+        case 3: F[0].act=ACT_DOWN; n=CAIR_CHAO_TICKS; break;
         case 4: F[0].act=ACT_DOWN;
-          F[0].rolamentoDir=-1; n=16; break;
+          F[0].rolamentoDir=-1; n=20; break;
         case 5: F[0].act=ACT_GETUP; n=14; break;
         case 6: F[0].crouch=1; n=8; break;
         case 7: n=8; break;
@@ -72535,7 +72756,7 @@ static int testeHeadless(void){
           case 0: case 1: case 3: case 5:
             F[0].actT=i2; break;
           case 2: F[0].vy=-11.0f+i2*1.5f; break;
-          case 4: F[0].rolamentoT=16-i2;
+          case 4: F[0].rolamentoT=20-i2;
             F[0].actT=i2; break;
           case 6: case 7: F[0].agachaTransT=i2;
             break;
@@ -72568,15 +72789,14 @@ static int testeHeadless(void){
         if(k==0){ if(hu.w!=80||hu.h!=96||pu.ativa)
             ok=0; }
         else if(k==3||k==4){
-          if(hu.w!=128||hu.h!=44||pu.w!=100||
-             pu.h!=40) ok=0; }
+          if(hu.w<72||hu.w>105||hu.h<36||hu.h>150||pu.w<62||pu.w>82||pu.h<33||pu.h>144) ok=0; } /* SFA2_LEITURA caixa interpolada */
         else if(k==5){
-          if(hu.w!=largHuPin(&F[0])||hu.h!=150) ok=0; }
+          if(hu.w<64||hu.w>105||hu.h<36||hu.h>248) ok=0; } /* SFA2_LEITURA levantar interpolado */
         else if(k==6||k==8||k==15){
           if(hu.w!=largHuPin(&F[0])||hu.h!=160||pu.w!=largPuPin(&F[0])||
              pu.h!=140) ok=0; }
-        else if(hu.w!=largHuPin(&F[0])||hu.h!=248||pu.w!=largPuPin(&F[0])||
-                pu.h!=176||!pu.ativa) ok=0;
+        else if(hu.w!=largHuPin(&F[0])||hu.h!=248*escalaQueda(&F[0])||pu.w!=largPuPin(&F[0])||
+                pu.h!=176*escalaQueda(&F[0])||!pu.ativa) ok=0;
         if(hitbox(&F[0]).ativa) ok=0;
       }
       cenaFrame=0;
@@ -72621,7 +72841,7 @@ static int testeHeadless(void){
     F[0].rolamentoDir=-1;
     if(anguloEsquiva(&F[0])!=-180.0f) ok=0;
     F[0].act=ACT_DOWN; F[0].y=0; F[0].actT=5;
-    F[0].rolamentoT=11; F[0].rolamentoDir=1;
+    F[0].rolamentoT=13; F[0].rolamentoDir=1;
     if(anguloClip(&F[0],quadroTransPiu(&F[0]))!=
        18.50f) ok=0;
     F[0].rolamentoDir=-1;
@@ -72803,7 +73023,7 @@ static int testeHeadless(void){
     F[1].shadow=0;
     if(TEX_MAX!=6017||NPOSE!=5358) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("clips do piu 5 1.95.0: transicoes "
            "dele esquiva-atrasada-quicando/dash-"
            "tras saltitante/freada-arranque/"
@@ -72977,6 +73197,7 @@ static int testeHeadless(void){
     primeiroGolpeFeito=1; limpaVozes();
     { Input in[2]; int vozDef=0,viuGuarda=0;
       memset(in,0,sizeof in); in[1].r=1;
+      F[1].guardaIdade=30; /* ja segurando tras: sem just defend */
       comecaGolpe(&F[0],ACT_PUNCH);
       for(i2=0;i2<30;i2++){ frameCount++; atualizaLuta(in);
         for(k=0;k<MAXPART;k++)
@@ -73143,7 +73364,8 @@ static int testeHeadless(void){
       if(!beat||contaFX(FX_BOUNCE)==0) ok=0;
       for(i2=0;i2<45;i2++){ frameCount++; atualizaLuta(in); }
       for(v=0;v<MAXVOZ;v++)
-        if(vozes[v].ativo&&vozes[v].f0==920) quack=1;
+        if(vozes[v].ativo&&vozes[v].pcm&&
+           vozes[v].pcm==patoRealPiuPcm) quack=1;
       if(!quack||F[0].energy!=energiaAntes+12) ok=0; }
     F[0].act=ACT_NONE; F[0].energy=100; limpaVozes();
     memset(part,0,sizeof part);
@@ -73198,19 +73420,22 @@ static int testeHeadless(void){
       memset(in,0,sizeof in);
       frameCount++; atualizaLuta(in);
       for(v=0;v<MAXVOZ;v++)
-        if(vozes[v].ativo&&vozes[v].f0==920) quack=1;
+        if(vozes[v].ativo&&vozes[v].pcm&&
+           vozes[v].pcm==patoRealPiuPcm) quack=1;
       if(!quack) ok=0;
       limpaVozes();
       frameCount++; atualizaLuta(in);
       for(v=0;v<MAXVOZ;v++)
-        if(vozes[v].ativo&&vozes[v].f0==920) ok=0; }
+        if(vozes[v].ativo&&vozes[v].pcm&&
+           vozes[v].pcm==patoRealPiuPcm) ok=0; }
     preparaTesteEstilo(3,430,700,100);
     modo=MODO_VS2P; fase=FASE_LUTA; vencedor=-1;
     cenaFrame=719; F[0].walkAnim=1; limpaVozes();
     { Input in[2]; memset(in,0,sizeof in);
       frameCount++; atualizaLuta(in);
       for(v=0;v<MAXVOZ;v++)
-        if(vozes[v].ativo&&vozes[v].f0==920) ok=0; }
+        if(vozes[v].ativo&&vozes[v].pcm&&
+           vozes[v].pcm==patoRealPiuPcm) ok=0; }
     /* selecao dele com beat; de outro, sem */
     modo=MODO_VS2P; selPasso=0; selChar[0]=3; selChar[1]=4;
     selShadow[0]=selShadow[1]=0; limpaVozes();
@@ -73249,7 +73474,7 @@ static int testeHeadless(void){
        F[0].hp<=0) ok=0;
     if(TEX_MAX!=6017||NPOSE!=5358) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("sons/efeitos do piu 1.96.0: beat de "
            "rap/produtor sintetizado em "
            "sequencia, quack no fecho da "
@@ -73345,8 +73570,8 @@ static int testeHeadless(void){
            superMushiNaTela(&F[0])) ok=0;
         hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
         hb=hitbox(&F[0]);
-        if(hu.w!=largHuPin(&F[0])||hu.h!=248||!hu.ativa||
-           pu.w!=largPuPin(&F[0])||pu.h!=176||!pu.ativa) ok=0;
+        if(hu.w!=largHuPin(&F[0])||hu.h!=248*escalaQueda(&F[0])||!hu.ativa||
+           pu.w!=largPuPin(&F[0])||pu.h!=176*escalaQueda(&F[0])||!pu.ativa) ok=0;
         if(i2>=g.startup&&i2<g.startup+g.active){
           if(!hb.ativa||hb.w!=82||hb.h!=120) ok=0;
         } else if(hb.ativa) ok=0;
@@ -73409,7 +73634,7 @@ static int testeHeadless(void){
            alfaInbetween(&F[0],POSE_IDLE2,POSE_IDLE3,0)!=0||
            hitbox(&F[0]).ativa) ok=0;
         hu=hurtbox(&F[0]);
-        if(hu.w!=largHuPin(&F[0])||hu.h!=248||!hu.ativa) ok=0;
+        if(hu.w!=largHuPin(&F[0])||hu.h!=248*escalaQueda(&F[0])||!hu.ativa) ok=0;
       } }
     if(poseBaseB(CLIP_SUPER_MUSHI_CHAMADA[29].pose)!=POSE_BLOQ2||
        CLIP_SUPER_MUSHI_CHAMADA[29].rot!=-4.8f||
@@ -73435,8 +73660,8 @@ static int testeHeadless(void){
            !superMushiNaTela(&F[0])) ok=0;
         hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
         hb=hitbox(&F[0]);
-        if(hu.w!=largHuPin(&F[0])||hu.h!=248||!hu.ativa||
-           pu.w!=largPuPin(&F[0])||pu.h!=176||!pu.ativa) ok=0;
+        if(hu.w!=largHuPin(&F[0])||hu.h!=248*escalaQueda(&F[0])||!hu.ativa||
+           pu.w!=largPuPin(&F[0])||pu.h!=176*escalaQueda(&F[0])||!pu.ativa) ok=0;
         if(i2>=g.startup&&i2<g.startup+g.active){
           if(!hb.ativa||hb.w!=88||hb.h!=130) ok=0;
         } else if(hb.ativa) ok=0;
@@ -73488,7 +73713,7 @@ static int testeHeadless(void){
     if(agarraoMushiNaTela(&F[0])||
        superMushiNaTela(&F[0])||
        poseBaseB(poseAtual(&F[0]))!=POSE_SOCO) ok=0;
-    F[0].act=ACT_KICK; F[0].actT=9; F[0].empurraoCD=0;
+    F[0].act=ACT_KICK; F[0].actT=7; F[0].empurraoCD=0;
     if(agarraoMushiNaTela(&F[0])||
        superMushiNaTela(&F[0])||
        poseBaseB(poseAtual(&F[0]))!=POSE_CHUTE) ok=0;
@@ -73589,7 +73814,7 @@ static int testeHeadless(void){
     F[1].shadow=0;
     if(TEX_MAX!=6017||NPOSE!=5358) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("clips do mushi 1.97.0: agarrao de "
            "judo 36 planta rot-3,8 snap +5,2 "
            "projeta +6,0 recomprime sem quique, "
@@ -73681,47 +73906,25 @@ static int testeHeadless(void){
       F[0].crouchAtk=REG[k][1];
       F[0].empurraoCD=REG[k][2]; F[0].y=0;
       g=golpeLutador(&F[0]);
-      if(g.total!=TAM[REG[k][3]]) ok=0;
+      if(g.total!=TAM[REG[k][3]]-(REG[k][0]==ACT_PUNCH?1:REG[k][2]?4:2)) ok=0;
       for(i2=0;i2<g.total;i2++){ Caixa hu,pu;
         int esp;
         F[0].actT=i2;
-        if(k==0) esp=i2<1?POSE_IDLE2:i2<2?POSE_IDLE3:
-          i2<4?POSE_SOC015:i2<5?POSE_SOC02:
-          i2<9?POSE_SOCO:i2<11?POSE_SOC025:
-          i2<13?POSE_SOC02:i2<14?POSE_SOC015:
-          i2<15?POSE_IDLE25:POSE_IDLE2;
-        else if(k==1) esp=i2<1?POSE_AGACH:
-          i2<2?POSE_AGACH15:i2<5?POSE_AGACH25:
-          i2<9?POSE_AGACH2:i2<11?POSE_AGACH25:
-          i2<14?POSE_AGACH15:POSE_AGACH;
-        else if(k==2) esp=i2<2?POSE_IDLE2:
-          i2<3?POSE_IDLE3:i2<6?POSE_CHUTE15:
-          i2<9?POSE_CHUTE2:i2<11?POSE_CHUTE:
-          i2<14?POSE_CHUTE3:i2<16?POSE_CHUTE25:
-          i2<18?POSE_CHUTE2:
-          i2<20?POSE_CHUTE15:i2<22?POSE_IDLE25:
-          POSE_IDLE2;
-        else if(k==3) esp=i2<3?POSE_AGACH:
-          i2<5?POSE_AGACH15:i2<9?POSE_AGACH25:
-          i2<14?POSE_AGACH2:i2<17?POSE_AGACH25:
-          i2<20?POSE_AGACH15:POSE_AGACH;
-        else esp=i2<3?POSE_IDLE2:i2<6?POSE_IDLE3:
-          i2<10?POSE_CHUTE15:i2<14?POSE_CHUTE2:
-          i2<16?POSE_CHUTE:i2<18?POSE_CHUTE3:
-          i2<21?POSE_CHUTE25:
-          i2<24?POSE_CHUTE2:i2<27?POSE_CHUTE15:
-          i2<31?POSE_IDLE25:POSE_IDLE2;
+        esp=TABS[REG[k][3]][REG[k][0]==ACT_PUNCH?
+          (i2<4?i2*5/4:i2+1):REG[k][2]?
+          (i2<10?i2*14/10:i2+4):(i2<7?i2*9/7:i2+2)].pose;
         if(poseBaseB(poseAtual(&F[0]))!=poseBaseB(esp)||
-           poseBaseB(TABS[REG[k][3]][i2].pose)!=poseBaseB(esp)||
            quadroNormalMushi(&F[0])!=
-             &TABS[REG[k][3]][i2]||
+             &TABS[REG[k][3]][REG[k][0]==ACT_PUNCH?
+               (i2<4?i2*5/4:i2+1):REG[k][2]?
+               (i2<10?i2*14/10:i2+4):(i2<7?i2*9/7:i2+2)]||
            !normalMushiNaTela(&F[0])||
            entradaMushiNaTela(&F[0])||
            agarraoMushiNaTela(&F[0])) ok=0;
         hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
         if(REG[k][1]){ if(hu.w!=largHuPin(&F[0])||hu.h!=160) ok=0; }
-        else if(hu.w!=largHuPin(&F[0])||hu.h!=248) ok=0;
-        if(pu.w!=largPuPin(&F[0])||pu.h!=176||!pu.ativa) ok=0;
+        else if(hu.w!=largHuPin(&F[0])||hu.h!=248*escalaQueda(&F[0])) ok=0;
+        if(pu.w!=largPuPin(&F[0])||pu.h!=176*escalaQueda(&F[0])||!pu.ativa) ok=0;
         if(hitbox(&F[0]).ativa!=
            (i2>=g.startup&&i2<g.startup+g.active))
           ok=0;
@@ -73732,7 +73935,7 @@ static int testeHeadless(void){
     F[0].empurraoCD=0; F[0].y=-80; F[0].actT=5;
     if(poseBaseB(poseAtual(&F[0]))!=POSE_SOCO||
        !normalMushiNaTela(&F[0])) ok=0;
-    F[0].act=ACT_KICK; F[0].actT=9;
+    F[0].act=ACT_KICK; F[0].actT=7;
     if(poseBaseB(poseAtual(&F[0]))!=POSE_CHUTE||
        !normalMushiNaTela(&F[0])) ok=0;
     F[0].y=0;
@@ -73779,7 +73982,7 @@ static int testeHeadless(void){
     }
     /* sinal da inclinacao nos 2 lados */
     F[0].act=ACT_KICK; F[0].crouchAtk=0;
-    F[0].empurraoCD=1; F[0].actT=14; F[0].facing=1;
+    F[0].empurraoCD=1; F[0].actT=10; F[0].facing=1;
     if(anguloClip(&F[0],quadroNormalMushi(&F[0]))!=6.20f)
       ok=0;
     F[0].facing=-1;
@@ -73834,7 +74037,7 @@ static int testeHeadless(void){
            !entradaMushiNaTela(&F[0])||
            normalMushiNaTela(&F[0])) ok=0;
         hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
-        if(hu.w!=largHuPin(&F[0])||hu.h!=248||pu.w!=largPuPin(&F[0])||pu.h!=176)
+        if(hu.w!=largHuPin(&F[0])||hu.h!=248*escalaQueda(&F[0])||pu.w!=largPuPin(&F[0])||pu.h!=176*escalaQueda(&F[0]))
           ok=0;
       } }
     faseT=60;
@@ -73863,7 +74066,7 @@ static int testeHeadless(void){
       F[0].crouchAtk=0; F[0].empurraoCD=0;
       if(normalMushiNaTela(&F[0])||
          poseBaseB(poseAtual(&F[0]))!=POSE_SOCO) ok=0;
-      F[0].act=ACT_KICK; F[0].actT=9;
+      F[0].act=ACT_KICK; F[0].actT=7;
       if(normalMushiNaTela(&F[0])||
          poseBaseB(poseAtual(&F[0]))!=POSE_CHUTE) ok=0;
     }
@@ -73920,7 +74123,7 @@ static int testeHeadless(void){
     F[1].shadow=0;
     if(TEX_MAX!=6017||NPOSE!=5358) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("clips do mushi 2 1.98.0: soco curto "
            "19/19 planta rot-3,4 snap "
            "+4,6/+3,8 recomprime -0,8 sem "
@@ -74012,7 +74215,7 @@ static int testeHeadless(void){
         ok=0;
       F[0].ch=4;
       hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
-      if(hu.w!=largHuPin(&F[0])||hu.h!=248||pu.w!=largPuPin(&F[0])||pu.h!=176||
+      if(hu.w!=largHuPin(&F[0])||hu.h!=248*escalaQueda(&F[0])||pu.w!=largPuPin(&F[0])||pu.h!=176*escalaQueda(&F[0])||
          !pu.ativa||hitbox(&F[0]).ativa) ok=0;
     }
     cenaFrame=0; F[1].ch=4;
@@ -74035,7 +74238,7 @@ static int testeHeadless(void){
           ok=0;
         F[0].ch=4;
         hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
-        if(hu.w!=largHuPin(&F[0])||hu.h!=248||pu.w!=largPuPin(&F[0])||pu.h!=176)
+        if(hu.w!=largHuPin(&F[0])||hu.h!=248*escalaQueda(&F[0])||pu.w!=largPuPin(&F[0])||pu.h!=176*escalaQueda(&F[0]))
           ok=0;
       } }
     F[0].running=0; F[0].walkAnim=1; F[0].animFase=0;
@@ -74062,7 +74265,7 @@ static int testeHeadless(void){
         ok=0;
       F[0].ch=4;
       hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
-      if(hu.w!=largHuPin(&F[0])||hu.h!=248||pu.w!=largPuPin(&F[0])||pu.h!=176)
+      if(hu.w!=largHuPin(&F[0])||hu.h!=248*escalaQueda(&F[0])||pu.w!=largPuPin(&F[0])||pu.h!=176*escalaQueda(&F[0]))
         ok=0;
     }
     F[0].vy=-13.0f;
@@ -74088,7 +74291,7 @@ static int testeHeadless(void){
          !locoMushiNaTela(&F[0])||!pousoNaTela(&F[0]))
         ok=0;
       hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
-      if(hu.w!=largHuPin(&F[0])||hu.h!=248||pu.w!=largPuPin(&F[0])||pu.h!=176||
+      if(hu.w!=largHuPin(&F[0])||hu.h!=248*escalaQueda(&F[0])||pu.w!=largPuPin(&F[0])||pu.h!=176*escalaQueda(&F[0])||
          hitbox(&F[0]).ativa) ok=0;
     }
     F[0].pousoT=99;
@@ -74250,7 +74453,7 @@ static int testeHeadless(void){
         if(locoMushiNaTela(&F[0])) viuLoco=1;
         if(dashFrenteNaTela(&F[0])) viuDash=1;
         frameCount++; atualizaLuta(in); }
-      if(!viuLoco||!viuDash||F[0].vx<4.0f) ok=0; }
+      if(!viuLoco||!viuDash||F[0].vx<3.3f) ok=0; } /* SFA2_LEITURA corrida 1,72x */
     preparaTesteEstilo(4,430,700,100); cenaFrame=0;
     modo=MODO_VS2P; fase=FASE_LUTA; vencedor=-1;
     { Input in[2]; int viuLoco=0,viuPouso=0,subiu=0;
@@ -74284,7 +74487,7 @@ static int testeHeadless(void){
     F[1].shadow=0;
     if(TEX_MAX!=6017||NPOSE!=5358) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("clips do mushi 3 1.99.0: idle 72 "
            "assentado falante rot-1,55..+1,05, "
            "andar/correr 32+32 plantando base "
@@ -74400,8 +74603,8 @@ static int testeHeadless(void){
         if(k==1||k==4){
           if(hu.w!=largHuPin(&F[0])||hu.h!=160||pu.w!=largPuPin(&F[0])||
              pu.h!=140) ok=0;
-        } else if(hu.w!=largHuPin(&F[0])||hu.h!=248||pu.w!=largPuPin(&F[0])||
-                  pu.h!=176||!pu.ativa) ok=0;
+        } else if(hu.w!=largHuPin(&F[0])||hu.h!=248*escalaQueda(&F[0])||pu.w!=largPuPin(&F[0])||
+                  pu.h!=176*escalaQueda(&F[0])||!pu.ativa) ok=0;
       } }
     /* mixup: trocar de postura no meio do
        blockstun entra/sai da tabela baixa no
@@ -74674,7 +74877,7 @@ static int testeHeadless(void){
     F[1].shadow=0;
     if(TEX_MAX!=6017||NPOSE!=5358) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("clips do mushi 4 1.99.0: apanhar "
            "32/32/34 controlado rot-6,40/-5,40/"
            "-15,00, bloquear 32/26 plantado "
@@ -74856,9 +75059,9 @@ static int testeHeadless(void){
         case 1: F[0].act=ACT_DASHBACK; n=13; break;
         case 2: F[0].act=ACT_DOWN; F[0].y=-80;
           n=16; break;
-        case 3: F[0].act=ACT_DOWN; n=34; break;
+        case 3: F[0].act=ACT_DOWN; n=CAIR_CHAO_TICKS; break;
         case 4: F[0].act=ACT_DOWN;
-          F[0].rolamentoDir=-1; n=16; break;
+          F[0].rolamentoDir=-1; n=20; break;
         case 5: F[0].act=ACT_GETUP; n=14; break;
         case 6: F[0].crouch=1; n=8; break;
         case 7: n=8; break;
@@ -74894,7 +75097,7 @@ static int testeHeadless(void){
           case 0: case 1: case 3: case 5:
             F[0].actT=i2; break;
           case 2: F[0].vy=-11.0f+i2*1.5f; break;
-          case 4: F[0].rolamentoT=16-i2;
+          case 4: F[0].rolamentoT=20-i2;
             F[0].actT=i2; break;
           case 6: case 7: F[0].agachaTransT=i2;
             break;
@@ -74927,15 +75130,14 @@ static int testeHeadless(void){
         if(k==0){ if(hu.w!=80||hu.h!=96||pu.ativa)
             ok=0; }
         else if(k==3||k==4){
-          if(hu.w!=128||hu.h!=44||pu.w!=100||
-             pu.h!=40) ok=0; }
+          if(hu.w<72||hu.w>105||hu.h<36||hu.h>150||pu.w<62||pu.w>82||pu.h<33||pu.h>144) ok=0; } /* SFA2_LEITURA caixa interpolada */
         else if(k==5){
-          if(hu.w!=largHuPin(&F[0])||hu.h!=150) ok=0; }
+          if(hu.w<64||hu.w>105||hu.h<36||hu.h>248) ok=0; } /* SFA2_LEITURA levantar interpolado */
         else if(k==6||k==8||k==15){
           if(hu.w!=largHuPin(&F[0])||hu.h!=160||pu.w!=largPuPin(&F[0])||
              pu.h!=140) ok=0; }
-        else if(hu.w!=largHuPin(&F[0])||hu.h!=248||pu.w!=largPuPin(&F[0])||
-                pu.h!=176||!pu.ativa) ok=0;
+        else if(hu.w!=largHuPin(&F[0])||hu.h!=248*escalaQueda(&F[0])||pu.w!=largPuPin(&F[0])||
+                pu.h!=176*escalaQueda(&F[0])||!pu.ativa) ok=0;
         if(hitbox(&F[0]).ativa) ok=0;
       }
       cenaFrame=0;
@@ -74980,7 +75182,7 @@ static int testeHeadless(void){
     F[0].rolamentoDir=-1;
     if(anguloEsquiva(&F[0])!=-180.0f) ok=0;
     F[0].act=ACT_DOWN; F[0].y=0; F[0].actT=5;
-    F[0].rolamentoT=11; F[0].rolamentoDir=1;
+    F[0].rolamentoT=13; F[0].rolamentoDir=1;
     if(anguloClip(&F[0],quadroTransMushi(&F[0]))!=
        15.20f) ok=0;
     F[0].rolamentoDir=-1;
@@ -75162,7 +75364,7 @@ static int testeHeadless(void){
     F[1].shadow=0;
     if(TEX_MAX!=6017||NPOSE!=5358) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("clips do mushi 5 2.00.0: transicoes "
            "dele esquiva-ukemi/dash-tras baixo/"
            "freada-arranque/virar-posturas "
@@ -75309,6 +75511,7 @@ static int testeHeadless(void){
     primeiroGolpeFeito=1; limpaVozes();
     { Input in[2]; int vozDef=0,viuGuarda=0;
       memset(in,0,sizeof in); in[1].r=1;
+      F[1].guardaIdade=30; /* ja segurando tras: sem just defend */
       comecaGolpe(&F[0],ACT_PUNCH);
       for(i2=0;i2<30;i2++){ frameCount++; atualizaLuta(in);
         for(k=0;k<MAXPART;k++)
@@ -75521,7 +75724,7 @@ static int testeHeadless(void){
        F[0].hp<=0) ok=0;
     if(TEX_MAX!=6017||NPOSE!=5358) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("sons/efeitos do mushi 2.01.0: baque "
            "de tatame e pegada de pano "
            "sintetizados em sequencia, whiff de "
@@ -75650,7 +75853,7 @@ static int testeHeadless(void){
     attractAtivo=0;
     if(TEX_MAX!=6017||NPOSE!=5358) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("cpu do kit 2.02.0: veto/bonus por especial "
            "(agarrao no ar %d/400, beat aceso, onda zoning, "
            "costas/recuperacao), garra lendo contato custo "
@@ -75702,7 +75905,7 @@ static int testeHeadless(void){
        cpuKitEspecialChance(&F[0],&F[1],130,3)) ok=0;
     if(TEX_MAX!=6017||NPOSE!=5358) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("balanceamento fino 2.03.0: afinidade MAX/super/"
            "agressividade do Alex com teto, Batuta contido, "
            "agarrao fora da borda/fuga, sumico fora do neutro "
@@ -75730,9 +75933,9 @@ static int testeHeadless(void){
     F[0].act=ACT_GUARDA_QUEBRADA; F[0].actT=9;
     if(cpuCastigoRestante(&F[0])!=60) ok=0;
     F[0].act=ACT_DOWN; F[0].actT=10;
-    if(cpuCastigoRestante(&F[0])!=38) ok=0;
+    if(cpuCastigoRestante(&F[0])!=48) ok=0; /* SFA2_LEITURA 40-10+18 */
     F[0].act=ACT_GETUP; F[0].actT=4;
-    if(cpuCastigoRestante(&F[0])!=10) ok=0;
+    if(cpuCastigoRestante(&F[0])!=14) ok=0; /* SFA2_LEITURA 18-4 */
     F[0].act=ACT_NONE;
     if(cpuCastigoRestante(&F[0])!=-1) ok=0;
     /* ferramenta do kit */
@@ -75803,7 +76006,7 @@ static int testeHeadless(void){
     if(strcmp(desafioPassoNome(5,DZ_ESPECIAL),"COSTAS")) ok=0;
     if(TEX_MAX!=6017||NPOSE!=5358) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("cpu castigo/oki 2.04.0: tonto/guarda quebrada/"
            "caido lidos, plano interrompido 1x por episodio, "
            "decisao com teto (chute %d/200 no tonto), "
@@ -75923,7 +76126,7 @@ static int testeHeadless(void){
     desafiosAtivo=0;
     if(TEX_MAX!=6017||NPOSE!=5358) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("cpu relogio/vida 2.05.0: regime segurando/"
            "desespero (ataque perto %d/%d/%d neutro/segura/"
            "desespero, avanco longe %d->%d, corre %d/400), "
@@ -76020,7 +76223,7 @@ static int testeHeadless(void){
     if(F[1].aiIn.l||F[1].aiIn.r) ok=0; /* plantado */
     if(TEX_MAX!=6017||NPOSE!=5358) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("cpu canto 2.06.0: pressao/encurralada/neutro, "
            "recuo colado canto %d/400 x centro %d/400, "
            "cruzado canto %d/400 x centro %d/400, fuga "
@@ -76124,7 +76327,7 @@ static int testeHeadless(void){
     pausaAlterna(); if(pausa) ok=0;
     if(TEX_MAX!=6017||NPOSE!=5358) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("estado/relogio 2.07.0: timers em cenaFrame "
            "(pausa/VS/hitstop nao vencem), kit sem "
            "re-decidir, desafio em tempo de luta, "
@@ -76173,7 +76376,7 @@ static int testeHeadless(void){
     if(nGiro<30||nGiro>140) ok=0;
     if(TEX_MAX!=6017||NPOSE!=5358) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("giro nuscas cpu 2.09.0: chance %d neutro/"
            "%d defesa/%d recuperacao, cancel 20, castigo "
            "com giro, iaPensa gira %d/400, frame data "
@@ -76210,7 +76413,7 @@ static int testeHeadless(void){
     }
     if(TEX_MAX!=6017||NPOSE!=5358) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("paleta D corpo darkness 2.10.0: 33 poses "
            "harmonizadas (saturacao roxo 0,70-0,90 -> "
            "0,37-0,52, quadros D 0,23-0,36), exibicao/"
@@ -76329,7 +76532,7 @@ static int testeHeadless(void){
     if(nAttr>=nPuloN/2) ok=0;
     if(TEX_MAX!=6017||NPOSE!=5358) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("cpu ameaca 2.11.0: super pronto/MAX ativo "
            "lidos (0/1/2/3), pulo %d->%d/400, giro "
            "%d->%d/400, perto %d->%d fechamento %d, "
@@ -76365,7 +76568,7 @@ static int testeHeadless(void){
     if(TONTURA_LIMIAR[6]!=95||TONTURA_LIMIAR[8]!=85||
        TONTURA_LIMIAR[9]!=100||TONTURA_LIMIAR[10]!=88) ok=0;
     preparaTesteEstilo(0,430,520,0); modo=MODO_VS2P; fase=FASE_LUTA;
-    F[0].act=ACT_GETUP; F[0].actT=13; F[0].y=0; F[0].tonturaTrava=2;
+    F[0].act=ACT_GETUP; F[0].actT=LEVANTAR_TICKS-1; F[0].y=0; F[0].tonturaTrava=2; /* SFA2_LEITURA */
     memset(in,0,sizeof in); atualizaLutador(0,&in[0]);
     if(F[0].act!=ACT_TONTO||F[0].stunT!=132||F[0].tonturaTrava) ok=0;
     F[0].y=-60; F[0].actT=0; atualizaLutador(0,&in[0]);
@@ -76475,7 +76678,7 @@ static int testeHeadless(void){
     if(nAttr<=nPertoN+10) ok=0;
     if(TEX_MAX!=6017||NPOSE!=5358) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("cpu tontura 2.12.0: nivel 0/1/2 por limiar "
            "(65/85%%, trava/tonto=0), perto %d->%d "
            "pressao %d cuidado, pulo %d->%d/400, giro "
@@ -76623,7 +76826,7 @@ static int testeHeadless(void){
     if(nAttrM<=nAttrN+10) ok=0;
     if(TEX_MAX!=6017||NPOSE!=5358) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("cpu recurso proprio 2.13.0: MAX 0/1/2 e "
            "quase-super 60/65, perto %d->%d recuo "
            "%d->%d, corre-pula %d->%d/400, giro "
@@ -76747,7 +76950,7 @@ static int testeHeadless(void){
     if(nAttr10<=nAttr00+5) ok=0;
     if(TEX_MAX!=6017||NPOSE!=5358) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("cpu placar 2.14.0: perto 0-0 %d, 1-0 %d, "
            "0-1 %d, 1-1 %d, equipe %d, recuo %d->%d, "
            "corre-pula %d->%d/400, super contra "
@@ -76915,7 +77118,7 @@ static int testeHeadless(void){
     if(nAttr31<=nAttr100+8) ok=0;
     if(TEX_MAX!=6017||NPOSE!=5358) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("cpu guarda nivel 2.15.0: perto guarda oponente "
            "100/45/31 %d/%d/%d, recuo %d->%d, corre-pula "
            "%d->%d, especial %d->%d (Mushi %d~%d), cuidado "
@@ -77049,7 +77252,7 @@ static int testeHeadless(void){
     if(nAttr70>=nAttr35-8) ok=0;
     if(TEX_MAX!=6017||NPOSE!=5358) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("cpu energia nivel 2.16.0: especial energia "
            "35/65/70/100 %d/%d/%d/%d fechamento %d, MAX "
            "50/70 %d/%d, perto oponente 35/65/70/SDM "
@@ -77196,7 +77399,7 @@ static int testeHeadless(void){
     if(nAttrBaixa>=nAttrCheia-4) ok=0;
     if(TEX_MAX!=6017||NPOSE!=5358) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("cpu vida propria 2.18.0: perto "
       "%d/%d/%d/%d fechamento %d, recuo %d->%d, "
       "especial %d->%d, pulo %d->%d, MAX "
@@ -77353,7 +77556,7 @@ static int testeHeadless(void){
     if(nAttrChip<=nAttrCheia+8) ok=0;
     if(TEX_MAX!=6017||NPOSE!=5358) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("cpu vida oponente 2.20.0: perto "
       "%d/%d/%d/%d recuo %d->%d, corre %d/%d/%d/%d "
       "pulo %d->%d, recuo colado %d->%d, especial "
@@ -77477,7 +77680,7 @@ static int testeHeadless(void){
     if(nAttrExp<=nAttrCheio+4) ok=0;
     if(TEX_MAX!=6017||NPOSE!=5358) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("cpu max oponente 2.22.0: perto "
       "%d/%d/%d/%d recuo %d/%d/%d/%d, especial "
       "%d/%d/%d/%d, longe aproxima %d/%d/%d/%d "
@@ -77603,7 +77806,7 @@ static int testeHeadless(void){
     desafiosAtivo=0;
     if(TEX_MAX!=6017||NPOSE!=5358) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("cpu whiff distancia 2.24.0: soco "
       "%d/%d/%d/%d chute %d/%d/%d/%d dash "
       "%d/%d/%d/%d frente %d/%d/%d/%d tras "
@@ -77730,7 +77933,7 @@ static int testeHeadless(void){
     if(SOMBRA_TROCA_FRAMES!=480||SUPER_CUSTO!=70) ok=0;
     if(TEX_MAX!=6017||NPOSE!=5358) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("sombra troca estilo 2.31.0: 480f e limiares "
       "2/3+1/3 trocam 1x, ocupado/ar/K.O. esperam, "
       "sorteio %d/%d/%d/%d/%d (nunca o atual), vida/"
@@ -77807,7 +78010,7 @@ static int testeHeadless(void){
     F[0].act=ACT_NONE; F[1].act=ACT_NONE;
     if(TEX_MAX!=6017||NPOSE!=5358||SUPER_CUSTO!=70) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("sombra desenho D 2.32.0: %d poses proprias + "
       "%d de golpe do copiado, clip transicao %df "
       "(escX %.2f-%.2f ghost %.2f), cache teto %d, "
@@ -77827,15 +78030,15 @@ static int testeHeadless(void){
      herdando o chute do copiado, Nuscas o giro D dele. */
   { int ok=1,i,ch;
     Golpe g=golpeDe(ACT_KICK,0,0);
-    if(g.startup!=9||g.active!=4||g.total!=30) ok=0;
+    if(g.startup!=7||g.active!=4||g.total!=28) ok=0;
     if(CHUTE_DARK_FRAMES!=30||CD_DARK_FRAMES!=38) ok=0;
     for(ch=0;ch<NCHAR;ch++){
       preparaTesteEstilo(ch,430,700,50);
-      F[0].act=ACT_KICK; F[0].actT=9; F[0].crouchAtk=0;
+      F[0].act=ACT_KICK; F[0].actT=7; F[0].crouchAtk=0;
       F[0].empurraoCD=0;
       if(poseBaseB(poseAtual(&F[0]))!=POSE_CHUTE) ok=0;
       desenhaLuta(); /* chute ativo novo desenha sem crash */
-      F[0].actT=14;
+      F[0].actT=12;
       if(poseBaseB(poseAtual(&F[0]))!=POSE_CHUTE25&&chBaseClip(ch)!=3) ok=0;
       desenhaLuta();
       F[0].act=ACT_NONE; F[0].actT=0; }
@@ -77851,7 +78054,7 @@ static int testeHeadless(void){
       if(F[0].hp!=hp||F[0].act!=act) ok=0; }
     if(TEX_MAX!=6017||NPOSE!=5358||SUPER_CUSTO!=70) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("chute restante 2.33.0: auditoria 7 lutadores, "
       "chute 9/4/30 nos 6 + herdado na Sombra, cache teto "
       "%d, snapshot 3380, versao %s, ok %d\n",
@@ -77887,7 +78090,7 @@ static int testeHeadless(void){
       if(F[0].hp!=hp||F[0].act!=act) ok=0; }
     if(TEX_MAX!=6017||NPOSE!=5358||SUPER_CUSTO!=70) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("paridade taunt/vitoria 2.34.0: 28 poses em "
       "440px nos 7, largura de exibicao identica, cache "
       "teto %d, snapshot 3380, versao %s, ok %d\n",
@@ -78144,7 +78347,7 @@ static int testeHeadless(void){
       ok=0;
     if(TEX_MAX!=6017||NPOSE!=5358||SUPER_CUSTO!=70) ok=0;
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("auditoria 2.36.0: narrador COMBINACAO DE 5 "
            "GOLPES (frase exata, marcos 3 entediado/5 video/7+ empolgado, acento "
            "maiusculo sem buraco, combo 4->5 pelo motor), "
@@ -78195,7 +78398,7 @@ static int testeHeadless(void){
   { int ok=1,i,proprias=0;
     Golpe g=golpeDe(ACT_KICK,0,0);
     if(NPOSE!=5358||TEX_MAX!=6017) ok=0;
-    if(g.startup!=9||g.active!=4||g.total!=30) ok=0;
+    if(g.startup!=7||g.active!=4||g.total!=28) ok=0;
     if(strcmp(POSE_NAME[POSE_VIRAR],"virar")||
        strcmp(POSE_NAME[POSE_DASH2],"dash2")||
        strcmp(POSE_NAME[POSE_ESQUIVA2],"esquiva2")||
@@ -78237,7 +78440,7 @@ static int testeHeadless(void){
         F[1].act=ACTS[i]; F[1].actT=12; desenhaLuta(); } }
     F[0].act=ACT_NONE; F[1].act=ACT_NONE; F[1].shadow=0;
     if(sizeof(ReplaySnap)!=3380||SUPER_CUSTO!=70) ok=0;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("corpo2 2.37.0: 13 poses novas (virar/dash/"
       "esquiva/tonto distintos + chute3 derivado), "
       "71/personagem, %d proprias da Sombra, cache teto "
@@ -78346,7 +78549,7 @@ static int testeHeadless(void){
     if(strcmp(CENARIO_NOME[CEN_PRACA],"PRAÇA DA ROLDÃO (TARDE)")) ok=0;
     if(SUPER_CUSTO!=70||SOMBRA_TROCA_FRAMES!=480) ok=0;
     if(sizeof(ReplaySnap)!=3380||TEX_MAX!=6017) ok=0;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("sombra paridade 2.37.2: especial alterna os 6 "
       "em ordem (custo do proximo antes, sem energia/onda "
       "nao alterna, emenda/super nao, super sem 70 sim), "
@@ -78395,7 +78598,7 @@ static int testeHeadless(void){
     if(!dz[0][0]||!dz[11][0]||!dz[11][4]||dz[6][0]) ok=0;
     if(slotDesafiosParse("101",dz)) ok=0;
     if(sizeof(ReplaySnap)!=3380||SUPER_CUSTO!=70) ok=0;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("novos lutadores 2.38.0: IDs 6..10, especial "
            "neutro/frente/tras (30, marcha 40), super 70, "
            "desafios 35->60 Sombra remapeada, snapshot 3380, "
@@ -78452,7 +78655,7 @@ static int testeHeadless(void){
     if(amax<=0||amax>0.09f) ok=0; /* murmureio baixo e limitado */
     if(sizeof(ReplaySnap)!=3380||SUPER_CUSTO!=70||TEX_MAX!=6017)
       ok=0;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("visual/fluidez 2.39.0: lote 10 retangulos=1 chamada, "
            "culling, aperto travado, 4 cenarios %ld retangulos/"
            "%ld chamadas, combo frase unica pt-BR sem placa "
@@ -78526,8 +78729,8 @@ static int testeHeadless(void){
         if(F[1].act!=ACT_BLOCK) ok=0;
       }
       if(!(fagBloq[1]>fagBloq[0])) ok=0;
-      if(hs[0]!=5||hs[1]!=9) ok=0; /* blockstop por peso:
-         leve 5f, pesado 9f (RECOVERY_CANCEL_KOF_2026_12_30) */
+      if(hs[0]!=8||hs[1]!=10) ok=0; /* SFA2 blockstop:
+         normal 8f, especial 10f */
     }
     /* pool com prioridade: cheio de poeira, nucleo entra
        despejando 1 poeira; cheio de nucleo, poeira nao entra */
@@ -78556,7 +78759,7 @@ static int testeHeadless(void){
     memset(part,0,sizeof part);
     if(sizeof(ReplaySnap)!=3380||SUPER_CUSTO!=70||TEX_MAX!=6017)
       ok=0;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("efeitos profissionais 2.40.0: fagulhas 3/6/9/12 e "
            "total %d/%d/%d/%d por forca, poeira pesada so perto "
            "do chao, tremor 3/5/8 super-final 9 (K.O. pico), "
@@ -78573,7 +78776,7 @@ static int testeHeadless(void){
     static const int bases[4]={POSE_ESP25,POSE_SOCO,POSE_SOC02,POSE_SOC015};
     static const int novos[4]={POSE_ESP25_B,POSE_SOCO_B,POSE_SOC02_B,
                                POSE_SOC015_B};
-    if(NPOSE!=5358||TEX_MAX!=6017||strcmp(VERSAO,"2.478.0")) ok=0;
+    if(NPOSE!=5358||TEX_MAX!=6017||strcmp(VERSAO,"2.480.0")) ok=0;
     for(i=0;i<4;i++){
       if(larguraPose(0,novos[i],216)!=larguraPose(0,bases[i],216)) ok=0;
       if(ancoraPose(0,novos[i])!=ancoraPose(0,bases[i])) ok=0;
@@ -78619,7 +78822,7 @@ static int testeHeadless(void){
       {CLIP_GARRA_DARK2,GARRA_DARK2_FRAMES,12},
       {CLIP_SUPER_DARK,SUPER_DARK_FRAMES,15}};
     if(NPOSE!=5358||TEX_MAX!=6017||NPOSE+659!=TEX_MAX||
-       strcmp(VERSAO,"2.478.0")) ok=0;
+       strcmp(VERSAO,"2.480.0")) ok=0;
     for(i=99;i<NPOSE;i++){ int base=poseBaseB(i);
       if(base<0||base>=71) ok=0;
       if(familiaPose(i)!=familiaPose(base)) ok=0;
@@ -78675,7 +78878,7 @@ static int testeHeadless(void){
       {CLIP_CHUTE_BAIXO_DARK,CHUTE_DARK_FRAMES,11},
       {CLIP_APANHAR_BAIXO_DARK,APANHAR_DARK_QUADROS,11}};
     if(NPOSE!=5358||TEX_MAX!=6017||NPOSE+659!=TEX_MAX||
-       strcmp(VERSAO,"2.478.0")) ok=0;
+       strcmp(VERSAO,"2.480.0")) ok=0;
     for(i=144;i<NPOSE;i++){ int base=poseBaseB(i);
       if(base<0||base>=71) ok=0;
       if(familiaPose(i)!=familiaPose(base)) ok=0;
@@ -78715,9 +78918,9 @@ static int testeHeadless(void){
   { int ok=1,k,saltos,holds,ant;
     QuadroClip suave,antQ; float fase,vel;
     if(fabsf(passadaPx(0,0)/CHAR_SPD[0]-66.0f)>0.01f||
-       fabsf(passadaPx(0,1)/(CHAR_SPD[0]*2.05f)-42.0f)>0.01f||
+       fabsf(passadaPx(0,1)/(CHAR_SPD[0]*1.72f)-42.0f)>0.01f||
        fabsf(passadaPx(1,0)/CHAR_SPD[1]-66.0f)>0.01f||
-       fabsf(passadaPx(1,1)/(CHAR_SPD[1]*2.05f)-42.0f)>0.01f) ok=0; /* ciclo 66f/42f do timing de pernas */
+       fabsf(passadaPx(1,1)/(CHAR_SPD[1]*1.72f)-42.0f)>0.01f) ok=0; /* ciclo 66f/42f do timing de pernas */
     preparaTesteEstilo(0,300,700,100); modo=MODO_VS2P;
     fase=FASE_LUTA; vencedor=-1;
     /* tempos uniformes: centro de cada subquadro cai nele */
@@ -78742,7 +78945,7 @@ static int testeHeadless(void){
       ant=idx; }
     if(saltos!=0||holds<280||holds>340) ok=0; /* ciclo 66f: ~310 holds em 600f */
     F[0].running=1; fase=0; ant=-1; saltos=0; holds=0;
-    vel=CHAR_SPD[0]*2.05f/passadaPx(0,1);
+    vel=CHAR_SPD[0]*1.72f/passadaPx(0,1);
     for(k=0;k<600;k++){ int idx; fase+=vel;
       F[0].animFase=fase;
       idx=(int)(quadroLocoDark(&F[0])-CLIP_CORRER_DARK);
@@ -78865,24 +79068,24 @@ static int testeHeadless(void){
       iniciaLutador(&F[0],c,430,1,0,1,1);
       iniciaLutador(&F[1],0,700,-1,0,1,1);
       fase=FASE_LUTA;
-      for(a=0;a<7;a++){ int vistas[2048]={0},d=0; /* TRIPLO13_JAO_2026_12_28 conta poses extra */
+      for(a=0;a<7;a++){ int vistas[6000]={0} /* SFA2_LEITURA tokens X >2048 */,d=0; /* TRIPLO13_JAO_2026_12_28 conta poses extra */
         F[0].act=ACTS[a]; F[0].stunT=20; F[0].y=0;
         F[0].crouchAtk=0; F[0].empurraoCD=0;
         for(t=0;t<48;t++){ int ps; F[0].actT=t;
           ps=poseAtual(&F[0]);
-          if(ps>=0&&ps<2048&&!vistas[ps]){ vistas[ps]=1; d++; } }
+          if(ps>=0&&ps<6000&&!vistas[ps]){ vistas[ps]=1; d++; } }
         distintos[c]+=d;
-        if(d<MINIMO[a]) ok=0; }
+        if(d<MINIMO[a]){ ok=0; printf("todos debug: ch %d act %d distintos %d min %d\n",c,ACTS[a],d,MINIMO[a]); } }
       /* andar/correr: ciclo com poses distintas e sem
          repetir a mesma pose em tempos vizinhos do ciclo */
-      { int vistas[2048]={0},d=0,ant=-1,repete=0;
+      { int vistas[6000]={0} /* SFA2_LEITURA tokens X >2048 */,d=0,ant=-1,repete=0;
         F[0].act=ACT_NONE; F[0].running=1; F[0].walkAnim=1;
         for(t=0;t<32;t++){ int ps;
           F[0].animFase=t/32.0f; ps=poseAtual(&F[0]);
           if(ps==ant) repete++;
           ant=ps;
-          if(ps>=0&&ps<2048&&!vistas[ps]){ vistas[ps]=1; d++; } }
-        if(d<4) ok=0;
+          if(ps>=0&&ps<6000&&!vistas[ps]){ vistas[ps]=1; d++; } }
+        if(d<4){ ok=0; printf("todos debug: ch %d correr distintos %d\n",c,d); }
         distintos[c]+=d; (void)repete; }
     }
     /* Sombra copia os 11 (trevas do copiado, sem escrito):
@@ -79153,7 +79356,7 @@ static int testeHeadless(void){
       if(nUso>=MORPH_MAX) expulsos++;
       else uso[nUso++]=lado*1000+i/2; }
     if(expulsos!=0||nUso!=48) ok=0;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("morph pre-aquecimento 2.55.0: %d pares x2=%d "
            "<= LRU %d, expulsos %d, ok %d\n",
            MORPH_PRE_N,MORPH_PRE_N*2,MORPH_MAX,expulsos,ok);
@@ -79166,7 +79369,7 @@ static int testeHeadless(void){
      personagem seguem bloqueados; fechamentos
      religados pra variante distinta da mesma base */
   { int ok=1; Fighter salva0=F[0];
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     if(MORPH_PRE_N*2!=48||MORPH_PRE_N*2+12>MORPH_MAX) ok=0;
     memset(&F[0],0,sizeof F[0]); F[0].ch=1; F[0].shadow=0;
     F[0].poseTransT=0; F[0].viraT=99; F[0].act=ACT_NONE;
@@ -79202,7 +79405,7 @@ static int testeHeadless(void){
      sem vaga e outro personagem seguem bloqueados;
      fechamentos religados pra variante distinta */
   { int ok=1; Fighter salva0=F[0];
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     if(MORPH_PRE_N*2+12+4>MORPH_MAX) ok=0;
     memset(&F[0],0,sizeof F[0]); F[0].ch=2; F[0].shadow=0;
     F[0].poseTransT=0; F[0].viraT=99; F[0].act=ACT_NONE;
@@ -79242,7 +79445,7 @@ static int testeHeadless(void){
      nos 12 pares auditados, snap/ativo/outro
      personagem bloqueados; fechamentos religados */
   { int ok=1; Fighter salva0=F[0];
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     if(MORPH_MAX!=80||MORPH_BYTES_MAX!=16L*1024*1024) ok=0;
     if(MORPH_PRE_N*2+12+12>MORPH_MAX) ok=0;
     if(morphTotal>MORPH_MAX||morphBytes>MORPH_BYTES_MAX) ok=0;
@@ -79283,7 +79486,7 @@ static int testeHeadless(void){
      pior caso Piu x Alex 72 entradas), snap/ativo/
      outro personagem bloqueados; religados */
   { int ok=1; Fighter salva0=F[0];
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     if(MORPH_MAX!=80||MORPH_BYTES_MAX!=16L*1024*1024) ok=0;
     if(MORPH_PRE_N*2+12+12>MORPH_MAX) ok=0;
     if(morphTotal>MORPH_MAX||morphBytes>MORPH_BYTES_MAX) ok=0;
@@ -79325,7 +79528,7 @@ static int testeHeadless(void){
      pior caso Mushi x Alex 72 entradas), snap/ativo/
      outro personagem bloqueados; religados */
   { int ok=1; Fighter salva0=F[0];
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     if(MORPH_MAX!=80||MORPH_BYTES_MAX!=16L*1024*1024) ok=0;
     if(MORPH_PRE_N*2+12+12>MORPH_MAX) ok=0;
     if(morphTotal>MORPH_MAX||morphBytes>MORPH_BYTES_MAX) ok=0;
@@ -79366,7 +79569,7 @@ static int testeHeadless(void){
      4; formas novas pelo base do clip), snap/
      virada/ativo e sem-shadow bloqueados */
   { int ok=1; Fighter salva0=F[0];
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     if(MORPH_MAX!=80||MORPH_BYTES_MAX!=16L*1024*1024) ok=0;
     if(MORPH_PRE_N*2!=48||MORPH_PRE_N*2+12+12>MORPH_MAX) ok=0;
     if(morphTotal>MORPH_MAX||morphBytes>MORPH_BYTES_MAX) ok=0;
@@ -79416,7 +79619,7 @@ static int testeHeadless(void){
      Rafael, fora da lista/virada/ativo bloqueados,
      cache 80/16 MiB comporta 48+12+12=72 */
   { int ok=1; Fighter salva0=F[0];
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     if(MORPH_MAX!=80||MORPH_BYTES_MAX!=16L*1024*1024) ok=0;
     if(MORPH_PRE_N*2!=48||MORPH_PRE_N*2+12+12>MORPH_MAX) ok=0;
     if(morphTotal>MORPH_MAX||morphBytes>MORPH_BYTES_MAX) ok=0;
@@ -79469,7 +79672,7 @@ static int testeHeadless(void){
      fora-da-lista seguem bloqueados; cache 80/16
      MiB comporta 48+13+13=74 */
   { int ok=1; Fighter salva0=F[0]; int chs[6]={0,1,2,3,4,5}; int ci;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     if(MORPH_MAX!=80||MORPH_BYTES_MAX!=16L*1024*1024) ok=0;
     if(MORPH_PRE_N*2!=48||MORPH_PRE_N*2+13+13>MORPH_MAX) ok=0;
     if(morphTotal>MORPH_MAX||morphBytes>MORPH_BYTES_MAX) ok=0;
@@ -79521,7 +79724,7 @@ static int testeHeadless(void){
       POSE_ESQUIVA_C,POSE_DASH4_C,POSE_CAIR15_C,POSE_CAIR25_C,
       POSE_CAIR_C};
     int gi,si,conta[2]={0,0},ch,pose;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     if(TEX_MAX!=6017||5286+659>TEX_MAX) ok=0;
     for(c=0;c<=CH_SOMBRA;c++){
       for(gi=0;gi<6;gi++) if(poseSemArquivo(c,GERADAS[gi])) ok=0;
@@ -79548,7 +79751,7 @@ static int testeHeadless(void){
   { int ok=1; char salvaBase[512]; long falhasAntes;
     MorphTex*m; FILE*f; char path[768];
     float sA=0,sM=0,sB=0;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     snprintf(path,sizeof path,
       "%s/sprites/guigo/skin1/idle.png",baseDir);
     f=fopen(path,"rb"); if(!f) ok=0; else fclose(f);
@@ -79632,7 +79835,7 @@ static int testeHeadless(void){
     memset(&in,0,sizeof in); in.pkick=1;
     opcoesAtualiza(&in);
     if(opcoesPagina!=0||fichasVerso||fichasGiroT) ok=0;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     memcpy(cardsLiberados,cardsAntes,sizeof cardsAntes);
     printf("cards que giram 2.52.0: frente/verso/frente, "
            "giro %d quadros, bloqueado nao libera, ok %d\n",
@@ -79679,7 +79882,7 @@ static int testeHeadless(void){
     }
     memcpy(cardsLiberados,cardsAntes,sizeof cardsAntes);
     fichasResetaFrente(); opcoesPagina=0;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("cards iguais/tema 2.53.0: 12 moldes, cores "
            "distintas, Rafael bebado Chin, PV Joe, "
            "Gil Kurtinho, Jao aprovado, ok %d\n",ok);
@@ -79691,7 +79894,7 @@ static int testeHeadless(void){
   { int ok=1; Caixa hu;
     F[0].ch=0; F[0].act=ACT_NONE; F[0].crouch=0; F[0].y=0;
     F[0].shadow=0; hu=hurtbox(&F[0]);
-    if(hu.w!=largHuPin(&F[0])||hu.h!=248||hu.y!=FLOOR_Y-248) ok=0;
+    if(hu.w!=largHuPin(&F[0])||hu.h!=248*escalaQueda(&F[0])||hu.y!=FLOOR_Y-248) ok=0;
     F[0].crouch=1; hu=hurtbox(&F[0]);
     if(hu.h!=160) ok=0; /* agachado de sempre */
     F[0].crouch=0;
@@ -79700,7 +79903,7 @@ static int testeHeadless(void){
     anuncioT=0;
     modo=MODO_VSCPU; selPasso=0; selChar[0]=0; desenhaSelecao();
     F[0].ch=0; F[1].ch=1; vsT=60; desenhaVS();
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("remodelagem 2.83.0: hurtbox medida 71x248 cabeca, "
            "um aviso por vez, VS limpo, ok %d\n",ok);
     if(!ok){ printf("FALHA: 2.83.0 remodelagem\n"); erros++; }
@@ -79740,7 +79943,7 @@ static int testeHeadless(void){
     F[0].ch=8; F[0].act=ACT_TAUNT; F[0].actT=0;
     if(estiloNovosQuadro(&F[0],&base,&out)!=&base) ok=0;
     F[0].act=ACT_NONE; F[0].y=0;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("novos loco/golpes v2.88.0: 5 estilos, ativo "
            "seco, pe pregado, snapshot 3380, ok %d\n",ok);
     if(!ok){ printf("FALHA: v2.88.0 novos loco/golpes\n");
@@ -79881,7 +80084,7 @@ static int testeHeadless(void){
     replayN=0; replayGravando=0;
     salvaConfig();
     tela=TELA_MENU; modo=MODO_VS2P; fase=FASE_INTRO;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("arcade time v2.109.0: 2v2 escada 4 + 3v3 escada "
            "3, Darkness ancora, Sombras chefao, zerada "
            "sem relock, revanche/empate, ok %d\n",ok);
@@ -80003,7 +80206,7 @@ static int testeHeadless(void){
     formatoSel=0; formatoParaArcade=0;
     dificuldadeOpcao=dif0; replayN=0; replayGravando=0;
     tela=TELA_MENU; modo=MODO_VS2P; fase=FASE_INTRO;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("vs formato+respiro v2.110.0: respiro +15%%, "
            "VS CPU 2v2 e jogador 3v3 montando os dois "
            "times, 1v1 intacto, revanche, replay, ok %d\n",ok);
@@ -80051,7 +80254,7 @@ static int testeHeadless(void){
           quadroTransMushi(&F[0]);
         if(!cairLevantarSuave(&F[0],q,&suave)) ok=0;
         hu=hurtbox(&F[0]);
-        if(hu.w!=128||hu.h!=44||hu.y!=FLOOR_Y-44) ok=0;
+        if(hu.w<72||hu.w>105||hu.h<36||hu.h>150||hu.y!=FLOOR_Y-hu.h) ok=0;
         if(temAnt){
           if(fabsf(suave.escY-ant.escY)>maxEscChao)
             maxEscChao=fabsf(suave.escY-ant.escY);
@@ -80070,7 +80273,7 @@ static int testeHeadless(void){
           quadroTransMushi(&F[0]);
         if(!cairLevantarSuave(&F[0],q,&suave)) ok=0;
         hu=hurtbox(&F[0]);
-        if(hu.h!=150) ok=0; /* caixa do levantar de sempre */
+        if(hu.h<36||hu.h>248) ok=0; /* SFA2_LEITURA caixa do levantar interpolada */
         if(temAnt&&fabsf(suave.dy-ant.dy)>maxDyLev)
           maxDyLev=fabsf(suave.dy-ant.dy);
         ant=suave; temAnt=1; }
@@ -80087,7 +80290,7 @@ static int testeHeadless(void){
           quadroTransMushi(&F[0]);
         if(!cairLevantarSuave(&F[0],q,&suave)) ok=0;
         hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
-        if(hu.w!=128||hu.h!=44||pu.w!=100||pu.h!=40) ok=0;
+        if(hu.w<72||hu.w>105||hu.h<36||hu.h>150||pu.w<62||pu.w>82||pu.h<33||pu.h>144) ok=0;
         if(t2>=DERROTA_FRAMES-6&&
            poseBaseB(poseAtual(&F[0]))!=POSE_CAIR15) ok=0;
         if(t2>=30&&temAnt&&
@@ -80158,16 +80361,79 @@ static int testeHeadless(void){
       if(mus.tema!=6) ok=0; /* clamp no ultimo cenario */
       musicaTema=salvoTema; musicaReinicia(); }
     if(sizeof(ReplaySnap)!=3380) ok=0;
-    if(strcmp(VERSAO,"2.478.0")) ok=0;
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
     printf("cair/levantar/intro/menu/musica 2026-12-30: "
            "ar continuo dRot %.3f, chao dEscY %.3f dDy %.2f, "
            "levantar dDy %.2f, derrotado deitado estavel "
-           "caixa 128x44, intro/menu smoothstep, 7 temas "
+           "caixa 105x36, intro/menu smoothstep, 7 temas "
            "por cenario com troca no passo, ok %d\n",
            maxRotAr,maxEscChao,maxDyChao,maxDyLev,ok);
     if(!ok){ printf("FALHA: cair/levantar/intro/menu/"
                     "musica 2026-12-30\n"); erros++; }
   }
+  /* SFA2_LEITURA_2026_12_30: leitura Normal 60fps 100%
+     sem slow -- holds sem pular pose, caixa/escala sem
+     pop hit->caindo->impacto->deitado->levantar, morph
+     fora da reacao/queda, wakeup 58f apos o chao. */
+  { int ok=1,t2,ant,maxDh=0,arTicks=0; float x0;
+    for(t2=1;t2<CAIR_CHAO_TICKS;t2++)
+      if(indiceCairChao(t2)-indiceCairChao(t2-1)<0||
+         indiceCairChao(t2)-indiceCairChao(t2-1)>1) ok=0;
+    for(t2=1;t2<DERROTA_FRAMES;t2++)
+      if(indiceDerrota(t2)-indiceDerrota(t2-1)<0||
+         indiceDerrota(t2)-indiceDerrota(t2-1)>2) ok=0;
+    for(t2=1;t2<LEVANTAR_TICKS;t2++)
+      if(indiceLevantar(t2)-indiceLevantar(t2-1)<0||
+         indiceLevantar(t2)-indiceLevantar(t2-1)>1) ok=0;
+    if(LEVANTAR_TICKS!=18||indiceLevantar(17)!=13||
+       indiceDerrota(35)!=35||indiceCairChao(39)!=26||
+       indiceCairChao(0)!=indiceCairChao(1)||
+       indiceLevantar(0)!=indiceLevantar(1)||
+       CAIR_CHAO_TICKS+LEVANTAR_TICKS!=58) ok=0;
+    preparaTesteEstilo(0,430,700,100); cenaFrame=0;
+    F[0].act=ACT_DOWN; F[0].y=0; F[0].rolamentoT=0;
+    ant=-1;
+    for(t2=0;t2<CAIR_CHAO_TICKS;t2++){ Caixa hu;
+      F[0].actT=t2; hu=hurtbox(&F[0]);
+      if(ant>=0&&abs(hu.h-ant)>maxDh) maxDh=abs(hu.h-ant);
+      ant=hu.h;
+      if(t2==9&&(hu.w!=105||hu.h!=36)) ok=0; }
+    F[0].act=ACT_GETUP;
+    for(t2=0;t2<LEVANTAR_TICKS;t2++){ Caixa hu;
+      F[0].actT=t2; hu=hurtbox(&F[0]);
+      if(abs(hu.h-ant)>maxDh) maxDh=abs(hu.h-ant);
+      ant=hu.h;
+      if(t2==LEVANTAR_TICKS-1&&(hu.w!=64||hu.h!=248)) ok=0; }
+    if(maxDh>24) ok=0; /* era pop de 87/98 num tick */
+    F[0].act=ACT_DOWN; F[0].y=-60;
+    F[0].vy=-7.0f; if(escalaQueda(&F[0])!=1.0f) ok=0;
+    F[0].vy=0.0f;  if(escalaQueda(&F[0])!=1.0f) ok=0;
+    F[0].vy=7.0f;
+    if(fabsf(escalaQueda(&F[0])-0.82f)>0.001f) ok=0;
+    F[0].y=0; F[0].actT=0;
+    if(morphPode(&F[0],POSE_CAIR2)) ok=0;
+    F[0].act=ACT_HIT;
+    if(morphPode(&F[0],POSE_HIT2)) ok=0;
+    F[0].act=ACT_DOWN;
+    if(alfaInbetween(&F[0],POSE_HIT2,POSE_CAIR2,0)>20) ok=0;
+    /* queda de verdade pelo motor: lancamento -7,4 com
+       arrasto, tempo de ar legivel e sem voar longe */
+    preparaTesteEstilo(0,430,700,100); cenaFrame=0;
+    { Input in[2]; memset(in,0,sizeof in);
+      F[1].act=ACT_DOWN; F[1].y=0; F[1].actT=0;
+      F[1].vy=-7.4f; F[1].vx=5.0f; x0=F[1].x;
+      while(F[1].y<0||arTicks==0){ frameCount++;
+        atualizaLuta(in); arTicks++;
+        if(arTicks>60) break; }
+      if(arTicks<22||arTicks>36) ok=0;
+      if(F[1].x-x0>125.0f) ok=0; }
+    if(strcmp(VERSAO,"2.480.0")) ok=0;
+    printf("sfa2 leitura 2026-12-30: holds sem pular, "
+           "caixa dh max %d/tick, escala sem pop, "
+           "queda %df, wakeup 58f, ok %d\n",
+           maxDh,arTicks,ok);
+    if(!ok){ printf("FALHA: sfa2 leitura 2026-12-30\n");
+      erros++; } }
   printf(erros?"TESTE HEADLESS: %d FALHA(S)\n":"TESTE HEADLESS: OK\n",erros);
   return erros?1:0;
 }

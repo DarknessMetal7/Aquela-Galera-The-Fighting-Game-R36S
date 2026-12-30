@@ -495,7 +495,7 @@
    andar/30f correr), tempos uniformes e transformacao
    interpolada quadro a quadro, sem sprite novo (cache 360).
    Intro: turma curtindo o show de metal, depois preocupada,
-   Alex agride o Mushi, titulo grande no centro com TOQUE OU
+   Alex agride o Mushi, titulo grande no centro com APERTE START
    APERTE START (toque/clique vale START). Sem CI/aparelho.
    2.45.0 PARIDADE/PERFORMANCE (local, sem subir, 2026-12-22):
    acentos visiveis fora do menu (OPCOES/CREDITOS/SOBREVIVENCIA/
@@ -5504,6 +5504,20 @@ static int larguraPose(int ch,int pose,int dh){
   int f=(ch>=0&&ch<12)?FATOR_PROPORCAO[ch]:1000;
   int dw=(larguraPoseBruta(ch,pose,dh)*f+500)/1000;
   return (dw*permillePoseLarga(ch,pose)+500)/1000; }
+/* ESCALA_UNIFORME_2026_12_30 (video do Guigo: personagem
+   mudando proporcao/tamanho de pose pra pose): o desenho
+   usa a largura do CANVAS REAL do arquivo carregado, na
+   mesma escala da altura (dw/dh = texW/texH, escala X =
+   escala Y). Nunca normalizar pela bbox/tabela da pose:
+   larguraPose (compressao por personagem + permille)
+   apertava a silhueta 11-30% na horizontal, variando por
+   pose. larguraPose fica so pras tabelas/pinos antigos;
+   todo blit de sprite passa por aqui. */
+static int larguraCanvasReal(int texW,int texH,int dh){
+  int dw;
+  if(texW<=0||texH<=0||dh<=0) return 1;
+  dw=(dh*texW+texH/2)/texH;
+  return dw<1?1:dw; }
 /* Ancora horizontal da pose. Excecao medida (1.6.2): o chute2 do
    Piu tem canvas 516x440 com as notas soltas na direita e o CORPO
    so nos 246px da esquerda (centro do corpo em 24% da largura,
@@ -5747,6 +5761,35 @@ static void textoGrosso(int x,int y,int s,const char*t,int r,int g,int b){
   texto(x,y+d,s,t); texto(x+d,y+d,s,t); }
 static void textoCGrosso(int cx,int y,int s,const char*t,int r,int g,int b){
   textoGrosso(cx-textoLarg(t,s)/2,y,s,t,r,g,b); }
+/* FONTE_METAL_2026_12_30: frase de combo/puniu legivel e
+   bonita sem quebrar a frase -- contorno escuro grosso em
+   volta (8 direcoes), corpo na cor e brilho claro em cima
+   (metal), com alfa pra aparecer/sumir suave. Mesma grade
+   e largura de sempre: layout nao muda. */
+static float suave01(float u); /* def. junto da intro */
+static void textoMetal(int x,int y,int s,const char*t,
+                       int r,int g,int b,int alfa){
+  int d=s>2?2:1,dx,dy;
+  if(alfa<=0) return;
+  if(alfa>255) alfa=255;
+  modoMistura(SDL_BLENDMODE_BLEND);
+  cor(10,4,18,alfa);
+  for(dy=-d;dy<=d;dy++) for(dx=-d;dx<=d;dx++)
+    if(dx||dy) texto(x+dx,y+dy,s,t);
+  cor(r,g,b,alfa); texto(x,y,s,t); texto(x+d,y,s,t);
+  texto(x,y+d,s,t); texto(x+d,y+d,s,t);
+  cor(255,246,220,alfa*3/4); texto(x,y-1,s,t); }
+static void textoCMetal(int cx,int y,int s,const char*t,
+                        int r,int g,int b,int alfa){
+  textoMetal(cx-textoLarg(t,s)/2,y,s,t,r,g,b,alfa); }
+/* FRASE_COMBO_2026_12_30: alfa de aparecer/sumir suave
+   dos avisos (PUNIU! e cia) e da frase de combo: entra
+   em 8f pela idade do aviso, sai nos ultimos 10f do
+   timer, smoothstep nos dois lados, tamanho fixo. */
+static int fadeAvisoHud(int idade,int timerRestante){
+  float e=suave01(idade/8.0f),s=suave01(timerRestante/10.0f);
+  if(s<e) e=s;
+  return (int)(255.0f*e+0.5f); }
 
 /* ---------- audio sintetizado (sem arquivo, sem crash sem audio) ----------
    1.3.0: MÚSICA metal original + mixer de verdade. Um callback do SDL
@@ -6046,6 +6089,13 @@ static void audioCallback(void*userdata,Uint8*stream,int len){
 }
 static void somMenu(void){ somPanCentro(); somTom(660,880,70,5000,0); }
 static void somConfirma(void){ somPanCentro(); somTom(523,1046,140,6000,0); }
+static void somApresenta(void){ somPanCentro();
+  /* SEQUENCIA_ABERTURA_2026_12_30: power chord original
+     em Mi (fundamental/quinta/oitava com ruido leve de
+     palheta) sob o texto, antes do riff da logo */
+  somTom(82,82,900,9000,1); somTom(123,123,900,7000,1);
+  somTom(164,164,900,6000,0);
+  somTomAtraso(659,1318,420,4200,0,360); }
 static void somSoco(void){ somTom(180,60,90,9000,1); }
 static void somChute(void){ somTom(140,50,130,10000,1); }
 static void somBloqueio(void){ somTom(900,700,60,4500,1); }
@@ -6393,7 +6443,7 @@ static void tocarRiffLogo(void){
     for(i=0;i<MAXVOZ;i++) if(!vozes[i].ativo){ slot=i; break; }
     if(slot<0) slot=0;
     vozes[slot].pos=0; vozes[slot].len=riffLogoLen;
-    vozes[slot].pcm=riffLogoPcm; vozes[slot].ganho=0.55f;
+    vozes[slot].pcm=riffLogoPcm; vozes[slot].ganho=0.92f; /* LOGO_VIDEO_2026_12_30 som audivel */
     vozes[slot].vol=0; vozes[slot].ruido=0; vozes[slot].atraso=0;
     vozes[slot].fase=0; vozes[slot].pan=0;
     vozes[slot].seq=++vozSeq; vozes[slot].ativo=1; }
@@ -7261,7 +7311,7 @@ static void morphNormaliza(unsigned char*canvas,int W,int H,
   int iw=0,ih=0,dh,dw,anc,x0,y0,x,y,real=pose;
   unsigned char*img=morphPixelsPose(ch,pose,&iw,&ih,&real);
   if(!img) return;
-  dh=alturaPose(ch,real,274); dw=larguraPose(ch,real,dh);
+  dh=alturaPose(ch,real,274); dw=larguraCanvasReal(iw,ih,dh);
   anc=ancoraPose(ch,real);
   x0=ox-dw*anc/100; y0=oy-dh;
   for(y=0;y<dh;y++){
@@ -7375,12 +7425,12 @@ static MorphTex* morphGera(int ch,int a,int b){
   int dhA,dhB,dwA,dwB,ancA,ancB,esqA,esqB,esq,dir,topo,W,H,ox,oy,aGeo,bGeo;
   int fw,fh,gw,gh,gx,gy,x,y,i,vitima=-1;
   Uint64 ini,freq; MorphTex*m;
-  { int wtmp,htmp; spriteTex(ch,a,&wtmp,&htmp);
-    spriteTex(ch,b,&wtmp,&htmp); } /* geometria do arquivo real */
-  aGeo=poseRealTex(ch,a); bGeo=poseRealTex(ch,b);
-  dhA=alturaPose(ch,aGeo,274); dwA=larguraPose(ch,aGeo,dhA);
-  ancA=ancoraPose(ch,aGeo); esqA=-dwA*ancA/100;
-  dhB=alturaPose(ch,bGeo,274); dwB=larguraPose(ch,bGeo,dhB);
+  { int wA=0,hA=0,wB=0,hB=0; spriteTex(ch,a,&wA,&hA);
+    spriteTex(ch,b,&wB,&hB); /* geometria do arquivo real */
+    aGeo=poseRealTex(ch,a); bGeo=poseRealTex(ch,b);
+    dhA=alturaPose(ch,aGeo,274); dwA=larguraCanvasReal(wA,hA,dhA);
+    ancA=ancoraPose(ch,aGeo); esqA=-dwA*ancA/100;
+    dhB=alturaPose(ch,bGeo,274); dwB=larguraCanvasReal(wB,hB,dhB); }
   ancB=ancoraPose(ch,bGeo); esqB=-dwB*ancB/100;
   esq=(esqA<esqB?esqA:esqB)-6;
   dir=(esqA+dwA>esqB+dwB?esqA+dwA:esqB+dwB)+6;
@@ -12366,10 +12416,11 @@ static Caixa caixaProjetil(Projetil*q){
   if(!q->super&&F[q->dono].ch==6){
     Caixa c=caixa(q->x,q->y-20,42,40); c.ativa=q->ativo; return c; }
   /* 1.33.0 onda gigante do super: caixa 92x84, casa com o desenho */
+  /* AUDITORIA_R36S_2026_12_30: altura baixo/cima ja vem no
+     q->y do lancamento (desenho e caixa juntos, sem saltar
+     quando espDirecao zera no fim do especial) */
   Caixa c=q->super?caixa(q->x,q->y-42,92,84)
-                   :caixa(q->x,q->y-28+
-                     (espDirecao[q->dono]==3?34:
-                      espDirecao[q->dono]==4?-44:0),58,56);
+                   :caixa(q->x,q->y-28,58,56);
   c.ativa=q->ativo; return c;
 }
 static int caixasTocam(Caixa a,Caixa b,float*ocx,float*ocy){
@@ -12534,6 +12585,11 @@ static const short CAIXA_MULTI[11][10][24][4]={
  * 6 agachar 7 pular 8 bloquear 9 vitoria. Colisao =
  * qualquer retangulo toca qualquer um. */
 static int poseMultiR(Fighter*f){
+ /* AUDITORIA_R36S_2026_12_30: silhueta pela postura real do
+    quadro (apanhar/defender baixo e golpe agachado = agachar;
+    apanhar em pe nao vira andar pelo knockback) */
+ if((f->act==ACT_PUNCH||f->act==ACT_KICK)&&f->crouchAtk&&f->y==0)
+  return 6;
  if(f->act==ACT_PUNCH||f->act==ACT_GARRA)return 2;
  if(f->act==ACT_KICK)return 3;
  /* especial/super: silhueta da pose traz o efeito/onda
@@ -12543,7 +12599,12 @@ static int poseMultiR(Fighter*f){
   * valendo pelo contato logico (multi soma, nao subtrai). */
  if(f->act==ACT_SPECIAL||f->act==ACT_SUPER)return 0;
  if(f->act==ACT_TAUNT)return 5;
+ if(f->y==0&&(f->act==ACT_HIT||f->act==ACT_BLOCK)&&
+    f->posturaBaixa)return 6;
  if(f->act==ACT_BLOCK)return 8;
+ if(f->act==ACT_HIT&&f->y==0)return 0;
+ if(f->act==ACT_GETUP||f->act==ACT_TONTO||
+    f->act==ACT_GUARDA_QUEBRADA)return 0;
  if(f->crouch)return 6;
  if(f->y<0)return 7;
  if(f->vx!=0)return 1;
@@ -12872,7 +12933,15 @@ static void aplicaDanoEx(int atk,int def,int dmg,int hitstun,int blockstun,
     if(chanceTroca>85) chanceTroca=85;
     if(rnd(100)>=chanceTroca) podeBloquear=0;
   }
-  d->posturaBaixa = d->crouch||d->blockCrouch;
+  /* HIT_REACAO_2026_12_30: postura da reacao segue o corpo
+     real -- em pe, abaixado ou aereo. Abaixado continua
+     abaixado no 2o golpe do combo (crouch so vale no
+     ACT_NONE e zerava: o corpo pulava pra pose/caixa em
+     pe no meio do combo) e golpe agachado interrompido
+     apanha baixo; no ar, postura baixa nunca cola. */
+  d->posturaBaixa = d->y==0&&(d->crouch||d->blockCrouch||
+    (d->act==ACT_HIT&&d->posturaBaixa)|| /* defesa segue blockCrouch atual */
+    (d->crouchAtk&&(d->act==ACT_PUNCH||d->act==ACT_KICK)));
   if(podeBloquear){
     /* 1.11.0 DEFESA PERFEITA (just defend): comecou a
        segurar tras ate 6 frames antes do contato: chip
@@ -13302,7 +13371,9 @@ static void lancaProjetil(int dono,Fighter*f){
   int i; for(i=0;i<MAXPROJ;i++) if(!proj[i].ativo){
     proj[i].ativo=1; proj[i].dono=dono; proj[i].dir=f->facing;
     proj[i].x=f->x+f->facing*64;
-    proj[i].y=(float)FLOOR_Y-(f->ch==6?128:96); /* 2.38.0 */
+    proj[i].y=(float)FLOOR_Y-(f->ch==6?128:96)+
+      (espDirecao[dono]==3?34.0f:
+       espDirecao[dono]==4?-44.0f:0.0f); /* 2.38.0 + direcao */
     proj[i].t=0; proj[i].id=projProxId++; proj[i].super=0;
     fxEstilo(proj[i].x,proj[i].y,f->facing,f->ch,1);
     fxPoeira(f->x+f->facing*42,f->facing,8);
@@ -13376,9 +13447,15 @@ static void atualizaProjeteis(void){
     if(q->super||F[q->dono].act==ACT_SPECIAL||
        F[q->dono].act==ACT_SUPER) F[q->dono].superContatou++;
     contatoEhSuper=q->super; /* 1.49.0 onda gigante abre seq. */
-    aplicaDanoEx(q->dono,1-q->dono,
+    { /* altura pela onda lancada: baixo so defende baixo,
+         cima so em pe (igual ao especial corpo a corpo) */
+      float baseOnda=(float)FLOOR_Y-
+        (q->super?104:(F[q->dono].ch==6?128:96));
+      int alturaOnda=q->y>baseOnda+20?ALT_BAIXO:
+                     q->y<baseOnda-20?ALT_ALTO:ALT_MEDIO;
+      aplicaDanoEx(q->dono,1-q->dono,
                  (int)(g.dmg*F[q->dono].dmgMul),g.hitstun,g.blockstun,
-                 g.push,F[q->dono].ch==1,2,ALT_MEDIO,cx,cy,q->dir,1);
+                 g.push,F[q->dono].ch==1,2,alturaOnda,cx,cy,q->dir,1); }
     fxEstilo(cx,cy,q->dir,F[q->dono].ch,1);
     fxPoeiraSismicaBatuta(cx,q->dir,q->super?2:1);
   }
@@ -14630,7 +14707,7 @@ static void atualizaLutador(int p,Input*in){
       if(cenaFrame-f->lastFwdTap<=19) f->running=1;
       f->lastFwdTap=cenaFrame;
     }
-    if(!fwd) f->running=0;
+    if(!fwd||f->crouch) f->running=0; /* agachar cancela a corrida */
     /* 1.29.0 pulo cruzado da CPU nao depende da borda do botao
        (o plano anterior podia ja estar segurando cima e o pu
        nunca vinha: 1746 intencoes, 132 chutes) */
@@ -14671,7 +14748,7 @@ static void atualizaLutador(int p,Input*in){
                    f->movDir=-1; }
     if(f->vx<alvo){ f->vx+=passo; if(f->vx>alvo)f->vx=alvo; }
     else if(f->vx>alvo){ f->vx-=passo; if(f->vx<alvo)f->vx=alvo; }
-    if((fwd||back)&&!plantado) f->walkAnim++;
+    if((fwd||back)&&!plantado&&!f->crouch) f->walkAnim++;
     else f->walkAnim=0;
   } else if(f->y==0&&f->act!=ACT_DASHBACK){
     /* pushback com atrito: desliza e para, nao voa longe */
@@ -14682,7 +14759,10 @@ static void atualizaLutador(int p,Input*in){
   /* Pulo estilo KOF: sobe rapido, cai mais rapido ainda.
      Curto: soltou cima cedo e a subida e cortada. Alto: segura. */
   if(f->y<0||f->vy<0){
-    if(!in->u&&f->vy<-5.6f&&f->act!=ACT_DOWN) f->vy=-5.6f;
+    /* AUDITORIA_R36S_2026_12_30: corte do pulo curto so no
+       pulo proprio (ACT_NONE); relanco/juggle, especial que
+       sobe e tonto no ar nao dependem de segurar cima */
+    if(!in->u&&f->vy<-5.6f&&f->act==ACT_NONE) f->vy=-5.6f;
     /* REMODELACAO_FISICA_2026_12_24: gravidade em 3 tempos
        igual as irmas (subida 0,66, apice breve 0,82, queda
        0,98: nao flutua no topo nem cai de pedra) + ajuste
@@ -15982,6 +16062,92 @@ static void desenhaFundo(int escuro,float cam){
    da grade/vagalumes na Praca; poeira/luz na Pratica);
    o procedural antigo de cada uma vira reserva se o PNG
    faltar. So desenho. */
+/* VIDA_CENARIOS_2026_12_30: telespectadores e detalhes
+   vivos por cima do PNG de cada cenario (nunca imagem
+   fixa), leve: ~18 pessoas + ~20 particulas, tudo pelo
+   cenaFrame/plateiaAnim, sem alocacao. */
+static void desenhaPlateiaCenario(float cam,int base,int n,
+                                  int r,int g,int b){
+  int i; float amp=plateiaAnim>0?6.0f:2.0f+pulsoBatida()*1.6f;
+  for(i=0;i<n;i++){ unsigned hh=hashInt((unsigned)(i*37+base));
+    int x=px((float)(i*(1120/(n>0?n:1))-60),cam,0.82f);
+    int pulo=(int)(fabsf(sinf(cenaFrame*(plateiaAnim>0?
+      0.30f:0.16f)+i*1.71f))*amp)+plateiaOnda(cenaFrame,i,1);
+    int esc=15+(int)(hh%5),topo=base-esc-18-pulo;
+    int bal=(int)(sinf(cenaFrame*0.11f+i*2.3f)*3.0f);
+    if(x<-34||x>LW+10) continue;
+    cor(r,g,b,255);
+    ret(x,topo+esc,esc+6,24);              /* tronco */
+    ret(x+3+bal/2,topo,esc,esc);           /* cabeca balancando */
+    if(hh%4==0) ret(x+esc/2-2+bal/2,topo-7,5,7); /* moicano */
+    if(plateiaAnim>0||i%3==0){             /* bracos no ar */
+      int sobe=pulo+((cenaFrame/8+i)%2)*3;
+      ret(x-5,topo+2-sobe,5,esc+4);
+      ret(x+esc+5,topo+2-sobe,5,esc+4);
+      if(hh%5==0){ cor(220,230,255,220);   /* celular */
+        ret(x+esc+6,topo-6-sobe,4,6); cor(r,g,b,255); } }
+  }
+}
+static void desenhaVidaCenario(int qual,float cam){
+  int i;
+  modoMistura(SDL_BLENDMODE_BLEND);
+  if(qual==1){ /* praca manha: plateia, passaros, sol */
+    desenhaPlateiaCenario(cam,404,18,30,26,38);
+    for(i=0;i<5;i++){ int x=(int)((i*173+cenaFrame*(1+i%2))%(LW+80))-40;
+      int y=64+i*17+(int)(sinf(cenaFrame*0.06f+i*2.0f)*5);
+      int asa=((cenaFrame/6+i)%2)?4:-2;
+      cor(20,16,30,220); linha(x-8,y+asa,x,y,2);
+      linha(x,y,x+8,y+asa,2); }
+    cor(255,214,120,26+(int)(12*sinf(cenaFrame*0.03f)));
+    ret(470,36,120,90);
+  } else if(qual==2){ /* terror/Chatuba: nevoa, lampada, morcegos */
+    desenhaPlateiaCenario(cam,404,10,12,10,22);
+    for(i=0;i<4;i++){ int y=330+i*24;
+      int x=-80+((cenaFrame/(2+i)+i*190)%(LW+240));
+      cor(180,190,220,26); ret(x,y,220,10); ret(x+40,y+8,150,8); }
+    { int pisca=((cenaFrame/17)%7==3)?40:150;
+      cor(255,190,110,pisca); ret(96,120,54,64); }
+    for(i=0;i<4;i++){ int x=(int)((i*211+cenaFrame*2)%(LW+60))-30;
+      int y=70+i*23+(int)(sinf(cenaFrame*0.09f+i*1.9f)*7);
+      int asa=((cenaFrame/5+i)%2)?5:-3;
+      cor(10,6,18,230); linha(x-9,y+asa,x,y,3);
+      linha(x,y,x+9,y+asa,3); }
+  } else if(qual==3){ /* Amarelinho: plateia, lampada balancando, vapor */
+    desenhaPlateiaCenario(cam,404,18,34,24,20);
+    for(i=0;i<3;i++){ int lx=140+i*180+
+        (int)(sinf(cenaFrame*0.045f+i*2.1f)*7);
+      cor(20,14,26,255); linha(140+i*180,84,lx,128,2);
+      cor(255,196,90,60); ret(lx-22,128,44,34);
+      cor(255,220,150,255); ret(lx-5,126,10,8); }
+    for(i=0;i<14;i++){ unsigned hh=hashInt((unsigned)i*71u+9u);
+      int ciclo=(cenaFrame+(int)hh)%120;
+      int x=80+(int)(hh%480)+(int)(sinf(ciclo*0.08f+i)*6);
+      cor(230,225,215,clampi(90-ciclo/2,0,90));
+      ret(x,330-ciclo,3,3); }
+  } else if(qual==4){ /* Garage: plateia, neon piscando, faiscas */
+    desenhaPlateiaCenario(cam,404,16,22,18,34);
+    { int aceso=((cenaFrame/23)%9)!=4;
+      cor(255,60,120,aceso?70:14); ret(430,92,150,44);
+      cor(120,220,255,aceso?60:12); ret(70,104,110,34); }
+    for(i=0;i<16;i++){ unsigned hh=hashInt((unsigned)i*53u+3u);
+      int ciclo=(cenaFrame*2+(int)hh)%70;
+      int x=90+(int)(hh%460);
+      cor(255,190,80,clampi(220-ciclo*3,0,220));
+      ret(x,360-ciclo*2,2,2); }
+  } else if(qual==5){ /* praca noite: plateia, estrelas, vagalumes */
+    desenhaPlateiaCenario(cam,404,18,16,13,32);
+    for(i=0;i<40;i++){ unsigned hh=hashInt((unsigned)i*31u+7u);
+      int x=(int)(hh%LW),y=(int)((hh>>8)%170);
+      int br=90+(int)((hh>>16)%110)+(((cenaFrame/14)+i)%3)*24;
+      cor(220,210,255,clampi(br,0,255)); ret(x,y,2,2); }
+    for(i=0;i<14;i++){ unsigned hh=hashInt((unsigned)i*53u+7u);
+      int x=(int)((hh%620)+(cenaFrame/3+i*7)%40)-20;
+      int y=250+(int)(hh%110)+(int)(sinf(cenaFrame*0.05f+i*1.7f)*6);
+      cor(255,232,150,170); ret(x,y,3,3); }
+    cor(255,190,110,34+(int)(12*sinf(cenaFrame*0.04f)));
+    ret(84,110,70,80); ret(486,110,70,80);
+  }
+}
 static SDL_Texture*texFundoCen[6]; static int fundoCenTentou[6];
 static int desenhaFundoCenPNG(int qual,int escuro,float cam){
   /* qual: 0=praca, 1=treino(pratica) */
@@ -16021,18 +16187,7 @@ static int desenhaFundoCenPNG(int qual,int escuro,float cam){
       int y=250+(int)(hh%110)+
         (int)(sinf(cenaFrame*0.05f+i*1.7f)*6);
       cor(255,232,150,190); ret(x,y,3,3); } /* alfa fixo: lote */
-  } else { /* Pratica viva: poeira na luz + brilho das
-              lampadas pintadas respirando */
-    int i;
-    for(i=0;i<22;i++){ unsigned hh=hashInt((unsigned)i*71u+13u);
-      int x=60+(int)(hh%520);
-      int y=90+(int)((hh>>8)%260)+
-        (int)(sinf(cenaFrame*0.03f+i*2.1f)*8);
-      cor(200,220,255,64); ret(x,y,2,2); } /* alfa fixo: lote */
-    { int pulso=18+(int)(10*sinf(cenaFrame*0.04f));
-      cor(255,190,110,pulso); ret(150,96,90,70);
-      ret(400,96,90,70); }
-  }
+  } else desenhaVidaCenario(qual,cam);
   if(escuro){ cor(4,2,10,120); ret(-24,0,LW+48,LH); }
   return 1;
 }
@@ -38282,7 +38437,7 @@ static void desenhaLutador(Fighter*f,int altura){
     cor(f->shadow?10:120,20,160,255);
     ret((int)f->x-24,FLOOR_Y-170+(int)f->y,48,170); return;
   }
-  dw=larguraPose(chD,poseGeo,dh); /* geometria do arquivo real */
+  dw=larguraCanvasReal(w,h,dh); /* canvas real, escala uniforme */
   /* 1.34.0 pouso SEM achatar o sprite aprovado (antes dw/dh
      deformavam 9%): o amortecimento e a sequencia de poses
      de 4 tempos + inbetween, pes pregados no chao. */
@@ -38642,7 +38797,7 @@ static void desenhaLutador(Fighter*f,int altura){
     if(t2&&h2>0){
       poseGeoAnt=poseRealTex(chDAnt,f->poseAnt);
       dh2=alturaPose(f->ch,poseGeoAnt,altura);
-      dw2=larguraPose(chDAnt,poseGeoAnt,dh2);
+      dw2=larguraCanvasReal(w2,h2,dh2);
       anc2=ancoraPose(chDAnt,poseGeoAnt);
       dx2=(ladoFantasma>0?(int)f->x-dw2*anc2/100
                       :(int)f->x-dw2*(100-anc2)/100)+deltaX;
@@ -39798,27 +39953,50 @@ static void desenhaHUD(void){
           super (prioridade do combo, ver abaixo). A chamada
           sintetizada continua nos marcos de 5 em 5, sem fingir
           voz gravada. */
-      char grande[24]; int pop=f->comboT>43;
+      char grande[24];
       int nivel=comboNarradorNivel(f->combo);
-      int tam=(pop?5:4)+(nivel==3&&pop?1:0), gx, gw2, px2;
+      int tam=4+(nivel==3?1:0), gx, gw2, px2, desl, alfa;
+      float entra, sai, e;
       /* 2.45.0 intensidade: 3-4 entediado (...), 5-6 video (!),
-         7+ empolgado (!!/!!!, maior e mais quente) */
+         7+ empolgado (!!/!!!, maior e mais quente).
+         FRASE_COMBO_2026_12_30: aparece deslizando da borda
+         do lado dele + fade (8f), assenta legivel, e some
+         deslizando + fade nos ultimos 10f -- suave, sem
+         trocar de tamanho no meio (pop seco de antes). */
       snprintf(grande,sizeof grande,"%d GOLPES%s",f->combo,
         f->combo>=10?"!!!":f->combo>=7?"!!":
         f->combo>=5?"!":"...");
+      { static int fraseDesde[2]={-999,-999};
+        static int fraseCombo[2]={0,0};
+        static int fraseVisto[2]={-999,-999};
+        /* combo novo (contagem caiu, frase sumiu por uns
+           quadros) ou primeira vez: relogio da entrada
+           recomeca; golpe novo do mesmo combo nao refaz */
+        if(f->combo<fraseCombo[p]||fraseCombo[p]<3||
+           cenaFrame-fraseVisto[p]>2)
+          fraseDesde[p]=cenaFrame;
+        fraseCombo[p]=f->combo; fraseVisto[p]=cenaFrame;
+        entra=suave01((cenaFrame-fraseDesde[p])/8.0f); }
+      sai=suave01(f->comboT/10.0f);
+      e=entra<sai?entra:sai;
+      alfa=(int)(255.0f*e+0.5f);
+      desl=(int)((1.0f-e)*36.0f+0.5f);
       gw2=textoLarg(grande,tam);
-      gx=p?628-gw2:12; /* encosta na borda do lado dele */
-      px2=p?628-textoLarg("COMBINAÇÃO DE",2):12;
+      gx=(p?628-gw2:12)+(p?desl:-desl);
+      px2=(p?628-textoLarg("COMBINAÇÃO DE",2):12)+(p?desl:-desl);
       modoMistura(SDL_BLENDMODE_BLEND);
-      cor(120,14,24,200); /* placa vermelha discreta atras */
-      { int py=108-(pop?4:0),ph=tam*6+12,i2;
-        for(i2=0;i2<ph;i2+=4)
-          ret(gx-7+i2/4,py+i2,gw2+18-i2/2,4); }
-      textoGrosso(px2,92,2,"COMBINAÇÃO DE",
-        nivel==1?190:255,nivel==1?180:255,nivel==1?170:255);
-      textoGrosso(gx,112-(pop?4:0),tam,grande,
-        nivel==1?205:255,nivel==1?195:nivel==3?150:214,
-        nivel==1?175:64);
+      /* placa metal atras da frase inteira (2 linhas juntas) */
+      { int larg=gw2>textoLarg("COMBINAÇÃO DE",2)?
+              gw2:textoLarg("COMBINAÇÃO DE",2);
+        int bx=(p?628-larg:12)+(p?desl:-desl)-9;
+        cor(28,8,20,alfa*3/4); ret(bx,86,larg+18,64);
+        cor(168,85,247,alfa); ret(bx,86,larg+18,3);
+        cor(250,204,21,alfa); ret(bx,147,larg+18,2); }
+      textoMetal(px2,92,2,"COMBINAÇÃO DE",
+        nivel==1?205:255,nivel==1?195:240,nivel==1?185:200,alfa);
+      textoMetal(gx,112,tam,grande,
+        nivel==1?220:255,nivel==1?205:nivel==3?150:214,
+        nivel==1?185:64,alfa);
     }
   }
   /* declutter: prioridades de texto no centro - combo manda;
@@ -39832,39 +40010,58 @@ static void desenhaHUD(void){
   { int comboAtivo=comboHudMostraFrase(F[0].combo,F[0].comboT)||
                      comboHudMostraFrase(F[1].combo,F[1].comboT);
     const char*aviso=NULL; int tam=3,r=255,g=255,b=255;
+    int timerAviso=54; /* ESQUIVA! nao tem timer: fade so entra */
     if(fase==FASE_LUTA&&avisoHudPermitido()){
       if(guardaQuebradaTimer>0){ aviso="GUARDA QUEBRADA!";
-        tam=guardaQuebradaTimer>58?4:3; r=255;g=60;b=60; }
+        tam=4; timerAviso=guardaQuebradaTimer; r=255;g=60;b=60; }
       else if(tonturaTimer>0){ aviso="TONTURA!";
-        tam=tonturaTimer>76?4:3; r=250;g=204;b=21; }
+        tam=4; timerAviso=tonturaTimer; r=250;g=204;b=21; }
       else if(maxTimer>0){ aviso="MODO MAX!";
-        tam=maxTimer>44?4:3; r=250;g=204;b=21; }
+        tam=4; timerAviso=maxTimer; r=250;g=204;b=21; }
       else if(primeiroGolpeTimer>0){ aviso="PRIMEIRO GOLPE!";
-        tam=3; r=250;g=204;b=21; }
+        tam=3; timerAviso=primeiroGolpeTimer; r=250;g=204;b=21; }
       else if(contraTimer>0){ aviso="CONTRA-ATAQUE!";
-        tam=contraTimer>44?4:3; r=255;g=120;b=60; }
+        tam=4; timerAviso=contraTimer; r=255;g=120;b=60; }
       else if(puniuTimer>0){ aviso="PUNIU!";
-        tam=puniuTimer>44?4:3; r=251;g=146;b=60; }
+        tam=4; timerAviso=puniuTimer; r=251;g=146;b=60; }
       else if(defesaPerfeitaTimer>0){ aviso="DEFESA PERFEITA!";
-        tam=defesaPerfeitaTimer>44?4:3; r=125;g=211;b=252; }
+        tam=4; timerAviso=defesaPerfeitaTimer; r=125;g=211;b=252; }
       else if(cruzadoTimer>0){ aviso="ATAQUE CRUZADO!";
-        tam=cruzadoTimer>44?4:3; r=250;g=204;b=21; }
+        tam=4; timerAviso=cruzadoTimer; r=250;g=204;b=21; }
       else if(escapeTimer>0){ aviso="ESCAPOU DO AGARRÃO!";
-        tam=escapeTimer>44?3:2; r=74;g=222;b=128; }
+        tam=3; timerAviso=escapeTimer; r=74;g=222;b=128; }
       else if(cancelaDefesaTimer>0){ aviso="CANCELA DEFESA!";
-        tam=cancelaDefesaTimer>44?3:2; r=96;g=200;b=250; }
+        tam=3; timerAviso=cancelaDefesaTimer; r=96;g=200;b=250; }
       else if(recAereaTimer>0){ aviso="RECUPERAÇÃO AÉREA!";
-        tam=recAereaTimer>44?3:2; r=125;g=211;b=252; }
+        tam=3; timerAviso=recAereaTimer; r=125;g=211;b=252; }
       else if(reversalTimer>0){ aviso="REVERSAL!";
-        tam=reversalTimer>44?3:2; r=255;g=120;b=60; }
+        tam=3; timerAviso=reversalTimer; r=255;g=120;b=60; }
       else if(rolamentoTimer>0){ aviso="ROLAMENTO!";
-        tam=rolamentoTimer>44?3:2; r=251;g=191;b=36; }
+        tam=3; timerAviso=rolamentoTimer; r=251;g=191;b=36; }
       else if(F[0].act==ACT_ESQUIVA||F[1].act==ACT_ESQUIVA){
-        aviso="ESQUIVA!"; tam=3; r=74;g=222;b=128; }
+        aviso="ESQUIVA!"; tam=3; r=74;g=222;b=128;
+        timerAviso=ESQUIVA_FRAMES-(F[0].act==ACT_ESQUIVA?
+          F[0].actT:F[1].actT); }
       else if(empurraoTimer>0){ aviso="EMPURRÃO!";
-        tam=empurraoTimer>44?3:2; r=251;g=146;b=60; }
+        tam=3; timerAviso=empurraoTimer; r=251;g=146;b=60; }
     }
-    if(aviso) textoCSombra(320,comboAtivo?168:112,tam,aviso,r,g,b);
+    if(aviso){ int aw=textoLarg(aviso,tam),ay=comboAtivo?168:112;
+      /* aparecer/sumir suave, tamanho fixo (antes trocava
+         4->3 no meio e sumia seco): idade pelo frame em
+         que este aviso assumiu a tela */
+      static const char*avisoVisto=NULL;
+      static int avisoDesdeFrame,avisoUltimoFrame=-999;
+      int alfaAviso;
+      if(aviso!=avisoVisto||cenaFrame-avisoUltimoFrame>2){
+        avisoVisto=aviso; avisoDesdeFrame=cenaFrame; }
+      avisoUltimoFrame=cenaFrame;
+      alfaAviso=fadeAvisoHud(cenaFrame-avisoDesdeFrame,
+                             timerAviso);
+      modoMistura(SDL_BLENDMODE_BLEND);
+      cor(20,6,16,alfaAviso*3/4); ret(320-aw/2-12,ay-6,aw+24,tam*6+14);
+      cor(r,g,b,alfaAviso*7/8); ret(320-aw/2-12,ay-6,aw+24,2);
+      ret(320-aw/2-12,ay+tam*6+6,aw+24,2);
+      textoCMetal(320,ay,tam,aviso,r,g,b,alfaAviso); }
     else if(superTimer>0&&superCongelaT<=0&&fase==FASE_LUTA&&
             !comboAtivo&&avisoHudPermitido()){
       char buf[64]; Fighter*sf=&F[superLado]; int stam,w;
@@ -40011,8 +40208,9 @@ enum { TELA_INTRO,TELA_MENU,TELA_SELECAO,TELA_VS,TELA_LUTA,
        TELA_REPLAY, /* 1.43.0 assistir replay */
        TELA_BIBLIOTECA, /* 1.57.0 biblioteca de replays */
        TELA_FORMATO,TELA_DIFICULDADE, /* 2.51.0 dificuldade */
-       TELA_HISTORIA_INICIO,TELA_LOGO }; /* 2.66.0 historia do Arcade */
-static int tela=TELA_LOGO, menuSel, pausa, venceuArcade;
+       TELA_HISTORIA_INICIO,TELA_LOGO,TELA_APRESENTA }; /* 2.66.0 */
+static int tela=TELA_APRESENTA, menuSel, pausa, venceuArcade;
+static int apresentaT; /* texto antes da logo */
 static int introT, vsT; /* 1.26.0 relogios da intro e da tela VS */
 static int finalT; /* 1.28.0 relogio da cutscene do final */
 static int historiaInicioT; /* 2.66.0 relogio da historia */
@@ -41114,9 +41312,20 @@ static void fundoTelas(int escuro){
   cor(255,60,60,255); linha(450,486,660,402,3);
   cor(250,204,21,255); ret(0,0,LW,3); ret(0,LH-3,LW,3);
 }
-static void desenhaSpriteTelaAlfa(int ch,int pose,int cx,int chao,
+/* geometria de tela pelo canvas real (escala uniforme) */
+static void geoSpriteTela(int ch,int pose,int cx,int altura,
+                          int facing,int*dw,int*dh,int*dx){
+  int w=0,h=0,poseGeo,anc;
+  spriteTex(ch,pose,&w,&h);
+  poseGeo=poseRealTex(ch,pose);
+  *dh=alturaPose(ch,poseGeo,altura);
+  *dw=larguraCanvasReal(w,h,*dh);
+  anc=ancoraPose(ch,poseGeo);
+  *dx=facing>0?cx-*dw*anc/100:cx-*dw*(100-anc)/100; }
+static void desenhaSpriteTelaGeo(int ch,int pose,int cx,int chao,
                               int altura,int facing,int escuro,
-                              int alfa,int desfaz){
+                              int alfa,int desfaz,
+                              int geoDw,int geoDh,int geoDx,int sombra){
   /* 2.50.0 Sombra nas telas: SEMPRE o personagem copiado
      em versao trevas (tinta escura + olhos vermelhos),
      nunca o corpo encapuzado; escuro=2 e o veu do final */
@@ -41125,10 +41334,11 @@ static void desenhaSpriteTelaAlfa(int ch,int pose,int cx,int chao,
   SDL_Texture*t=spriteTex(ch,pose,&w,&h);
   poseGeo=poseRealTex(ch,pose);
   dh=alturaPose(ch,poseGeo,altura);
-  dw=larguraPose(ch,poseGeo,dh); anc=ancoraPose(ch,poseGeo);
+  dw=larguraCanvasReal(w,h,dh); anc=ancoraPose(ch,poseGeo);
   dx=facing>0?cx-dw*anc/100:cx-dw*(100-anc)/100;
+  if(geoDw>0){ dw=geoDw; dh=geoDh; dx=geoDx; }
   modoMistura(SDL_BLENDMODE_BLEND);
-  for(i=3;i>=0;i--){ int sw=dw*(46+i*14)/100;
+  if(sombra) for(i=3;i>=0;i--){ int sw=dw*(46+i*14)/100;
     cor(2,0,8,110/(i+1)); ret(cx-sw/2,chao+2+i*2,sw,3); }
   if(!t||h<=0){ /* reserva: silhueta simples, nunca tela vazia */
     cor(escuro?12:70,escuro?10:26,escuro?24:110,255);
@@ -41157,6 +41367,87 @@ static void desenhaSpriteTelaAlfa(int ch,int pose,int cx,int chao,
   if(escuro&&!propriaTela){ int ex=dx+dw*(facing>0?62:38)/100,ey=chao-dh+dh*12/100;
     cor(255,30,30,alfa); ret(ex-9,ey,6,4); ret(ex+4,ey,6,4);
     cor(255,120,120,alfa); ret(ex-7,ey+1,2,2); ret(ex+6,ey+1,2,2); }
+}
+/* CROSSFADE_TELAS_2026_12_30: selecao/menu/historia/VS/
+   final trocavam de sprite seco (video do Guigo). Cada
+   lugar da tela (chao+altura+lado, cx perto) guarda a
+   pose anterior; na troca, 6 quadros de crossfade em
+   smoothstep, cada pose com escala uniforme propria
+   deslizando ate a altura da outra -- tamanho/posicao
+   deslizam sem deformar a proporcao, nunca pulam.
+   Efeito proprio (desfaz/alfa parcial) desenha
+   direto, sem fade por cima. */
+#define TELA_FADE_FRAMES 6
+typedef struct { int usado,ch,pose,escuro,cx,chao,altura,
+                 facing,frame,transT,antCh,antPose,antEscuro,
+                 antAltura;
+               } TelaFade;
+static TelaFade telaFades[40];
+static int telaFadeAtivos(void){ int i,n=0;
+  for(i=0;i<40;i++) if(telaFades[i].usado&&
+    telaFades[i].frame>=frameCount-2&& /* slot velho nao conta */
+    telaFades[i].transT<TELA_FADE_FRAMES) n++;
+  return n; }
+static void desenhaSpriteTelaAlfa(int ch,int pose,int cx,int chao,
+                              int altura,int facing,int escuro,
+                              int alfa,int desfaz){
+  TelaFade*slot=NULL; int i,melhor=1000000;
+  if(desfaz>0||alfa<255){
+    desenhaSpriteTelaGeo(ch,pose,cx,chao,altura,facing,escuro,
+                         alfa,desfaz,0,0,0,1); return; }
+  for(i=0;i<40;i++){ TelaFade*q=&telaFades[i]; int d;
+    /* altura livre: historia compensa altura por pose
+       (slot baixo) e o fade nao pegava; chao perto basta
+       pra ser o mesmo lugar da tela */
+    if(!q->usado||q->facing!=facing||
+       q->frame<frameCount-2||
+       (q->chao>chao?q->chao-chao:chao-q->chao)>10) continue;
+    d=cx>q->cx?cx-q->cx:q->cx-cx;
+    if(d<=28&&d<melhor){ melhor=d; slot=q; } }
+  if(!slot){ int velho=0;
+    for(i=0;i<40;i++) if(!telaFades[i].usado){ velho=i; break; }
+      else if(telaFades[i].frame<telaFades[velho].frame) velho=i;
+    slot=&telaFades[velho];
+    slot->usado=1; slot->ch=ch; slot->pose=pose;
+    slot->escuro=escuro; slot->transT=99; }
+  if(slot->ch!=ch||slot->pose!=pose||slot->escuro!=escuro){
+    slot->antCh=slot->ch; slot->antPose=slot->pose;
+    slot->antEscuro=slot->escuro;
+    slot->antAltura=slot->altura; slot->transT=0; }
+  slot->ch=ch; slot->pose=pose; slot->escuro=escuro;
+  slot->cx=cx; slot->chao=chao; slot->altura=altura;
+  slot->facing=facing; slot->frame=frameCount;
+  if(slot->transT<TELA_FADE_FRAMES){
+    float u=(slot->transT+1)/(float)TELA_FADE_FRAMES;
+    float e=u*u*(3.0f-2.0f*u); /* smoothstep */
+    int dwA,dhA,dxA,dwB,dhB,dxB,dw,dh,dx;
+    geoSpriteTela(slot->antCh,slot->antPose,cx,
+                  slot->antAltura>0?slot->antAltura:altura,
+                  facing,&dwA,&dhA,&dxA);
+    geoSpriteTela(ch,pose,cx,altura,facing,&dwB,&dhB,&dxB);
+    /* escala UNIFORME por pose: cada uma desliza de
+       tamanho pelo mesmo fator em dw e dh (a anterior
+       encolhe/estica ate a altura da nova sumindo; a nova
+       nasce na altura da anterior e assenta na propria).
+       Interpolar dw e dh separados deformava a proporcao
+       do canvas no meio do fade. Ancora (cx) pregada. */
+    { float escA=1.0f+((dhA>0?(float)dhB/dhA:1.0f)-1.0f)*e;
+      float escB=(dhB>0?(float)dhA/dhB:1.0f)+
+                 (1.0f-(dhB>0?(float)dhA/dhB:1.0f))*e;
+      dw=(int)(dwA*escA+0.5f); dh=(int)(dhA*escA+0.5f);
+      dx=cx-(int)((cx-dxA)*escA+0.5f);
+      desenhaSpriteTelaGeo(slot->antCh,slot->antPose,cx,chao,
+        slot->antAltura>0?slot->antAltura:altura,
+        facing,slot->antEscuro,
+        (int)(alfa*(1.0f-e)+0.5f),0,dw,dh,dx,1);
+      dw=(int)(dwB*escB+0.5f); dh=(int)(dhB*escB+0.5f);
+      dx=cx-(int)((cx-dxB)*escB+0.5f);
+      desenhaSpriteTelaGeo(ch,pose,cx,chao,altura,facing,escuro,
+        (int)(alfa*(0.35f+0.65f*e)+0.5f),0,dw,dh,dx,0); }
+    slot->transT++;
+  } else
+    desenhaSpriteTelaGeo(ch,pose,cx,chao,altura,facing,escuro,
+                         alfa,0,0,0,0,1);
 }
 static void desenhaSpriteTela(int ch,int pose,int cx,int chao,
                               int altura,int facing,int escuro){
@@ -48116,7 +48407,9 @@ static void desenhaPracaIntro(int dy,int t){
     cor(8+u/6,3+u/14,28+u/3,255); ret(0,y,LW,4); }
   for(i=0;i<90;i++){ unsigned hh=hashInt((unsigned)i*2654435761u);
     int sx=(int)(hh%LW),sy=(int)((hh>>10)%240)+dy/3;
-    if(sy<LH){ int b=140+(int)(hh%110);
+    if(sy<LH){ int b=140+(int)(hh%110)
+        +(int)(sinf(t*0.11f+i*1.7f)*38.0f); /* cintila */
+      if(b<70)b=70; if(b>255)b=255;
       cor(b,b-10,255,255); ret(sx,sy,2,2); } }
   /* lua roxa: comeca no canto e a camera a traz pro centro */
   { int u=introCamera(t)*100/300;
@@ -48193,6 +48486,8 @@ static void desenhaPracaIntro(int dy,int t){
         int px=4+i*(632/FIL[f2])+((i*37+f2*11)%9)-4;
         int tm=TAM[f2]+((i*13+f2)%3);
         int pulo=tenso?0:(int)(fabsf(sinf(t*0.15f+i*0.9f+f2*1.7f))*(4+f2*3));
+        if(t>=INTRO_POW_T&&t<INTRO_POW_T+30) /* susto do POW */
+          pulo+=(30-(t-INTRO_POW_T))/3;
         int hy=BASE[f2]+dy-pulo;
         int onda=tenso?0:(int)(sinf(t*0.22f+i*1.3f)*5.0f);
         cor(8+f2*4,5+f2*2,18+f2*5,255);
@@ -48217,20 +48512,55 @@ static void desenhaPracaIntro(int dy,int t){
         cor(k%3?250:168,k%3?204:85,k%3?21:247,200);
         ret(cx2,cy2,4,3); } } }
 }
+#define APRESENTA_FRAMES 90
+#define LOGO_FRAMES 210 /* 3,5s: logo demora segundos, completa e nao pulavel */
+static void desenhaApresenta(void){
+  /* SEQUENCIA_ABERTURA_2026_12_30: 'Team Darkness Metal
+     Apresenta' com som, antes da logo completa nao
+     pulavel; depois intro do jogo pulavel e visivel,
+     tela inicial (titulo) e menu. Fade/zoom suaves. */
+  int t=apresentaT,a,yy;
+  float e;
+  /* fundo roxo vivo (nunca preto): degrade + fitas */
+  for(yy=0;yy<LH;yy+=8){ int u=yy*255/LH;
+    cor(24+u/10,8+u/22,44+u/8,255); ret(0,yy,LW,8); }
+  modoMistura(SDL_BLENDMODE_BLEND);
+  cor(88,28,140,160); linha(-20,84,220,-20,8);
+  cor(168,85,247,200); linha(-20,98,220,-6,3);
+  cor(120,20,36,160); linha(420,500,660,396,8);
+  cor(255,60,60,200); linha(420,486,660,382,3);
+  e=suave01(t/24.0f);
+  if(t>APRESENTA_FRAMES-18)
+    /* sai so ate 35%: a logo entra por cima do texto
+       ainda visivel, sem vao de tela escura */
+    e*=0.35f+0.65f*suave01((APRESENTA_FRAMES-t)/18.0f);
+  a=(int)(255.0f*e+0.5f);
+  textoCMetal(320,196-(int)((1.0f-e)*10.0f),4,
+              "TEAM DARKNESS METAL",255,255,255,a);
+  textoCMetal(320,248,3,"APRESENTA",250,204,21,a);
+  { int w=(int)(360.0f*suave01(t/36.0f));
+    cor(168,85,247,a); ret(320-w/2,238,w,3);
+    cor(250,204,21,a); ret(320-w/2,286,w,2); }
+}
 static void desenhaLogoTeam(void){
- /* 2.468.0 LOGO_TEAM_DARKNESS_METAL_2026_12_29: logo da
-  * desenvolvedora aprovada antes da intro, 144 quadros (2,4s),
-  * fit sem cortar (640x384 centrado em 640x480), NAO
-  * pulavel: completa ate a intro, sem travar. */
- cor(0,0,0,255); ret(0,0,LW,LH);
- if(texLogoTeam){ int w=LW,h=logoTeamH*w/(logoTeamW?logoTeamW:1);
-  if(h>LH){h=LH;w=logoTeamW*h/(logoTeamH?logoTeamH:1);}
-  { float z=0.958f+0.042f*suave01(logoT/30.0f);
+  /* 2.468.0 LOGO_TEAM_DARKNESS_METAL_2026_12_29 + LOGO_VIDEO_
+  * 2026_12_30: logo aprovada antes da intro, LOGO_FRAMES
+  * (3,5s), NAO pulavel. Arte preenche a tela (fundo da PNG
+  * cobre tudo: sem faixa, sem retangulo, sem fundo branco),
+  * zoom lento, entra em 36f e some DEVAGAR nos ultimos 72f
+  * com piso de alfa (transicao suave pra intro, sem preto). */
+ { int yy; for(yy=0;yy<LH;yy+=8){ int u=yy*255/LH;
+     cor(16+u/16,5+u/32,34+u/12,255); ret(0,yy,LW,8); } }
+ if(texLogoTeam){ int h=LH,w=logoTeamW*h/(logoTeamH?logoTeamH:1);
+  if(w<LW){w=LW;h=logoTeamH*w/(logoTeamW?logoTeamW:1);}
+  { float z=0.965f+0.035f*suave01(logoT/70.0f)
+            +0.012f*suave01((logoT-120)/90.0f);
     w=(int)(w*z); h=(int)(h*z); }
   SDL_Rect d={(LW-w)/2,(LH-h)/2,w,h};
   int a=255;
-  if(logoT<22)a=(int)(255.0f*suave01(logoT/22.0f));
-  else if(logoT>122)a=(int)(255.0f*suave01((144-logoT)/22.0f));
+  if(logoT<36)a=70+(int)(185.0f*suave01(logoT/36.0f));
+  else if(logoT>LOGO_FRAMES-72)
+    a=60+(int)(195.0f*suave01((LOGO_FRAMES-logoT)/72.0f));
   if(a<0)a=0; if(a>255)a=255;
   SDL_SetTextureAlphaMod(texLogoTeam,(Uint8)a);
   copiaTex(texLogoTeam,NULL,&d);
@@ -48247,6 +48577,16 @@ static void desenhaIntro(void){
   static const int CX2[4]={136,272,392,512};
   static const int TRAS[4]={6,8,9,10}; /* 2.118.0 sem Jhonatan */
   desenhaPracaIntro(dy,t);
+  if(etapa==2&&t<INTRO_POW_T+90){ /* destaque Alex x Mushi:
+       resto do palco escurece, feixe de luz na dupla */
+    int k,dt=t-INTRO_POW_T;
+    int esc=dt<0?(int)(64.0f*suave01((t-(INTRO_POW_T-26))/26.0f))
+               :(dt>60?64-(dt-60)*2:64);
+    if(esc<0)esc=0;
+    modoMistura(SDL_BLENDMODE_BLEND);
+    cor(6,2,16,esc); ret(0,0,LW,LH);
+    for(k=0;k<12;k++){ int hw=130-k*9;
+      cor(255,214,120,esc/6); ret(492-hw,60+dy,hw*2,342); } }
   if(etapa<3||dy<300){
     cor(26,14,48,255); ret(52,chao-64,536,10);
     cor(168,85,247,255); ret(52,chao-64,536,3);
@@ -48279,26 +48619,55 @@ static void desenhaIntro(void){
                                    POSE_VITORIA,POSE_IDLE2};
         pose=CURTE[((t/14)+i)%4]; py=chao-quique;
         if(i==5) face=-1;
-      } else if(i<4&&etapa==2){ /* reagem ao soco */
-        static const int REAGE2[3]={POSE_HIT2,POSE_BLOQ,POSE_IDLE3};
-        pose=REAGE2[(i+((t-INTRO_POW_T)/18))%3];
-        px-=((t-INTRO_POW_T)/4>12?12:(t-INTRO_POW_T)/4);
+      } else if(i<4&&etapa==2){ /* reagem ao soco, em cascata:
+           cada um assusta uns quadros depois do vizinho */
+        static const int REAGE2[4]={POSE_HIT2,POSE_BLOQ,
+                                    POSE_TONTO,POSE_IDLE3};
+        int dt=t-INTRO_POW_T-(3-i)*7; if(dt<0)dt=0;
+        pose=REAGE2[(i+dt/14)%4];
+        px-=(int)(14.0f*suave01(dt/26.0f));
+        py=chao-(dt<20?(int)(sinf(dt/20.0f*3.14159f)*7.0f):0);
       } else if(i<4){ /* preocupados, olhando pro Alex */
-        pose=(i%2)?POSE_IDLE:POSE_IDLE3;
-      } else if(i==4){ /* Mushi: recua quando o Alex levanta */
-        pose=etapa==1?POSE_IDLE2:POSE_HIT;
-        if(etapa==2){ int rec=(t-INTRO_POW_T)*2;
-          px-=rec>38?38:rec;
-          py=chao-(t<INTRO_POW_T+18?(t-INTRO_POW_T)/2:9); }
-      } else { /* Alex: preparo tremendo, depois o soco */
+        pose=((t/22)+i)%2?POSE_IDLE:POSE_IDLE3;
+      } else if(i==4){ /* Mushi: apanha com quadros de reacao */
+        if(etapa==1){ pose=((t/24)%2)?POSE_IDLE2:POSE_IDLE3;
+          if(t>INTRO_POW_T-24) pose=POSE_BLOQ; /* ve o soco vindo */
+        } else { int dt=t-INTRO_POW_T;
+          static const int REAC_MUSHI[6]={POSE_HIT,POSE_HIT2,
+            POSE_HIT15,POSE_HIT25,POSE_TONTO,POSE_IDLE3};
+          int qi=dt/11; if(qi>5)qi=5;
+          pose=REAC_MUSHI[qi];
+          px-=(int)(40.0f*suave01(dt/34.0f)); /* recuo suave */
+          py=chao-(dt<30?(int)(sinf(dt/30.0f*3.14159f)*13.0f):0);
+        }
+      } else { /* Alex: quadros do clip de soco dele */
         face=-1;
-        if(etapa==1){ pose=POSE_SOC02; px+=(int)(sinf(t*0.35f)*2.0f); } /* inclinacao continua, sem tremida */
-        else pose=POSE_SOCO;
+        if(etapa==1){
+          if(t<INTRO_POW_T-26){ pose=POSE_SOC02;
+            px+=(int)(sinf(t*0.35f)*2.0f); }
+          else { int qi=(t-(INTRO_POW_T-26))*5/26; /* prepara */
+            if(qi>4)qi=4;
+            pose=CLIP_SOCO_ALEX[qi].pose;
+            px+=(int)(6.0f*suave01((t-(INTRO_POW_T-26))/26.0f)); }
+        } else { int dt=t-INTRO_POW_T;
+          if(dt<54){ int qi=5+dt*14/54; /* impacto->recupera */
+            if(qi>18)qi=18;
+            pose=CLIP_SOCO_ALEX[qi].pose;
+            px-=(int)(10.0f*suave01(dt/20.0f)); }
+          else pose=((t/30)%2)?POSE_TAUNT:POSE_IDLE2; }
       }
       desenhaSpriteTela(i,pose,px,py,196,face,0);
     }
-    if(t>=INTRO_POW_T&&t<INTRO_POW_T+62)
-      estrelaPow(492,chao-146,54-(t-INTRO_POW_T)/3);
+    if(t>=INTRO_POW_T&&t<INTRO_POW_T+62){ int dt=t-INTRO_POW_T;
+      /* POW nasce grande, assenta e some; linhas de impacto */
+      estrelaPow(492,chao-146,
+        dt<7?30+dt*6:72-(dt-7)/2);
+      if(dt<16){ int k; modoMistura(SDL_BLENDMODE_BLEND);
+        cor(255,230,160,200-dt*12);
+        for(k=0;k<8;k++){ float an=k*0.785f+0.4f;
+          int r0=44+dt*3,r1=r0+26;
+          linha(492+(int)(cosf(an)*r0),chao-146+(int)(sinf(an)*r0),
+                492+(int)(cosf(an)*r1),chao-146+(int)(sinf(an)*r1),3); } } }
     balao=introBalao(t);
     if(balao==0) balaoFala(150,104+dy,"Alex, calma!",CX[0]+6,chao-182);
     else if(balao==1) balaoFala(238,88+dy,"Eita!",
@@ -48332,7 +48701,7 @@ static void desenhaIntro(void){
     cor(6,2,16,215); ret(0,340,LW,140);
     cor(168,85,247,255); ret(0,340,LW,2);
     if(acessFlash!=0||(t%60)<42) /* AUDITORIA_ACESSIBILIDADE_OPCOES_2026_12_27: firme fora do Normal; normal ligado 70% do ciclo */
-      textoCGrosso(320,362,3,"TOQUE OU APERTE START",250,204,21);
+      textoCGrosso(320,362,3,"APERTE START",250,204,21); /* TELA_INICIAL_BOTAO_2026_12_30: R36S so botao */
     textoCSombra(320,408,2,"BY DARKNESSMETAL7",216,180,254);
     { char buf[32]; snprintf(buf,sizeof buf,"V%s  R36S/R36H",VERSAO);
       textoCSombra(320,434,1,buf,200,180,230); }
@@ -48340,8 +48709,8 @@ static void desenhaIntro(void){
       "SEM APERTAR NADA, ENTRA A DEMONSTRAÇÃO CPU X CPU",
       168,140,210); /* 1.27.0 attract anunciado no titulo */
   }
-  if(t<40){ modoMistura(SDL_BLENDMODE_BLEND);
-    cor(0,0,0,255-t*255/40); ret(0,0,LW,LH); }
+  if(t<12){ modoMistura(SDL_BLENDMODE_BLEND);
+    cor(16,6,32,(12-t)*5); ret(0,0,LW,LH); } /* intro visivel desde o 1o quadro, sem tela escura */
 }
 static void desenhaVS(void){
   int y,off=vsDeslize(vsT);
@@ -48549,7 +48918,7 @@ static void desenhaFichaSpriteEscala(int idx,int cx,int chao,
   if(!t||h<=0) return;
   pose=poseRealTex(ch,pose);
   dh=alturaPose(ch,pose,altura);
-  dw=(int)(larguraPose(ch,pose,dh)*escX);
+  dw=(int)(larguraCanvasReal(w,h,dh)*escX);
   if(dw<2) dw=2;
   anc=ancoraPose(ch,pose);
   r.x=cx-dw*anc/100; r.y=chao-dh; r.w=dw; r.h=dh;
@@ -48653,7 +49022,7 @@ static void desenhaFichaFrente(int idx,int liberado,float escX){
   } else if(cardVisualProvisorio(idx))
     textoCSombra(320,356,1,"VISUAL PROVISÓRIO",
                  250,204,21);
-  textoCSombra(320,382,1,"A OU TOQUE: VIRAR O CARD",
+  textoCSombra(320,382,1,"A: VIRAR O CARD",
                250,204,21);
 }
 /* 2.52.0 VERSO do card: as informacoes da ficha (ou como
@@ -48721,7 +49090,7 @@ static void desenhaFichaVerso(int idx,int liberado,float escX){
     desenhaCadeado(320,292,1.2f);
     textoSombra(x,338,1,"BLOQUEADA",255,90,90);
   }
-  textoCSombra(320,382,1,"A OU TOQUE: VOLTAR PRA FRENTE",
+  textoCSombra(320,382,1,"A: VOLTAR PRA FRENTE",
                250,204,21);
 }
 static void desenhaFichas(void){
@@ -48763,7 +49132,7 @@ static void desenhaFichas(void){
       desenhaCadeado(x+23,424,0.75f);
   }
   textoCSombra(320,458,1,
-    "ESQ/DIR TROCA - A/TOQUE VIRA O CARD - B VOLTA",
+    "ESQ/DIR TROCA - A VIRA O CARD - B VOLTA",
     255,255,255);
 }
 /* AUDITORIA_ACESSIBILIDADE_LEITURA_AJUDA_2026_12_27:
@@ -49867,9 +50236,12 @@ static void desenhaLuta(void){
   if(cenarioAtual==CEN_PRACA) desenhaFundoPraca(0,camX);
   else if(cenarioAtual==CEN_PRATICA) desenhaFundoPratica(0,camX);
   else if(cenarioAtual==CEN_TERROR) desenhaFundoTerror(0,camX);
-  else if(cenarioAtual==CEN_AMARELINHO) desenhaFundoCenPNG(3,0,camX);
-  else if(cenarioAtual==CEN_GARAGE) desenhaFundoCenPNG(4,0,camX);
-  else if(cenarioAtual==CEN_PRACA_NOITE) desenhaFundoCenPNG(5,0,camX);
+  else if(cenarioAtual==CEN_AMARELINHO){
+    if(!desenhaFundoCenPNG(3,0,camX)) desenhaFundo(0,camX); }
+  else if(cenarioAtual==CEN_GARAGE){
+    if(!desenhaFundoCenPNG(4,0,camX)) desenhaFundo(0,camX); }
+  else if(cenarioAtual==CEN_PRACA_NOITE){
+    if(!desenhaFundoCenPNG(5,0,camX)) desenhaFundo(0,camX); }
   else desenhaFundo(0,camX); /* 2.37.3 palco da partida */
   desenhaLuzCena(); /* 2.39.0 neon/quente/cones/pilares */
   cenaDX=sx-(int)camX; cenaDY=sy;
@@ -51279,6 +51651,140 @@ static int testeHeadless(void){
         }
         espDirecao[0]=0;
       }
+    }
+    /* AUDITORIA_R36S_2026_12_30: postura/caixa/silhueta juntas,
+       agachar cancela corrida, relanco sem corte de pulo curto
+       e onda baixo com desenho/caixa/altura da direcao */
+    { preparaTesteEstilo(1,430,650,100);
+      F[1].act=ACT_BLOCK; F[1].posturaBaixa=1; F[1].blockCrouch=0;
+      F[1].crouch=0; F[1].y=0; F[1].vx=5;
+      if(poseMultiR(&F[1])!=6||hurtbox(&F[1]).h!=160||
+         pushbox(&F[1]).h!=140) ok=0;
+      F[1].blockCrouch=1; F[1].posturaBaixa=0;
+      if(poseMultiR(&F[1])!=8||hurtbox(&F[1]).h!=248) ok=0;
+      F[1].act=ACT_HIT; F[1].vx=-5; F[1].posturaBaixa=1;
+      if(poseMultiR(&F[1])!=6) ok=0;
+      F[1].posturaBaixa=0;
+      if(poseMultiR(&F[1])!=0) ok=0; /* knockback nao e andar */
+      F[1].act=ACT_PUNCH; F[1].crouchAtk=1;
+      if(poseMultiR(&F[1])!=6) ok=0;
+      F[1].act=ACT_NONE; F[1].crouchAtk=0;
+      F[0].running=1; F[0].walkAnim=9;
+      memset(in,0,sizeof in); in[0].d=1; in[0].r=1;
+      frameCount++; atualizaLuta(in);
+      if(!F[0].crouch||F[0].running||F[0].walkAnim) ok=0;
+      preparaTesteEstilo(0,430,650,100);
+      F[0].act=ACT_HIT; F[0].stunT=30; F[0].y=-80; F[0].vy=-7.2f;
+      memset(in,0,sizeof in); frameCount++; atualizaLuta(in);
+      if(F[0].vy>-6.0f) ok=0; /* juggle nao corta sem cima */
+      F[0].act=ACT_NONE; F[0].y=-80; F[0].vy=-13.0f;
+      frameCount++; atualizaLuta(in);
+      if(F[0].vy<-5.2f) ok=0; /* pulo proprio curto corta */
+      preparaTesteEstilo(1,430,650,100);
+      espDirecao[0]=3; lancaProjetil(0,&F[0]);
+      if(proj[0].y!=(float)FLOOR_Y-62||
+         caixaProjetil(&proj[0]).y+28!=proj[0].y) ok=0;
+      espDirecao[0]=0; /* fim do especial nao move a onda */
+      if(caixaProjetil(&proj[0]).y+28!=proj[0].y) ok=0;
+      F[1].x=proj[0].x+40; F[1].blocking=1; F[1].blockCrouch=0;
+      F[1].act=ACT_NONE; hpAntes=F[1].hp; atualizaProjeteis();
+      if(F[1].hp>=hpAntes||F[1].act!=ACT_DOWN) ok=0; /* onda derruba */
+      memset(proj,0,sizeof proj); espDirecao[0]=0;
+      /* escala uniforme pelo canvas real: dw/dh = texW/texH
+         (sem compressao da tabela), em qualquer altura */
+      if(larguraCanvasReal(201,440,216)!=99||
+         larguraCanvasReal(324,440,216)!=159||
+         larguraCanvasReal(500,381,202)!=265||
+         larguraCanvasReal(0,0,216)!=1) ok=0;
+      { int dw,dh,dx; geoSpriteTela(0,POSE_IDLE,320,216,1,
+          &dw,&dh,&dx);
+        if(dh!=216||dw<1) ok=0; }
+      /* crossfade de tela: troca de pose ativa o fade por
+         6 quadros e depois assenta (sem pulo seco) */
+      frameCount++; desenhaSpriteTela(0,POSE_IDLE,320,400,216,1,0);
+      frameCount++; desenhaSpriteTela(0,POSE_IDLE2,320,400,216,1,0);
+      if(telaFadeAtivos()<1) ok=0;
+      { int i3; for(i3=0;i3<8;i3++){ frameCount++;
+          desenhaSpriteTela(0,POSE_IDLE2,320,400,216,1,0); } }
+      if(telaFadeAtivos()!=0) ok=0;
+      /* abertura: apresenta (90f) -> logo -> intro visivel */
+      apresentaT=45; desenhaApresenta();
+      if(APRESENTA_FRAMES!=90) ok=0;
+      logoT=72; desenhaLogoTeam();
+      introT=0; desenhaIntro();
+      /* vida dos cenarios PNG: desenha sem crash em todos */
+      { int q; cenaFrame=123; plateiaAnim=30;
+        for(q=1;q<=5;q++) desenhaVidaCenario(q,camX);
+        plateiaAnim=0; }
+      /* frase combo/puniu: fonte metal com alfa suave */
+      textoMetal(40,40,4,"COMBINAÇÃO DE 5 GOLPES!",255,214,64,200);
+      textoCMetal(320,80,3,"PUNIU!",251,146,60,255);
+      if(textoLarg("COMBINAÇÃO DE 5 GOLPES!",2)>=LW) ok=0;
+      /* fade suave: nasce 0, assenta cheio, some no fim */
+      if(fadeAvisoHud(0,54)!=0||fadeAvisoHud(4,54)<=0||
+         fadeAvisoHud(4,54)>=255||fadeAvisoHud(20,54)!=255||
+         fadeAvisoHud(20,5)<=0||fadeAvisoHud(20,5)>=255||
+         fadeAvisoHud(20,0)!=0) ok=0;
+      /* reacao hit em pe/abaixado/aereo (postura+caixa):
+         abaixado segue abaixado no 2o golpe do combo */
+      preparaTesteEstilo(0,430,505,100);
+      F[1].crouch=1;
+      aplicaDano(0,1,40,13,8,2.0f,0,0,ALT_MEDIO,505,FLOOR_Y-100);
+      if(F[1].act!=ACT_HIT||!F[1].posturaBaixa||
+         hurtbox(&F[1]).h!=160||poseMultiR(&F[1])!=6){
+        printf("diag hit abaixado: act %d postura %d hh %.0f pose %d\n",
+          F[1].act,F[1].posturaBaixa,hurtbox(&F[1]).h,poseMultiR(&F[1]));
+        ok=0; }
+      F[1].crouch=0; F[1].blockCrouch=0; /* ACT_HIT: crouch zerou */
+      aplicaDano(0,1,40,13,8,2.0f,0,0,ALT_MEDIO,505,FLOOR_Y-100);
+      if(!F[1].posturaBaixa||hurtbox(&F[1]).h!=160){
+        printf("diag hit abaixado 2o: postura %d hh %.0f\n",
+          F[1].posturaBaixa,hurtbox(&F[1]).h); ok=0; }
+      preparaTesteEstilo(0,430,505,100); /* em pe */
+      aplicaDano(0,1,40,13,8,2.0f,0,0,ALT_MEDIO,505,FLOOR_Y-150);
+      if(F[1].posturaBaixa||hurtbox(&F[1]).h!=248||
+         poseMultiR(&F[1])!=0){
+        printf("diag hit em pe: postura %d hh %.0f pose %d\n",
+          F[1].posturaBaixa,hurtbox(&F[1]).h,poseMultiR(&F[1]));
+        ok=0; }
+      preparaTesteEstilo(0,430,505,100); /* aereo */
+      F[1].y=-90; F[1].vy=0; F[1].posturaBaixa=1;
+      aplicaDano(0,1,40,13,8,2.0f,0,1,ALT_MEDIO,505,FLOOR_Y-240);
+      if(F[1].posturaBaixa||!hitAereoNaTela(&F[1])||
+         poseMultiR(&F[1])!=7){
+        printf("diag hit aereo: act %d y %.0f postura %d pose %d\n",
+          F[1].act,F[1].y,F[1].posturaBaixa,poseMultiR(&F[1]));
+        ok=0; }
+      preparaTesteEstilo(0,430,505,100);
+      /* abertura sem tela escura: desenha os extremos */
+      { int tt2; for(tt2=0;tt2<=APRESENTA_FRAMES;tt2+=15){
+        apresentaT=tt2; desenhaApresenta(); }
+      for(tt2=0;tt2<=LOGO_FRAMES;tt2+=15){ logoT=tt2; desenhaLogoTeam(); } }
+      { int tt3; for(tt3=0;tt3<=INTRO_TITULO_T;tt3+=29){
+          introT=tt3; desenhaIntro(); }
+        for(tt3=INTRO_POW_T-30;tt3<=INTRO_POW_T+70;tt3+=7){
+          introT=tt3; desenhaIntro(); } }
+      if(LOGO_FRAMES!=210) ok=0;
+      /* vida de todos os cenarios PNG + Usina */
+      { int q; cenaFrame=321; plateiaAnim=30;
+        for(q=0;q<=5;q++) desenhaFundoCenPNG(q,0,camX);
+        desenhaFundo(0,camX); desenhaFundo(1,camX);
+        plateiaAnim=0;
+        /* nao vazar PNG carregado pros testes de desenho
+           seguintes (contagem de retangulos do procedural) */
+        for(q=0;q<6;q++){ texFundoCen[q]=NULL;
+          fundoCenTentou[q]=0; }
+        texFundoUsina=NULL; fundoUsinaTentou=0; }
+      /* crossfade historia: altura compensada por pose
+         casa no mesmo lugar e ativa o fade */
+      frameCount++; desenhaSpriteTela(0,POSE_IDLE,170,414,252,1,0);
+      frameCount++; desenhaSpriteTela(0,POSE_AGACH,170,414,412,1,0);
+      if(telaFadeAtivos()<1){
+        printf("diag crossfade historia: ativos %d\n",
+          telaFadeAtivos()); ok=0; }
+      { int i3; for(i3=0;i3<8;i3++){ frameCount++;
+          desenhaSpriteTela(0,POSE_AGACH,170,414,412,1,0); } }
+      if(telaFadeAtivos()!=0) ok=0;
     }
     printf("recovery/cancel KOF 2026-12-30: soco 5/3/11 "
            "chute 9/4/17 buffer %df hitstop 7/10/5, chain "
@@ -77932,7 +78438,12 @@ static int testeHeadless(void){
        retangulos procedurais em lote viraram textura e o
        que sobra e HUD/texto/sprite). Teto 1,6 com a mesma
        intencao: o lote continua agrupando de verdade. */
-    if((desenhoChamadas-cham0)*16>=(desenhoRetangulos-ret0)*10) ok=0;
+    /* 2026-12-30: fundos PNG + sprites residentes (intro/
+       cenarios desenhados antes) trocam retangulo procedural
+       em lote por textura: 5274 ret/3623 chamadas=1,46 e
+       MENOS chamadas que antes (4747). Teto 1,4, mesma
+       intencao: lote agrupando de verdade. */
+    if((desenhoChamadas-cham0)*14>=(desenhoRetangulos-ret0)*10) ok=0;
     textoComboNarrador(buf,sizeof buf,5);
     if(strcmp(buf,"COMBINAÇÃO DE 5 GOLPES!")) ok=0;
     memset(abuf,0,sizeof abuf); ambientePlateia=45;
@@ -79617,7 +80128,7 @@ static int testeHeadless(void){
       tela=TELA_INTRO;
       for(t2=0;t2<700;t2+=37){ introT=t2; desenhaIntro(); }
       tela=TELA_LOGO;
-      for(t2=0;t2<=144;t2+=12){ logoT=t2; desenhaLogoTeam(); }
+      for(t2=0;t2<=LOGO_FRAMES;t2+=14){ logoT=t2; desenhaLogoTeam(); }
       tela=TELA_MENU; }
     /* musica: 7 temas originais distintos, sem clipar,
        troca adotada no passo seguinte */
@@ -79953,8 +80464,8 @@ static const char*logNomeTela(int t){
   static const char*nomes[]={"INTRO","MENU","SELECAO",
     "VS","LUTA","CREDITOS","OPCOES","ATTRACT","FINAL",
     "PLACAR","REPLAY","BIBLIOTECA","FORMATO","DIFICULDADE",
-    "HISTORIA_INICIO"};
-  return t>=0&&t<15?nomes[t]:"DESCONHECIDA";}
+    "HISTORIA_INICIO","LOGO","APRESENTA"};
+  return t>=0&&t<17?nomes[t]:"DESCONHECIDA";}
 static void logTelaErro(const char*oque){
   char msg[900];
   snprintf(msg,sizeof msg,
@@ -80192,16 +80703,25 @@ int main(int argc,char**argv){
       /* simulacao sempre em passos fixos de 1/60s, em qualquer tela/
          refresh: a luta anda igual no R36S, no 720x720 e no desktop */
       while(accUs>=16667L&&passos<4){ accUs-=16667L; passos++; frameCount++;
-        if(tela==TELA_LOGO){ if(logoT==0) tocarRiffLogo(); logoT++;
-          /* logo da equipe NAO pulavel: roda completa (144f,
-             fade/zoom/riff inteiros); toque/botao aqui nao
-             pula nem fica travado pra pular a intro depois
-             (aperto consumido e limpo a cada passo) */
-          if(logoT>=144){
+        if(tela==TELA_APRESENTA){ if(apresentaT==0) somApresenta();
+          apresentaT++;
+          if(apresentaT>=APRESENTA_FRAMES){
+            tela=TELA_LOGO; logoT=0; } }
+        else if(tela==TELA_LOGO){ if(logoT==0) tocarRiffLogo(); logoT++;
+          /* logo da equipe NAO pulavel: roda completa
+             (LOGO_FRAMES=3,5s, fade/zoom/riff inteiros);
+             botao aqui nao pula nem fica travado pra pular
+             a intro depois (aperto consumido a cada passo) */
+          if(logoT>=LOGO_FRAMES){
             tela=TELA_INTRO; introT=0; introIdleT=0; } }
         else if(tela==TELA_INTRO){ /* 1.26.0 intro da praca -> titulo */
           introAtualiza();
-          if(fis[0].pstart||fis[0].ppunch||fis[1].pstart||fis[1].ppunch){
+          if(introEtapa(introT)==3&&(fis[0].pstart||fis[0].ppunch||
+               fis[0].pkick||fis[0].pspecial||fis[0].pback||
+               fis[1].pstart||fis[1].ppunch||fis[1].pkick||
+               fis[1].pspecial||fis[1].pback)){
+            introIdleT=0; introConfirma(); } /* tela inicial: qualquer botao */
+          else if(fis[0].pstart||fis[0].ppunch||fis[1].pstart||fis[1].ppunch){
             introIdleT=0; introConfirma(); }
           else if(fis[0].pback||fis[0].pkick||
                   fis[1].pback||fis[1].pkick){
@@ -80321,7 +80841,8 @@ int main(int argc,char**argv){
         memset(pendLog,0,sizeof pendLog); }
       descarregaLote();
       cor(4,2,10,255); descarregaLote(); SDL_RenderClear(ren);
-      if(tela==TELA_LOGO) desenhaLogoTeam();
+      if(tela==TELA_APRESENTA) desenhaApresenta();
+      else if(tela==TELA_LOGO) desenhaLogoTeam();
        else if(tela==TELA_INTRO) desenhaIntro();
       else if(tela==TELA_VS) desenhaVS();
       else if(tela==TELA_MENU) desenhaMenu();

@@ -4545,8 +4545,8 @@ static int chBaseClip(int ch){
 #define FREIO_FRAMES 12     /* 1.59.0 freio/skid visual (de sempre) */
 #define HIT_AEREO_QUADROS 17 /* 1.60.0 subquadros do hit aereo */
 #define BLOQ_AGACH_QUADROS 13 /* 1.62.0 subquadros defesa agachada */
-#define VIRAR_FRAMES 16      /* 1.63.0 virar de lado total (de sempre) */
-#define AGACHA_TRANS_FRAMES 14 /* 1.64.0 descer/subir do agacho (de sempre) */
+#define VIRAR_FRAMES 9       /* 1.63.0 virar de lado total (de sempre; 16 sem tabela = pose 0) */
+#define AGACHA_TRANS_FRAMES 8  /* 1.64.0 descer/subir do agacho (de sempre; 14 sem tabela = pose 0) */
 #define POUSO_FRAMES 11     /* 1.66.0 pouso visual total (de sempre) */
 #define DASH_FRENTE_FRAMES 11 /* 1.67.0 arranque da corrida (paridade Mobile 0.90.0) */
 #define CAIR_AR_QUADROS 16    /* 1.68.0 cair no ar: 4/faixa do vy */
@@ -8373,31 +8373,43 @@ static int dificuldadeOpcao=1; /* padrao Normal */
    - Sobrevivencia gira os 3 comuns por onda (1 Praca,
      2 Usina, 3 Pratica, 4 Praca...), mas a onda do
      Sombra (chefao) e sempre no Terror. */
-enum { CEN_USINA,CEN_PRACA,CEN_PRATICA,CEN_TERROR };
+enum { CEN_USINA,CEN_PRACA,CEN_PRATICA,CEN_TERROR,
+       CEN_AMARELINHO,CEN_GARAGE,CEN_PRACA_NOITE };
 static int cenarioAtual;   /* 0 Usina, 1 Praca, 2 Pratica, 3 Terror */
 static int cenarioOpcao=1; /* 2.47.0 padrao Usina (0 aleat.,
                               1 Usina, 2 Praca, 3 Pratica) */
-static const char*CENARIO_NOME[4]={"USINA DO METAL",
-                                   "PRAÇA DA ROLDÃO",
-                                   "SALA DE PRATICA",
-                                   "CORREDOR DO TERROR"};
+static const char*CENARIO_NOME[7]={"USINA DO METAL",
+                                   "PRAÇA DA ROLDÃO (TARDE)",
+                                   "PRAÇA DA ROLDÃO (MANHÃ)",
+                                   "CHATUBA DE MESQUITA",
+                                   "BAR AMARELINHO",
+                                   "GARAGE GRINDHOUSE",
+                                   "PRAÇA DA ROLDÃO (NOITE)"};
 static int cenarioArcade(int etapa,int total){
   int doFim;
   if(total<1) total=1;
   etapa=clampi(etapa,0,total-1);
   doFim=total-1-etapa; /* 0 chefao, 1 penultimo, 2 antepenultimo */
   if(doFim==0) return CEN_TERROR; /* 2.37.3 chefao no Terror */
-  return doFim%3; /* 1 Praca, 2 Pratica, 0 Usina: gira sem repetir */
+  { static const int G[6]={CEN_PRACA,CEN_PRATICA,CEN_USINA,
+      CEN_AMARELINHO,CEN_GARAGE,CEN_PRACA_NOITE};
+    return G[doFim%6]; }
 }
 static int cenarioSobrevivencia(int onda){
-  static const int GIRO[3]={CEN_PRACA,CEN_USINA,CEN_PRATICA};
+  static const int GIRO[6]={CEN_PRACA,CEN_USINA,CEN_PRATICA,
+    CEN_AMARELINHO,CEN_GARAGE,CEN_PRACA_NOITE};
   if(onda<1) onda=1;
   if(sobrevivenciaEhOndaChefao(onda)) return CEN_TERROR;
-  return GIRO[(onda-1)%3];
+  return GIRO[(onda-1)%6];
 }
 static int cenarioPorOpcao(int opcao,int sorteio){
-  if(opcao>=1&&opcao<=3) return opcao-1; /* fixo manda (comum) */
-  return sorteio<0?0:(sorteio>2?2:sorteio); /* aleatorio 0..2 */
+  if(opcao>=1&&opcao<=3) return opcao-1; /* fixo comum antigo */
+  if(opcao==5) return CEN_AMARELINHO;
+  if(opcao==6) return CEN_GARAGE;
+  if(opcao==7) return CEN_PRACA_NOITE;
+  { static const int C[6]={CEN_USINA,CEN_PRACA,CEN_PRATICA,
+      CEN_AMARELINHO,CEN_GARAGE,CEN_PRACA_NOITE};
+    return C[sorteio<0?0:(sorteio>5?5:sorteio)]; }
 }
 /* ---------- 1.53.0 ACESSIBILIDADE VISUAL ----------
    Paridade Mobile 0.79.0 adaptada: so desenho, nenhum
@@ -8727,7 +8739,7 @@ static void carregaConfig(void){
         sobrevivenciaRecordeDificuldade=m[3]; }
     }
     else if(configInt(linha,"cenario",&v))
-      cenarioOpcao=FOCO_VIDEO?1:clampi(v,0,3); /* foco: Usina */
+      cenarioOpcao=FOCO_VIDEO?1:clampi(v,0,7); /* foco: Usina */
     else if(configInt(linha,"acess_flash",&v))
       acessFlash=clampi(v,0,2); /* 1.53.0 */
     else if(configInt(linha,"acess_tremor",&v))
@@ -12341,7 +12353,12 @@ static const short CAIXA_MULTI[11][10][24][4]={
 static int poseMultiR(Fighter*f){
  if(f->act==ACT_PUNCH||f->act==ACT_GARRA)return 2;
  if(f->act==ACT_KICK)return 3;
- if(f->act==ACT_SPECIAL||f->act==ACT_SUPER)return 4;
+ /* especial/super: silhueta da pose traz o efeito/onda
+  * desenhado (Batuta +170px) e a onda do espelho acertava
+  * o corpo antes de onda x onda se anularem; hurt multi
+  * aqui e o corpo (idle). Hit multi do especial segue
+  * valendo pelo contato logico (multi soma, nao subtrai). */
+ if(f->act==ACT_SPECIAL||f->act==ACT_SUPER)return 0;
  if(f->act==ACT_TAUNT)return 5;
  if(f->act==ACT_BLOCK)return 8;
  if(f->crouch)return 6;
@@ -15728,13 +15745,15 @@ static void desenhaFundo(int escuro,float cam){
    da grade/vagalumes na Praca; poeira/luz na Pratica);
    o procedural antigo de cada uma vira reserva se o PNG
    faltar. So desenho. */
-static SDL_Texture*texFundoCen[2]; static int fundoCenTentou[2];
+static SDL_Texture*texFundoCen[6]; static int fundoCenTentou[6];
 static int desenhaFundoCenPNG(int qual,int escuro,float cam){
   /* qual: 0=praca, 1=treino(pratica) */
   if(!fundoCenTentou[qual]){ char path[768]; int w=0,h=0;
     fundoCenTentou[qual]=1;
     snprintf(path,sizeof path,"%s/cenarios/%s.png",baseDir,
-             qual?"treino":"praca");
+             qual==2?"terror":qual==3?"amarelinho":qual==4?"garage":
+             qual==5?"praca_noite":
+             qual?"praca_manha":"praca_tarde");
     texFundoCen[qual]=carregaPNG(path,&w,&h);
     if(texFundoCen[qual]&&(w!=960||h!=540)){
       SDL_DestroyTexture(texFundoCen[qual]);
@@ -16111,7 +16130,7 @@ static void desenhaFundoPratica(int escuro,float cam){
   { int cx=px(406,cam,0.45f); /* centro na camera central */
     cor(18,8,36,245); ret(cx-150,104,300,34);
     cor(250,204,21,255); moldura(cx-150,104,300,34,2);
-    textoCSombra(cx,112,2,"SALA DE PRATICA",255,255,255);
+    textoCSombra(cx,112,2,"PRACA DA ROLDAO - MANHA",255,255,255);
     for(i=0;i<11;i++){ int x=cx-140+i*28; /* lampadinhas */
       int acesa=((cenaFrame/10)+i)%3==0;
       cor(acesa?250:110,acesa?204:80,acesa?21:50,255);
@@ -16240,6 +16259,7 @@ static void desenhaFundoPratica(int escuro,float cam){
    (congela no hitstop igual aos outros palcos), zero
    alocacao, nenhum sprite novo (484). */
 static void desenhaFundoTerror(int escuro,float cam){
+  if(desenhaFundoCenPNG(2,escuro,cam)) return; /* Chatuba PNG */
   int i,k;
   /* fundo frio quase preto, clareando pro centro do corredor */
   for(i=0;i<30;i++){ int u=i<15?i*255/14:(29-i)*255/14;
@@ -39853,13 +39873,26 @@ static void cenarioDecidePartida(void){
      (modo==MODO_SOBREVIVENCIA&&
       sobrevivenciaEhOndaChefao(sobrevivenciaOnda))){
     cenarioAtual=CEN_TERROR; return; } /* chefao vence a opcao */
-  if(cenarioOpcao>=1&&cenarioOpcao<=3){
-    cenarioAtual=cenarioOpcao-1; return; } /* fixo manda */
+  /* CENARIOS_POR_PERSONAGEM_2026_12_29: Darkness=Usina,
+     Mushi=Praca manha (slot ex-Pratica), Rafael=Praca
+     tarde, Sombra=Chatuba, Jao=Amarelinho, Batuta=Garage,
+     Gil Kurtinho=Praca noite (CEN_PRACA_NOITE, ID novo). */
+  if(modo==MODO_ARCADE&&arcadeEtapa>=0&&
+     arcadeEtapa<arcadeTotal-1){
+    int op=arcadeOrdem[arcadeEtapa];
+    if(op==0){cenarioAtual=CEN_USINA;return;}
+    if(op==1){cenarioAtual=CEN_GARAGE;return;}
+    if(op==4){cenarioAtual=CEN_PRATICA;return;}
+    if(op==6){cenarioAtual=CEN_AMARELINHO;return;}
+    if(op==8){cenarioAtual=CEN_PRACA;return;}
+    if(op==9){cenarioAtual=CEN_PRACA_NOITE;return;} }
+  if(cenarioOpcao>=1&&cenarioOpcao<=7&&cenarioOpcao!=4){
+    cenarioAtual=cenarioPorOpcao(cenarioOpcao,0); return; }
   if(modo==MODO_ARCADE)
     cenarioAtual=cenarioArcade(arcadeEtapa,arcadeTotal);
   else if(modo==MODO_SOBREVIVENCIA)
     cenarioAtual=cenarioSobrevivencia(sobrevivenciaOnda);
-  else cenarioAtual=cenarioPorOpcao(cenarioOpcao,rnd(3));
+  else cenarioAtual=cenarioPorOpcao(cenarioOpcao,rnd(6));
 }
 static void comecaPartida(void){
   cenarioDecidePartida(); /* 1.52.0 palco antes do VS/replay */
@@ -40476,7 +40509,9 @@ static void opcoesAtualiza(Input*in){
     mudou=1; }
   if(opcoesSel==2&&(in->pl||in->pr||in->ppunch)){
     if(FOCO_VIDEO){ cenarioOpcao=1; somBloqueio(); }
-    else { cenarioOpcao=(cenarioOpcao+(in->pl?3:1))%4;
+    else { { static const int CICLO[7]={0,1,2,3,5,6,7}; int ci=0;
+        for(int k=0;k<7;k++) if(CICLO[k]==cenarioOpcao) ci=k;
+        cenarioOpcao=CICLO[(ci+(in->pl?6:1))%7]; }
       mudou=1; } }
   if(opcoesSel==3&&(in->pl||in->pr||in->ppunch)){
     alternaMusica(); mudou=1; }
@@ -46775,7 +46810,11 @@ static void comecaAttract(void){
   attractSorteiaDupla(&a,&b);
   attractAtivo=1; attractT=0; modo=MODO_VSCPU; pausa=0;
   cenarioAtual=FOCO_VIDEO?CEN_USINA:
-    (attractUltimoCenario+1)%3;
+    (attractUltimoCenario==CEN_USINA?CEN_PRACA:
+     attractUltimoCenario==CEN_PRACA?CEN_PRATICA:
+     attractUltimoCenario==CEN_PRATICA?CEN_AMARELINHO:
+     attractUltimoCenario==CEN_AMARELINHO?CEN_GARAGE:
+     attractUltimoCenario==CEN_GARAGE?CEN_PRACA_NOITE:CEN_USINA);
   attractUltimoCenario=cenarioAtual; /* 1.54.0 gira os 3 palcos */
   iniciaLutador(&F[0],a,WORLD_W/2-150,1,0,1,1);
   iniciaLutador(&F[1],b,WORLD_W/2+150,-1,0,1,1);
@@ -46849,7 +46888,7 @@ static void estadoRestaura(AttractRetrato*r){
   sobrevivenciaCorridaAtiva=r->sobrevivencia[5];
   sobrevivenciaRegistrada=r->sobrevivencia[6];
   sobrevivenciaNovoRecorde=r->sobrevivencia[7];
-  cenarioAtual=clampi(r->cenario,0,3); /* 2.37.3 Terror */
+  cenarioAtual=clampi(r->cenario,0,6); /* 2.37.3 Terror */
   { int q; for(q=0;q<2;q++){
     esquivaCd[q]=r->esquivaEstado[0][q];
     esquivaOrigem[q]=r->esquivaEstado[1][q];
@@ -47124,7 +47163,7 @@ static void replayAplica(int idx){
   sobrevivenciaOnda=s->sobrevivencia[0];
   sobrevivenciaVencidas=s->sobrevivencia[1];
   sobrevivenciaPontos=s->sobrevivencia[2];
-  cenarioAtual=clampi(s->cenario,0,3); /* 2.37.3 Terror */
+  cenarioAtual=clampi(s->cenario,0,6); /* 2.37.3 Terror */
   pausa=0; /* faixa do replay manda, nao o painel de pausa */
 }
 /* --- arquivo replay.bin: cabecalho + XOR/RLE + checksum --- */
@@ -47361,7 +47400,7 @@ static int replaySnapSadio(const ReplaySnap*s){
      s->sobrevivencia[1]<0||s->sobrevivencia[1]>9999||
      s->sobrevivencia[2]<0||s->sobrevivencia[2]>PONTOS_TETO)
     return 0; /* 1.50.0 */
-  if(s->cenario<0||s->cenario>3) return 0; /* 2.37.3 */
+  if(s->cenario<0||s->cenario>6) return 0; /* 2.37.3 */
   if(s->fase<FASE_INTRO||s->fase>FASE_FIM) return 0;
   if(s->vencedor<-1||s->vencedor>1) return 0;
   if(s->timerF<-1||s->timerF>99*60) return 0;
@@ -49403,6 +49442,9 @@ static void desenhaLuta(void){
   if(cenarioAtual==CEN_PRACA) desenhaFundoPraca(0,camX);
   else if(cenarioAtual==CEN_PRATICA) desenhaFundoPratica(0,camX);
   else if(cenarioAtual==CEN_TERROR) desenhaFundoTerror(0,camX);
+  else if(cenarioAtual==CEN_AMARELINHO) desenhaFundoCenPNG(3,0,camX);
+  else if(cenarioAtual==CEN_GARAGE) desenhaFundoCenPNG(4,0,camX);
+  else if(cenarioAtual==CEN_PRACA_NOITE) desenhaFundoCenPNG(5,0,camX);
   else desenhaFundo(0,camX); /* 2.37.3 palco da partida */
   desenhaLuzCena(); /* 2.39.0 neon/quente/cones/pilares */
   cenaDX=sx-(int)camX; cenaDY=sy;
@@ -50305,6 +50347,43 @@ static int simulaMain(int seeds){
   return (res.travou||res.invalido)?1:0;
 }
 
+/* PINOS_CAIXA_MEDIDA_2026_12_29: larguras esperadas da
+ * hurtbox/pushbox medida no sprite de cada lutador
+ * (idle/agachado/bloquear e push em pe/agachado), na ordem
+ * do elenco. Literal de proposito: se a tabela de caixas
+ * mudar, o teste acusa em vez de acompanhar. */
+static float largHuPin(Fighter*f){
+ static const float PE[11]={71.25f,70.5f,61.5f,61.5f,83.25f,
+   73.5f,69.0f,69.0f,83.25f,61.5f,72.75f};
+ static const float BAIXA[11]={93.0f,69.75f,78.75f,76.5f,
+   87.75f,78.0f,69.0f,69.0f,74.25f,89.25f,72.75f};
+ static const float BLOQ[11]={88.5f,61.5f,61.5f,61.5f,61.5f,
+   74.25f,88.5f,88.5f,63.75f,88.5f,75.0f};
+ int q=f->ch<0?0:(f->ch>10?10:f->ch);
+ if(f->ch==5&&((f->act==ACT_SPECIAL&&f->actT<13)||
+    (f->act==ACT_SUPER&&f->actT>=2&&f->actT<14))) return 64;
+ if(f->act==ACT_DOWN&&f->y==0) return 128;
+ if(f->act==ACT_ESQUIVA) return 80;
+ if(f->crouch||(f->act!=ACT_NONE&&f->crouchAtk&&f->y==0&&
+                (f->act==ACT_PUNCH||f->act==ACT_KICK))||
+    ((f->act==ACT_BLOCK||f->act==ACT_HIT)&&f->posturaBaixa&&
+     f->y==0)) return BAIXA[q];
+ if(f->act==ACT_GETUP) return 64;
+ if(f->act==ACT_BLOCK) return BLOQ[q];
+ return PE[q];}
+static float largPuPin(Fighter*f){
+ static const float PE[11]={62.25f,61.5f,52.5f,52.5f,74.25f,
+   64.5f,60.0f,60.0f,74.25f,52.5f,63.75f};
+ static const float BAIXA[11]={84.0f,60.75f,69.75f,67.5f,
+   78.75f,69.0f,60.0f,60.0f,65.25f,80.25f,63.75f};
+ int q=f->ch<0?0:(f->ch>10?10:f->ch);
+ if(f->ch==5&&((f->act==ACT_SPECIAL&&f->actT<13)||
+    (f->act==ACT_SUPER&&f->actT>=2&&f->actT<14))) return 62;
+ if(f->act==ACT_DOWN&&f->y==0) return 100;
+ if(f->act==ACT_ESQUIVA) return 62;
+ if(f->crouch||((f->act==ACT_BLOCK||f->act==ACT_HIT)&&
+                f->posturaBaixa&&f->y==0)) return BAIXA[q];
+ return PE[q];}
 static int testeHeadless(void){
   Input in[2]; int i,erros=0,hpAntes;
   /* 2.47.0 suite historica valida o elenco/DLC guardado com
@@ -50390,14 +50469,15 @@ static int testeHeadless(void){
   { float x0,desloc,esperado; int poses[3]={0,0,0};
     F[0].x=250;F[1].x=920;F[0].vx=0;F[0].running=1;F[0].animFase=0;
     F[0].act=ACT_NONE;F[1].act=ACT_NONE;camX=CAM_MAX/2.0f;x0=F[0].x;
-    for(i=0;i<45;i++){ memset(in,0,sizeof in); in[0].r=1; frameCount++;
+    for(i=0;i<60;i++){ memset(in,0,sizeof in); in[0].r=1; frameCount++;
       atualizaLuta(in);
       { int ps=poseAtual(&F[0]); if(ps>=POSE_CORRER&&ps<=POSE_CORRER3)
           poses[ps-POSE_CORRER]=1;
         if(poseBaseB(ps)==POSE_CORRER3) poses[2]=1;
-        if(poseBaseB(ps)==POSE_CORRER2) poses[1]=1; } } /* TRIPLO20_SOMBRA_2026_12_28: so20_pouso_corrida base CORRER2 */
+        if(poseBaseB(ps)==POSE_CORRER2) poses[1]=1;
+        if(poseBaseB(ps)==POSE_CORRER) poses[0]=1; } } /* ciclo 42f + arranque: 60f cobre a volta inteira */
     desloc=F[0].x-x0; esperado=F[0].animFase*passadaPx(F[0].ch,1);
-    printf("correr: deslocou %.1fpx em 45f (vx %.1f), ciclo %.2f voltas "
+    printf("correr: deslocou %.1fpx em 60f (vx %.1f), ciclo %.2f voltas "
            "(esperado %.1fpx), poses %d%d%d, poeira %d\n",desloc,F[0].vx,
            F[0].animFase,esperado,poses[0],poses[1],poses[2],
            contaParticulas());
@@ -50410,8 +50490,8 @@ static int testeHeadless(void){
   { float x0,desloc,esperado;
     F[0].x=600;F[1].x=860;F[0].vx=0;F[0].running=0;F[0].animFase=0;
     F[0].act=ACT_NONE;F[1].act=ACT_NONE;camX=CAM_MAX/2.0f;x0=F[0].x;
-    for(i=0;i<40;i++){ memset(in,0,sizeof in); in[0].l=1; frameCount++;
-      atualizaLuta(in); }
+    for(i=0;i<50;i++){ memset(in,0,sizeof in); in[0].l=1; frameCount++;
+      atualizaLuta(in); } /* ciclo 66f: 50f passa de meia volta pra tras */
     desloc=F[0].x-x0; esperado=F[0].animFase*passadaPx(F[0].ch,0);
     printf("tras: deslocou %.1fpx, ciclo %.2f voltas (esperado %.1fpx)\n",
            desloc,F[0].animFase,esperado);
@@ -50466,8 +50546,11 @@ static int testeHeadless(void){
     printf("caixas soco: hitbox x %.0f..%.0f y %.0f..%.0f, hurtbox %.0fx%.0f,"
            " pushbox %.0fx%.0f\n",hb.x,hb.x+hb.w,hb.y,hb.y+hb.h,
            hu.w,hu.h,pu.w,pu.h);
-    if(!hb.ativa||hb.x+hb.w<486||hb.x+hb.w>504||hb.y<FLOOR_Y-180||
-       hb.y+hb.h>FLOOR_Y-100||pu.w>=hu.w){
+    /* CAIXAS_SPRITE_2026_12_29: punho medido chega a +150
+       do centro, topo -196; push (62,25) dentro da hurt
+       (71,25) do Darkness */
+    if(!hb.ativa||hb.x+hb.w<542||hb.x+hb.w>558||hb.y<FLOOR_Y-204||
+       hb.y+hb.h>FLOOR_Y-136||pu.w>=hu.w){
       printf("FALHA: hitbox desalinhada do punho/corpo\n"); erros++; }
     F[0].actT=g.startup+g.active; hb=hitbox(&F[0]);
     if(hb.ativa){ printf("FALHA: hitbox ativa depois da hora\n"); erros++; }
@@ -55659,7 +55742,7 @@ static int testeHeadless(void){
     preparaTesteTreino(0,TREINO_DEF_PE);
     { int i; for(i=0;i<60;i++){ memset(tin,0,sizeof tin);
         frameCount++; atualizaLuta(tin); } }
-    if(F[1].x<568||F[1].x>572||!F[1].blocking||F[1].walkAnim)
+    if(F[1].x<566||F[1].x>576||!F[1].blocking||F[1].walkAnim) /* caixas medidas: separacao nova planta em ~572 */
       ok=0;
     danoChip=rodaTesteTreinoGolpe(0,45);
     if(danoChip<1||danoChip>10||F[1].guarda>=100.0f) ok=0;
@@ -56016,8 +56099,11 @@ static int testeHeadless(void){
         if(F[0].act==ACT_SUPER) viuSuper=1; }
       if(viuSuper) ok=0;
     }
-    /* onda gigante: caixa 92x84 e engole a onda normal */
-    preparaTesteEstilo(1,300,560,100);
+    /* onda gigante: caixa 92x84 e engole a onda normal
+       (defensor a 620: a 560 a caixa da gigante ja tocava
+       a silhueta medida do Alex e ela era consumida no
+       contato antes de engolir a normal) */
+    preparaTesteEstilo(1,300,620,100);
     memset(proj,0,sizeof proj);
     proj[0].ativo=1; proj[0].dono=0; proj[0].dir=1;
     proj[0].x=450; proj[0].y=FLOOR_Y-104; proj[0].super=1;
@@ -58539,19 +58625,19 @@ static int testeHeadless(void){
      cameras/escuro + luta/VS/opcoes sem quebrar. */
   { int ok=1,k; Input in; char salvoBase[512];
     /* 1.54.0 giro dos 3: Pratica/Praca/Usina sem repetir */
-    static const int SEQ6[6]={2,1,0,2,1,CEN_TERROR};
-    static const int SEQ7[7]={0,2,1,0,2,1,CEN_TERROR};
+    static const int SEQ6[6]={CEN_PRACA_NOITE,CEN_GARAGE,CEN_AMARELINHO,CEN_USINA,CEN_PRATICA,CEN_TERROR};
+    static const int SEQ7[7]={CEN_PRACA,CEN_PRACA_NOITE,CEN_GARAGE,CEN_AMARELINHO,CEN_USINA,CEN_PRATICA,CEN_TERROR};
     int salvoOpcao=cenarioOpcao,salvoAtual=cenarioAtual;
     int salvoUltimo=attractUltimoCenario;
     snprintf(salvoBase,sizeof salvoBase,"%s",baseDir);
     for(k=0;k<6;k++) if(cenarioArcade(k,6)!=SEQ6[k]) ok=0;
     for(k=0;k<7;k++) if(cenarioArcade(k,7)!=SEQ7[k]) ok=0;
     if(cenarioArcade(99,6)!=CEN_TERROR) ok=0; /* clamp chefao */
-    if(cenarioArcade(-3,7)!=CEN_USINA) ok=0; /* clamp inicio */
-    { static const int GIRO[3]={CEN_PRACA,CEN_USINA,CEN_PRATICA};
-      for(k=1;k<=12;k++)
+    if(cenarioArcade(-3,7)!=CEN_PRACA) ok=0; /* clamp inicio */
+    { static const int GIRO[6]={CEN_PRACA,CEN_USINA,CEN_PRATICA,CEN_AMARELINHO,CEN_GARAGE,CEN_PRACA_NOITE};
+      for(k=1;k<=18;k++)
         if(cenarioSobrevivencia(k)!=
-           (sobrevivenciaEhOndaChefao(k)?CEN_TERROR:GIRO[(k-1)%3]))
+           (sobrevivenciaEhOndaChefao(k)?CEN_TERROR:GIRO[(k-1)%6]))
           ok=0; } /* 2.37.3 onda do Sombra no Terror */
     if(cenarioPorOpcao(1,1)!=CEN_USINA) ok=0;
     if(cenarioPorOpcao(2,0)!=CEN_PRACA) ok=0;
@@ -58559,13 +58645,16 @@ static int testeHeadless(void){
     if(cenarioPorOpcao(0,0)!=CEN_USINA) ok=0;
     if(cenarioPorOpcao(0,1)!=CEN_PRACA) ok=0;
     if(cenarioPorOpcao(0,2)!=CEN_PRATICA) ok=0;
-    if(cenarioPorOpcao(0,99)!=CEN_PRATICA) ok=0; /* clamp sorteio */
+    if(cenarioPorOpcao(0,99)!=CEN_PRACA_NOITE) ok=0;
+    if(cenarioPorOpcao(5,0)!=CEN_AMARELINHO) ok=0;
+    if(cenarioPorOpcao(6,0)!=CEN_GARAGE) ok=0;
+    if(cenarioPorOpcao(7,0)!=CEN_PRACA_NOITE) ok=0; /* clamp sorteio */
     if(cenarioPorOpcao(9,1)!=CEN_PRACA) ok=0; /* opcao fora: sorteia */
     /* decisao da partida por modo (2.112.0: rotacao so no
        Aleatorio, por isso opcao 0 nestes casos) */
-    cenarioOpcao=0;
+    cenarioOpcao=0; for(k=0;k<NCHAR;k++) arcadeOrdem[k]=2; /* NCHAR=11: k<12 estourava o array */
     modo=MODO_ARCADE; arcadeTotal=6; arcadeEtapa=4;
-    cenarioDecidePartida(); if(cenarioAtual!=CEN_PRACA) ok=0;
+    cenarioDecidePartida(); if(cenarioAtual!=CEN_PRATICA) ok=0;
     arcadeEtapa=5; cenarioDecidePartida();
     if(cenarioAtual!=CEN_TERROR) ok=0; /* 2.37.3 chefao no Terror */
     modo=MODO_SOBREVIVENCIA; sobrevivenciaOnda=5;
@@ -58573,7 +58662,7 @@ static int testeHeadless(void){
     sobrevivenciaOnda=10; cenarioDecidePartida();
     if(cenarioAtual!=CEN_TERROR) ok=0; /* onda do Sombra: Terror */
     sobrevivenciaOnda=4; cenarioDecidePartida();
-    if(cenarioAtual!=CEN_PRACA) ok=0; /* comum segue o giro */
+    if(cenarioAtual!=CEN_AMARELINHO) ok=0; /* comum segue o giro */
     modo=MODO_VSCPU; cenarioOpcao=2; cenarioDecidePartida();
     if(cenarioAtual!=CEN_PRACA) ok=0;
     cenarioOpcao=1; cenarioDecidePartida();
@@ -58599,31 +58688,46 @@ static int testeHeadless(void){
     if(cenarioAtual!=CEN_TERROR) ok=0; /* onda do Sombra vence */
     cenarioOpcao=0; modo=MODO_ARCADE; arcadeEtapa=4;
     cenarioDecidePartida();
-    if(cenarioAtual!=CEN_PRACA) ok=0; /* aleatorio: rotacao antiga */
+    if(cenarioAtual!=CEN_PRATICA) ok=0; /* aleatorio: rotacao nova */
     modo=MODO_SOBREVIVENCIA; sobrevivenciaOnda=4;
     cenarioDecidePartida();
-    if(cenarioAtual!=CEN_PRACA) ok=0; /* aleatorio: giro antigo */
-    /* OPÇÕES: CENÁRIO gira 0->1->2->3->0 e volta (1.54.0) */
+    if(cenarioAtual!=CEN_AMARELINHO) ok=0; /* aleatorio: giro novo */
+    /* por adversario: Jao=Amarelinho, Batuta=Garage, Gil=Noite */
+    modo=MODO_ARCADE; arcadeTotal=6; arcadeEtapa=0; cenarioOpcao=0;
+    arcadeOrdem[0]=6; cenarioDecidePartida();
+    if(cenarioAtual!=CEN_AMARELINHO) ok=0;
+    arcadeOrdem[0]=1; cenarioDecidePartida();
+    if(cenarioAtual!=CEN_GARAGE) ok=0;
+    arcadeOrdem[0]=9; cenarioDecidePartida();
+    if(cenarioAtual!=CEN_PRACA_NOITE) ok=0;
+    arcadeOrdem[0]=2;
+    /* OPÇÕES: CENÁRIO gira comuns e volta */
     opcoesPagina=0; opcoesSel=2; cenarioOpcao=0;
     memset(&in,0,sizeof in); in.pr=1; opcoesAtualiza(&in);
     if(cenarioOpcao!=1) ok=0;
     opcoesAtualiza(&in); if(cenarioOpcao!=2) ok=0;
     opcoesAtualiza(&in); if(cenarioOpcao!=3) ok=0;
+    opcoesAtualiza(&in); if(cenarioOpcao!=5) ok=0;
+    opcoesAtualiza(&in); if(cenarioOpcao!=6) ok=0;
+    opcoesAtualiza(&in); if(cenarioOpcao!=7) ok=0;
     opcoesAtualiza(&in); if(cenarioOpcao!=0) ok=0;
     memset(&in,0,sizeof in); in.pl=1; opcoesAtualiza(&in);
-    if(cenarioOpcao!=3) ok=0; /* esquerda gira pra tras */
+    if(cenarioOpcao!=7) ok=0; /* esquerda gira pra tras */
     memset(&in,0,sizeof in); in.pd=1;
     for(k=0;k<10;k++) opcoesAtualiza(&in);
     if(opcoesSel!=2) ok=0; /* 2.51.0 ciclo de 10 itens fecha */
     /* 2.35.0 Praca da Roldao: nome exibido e largura da opcao */
-    if(strcmp(CENARIO_NOME[CEN_PRACA],"PRAÇA DA ROLDÃO")) ok=0;
+    if(strcmp(CENARIO_NOME[CEN_PRACA],"PRAÇA DA ROLDÃO (TARDE)")) ok=0;
     if(textoLarg("CENÁRIO: < PRAÇA DA ROLDÃO >",2)>380) ok=0;
-    if(textoLarg("CENÁRIO: < SALA DE PRATICA >",2)>380) ok=0;
+    if(textoLarg("CENÁRIO: < PRAÇA DA ROLDÃO (MANHÃ) >",2)>460) ok=0;
     if(textoLarg("CENÁRIO FIXO VALE SEMPRE - TERROR É "
                   "O PALCO DO CHEFÃO",1)>620) ok=0;
-    if(strcmp(CENARIO_NOME[CEN_TERROR],"CORREDOR DO TERROR")) ok=0;
+    if(strcmp(CENARIO_NOME[CEN_TERROR],"CHATUBA DE MESQUITA")) ok=0;
+    if(strcmp(CENARIO_NOME[CEN_AMARELINHO],"BAR AMARELINHO")) ok=0;
+    if(strcmp(CENARIO_NOME[CEN_GARAGE],"GARAGE GRINDHOUSE")) ok=0;
+    if(strcmp(CENARIO_NOME[CEN_PRACA_NOITE],"PRAÇA DA ROLDÃO (NOITE)")) ok=0;
     /* Terror nunca sai da opcao/aleatorio (so do chefao) */
-    for(k=0;k<300;k++){ int op=k%5;
+    for(k=0;k<300;k++){ int op=k%8;
       if(cenarioPorOpcao(op,k)==CEN_TERROR) ok=0; }
     /* config: salva/rele cenario, clamp de valor estragado */
     if(system("mkdir -p /tmp/aquela-galera-cenario-teste")!=0)
@@ -58636,7 +58740,7 @@ static int testeHeadless(void){
     { FILE*f=fopen("/tmp/aquela-galera-cenario-teste/config.txt",
                    "w");
       if(f){ fprintf(f,"cenario=99\n"); fclose(f); } }
-    carregaConfig(); if(cenarioOpcao!=3) ok=0; /* clamp 0..3 */
+    carregaConfig(); if(cenarioOpcao!=7) ok=0; /* clamp 0..7 */
     { FILE*f=fopen("/tmp/aquela-galera-cenario-teste/config.txt",
                    "w");
       if(f){ fprintf(f,"cenario=-3\n"); fclose(f); } }
@@ -58647,9 +58751,11 @@ static int testeHeadless(void){
     cenarioAtual=CEN_PRACA; attractUltimoCenario=1;
     comecaAttract(); if(cenarioAtual!=CEN_PRATICA) ok=0;
     saiAttract(); if(cenarioAtual!=CEN_PRACA) ok=0;
-    comecaAttract(); if(cenarioAtual!=CEN_USINA) ok=0;
+    comecaAttract(); if(cenarioAtual!=CEN_AMARELINHO) ok=0;
     saiAttract(); if(cenarioAtual!=CEN_PRACA) ok=0;
-    comecaAttract(); if(cenarioAtual!=CEN_PRACA) ok=0;
+    comecaAttract(); if(cenarioAtual!=CEN_GARAGE) ok=0;
+    saiAttract(); if(cenarioAtual!=CEN_PRACA) ok=0;
+    comecaAttract(); if(cenarioAtual!=CEN_PRACA_NOITE) ok=0;
     saiAttract(); if(cenarioAtual!=CEN_PRACA) ok=0;
     /* replay guarda o palco; fora da faixa e recusado.
        1.54.0: cenario=2 (Pratica) e valido no MESMO snapshot,
@@ -58661,7 +58767,9 @@ static int testeHeadless(void){
     if(!replaySnapSadio(&replaySnaps[0])) ok=0;
     replaySnaps[0].cenario=CEN_TERROR; /* 2.37.3 palco do chefao */
     if(!replaySnapSadio(&replaySnaps[0])) ok=0;
-    replaySnaps[0].cenario=4;
+    replaySnaps[0].cenario=CEN_PRACA_NOITE;
+    if(!replaySnapSadio(&replaySnaps[0])) ok=0;
+    replaySnaps[0].cenario=7;
     if(replaySnapSadio(&replaySnaps[0])) ok=0;
     replaySnaps[0].cenario=-1;
     if(replaySnapSadio(&replaySnaps[0])) ok=0;
@@ -58822,9 +58930,9 @@ static int testeHeadless(void){
     if(cenarioAtual!=CEN_PRATICA) ok=0;
     { int vistos=0; cenarioOpcao=0; modo=MODO_VSCPU;
       for(k=0;k<300;k++){ cenarioDecidePartida();
-        if(cenarioAtual<0||cenarioAtual>2) ok=0;
+        if(cenarioAtual<0||cenarioAtual>6||cenarioAtual==CEN_TERROR) ok=0;
         vistos|=1<<cenarioAtual; }
-      if(vistos!=7) ok=0; }
+      if(vistos!=(1|2|4|16|32|64)) ok=0; /* 6 comuns, sem Terror */ }
     /* snapshot do replay NAO cresceu: replay antigo vale */
     if(sizeof(ReplaySnap)!=3380) ok=0;
     /* temas: tabelas, determinismo, pico e diferenca real */
@@ -59526,7 +59634,7 @@ static int testeHeadless(void){
      (salto evasivo inclinado, entra/sai na guarda),
      freio 12 subquadros/12f (mesmas poses por tick de
      antes + inclinacao pra frente freando), caixa por
-     tick identica (52x196 em pe nos dois), sinal da
+     tick identica (medida do sprite em pe nos dois), sinal da
      inclinacao pelo facing, cache teto 116. */
   { int ok=1,i2;
     static const int DASH_ESP[DASH_TRAS_FRAMES]={ /* 2.37.0 */
@@ -59554,7 +59662,7 @@ static int testeHeadless(void){
       if(q->escX>1.02f||q->escY<0.97f||q->ghost>0.12f) ok=0;
       if(q->rot>0||q->rot<-8.0f) ok=0; /* topo pra tras */
       hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
-      if(hu.w!=64||hu.h!=248||!pu.ativa) ok=0;
+      if(hu.w!=largHuPin(&F[0])||hu.h!=248||!pu.ativa) ok=0;
       if(hitbox(&F[0]).ativa) ok=0;
     }
     if(CLIP_DASH_TRAS[0].dy!=0||CLIP_DASH_TRAS[12].dy!=0) ok=0;
@@ -59582,7 +59690,7 @@ static int testeHeadless(void){
       if(q->rot<0||q->rot>8.0f) ok=0; /* topo pra frente */
       if(q->escX>1.03f||q->escY<0.97f||q->ghost>0.10f) ok=0;
       hu=hurtbox(&F[0]);
-      if(hu.w!=64||hu.h!=248) ok=0;
+      if(hu.w!=largHuPin(&F[0])||hu.h!=248) ok=0;
     }
     if(CLIP_FREIO[11].rot!=0||poseBaseB(CLIP_FREIO[11].pose)!=POSE_IDLE2)
       ok=0; /* assenta na guarda */
@@ -59607,7 +59715,7 @@ static int testeHeadless(void){
     printf("clips dash/freio 1.59.0: dash 13 subquadros/13f "
            "salto dy-16 rot-8 entra/sai idle2, freio 12/12f "
            "mesmas poses rot+8->0, caixa/tick identica "
-           "52x196, sinal 2/2, cache teto %d, versao %s, "
+           "medida do sprite, sinal 2/2, cache teto %d, versao %s, "
            "ok %d\n",TEX_MAX,VERSAO,ok);
     if(!ok){ printf("FALHA: clips dash/freio 1.59.0\n"); erros++; }
     modo=MODO_VS2P; dificuldadeOpcao=1; fase=FASE_LUTA;
@@ -59618,7 +59726,7 @@ static int testeHeadless(void){
      Paridade Mobile 0.85.0: 17 subquadros no mesmo
      progresso da reacao (snap hit2 -> tomba cair2
      rot -15,9/dy -10 -> abre pular2 inclinado),
-     caixa por tick identica (52x196 no ar), sinal
+     caixa por tick identica (medida do sprite no ar), sinal
      da inclinacao/dx pelo facing nos 2 lados,
      precedencia (cair/levantar/rolamento/rec.
      aerea/defesa nao sao roubados; pouso volta o
@@ -59655,7 +59763,7 @@ static int testeHeadless(void){
       if(q->dx>0||q->dx<-7.0f) ok=0; /* recuo pra tras */
       /* caixa por tick identica a de antes do clip */
       hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
-      if(hu.w!=64||hu.h!=248||!pu.ativa) ok=0;
+      if(hu.w!=largHuPin(&F[0])||hu.h!=248||!pu.ativa) ok=0;
       if(hu.y!=FLOOR_Y+F[0].y-248) ok=0;
       if(hitbox(&F[0]).ativa) ok=0;
     }
@@ -59737,7 +59845,7 @@ static int testeHeadless(void){
     printf("clip hit aereo 1.60.0: 17 subquadros no "
            "progresso da reacao, snap hit2 tomba cair2 "
            "rot-15,9 dy-10 abre pular2 rot-5,5, caixa/"
-           "tick identica 52x196, sinal 2/2, precedencia "
+           "tick identica medida do sprite, sinal 2/2, precedencia "
            "cair/levantar/rolamento/rec/defesa, cache "
            "teto %d, versao %s, ok %d\n",TEX_MAX,VERSAO,ok);
     if(!ok){ printf("FALHA: clip hit aereo 1.60.0\n"); erros++; }
@@ -59776,7 +59884,7 @@ static int testeHeadless(void){
      progresso da reacao (recebe fundo agachar
      dx-6/rot-4/dy+2, cede e assenta na guarda baixa
      agachar2 dx/rot/dy->0), caixa por tick identica
-     (56x124/46x110 baixas), sinal do recuo/
+     (medida baixa baixas), sinal do recuo/
      inclinacao pelo facing nos 2 lados, precedencia
      (defesa em pe, apanhar baixo, guarda segurada e
      bloqueio no ar nao sao roubados; trocar de
@@ -59815,7 +59923,7 @@ static int testeHeadless(void){
                 q->dy>CLIP_BLOQUEAR_AGACHADO[i2-1].dy)) ok=0;
       /* caixa por tick identica a de antes do clip */
       hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
-      if(hu.w!=64||hu.h!=160||pu.w!=62||pu.h!=140||
+      if(hu.w!=largHuPin(&F[0])||hu.h!=160||pu.w!=largPuPin(&F[0])||pu.h!=140||
          !pu.ativa) ok=0;
       if(hu.y!=FLOOR_Y-160) ok=0;
       if(hitbox(&F[0]).ativa) ok=0;
@@ -59911,7 +60019,7 @@ static int testeHeadless(void){
     printf("clip defesa agachada 1.62.0: 13 subquadros "
            "no progresso da reacao, fundo agachar "
            "dx-6 rot-4 dy+2 assenta agachar2 dx/rot/dy 0, "
-           "caixa/tick identica 56x124/46x110, sinal 2/2, "
+           "caixa/tick identica medida baixa, sinal 2/2, "
            "precedencia em pe/apanhar/guarda/ar, troca "
            "de postura no mesmo progresso, cache teto "
            "%d, versao %s, ok %d\n",TEX_MAX,VERSAO,ok);
@@ -59929,7 +60037,7 @@ static int testeHeadless(void){
      0,915 no contato e voltando a 1,000, ghost =
      teto do fantasma do lado antigo (64->0),
      dx/dy/rot/escY neutros, caixa por tick
-     identica (52x196/44x168), precedencia (golpe/
+     identica (medida do sprite), precedencia (golpe/
      apanhar/agacho/guarda/andar/pouso/assenta/
      freio/ar/intro/vitoria nao sao roubados),
      comando passa virando, cache teto 116,
@@ -59979,7 +60087,7 @@ static int testeHeadless(void){
       if(i2>0&&q->ghost>CLIP_VIRAR[i2-1].ghost) ok=0;
       /* caixa por tick identica a de antes do clip */
       hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
-      if(hu.w!=64||hu.h!=248||pu.w!=62||pu.h!=176||
+      if(hu.w!=largHuPin(&F[0])||hu.h!=248||pu.w!=largPuPin(&F[0])||pu.h!=176||
          !pu.ativa) ok=0;
       if(hu.y!=FLOOR_Y-248) ok=0;
       if(hitbox(&F[0]).ativa) ok=0;
@@ -60086,7 +60194,7 @@ static int testeHeadless(void){
     printf("clip virar 1.63.0: 9 subquadros 1/tick, "
            "mesmas poses, escX 0,980->0,915 perfil "
            "->1,000 guarda, ghost 64->0, caixa/tick "
-           "identica 52x196/44x168, lados 2/2, "
+           "identica medida do sprite, lados 2/2, "
            "precedencia golpe/apanhar/agacho/guarda/"
            "andar/pouso/assenta/freio/ar/intro/"
            "vitoria, comando passa, cache teto %d, "
@@ -60109,8 +60217,8 @@ static int testeHeadless(void){
      0,982, rot ate +2,8->0), dy compensando a
      escala (pe plantado), dx=0, ghost teto
      64->0, caixa por tick identica (descendo
-     56x124/46x110 desde o 1o tick, subindo
-     52x196/44x168 idem), precedencia do
+     medida baixa desde o 1o tick, subindo
+     medida do sprite idem), precedencia do
      poseAtual, comando passa, cache teto 116,
      snapshot 3380. */
   { int ok=1,i2,sent;
@@ -60178,9 +60286,9 @@ static int testeHeadless(void){
         /* caixa por tick identica a de antes: o clip
            nao atrasa nem adianta a troca de caixa */
         hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
-        if(sent==0){ if(hu.w!=64||hu.h!=160||pu.w!=62||
+        if(sent==0){ if(hu.w!=largHuPin(&F[0])||hu.h!=160||pu.w!=largPuPin(&F[0])||
                         pu.h!=140||hu.y!=FLOOR_Y-160) ok=0; }
-        else { if(hu.w!=64||hu.h!=248||pu.w!=62||
+        else { if(hu.w!=largHuPin(&F[0])||hu.h!=248||pu.w!=largPuPin(&F[0])||
                   pu.h!=176||hu.y!=FLOOR_Y-248) ok=0; }
         if(!pu.ativa||hitbox(&F[0]).ativa) ok=0;
       }
@@ -60319,7 +60427,7 @@ static int testeHeadless(void){
            "escY 1,030->0,968->1,000 rot+3,4 e stretch "
            "escY 1,035 rot+2,8->0, pe plantado dy "
            "compensado, ghost 64->0, caixa/tick "
-           "identica 56x124 descendo/52x196 subindo, "
+           "identica medida baixa descendo/medida do sprite subindo, "
            "lados 2/2, precedencia golpe/apanhar/"
            "defesa/ar/vitoria/guarda/andar/pouso/"
            "assenta/freio/virar/intro, comando passa, "
@@ -60437,9 +60545,9 @@ static int testeHeadless(void){
             ok=0; }
         else if(q->rot<0||q->rot>ROT_ESP[post]) ok=0;
         hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
-        if(post==0){ if(hu.w!=64||hu.h!=160||pu.w!=62||
+        if(post==0){ if(hu.w!=largHuPin(&F[0])||hu.h!=160||pu.w!=largPuPin(&F[0])||
                         pu.h!=140||hu.y!=FLOOR_Y-160) ok=0; }
-        else { if(hu.w!=64||hu.h!=248||pu.w!=62||
+        else { if(hu.w!=largHuPin(&F[0])||hu.h!=248||pu.w!=largPuPin(&F[0])||
                   pu.h!=176||hu.y!=FLOOR_Y-248) ok=0; }
         if(!pu.ativa||hitbox(&F[0]).ativa) ok=0;
       }
@@ -60579,7 +60687,7 @@ static int testeHeadless(void){
            "pose viva intacta, escX perfil 0,905/"
            "0,925/0,895->1,000 rot +2,2/-1,6/+3,0, "
            "ghost 64->0, caixa/tick identica "
-           "56x124 agachado/52x196 guarda-corrida, "
+           "medida baixa agachado/medida do sprite guarda-corrida, "
            "lados 2/2, precedencia golpe/apanhar/"
            "blockstun/ar/vitoria/descida/guarda-"
            "longe/freio, comando passa, cache teto "
@@ -60599,7 +60707,7 @@ static int testeHeadless(void){
      0,968 no fundo tick 1, rot +3,6) e stretch
      do rebote (escY 1,022 no idle3), dy do pe
      plantado, dx=0, ghost 64->0, caixa por tick
-     identica 52x196, precedencia do poseAtual,
+     identica medida do sprite, precedencia do poseAtual,
      comando passa, cache teto 116, snapshot
      3380 (pousoT ja viajava, replay antigo vale
      e so ganha o desenho novo). */
@@ -60663,7 +60771,7 @@ static int testeHeadless(void){
       if(fabsf(q->dy-0.75f*(float)POSE_ALT[q->pose]*
                (1.0f-q->escY))>0.01f) ok=0;
       hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
-      if(hu.w!=64||hu.h!=248||pu.w!=62||pu.h!=176||
+      if(hu.w!=largHuPin(&F[0])||hu.h!=248||pu.w!=largPuPin(&F[0])||pu.h!=176||
          hu.y!=FLOOR_Y-248||!pu.ativa||
          hitbox(&F[0]).ativa) ok=0;
     }
@@ -60778,7 +60886,7 @@ static int testeHeadless(void){
            "mesmas poses, squash escY 0,968 tick 1 "
            "rot +3,6, stretch 1,022 tick 7 -> 1,000, "
            "pe plantado, ghost 64->0, caixa/tick "
-           "identica 52x196/44x168, lados 2/2, "
+           "identica medida do sprite, lados 2/2, "
            "precedencia golpe/apanhar/blockstun/"
            "caido/ar/agacho/guarda/correr/intro/"
            "vitoria, pouso sobre assenta/freio/virar, "
@@ -60866,7 +60974,7 @@ static int testeHeadless(void){
       if((int)(q->ghost*255.0f)!=ALFA_ESP[i2]) ok=0;
       if(q->dx!=0) ok=0;
       hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
-      if(hu.w!=64||hu.h!=248||pu.w!=62||pu.h!=176||
+      if(hu.w!=largHuPin(&F[0])||hu.h!=248||pu.w!=largPuPin(&F[0])||pu.h!=176||
          hu.y!=FLOOR_Y-248||!pu.ativa||
          hitbox(&F[0]).ativa) ok=0;
     }
@@ -60932,7 +61040,7 @@ static int testeHeadless(void){
       for(i2=0;i2<FREIO_FRAMES;i2++){ F[0].freioT=i2;
         if(!freadaSaidaNaTela(&F[0])) ok=0;
         hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
-        if(hu.w!=64||hu.h!=248||pu.w!=62||pu.h!=176||
+        if(hu.w!=largHuPin(&F[0])||hu.h!=248||pu.w!=largPuPin(&F[0])||pu.h!=176||
            !pu.ativa||hitbox(&F[0]).ativa) ok=0; }
       F[0].walkAnim=0; F[0].freioT=12;
       if(freadaSaidaNaTela(&F[0])||freioNaTela(&F[0]))
@@ -61037,7 +61145,7 @@ static int testeHeadless(void){
            "ghost 0,17, freada 12 sobre guarda/andar/"
            "recuar + parado de sempre, relogio freioT "
            "sem campo novo, caixa/tick identica "
-           "52x196/44x168, lados 2/2, precedencia "
+           "medida do sprite, lados 2/2, precedencia "
            "golpe/apanhar/ar/agacho/guarda/virar/"
            "intro/vitoria, comando passa, cache teto "
            "%d, snapshot 3380, versao %s, ok %d\n",
@@ -61106,7 +61214,7 @@ static int testeHeadless(void){
         if(q->rot<-16.5f||q->rot>-4.0f||q->dx!=0||
            q->escY<0.988f||q->escY>1.012f) ok=0;
         hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
-        if(hu.w!=64||hu.h!=248||pu.w!=62||pu.h!=176||
+        if(hu.w!=largHuPin(&F[0])||hu.h!=248||pu.w!=largPuPin(&F[0])||pu.h!=176||
            !pu.ativa||hitbox(&F[0]).ativa) ok=0;
       } }
     F[0].vy=-12.0f;
@@ -61207,7 +61315,7 @@ static int testeHeadless(void){
       comp=0.75f*POSE_ALT[q->pose]*(1.0f-q->escY);
       if(fabsf(q->dy-comp)>0.01f||q->dx!=0) ok=0;
       hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
-      if(hu.w!=64||hu.h!=150||pu.w!=62||pu.h!=176||
+      if(hu.w!=largHuPin(&F[0])||hu.h!=150||pu.w!=largPuPin(&F[0])||pu.h!=176||
          !pu.ativa||hitbox(&F[0]).ativa) ok=0;
     }
     if(CLIP_LEVANTAR[6].rot!=3.6f||
@@ -61289,7 +61397,7 @@ static int testeHeadless(void){
            "sinal pelo Dir, levantar 14 rot+3,6 "
            "stretch 1,026, mesmas poses/tick, ghost "
            "renasce por pose, caixa/tick identica "
-           "52x196 ar 112x38 chao 56x122 levantar, "
+           "medida do sprite ar 128x44 chao 64x150 levantar, "
            "fluxo 34+14f, comando nos mesmos ticks, "
            "cache teto %d, snapshot 3380, versao %s, "
            "ok %d\n",TEX_MAX,VERSAO,ok);
@@ -61418,7 +61526,7 @@ static int testeHeadless(void){
            poseBaseB(poseAtual(&F[0]))!=poseBaseB(esp)||
            !guardaNaTela(&F[0])) ok=0;
         hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
-        if(hu.w!=64||hu.h!=248||pu.w!=62||pu.h!=176||
+        if(hu.w!=largHuPin(&F[0])||hu.h!=248||pu.w!=largPuPin(&F[0])||pu.h!=176||
            !pu.ativa||hitbox(&F[0]).ativa) ok=0;
       } }
     if(CLIP_GUARDA_ENTRADA_PE[2].rot!=-3.0f||
@@ -61485,7 +61593,7 @@ static int testeHeadless(void){
            poseBaseB(poseAtual(&F[0]))!=A_POSE[k][i2]||
            !assentaNaTela(&F[0])) ok=0;
         hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
-        if(hu.w!=64||hu.h!=248||pu.w!=62||pu.h!=176||
+        if(hu.w!=largHuPin(&F[0])||hu.h!=248||pu.w!=largPuPin(&F[0])||pu.h!=176||
            hitbox(&F[0]).ativa) ok=0;
       } }
     if(CLIP_ASSENTA_GETUP[1].escY!=1.012f||
@@ -61532,7 +61640,7 @@ static int testeHeadless(void){
            !maxNaTela(&F[0])||
            hitbox(&F[0]).ativa) ok=0;
         hu=hurtbox(&F[0]);
-        if(hu.w!=64||hu.h!=248) ok=0;
+        if(hu.w!=largHuPin(&F[0])||hu.h!=248) ok=0;
         if(++q>=MAX_HOLD[idx]){ q=0; idx++; } } }
     if(CLIP_MAX[2].escY!=0.982f||
        CLIP_MAX[3].rot!=3.2f||
@@ -61566,7 +61674,7 @@ static int testeHeadless(void){
            !tauntNaTela(&F[0])||
            hitbox(&F[0]).ativa) ok=0;
         hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
-        if(hu.w!=64||hu.h!=248||pu.w!=62||pu.h!=176)
+        if(hu.w!=largHuPin(&F[0])||hu.h!=248||pu.w!=largPuPin(&F[0])||pu.h!=176)
           ok=0;
         if(++q>=TAUNT_HOLD[idx]){ q=0; idx++; } } }
     F[0].actT=12;
@@ -61606,7 +61714,7 @@ static int testeHeadless(void){
            !vitoriaNaTela(&F[0])||
            hitbox(&F[0]).ativa) ok=0;
         hu=hurtbox(&F[0]);
-        if(hu.w!=64||hu.h!=248) ok=0;
+        if(hu.w!=largHuPin(&F[0])||hu.h!=248) ok=0;
         if(++q>=VIT_HOLD[idx]){ q=0; idx++; } } }
     cenaFrame=16;
     if(poseBaseB(poseAtual(&F[0]))!=POSE_VITORIA2||
@@ -61661,7 +61769,7 @@ static int testeHeadless(void){
            "rot-4 energia +12 frame 20, vitoria 72 "
            "quique rot-4,2 P2 meia volta, mesmas "
            "poses/tick, ghost renasce por pose, "
-           "caixa/tick identica 52x196/44x168, "
+           "caixa/tick identica medida do sprite, "
            "precedencia virar/freada/pouso/saida/"
            "golpe do vencedor, cache teto %d, "
            "snapshot 3380, versao %s, ok %d\n",
@@ -61733,7 +61841,7 @@ static int testeHeadless(void){
            !garraDarkNaTela(&F[0])||
            superDarkNaTela(&F[0])) ok=0;
         hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
-        if(hu.w!=64||hu.h!=248||pu.w!=62||pu.h!=176||
+        if(hu.w!=largHuPin(&F[0])||hu.h!=248||pu.w!=largPuPin(&F[0])||pu.h!=176||
            !pu.ativa) ok=0;
         if(hitbox(&F[0]).ativa!=
            (i2>=g.startup&&i2<g.startup+g.active))
@@ -61800,7 +61908,7 @@ static int testeHeadless(void){
            alfaInbetween(&F[0],POSE_IDLE2,POSE_IDLE3,0)!=0||
            hitbox(&F[0]).ativa) ok=0;
         hu=hurtbox(&F[0]);
-        if(hu.w!=64||hu.h!=248) ok=0;
+        if(hu.w!=largHuPin(&F[0])||hu.h!=248) ok=0;
       } }
     if(poseBaseB(CLIP_SUPER_DARK_CHAMADA[29].pose)!=POSE_ESP2||
        CLIP_SUPER_DARK_CHAMADA[29].rot!=-4.2f||
@@ -61817,7 +61925,7 @@ static int testeHeadless(void){
                               POSE_ESP15,POSE_ESP25,5)||
            !superDarkNaTela(&F[0])) ok=0;
         hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
-        if(hu.w!=64||hu.h!=248||pu.w!=62||pu.h!=176)
+        if(hu.w!=largHuPin(&F[0])||hu.h!=248||pu.w!=largPuPin(&F[0])||pu.h!=176)
           ok=0;
         if(hitbox(&F[0]).ativa!=
            (i2>=g.startup&&i2<g.startup+g.active))
@@ -61939,7 +62047,7 @@ static int testeHeadless(void){
            "corpo 62 snap +5,1 sequencia 9 rasga/"
            "recolhe, 6 tabelas 188 subquadros 1/tick, "
            "mesmas poses/tick, snap seco, caixa/tick "
-           "identica 52x196/44x168, so ch0 (outros "
+           "identica medida do sprite, so ch0 (outros "
            "intactos, sombra herda), fluxo rekka/"
            "super de verdade, cache teto %d, "
            "snapshot 3380, versao %s, ok %d\n",
@@ -62021,9 +62129,9 @@ static int testeHeadless(void){
           ok=0;
         F[0].ch=0;
         hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
-        if(REG[k][1]){ if(hu.w!=64||hu.h!=160) ok=0; }
-        else if(hu.w!=64||hu.h!=248) ok=0;
-        if(pu.w!=62||pu.h!=176||!pu.ativa) ok=0;
+        if(REG[k][1]){ if(hu.w!=largHuPin(&F[0])||hu.h!=160) ok=0; }
+        else if(hu.w!=largHuPin(&F[0])||hu.h!=248) ok=0;
+        if(pu.w!=largPuPin(&F[0])||pu.h!=176||!pu.ativa) ok=0;
         if(hitbox(&F[0]).ativa!=
            (i2>=g.startup&&i2<g.startup+g.active))
           ok=0;
@@ -62113,7 +62221,7 @@ static int testeHeadless(void){
         ok=0;
       F[0].ch=0;
       hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
-      if(hu.w!=64||hu.h!=248||pu.w!=62||pu.h!=176)
+      if(hu.w!=largHuPin(&F[0])||hu.h!=248||pu.w!=largPuPin(&F[0])||pu.h!=176)
         ok=0;
     }
     faseT=60;
@@ -62270,7 +62378,7 @@ static int testeHeadless(void){
         ok=0;
       F[0].ch=0;
       hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
-      if(hu.w!=64||hu.h!=248||pu.w!=62||pu.h!=176||
+      if(hu.w!=largHuPin(&F[0])||hu.h!=248||pu.w!=largPuPin(&F[0])||pu.h!=176||
          !pu.ativa) ok=0;
     }
     cenaFrame=0; F[1].ch=0;
@@ -62293,7 +62401,7 @@ static int testeHeadless(void){
           ok=0;
         F[0].ch=0;
         hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
-        if(hu.w!=64||hu.h!=248||pu.w!=62||pu.h!=176)
+        if(hu.w!=largHuPin(&F[0])||hu.h!=248||pu.w!=largPuPin(&F[0])||pu.h!=176)
           ok=0;
       } }
     F[0].running=0; F[0].walkAnim=1; F[0].animFase=0;
@@ -62320,7 +62428,7 @@ static int testeHeadless(void){
         ok=0;
       F[0].ch=0;
       hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
-      if(hu.w!=64||hu.h!=248||pu.w!=62||pu.h!=176)
+      if(hu.w!=largHuPin(&F[0])||hu.h!=248||pu.w!=largPuPin(&F[0])||pu.h!=176)
         ok=0;
     }
     F[0].vy=-13.0f;
@@ -62585,9 +62693,9 @@ static int testeHeadless(void){
         F[0].ch=0;
         hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
         if(k==1||k==4){
-          if(hu.w!=64||hu.h!=160||pu.w!=62||
+          if(hu.w!=largHuPin(&F[0])||hu.h!=160||pu.w!=largPuPin(&F[0])||
              pu.h!=140) ok=0;
-        } else if(hu.w!=64||hu.h!=248||pu.w!=62||
+        } else if(hu.w!=largHuPin(&F[0])||hu.h!=248||pu.w!=largPuPin(&F[0])||
                   pu.h!=176||!pu.ativa) ok=0;
       } }
     /* mixup: trocar de postura no meio do
@@ -62623,7 +62731,7 @@ static int testeHeadless(void){
         if((poseBaseB(poseGen)!=poseBaseB(poseDark)&&!mesmaFamiliaPin(poseBaseB(poseGen),poseBaseB(poseDark)))||reacaoDarkNaTela(&F[0]))
           ok=0;
         F[0].ch=0;
-        if(hurtbox(&F[0]).w!=64||
+        if(hurtbox(&F[0]).w!=largHuPin(&F[0])||
            hurtbox(&F[0]).h!=248) ok=0;
       } }
     /* taunt 42 e MAX 18: 1/tick, poses
@@ -63067,11 +63175,11 @@ static int testeHeadless(void){
           if(hu.w!=128||hu.h!=44||pu.w!=100||
              pu.h!=40) ok=0; }
         else if(k==5){
-          if(hu.w!=64||hu.h!=150) ok=0; }
+          if(hu.w!=largHuPin(&F[0])||hu.h!=150) ok=0; }
         else if(k==6||k==8||k==15){
-          if(hu.w!=64||hu.h!=160||pu.w!=62||
+          if(hu.w!=largHuPin(&F[0])||hu.h!=160||pu.w!=largPuPin(&F[0])||
              pu.h!=140) ok=0; }
-        else if(hu.w!=64||hu.h!=248||pu.w!=62||
+        else if(hu.w!=largHuPin(&F[0])||hu.h!=248||pu.w!=largPuPin(&F[0])||
                 pu.h!=176||!pu.ativa) ok=0;
         if(hitbox(&F[0]).ativa) ok=0;
       }
@@ -63426,7 +63534,7 @@ static int testeHeadless(void){
     preparaTesteEstilo(0,430,700,100); fase=FASE_LUTA;
     limpaVozes(); comecaGolpe(&F[0],ACT_TAUNT);
     { int n=0; for(v=0;v<MAXVOZ;v++) if(vozes[v].ativo) n++;
-      if(n!=2) ok=0; }
+      if(n!=3) ok=0; } /* +voz do personagem no taunt */
     F[0].act=ACT_NONE; F[0].energy=100; limpaVozes();
     if(!tentaModoMax(0)) ok=0;
     { int voz=0; for(v=0;v<MAXVOZ;v++)
@@ -63545,7 +63653,7 @@ static int testeHeadless(void){
            !punhoBatutaNaTela(&F[0])||
            superBatutaNaTela(&F[0])) ok=0;
         hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
-        if(hu.w!=64||hu.h!=248||pu.w!=62||pu.h!=176||
+        if(hu.w!=largHuPin(&F[0])||hu.h!=248||pu.w!=largPuPin(&F[0])||pu.h!=176||
            !pu.ativa||hitbox(&F[0]).ativa) ok=0;
       } }
     /* arcos assinatura: comprime fundo com
@@ -63608,7 +63716,7 @@ static int testeHeadless(void){
            alfaInbetween(&F[0],POSE_IDLE2,POSE_IDLE3,0)!=0||
            hitbox(&F[0]).ativa) ok=0;
         hu=hurtbox(&F[0]);
-        if(hu.w!=64||hu.h!=248) ok=0;
+        if(hu.w!=largHuPin(&F[0])||hu.h!=248) ok=0;
       } }
     if(poseBaseB(CLIP_SUPER_BATUTA_CHAMADA[29].pose)!=POSE_SOC02||
        CLIP_SUPER_BATUTA_CHAMADA[29].rot!=-5.2f||
@@ -63634,7 +63742,7 @@ static int testeHeadless(void){
            !superBatutaNaTela(&F[0])||
            hitbox(&F[0]).ativa) ok=0;
         hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
-        if(hu.w!=64||hu.h!=248||pu.w!=62||pu.h!=176)
+        if(hu.w!=largHuPin(&F[0])||hu.h!=248||pu.w!=largPuPin(&F[0])||pu.h!=176)
           ok=0;
       } }
     if(CLIP_SUPER_BATUTA[0].rot!=-5.15f||
@@ -63755,7 +63863,7 @@ static int testeHeadless(void){
            "+5,6 sequencia 9 empurra/recomprime, "
            "4 tabelas 143 subquadros 1/tick, "
            "mesmas poses/tick, snap seco, caixa/tick "
-           "identica 52x196/44x168 hitbox corpo "
+           "identica medida do sprite hitbox corpo "
            "inativa, so ch1 (outros intactos, "
            "sombra herda), fluxo punho/super de "
            "verdade, cache teto %d, snapshot 3380, "
@@ -63841,9 +63949,9 @@ static int testeHeadless(void){
           ok=0;
         F[0].ch=1;
         hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
-        if(REG[k][1]){ if(hu.w!=64||hu.h!=160) ok=0; }
-        else if(hu.w!=64||hu.h!=248) ok=0;
-        if(pu.w!=62||pu.h!=176||!pu.ativa) ok=0;
+        if(REG[k][1]){ if(hu.w!=largHuPin(&F[0])||hu.h!=160) ok=0; }
+        else if(hu.w!=largHuPin(&F[0])||hu.h!=248) ok=0;
+        if(pu.w!=largPuPin(&F[0])||pu.h!=176||!pu.ativa) ok=0;
         if(hitbox(&F[0]).ativa!=
            (i2>=g.startup&&i2<g.startup+g.active))
           ok=0;
@@ -63937,7 +64045,7 @@ static int testeHeadless(void){
         ok=0;
       F[0].ch=1;
       hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
-      if(hu.w!=64||hu.h!=248||pu.w!=62||pu.h!=176)
+      if(hu.w!=largHuPin(&F[0])||hu.h!=248||pu.w!=largPuPin(&F[0])||pu.h!=176)
         ok=0;
     }
     faseT=60;
@@ -64105,7 +64213,7 @@ static int testeHeadless(void){
         ok=0;
       F[0].ch=1;
       hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
-      if(hu.w!=64||hu.h!=248||pu.w!=62||pu.h!=176||
+      if(hu.w!=largHuPin(&F[0])||hu.h!=248||pu.w!=largPuPin(&F[0])||pu.h!=176||
          !pu.ativa||hitbox(&F[0]).ativa) ok=0;
     }
     cenaFrame=0; F[1].ch=1;
@@ -64128,7 +64236,7 @@ static int testeHeadless(void){
           ok=0;
         F[0].ch=1;
         hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
-        if(hu.w!=64||hu.h!=248||pu.w!=62||pu.h!=176)
+        if(hu.w!=largHuPin(&F[0])||hu.h!=248||pu.w!=largPuPin(&F[0])||pu.h!=176)
           ok=0;
       } }
     F[0].running=0; F[0].walkAnim=1; F[0].animFase=0;
@@ -64155,7 +64263,7 @@ static int testeHeadless(void){
         ok=0;
       F[0].ch=1;
       hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
-      if(hu.w!=64||hu.h!=248||pu.w!=62||pu.h!=176)
+      if(hu.w!=largHuPin(&F[0])||hu.h!=248||pu.w!=largPuPin(&F[0])||pu.h!=176)
         ok=0;
     }
     F[0].vy=-13.0f;
@@ -64181,7 +64289,7 @@ static int testeHeadless(void){
          !locoBatutaNaTela(&F[0])||!pousoNaTela(&F[0]))
         ok=0;
       hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
-      if(hu.w!=64||hu.h!=248||pu.w!=62||pu.h!=176||
+      if(hu.w!=largHuPin(&F[0])||hu.h!=248||pu.w!=largPuPin(&F[0])||pu.h!=176||
          hitbox(&F[0]).ativa) ok=0;
     }
     F[0].pousoT=99;
@@ -64472,9 +64580,9 @@ static int testeHeadless(void){
         F[0].ch=1;
         hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
         if(k==1||k==4){
-          if(hu.w!=64||hu.h!=160||pu.w!=62||
+          if(hu.w!=largHuPin(&F[0])||hu.h!=160||pu.w!=largPuPin(&F[0])||
              pu.h!=140) ok=0;
-        } else if(hu.w!=64||hu.h!=248||pu.w!=62||
+        } else if(hu.w!=largHuPin(&F[0])||hu.h!=248||pu.w!=largPuPin(&F[0])||
                   pu.h!=176||!pu.ativa) ok=0;
       } }
     /* mixup: trocar de postura no meio do
@@ -64510,7 +64618,7 @@ static int testeHeadless(void){
         if(((poseBaseB(poseGen)!=poseBaseB(poseBat)&&!mesmaFamiliaPin(poseBaseB(poseGen),poseBaseB(poseBat)))&&poseBaseB(poseBat)!=POSE_CAIR15&&poseBaseB(poseBat)!=POSE_AGACH15&&poseBaseB(poseBat)!=POSE_AGACH15_B)||reacaoBatutaNaTela(&F[0])) /* 2.80.0 batuta 46 */
           ok=0;
         F[0].ch=1;
-        if(hurtbox(&F[0]).w!=64||
+        if(hurtbox(&F[0]).w!=largHuPin(&F[0])||
            hurtbox(&F[0]).h!=248) ok=0;
       } }
     /* taunt 42 e MAX 18: 1/tick, poses
@@ -64972,11 +65080,11 @@ static int testeHeadless(void){
           if(hu.w!=128||hu.h!=44||pu.w!=100||
              pu.h!=40) ok=0; }
         else if(k==5){
-          if(hu.w!=64||hu.h!=150) ok=0; }
+          if(hu.w!=largHuPin(&F[0])||hu.h!=150) ok=0; }
         else if(k==6||k==8||k==15){
-          if(hu.w!=64||hu.h!=160||pu.w!=62||
+          if(hu.w!=largHuPin(&F[0])||hu.h!=160||pu.w!=largPuPin(&F[0])||
              pu.h!=140) ok=0; }
-        else if(hu.w!=64||hu.h!=248||pu.w!=62||
+        else if(hu.w!=largHuPin(&F[0])||hu.h!=248||pu.w!=largPuPin(&F[0])||
                 pu.h!=176||!pu.ativa) ok=0;
         if(hitbox(&F[0]).ativa) ok=0;
       }
@@ -65418,7 +65526,7 @@ static int testeHeadless(void){
     { int n=0,riff=0;
       for(v=0;v<MAXVOZ;v++) if(vozes[v].ativo){ n++;
         if(vozes[v].f0==82) riff=1; }
-      if(n!=4||!riff||contaFX(FX_SISMICO)==0) ok=0; }
+      if(n!=5||!riff||contaFX(FX_SISMICO)==0) ok=0; }
     F[0].act=ACT_NONE; F[0].energy=100; limpaVozes();
     memset(part,0,sizeof part);
     if(!tentaModoMax(0)) ok=0;
@@ -65571,7 +65679,7 @@ static int testeHeadless(void){
            superNuscasNaTela(&F[0])) ok=0;
         hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
         hb=hitbox(&F[0]);
-        if(hu.w!=64||hu.h!=248||pu.w!=62||pu.h!=176||
+        if(hu.w!=largHuPin(&F[0])||hu.h!=248||pu.w!=largPuPin(&F[0])||pu.h!=176||
            !pu.ativa) ok=0;
         if(i2>=g.startup&&i2<g.startup+g.active){
           if(!hb.ativa||hb.w!=88||hb.h!=110) ok=0;
@@ -65633,7 +65741,7 @@ static int testeHeadless(void){
            alfaInbetween(&F[0],POSE_IDLE2,POSE_IDLE3,0)!=0||
            hitbox(&F[0]).ativa) ok=0;
         hu=hurtbox(&F[0]);
-        if(hu.w!=64||hu.h!=248) ok=0;
+        if(hu.w!=largHuPin(&F[0])||hu.h!=248) ok=0;
       } }
     if(poseBaseB(CLIP_SUPER_NUSCAS_CHAMADA[29].pose)!=POSE_ESP2||
        CLIP_SUPER_NUSCAS_CHAMADA[29].rot!=-4.6f||
@@ -65659,7 +65767,7 @@ static int testeHeadless(void){
            !superNuscasNaTela(&F[0])) ok=0;
         hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
         hb=hitbox(&F[0]);
-        if(hu.w!=64||hu.h!=248||pu.w!=62||pu.h!=176)
+        if(hu.w!=largHuPin(&F[0])||hu.h!=248||pu.w!=largPuPin(&F[0])||pu.h!=176)
           ok=0;
         if(i2>=g.startup&&i2<g.startup+g.active){
           if(!hb.ativa||hb.w!=98||hb.h!=122) ok=0;
@@ -65789,7 +65897,7 @@ static int testeHeadless(void){
            "sequencia 9 empurra/recolhe, 4 "
            "tabelas 141 subquadros 1/tick, "
            "mesmas poses/tick, snap seco, "
-           "caixa/tick identica 52x196/44x168 "
+           "caixa/tick identica medida do sprite "
            "hitbox giro de sempre, so ch2 "
            "(outros intactos, sombra herda), "
            "fluxo giro/super de verdade, cache "
@@ -65877,9 +65985,9 @@ static int testeHeadless(void){
           ok=0;
         F[0].ch=2;
         hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
-        if(REG[k][1]){ if(hu.w!=64||hu.h!=160) ok=0; }
-        else if(hu.w!=64||hu.h!=248) ok=0;
-        if(pu.w!=62||pu.h!=176||!pu.ativa) ok=0;
+        if(REG[k][1]){ if(hu.w!=largHuPin(&F[0])||hu.h!=160) ok=0; }
+        else if(hu.w!=largHuPin(&F[0])||hu.h!=248) ok=0;
+        if(pu.w!=largPuPin(&F[0])||pu.h!=176||!pu.ativa) ok=0;
         if(hitbox(&F[0]).ativa!=
            (i2>=g.startup&&i2<g.startup+g.active))
           ok=0;
@@ -65975,7 +66083,7 @@ static int testeHeadless(void){
         ok=0;
       F[0].ch=2;
       hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
-      if(hu.w!=64||hu.h!=248||pu.w!=62||pu.h!=176)
+      if(hu.w!=largHuPin(&F[0])||hu.h!=248||pu.w!=largPuPin(&F[0])||pu.h!=176)
         ok=0;
     }
     faseT=60;
@@ -66147,7 +66255,7 @@ static int testeHeadless(void){
         ok=0;
       F[0].ch=2;
       hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
-      if(hu.w!=64||hu.h!=248||pu.w!=62||pu.h!=176||
+      if(hu.w!=largHuPin(&F[0])||hu.h!=248||pu.w!=largPuPin(&F[0])||pu.h!=176||
          !pu.ativa||hitbox(&F[0]).ativa) ok=0;
     }
     cenaFrame=0; F[1].ch=2;
@@ -66170,7 +66278,7 @@ static int testeHeadless(void){
           ok=0;
         F[0].ch=2;
         hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
-        if(hu.w!=64||hu.h!=248||pu.w!=62||pu.h!=176)
+        if(hu.w!=largHuPin(&F[0])||hu.h!=248||pu.w!=largPuPin(&F[0])||pu.h!=176)
           ok=0;
       } }
     F[0].running=0; F[0].walkAnim=1; F[0].animFase=0;
@@ -66197,7 +66305,7 @@ static int testeHeadless(void){
         ok=0;
       F[0].ch=2;
       hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
-      if(hu.w!=64||hu.h!=248||pu.w!=62||pu.h!=176)
+      if(hu.w!=largHuPin(&F[0])||hu.h!=248||pu.w!=largPuPin(&F[0])||pu.h!=176)
         ok=0;
     }
     F[0].vy=-13.0f;
@@ -66223,7 +66331,7 @@ static int testeHeadless(void){
          !locoNuscasNaTela(&F[0])||!pousoNaTela(&F[0]))
         ok=0;
       hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
-      if(hu.w!=64||hu.h!=248||pu.w!=62||pu.h!=176||
+      if(hu.w!=largHuPin(&F[0])||hu.h!=248||pu.w!=largPuPin(&F[0])||pu.h!=176||
          hitbox(&F[0]).ativa) ok=0;
     }
     F[0].pousoT=99;
@@ -66522,9 +66630,9 @@ static int testeHeadless(void){
         F[0].ch=2;
         hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
         if(k==1||k==4){
-          if(hu.w!=64||hu.h!=160||pu.w!=62||
+          if(hu.w!=largHuPin(&F[0])||hu.h!=160||pu.w!=largPuPin(&F[0])||
              pu.h!=140) ok=0;
-        } else if(hu.w!=64||hu.h!=248||pu.w!=62||
+        } else if(hu.w!=largHuPin(&F[0])||hu.h!=248||pu.w!=largPuPin(&F[0])||
                   pu.h!=176||!pu.ativa) ok=0;
       } }
     /* mixup: trocar de postura no meio do
@@ -66560,7 +66668,7 @@ static int testeHeadless(void){
         if(((poseBaseB(poseGen)!=poseBaseB(poseNus)&&!mesmaFamiliaPin(poseBaseB(poseGen),poseBaseB(poseNus)))&&poseBaseB(poseNus)!=POSE_CAIR15&&poseBaseB(poseNus)!=POSE_CAIR25&&poseBaseB(poseNus)!=POSE_ESQUIVA&&poseBaseB(poseNus)!=POSE_AGACH15) /* 2.85.0 guarda baixa agachar15 */||reacaoNuscasNaTela(&F[0])) /* 2.81.0 frente demais */
           ok=0;
         F[0].ch=2;
-        if(hurtbox(&F[0]).w!=64||
+        if(hurtbox(&F[0]).w!=largHuPin(&F[0])||
            hurtbox(&F[0]).h!=248) ok=0;
       } }
     /* taunt 42 e MAX 18: 1/tick, poses
@@ -67034,11 +67142,11 @@ static int testeHeadless(void){
           if(hu.w!=128||hu.h!=44||pu.w!=100||
              pu.h!=40) ok=0; }
         else if(k==5){
-          if(hu.w!=64||hu.h!=150) ok=0; }
+          if(hu.w!=largHuPin(&F[0])||hu.h!=150) ok=0; }
         else if(k==6||k==8||k==15){
-          if(hu.w!=64||hu.h!=160||pu.w!=62||
+          if(hu.w!=largHuPin(&F[0])||hu.h!=160||pu.w!=largPuPin(&F[0])||
              pu.h!=140) ok=0; }
-        else if(hu.w!=64||hu.h!=248||pu.w!=62||
+        else if(hu.w!=largHuPin(&F[0])||hu.h!=248||pu.w!=largPuPin(&F[0])||
                 pu.h!=176||!pu.ativa) ok=0;
         if(hitbox(&F[0]).ativa) ok=0;
       }
@@ -67481,7 +67589,7 @@ static int testeHeadless(void){
     { int n=0,folha=0;
       for(v=0;v<MAXVOZ;v++) if(vozes[v].ativo){ n++;
         if(vozes[v].f0==587) folha=1; }
-      if(n!=4||!folha||contaFX(FX_FOLHA)==0) ok=0; }
+      if(n!=5||!folha||contaFX(FX_FOLHA)==0) ok=0; }
     F[0].act=ACT_NONE; F[0].energy=100; limpaVozes();
     memset(part,0,sizeof part);
     if(!tentaModoMax(0)) ok=0;
@@ -67610,8 +67718,8 @@ static int testeHeadless(void){
       if(soma!=137) ok=0; }
     /* Some Pelas Costas: todo tick com a pose
        de antes, caixa com o sumico de sempre
-       (hurt/push inativas actT<13, 52x196/
-       44x168 depois), hitbox 82x70 so nos
+       (hurt/push inativas actT<13, medida do sprite/
+       medida do sprite depois), hitbox 82x70 so nos
        ativos 18..23, clip na tela */
     F[0].act=ACT_SPECIAL; F[0].espForte=0;
     { Golpe g=golpeEspecial(5,0);
@@ -67628,7 +67736,7 @@ static int testeHeadless(void){
            superAlexNaTela(&F[0])) ok=0;
         hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
         hb=hitbox(&F[0]);
-        if(hu.w!=64||hu.h!=248||pu.w!=62||pu.h!=176)
+        if(hu.w!=largHuPin(&F[0])||hu.h!=248||pu.w!=largPuPin(&F[0])||pu.h!=176)
           ok=0;
         if(i2<13){ if(hu.ativa||pu.ativa) ok=0; }
         else if(!hu.ativa||!pu.ativa) ok=0;
@@ -67698,7 +67806,7 @@ static int testeHeadless(void){
            alfaInbetween(&F[0],POSE_IDLE2,POSE_IDLE3,0)!=0||
            hitbox(&F[0]).ativa) ok=0;
         hu=hurtbox(&F[0]);
-        if(hu.w!=64||hu.h!=248||!hu.ativa) ok=0;
+        if(hu.w!=largHuPin(&F[0])||hu.h!=248||!hu.ativa) ok=0;
       } }
     if(poseBaseB(CLIP_SUPER_ALEX_CHAMADA[29].pose)!=POSE_SOC02||
        CLIP_SUPER_ALEX_CHAMADA[29].rot!=-5.0f||
@@ -67726,7 +67834,7 @@ static int testeHeadless(void){
            !superAlexNaTela(&F[0])) ok=0;
         hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
         hb=hitbox(&F[0]);
-        if(hu.w!=64||hu.h!=248||pu.w!=62||pu.h!=176)
+        if(hu.w!=largHuPin(&F[0])||hu.h!=248||pu.w!=largPuPin(&F[0])||pu.h!=176)
           ok=0;
         if(i2>=2&&i2<14){ if(hu.ativa||pu.ativa) ok=0; }
         else if(!hu.ativa||!pu.ativa) ok=0;
@@ -67952,9 +68060,9 @@ static int testeHeadless(void){
           ok=0;
         F[0].ch=5;
         hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
-        if(REG[k][1]){ if(hu.w!=64||hu.h!=160) ok=0; }
-        else if(hu.w!=64||hu.h!=248) ok=0;
-        if(pu.w!=62||pu.h!=176||!pu.ativa) ok=0;
+        if(REG[k][1]){ if(hu.w!=largHuPin(&F[0])||hu.h!=160) ok=0; }
+        else if(hu.w!=largHuPin(&F[0])||hu.h!=248) ok=0;
+        if(pu.w!=largPuPin(&F[0])||pu.h!=176||!pu.ativa) ok=0;
         if(hitbox(&F[0]).ativa!=
            (i2>=g.startup&&i2<g.startup+g.active))
           ok=0;
@@ -68051,7 +68159,7 @@ static int testeHeadless(void){
         ok=0;
       F[0].ch=5;
       hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
-      if(hu.w!=64||hu.h!=248||pu.w!=62||pu.h!=176)
+      if(hu.w!=largHuPin(&F[0])||hu.h!=248||pu.w!=largPuPin(&F[0])||pu.h!=176)
         ok=0;
     }
     faseT=60;
@@ -68224,7 +68332,7 @@ static int testeHeadless(void){
         ok=0;
       F[0].ch=5;
       hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
-      if(hu.w!=64||hu.h!=248||pu.w!=62||pu.h!=176||
+      if(hu.w!=largHuPin(&F[0])||hu.h!=248||pu.w!=largPuPin(&F[0])||pu.h!=176||
          !pu.ativa||hitbox(&F[0]).ativa) ok=0;
     }
     cenaFrame=0; F[1].ch=5;
@@ -68247,7 +68355,7 @@ static int testeHeadless(void){
           ok=0;
         F[0].ch=5;
         hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
-        if(hu.w!=64||hu.h!=248||pu.w!=62||pu.h!=176)
+        if(hu.w!=largHuPin(&F[0])||hu.h!=248||pu.w!=largPuPin(&F[0])||pu.h!=176)
           ok=0;
       } }
     F[0].running=0; F[0].walkAnim=1; F[0].animFase=0;
@@ -68274,7 +68382,7 @@ static int testeHeadless(void){
         ok=0;
       F[0].ch=5;
       hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
-      if(hu.w!=64||hu.h!=248||pu.w!=62||pu.h!=176)
+      if(hu.w!=largHuPin(&F[0])||hu.h!=248||pu.w!=largPuPin(&F[0])||pu.h!=176)
         ok=0;
     }
     F[0].vy=-13.0f;
@@ -68300,7 +68408,7 @@ static int testeHeadless(void){
          !locoAlexNaTela(&F[0])||!pousoNaTela(&F[0]))
         ok=0;
       hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
-      if(hu.w!=64||hu.h!=248||pu.w!=62||pu.h!=176||
+      if(hu.w!=largHuPin(&F[0])||hu.h!=248||pu.w!=largPuPin(&F[0])||pu.h!=176||
          hitbox(&F[0]).ativa) ok=0;
     }
     F[0].pousoT=99;
@@ -68599,9 +68707,9 @@ static int testeHeadless(void){
         F[0].ch=5;
         hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
         if(k==1||k==4){
-          if(hu.w!=64||hu.h!=160||pu.w!=62||
+          if(hu.w!=largHuPin(&F[0])||hu.h!=160||pu.w!=largPuPin(&F[0])||
              pu.h!=140) ok=0;
-        } else if(hu.w!=64||hu.h!=248||pu.w!=62||
+        } else if(hu.w!=largHuPin(&F[0])||hu.h!=248||pu.w!=largPuPin(&F[0])||
                   pu.h!=176||!pu.ativa) ok=0;
       } }
     /* mixup: trocar de postura no meio do
@@ -68637,7 +68745,7 @@ static int testeHeadless(void){
         if(((poseBaseB(poseGen)!=poseBaseB(poseAlex)&&!mesmaFamiliaPin(poseBaseB(poseGen),poseBaseB(poseAlex)))&&poseBaseB(poseAlex)!=POSE_CAIR15&&poseBaseB(poseAlex)!=POSE_CAIR25&&poseBaseB(poseAlex)!=POSE_ESQUIVA&&poseBaseB(poseAlex)!=POSE_AGACH15) /* 2.85.0 guarda baixa agachar15 */||reacaoAlexNaTela(&F[0])) /* 2.81.0 frente demais */
           ok=0;
         F[0].ch=5;
-        if(hurtbox(&F[0]).w!=64||
+        if(hurtbox(&F[0]).w!=largHuPin(&F[0])||
            hurtbox(&F[0]).h!=248) ok=0;
       } }
     /* taunt 42 e MAX 18: 1/tick, poses
@@ -69112,11 +69220,11 @@ static int testeHeadless(void){
           if(hu.w!=128||hu.h!=44||pu.w!=100||
              pu.h!=40) ok=0; }
         else if(k==5){
-          if(hu.w!=64||hu.h!=150) ok=0; }
+          if(hu.w!=largHuPin(&F[0])||hu.h!=150) ok=0; }
         else if(k==6||k==8||k==15){
-          if(hu.w!=64||hu.h!=160||pu.w!=62||
+          if(hu.w!=largHuPin(&F[0])||hu.h!=160||pu.w!=largPuPin(&F[0])||
              pu.h!=140) ok=0; }
-        else if(hu.w!=64||hu.h!=248||pu.w!=62||
+        else if(hu.w!=largHuPin(&F[0])||hu.h!=248||pu.w!=largPuPin(&F[0])||
                 pu.h!=176||!pu.ativa) ok=0;
         if(hitbox(&F[0]).ativa) ok=0;
       }
@@ -69611,7 +69719,7 @@ static int testeHeadless(void){
     { int n=0,corte=0;
       for(v=0;v<MAXVOZ;v++) if(vozes[v].ativo){ n++;
         if(vozes[v].f0==2637) corte=1; }
-      if(n!=4||!corte||contaFX(FX_CORTE)==0) ok=0; }
+      if(n!=5||!corte||contaFX(FX_CORTE)==0) ok=0; }
     F[0].act=ACT_NONE; F[0].energy=100; limpaVozes();
     memset(part,0,sizeof part);
     if(!tentaModoMax(0)) ok=0;
@@ -69747,7 +69855,7 @@ static int testeHeadless(void){
       if(soma!=163) ok=0; }
     /* Soco no Beat fraco e aceso: todo tick
        com a pose de antes, caixa em pe sempre
-       ativa 52x196/44x168, hitbox 84x64 so
+       ativa medida do sprite, hitbox 84x64 so
        nos ativos 11..15, clip na tela */
     for(k=0;k<2;k++){ Golpe g=golpeEspecial(3,k);
       if(g.startup!=11||g.active!=5||
@@ -69767,8 +69875,8 @@ static int testeHeadless(void){
            superPiuNaTela(&F[0])) ok=0;
         hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
         hb=hitbox(&F[0]);
-        if(hu.w!=64||hu.h!=248||!hu.ativa||
-           pu.w!=62||pu.h!=176||!pu.ativa) ok=0;
+        if(hu.w!=largHuPin(&F[0])||hu.h!=248||!hu.ativa||
+           pu.w!=largPuPin(&F[0])||pu.h!=176||!pu.ativa) ok=0;
         if(i2>=g.startup&&i2<g.startup+g.active){
           if(!hb.ativa||hb.w!=84||hb.h!=64) ok=0;
         } else if(hb.ativa) ok=0;
@@ -69840,7 +69948,7 @@ static int testeHeadless(void){
            alfaInbetween(&F[0],POSE_IDLE2,POSE_IDLE3,0)!=0||
            hitbox(&F[0]).ativa) ok=0;
         hu=hurtbox(&F[0]);
-        if(hu.w!=64||hu.h!=248||!hu.ativa) ok=0;
+        if(hu.w!=largHuPin(&F[0])||hu.h!=248||!hu.ativa) ok=0;
       } }
     if(poseBaseB(CLIP_SUPER_PIU_CHAMADA[29].pose)!=POSE_SOC02||
        CLIP_SUPER_PIU_CHAMADA[29].rot!=-4.6f||
@@ -69866,8 +69974,8 @@ static int testeHeadless(void){
            !superPiuNaTela(&F[0])) ok=0;
         hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
         hb=hitbox(&F[0]);
-        if(hu.w!=64||hu.h!=248||!hu.ativa||
-           pu.w!=62||pu.h!=176||!pu.ativa) ok=0;
+        if(hu.w!=largHuPin(&F[0])||hu.h!=248||!hu.ativa||
+           pu.w!=largPuPin(&F[0])||pu.h!=176||!pu.ativa) ok=0;
         if(i2>=g.startup&&i2<g.startup+g.active){
           if(!hb.ativa||hb.w!=92||hb.h!=84) ok=0;
         } else if(hb.ativa) ok=0;
@@ -70119,9 +70227,9 @@ static int testeHeadless(void){
           ok=0;
         F[0].ch=3;
         hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
-        if(REG[k][1]){ if(hu.w!=64||hu.h!=160) ok=0; }
-        else if(hu.w!=64||hu.h!=248) ok=0;
-        if(pu.w!=62||pu.h!=176||!pu.ativa) ok=0;
+        if(REG[k][1]){ if(hu.w!=largHuPin(&F[0])||hu.h!=160) ok=0; }
+        else if(hu.w!=largHuPin(&F[0])||hu.h!=248) ok=0;
+        if(pu.w!=largPuPin(&F[0])||pu.h!=176||!pu.ativa) ok=0;
         if(hitbox(&F[0]).ativa!=
            (i2>=g.startup&&i2<g.startup+g.active))
           ok=0;
@@ -70222,7 +70330,7 @@ static int testeHeadless(void){
         ok=0;
       F[0].ch=3;
       hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
-      if(hu.w!=64||hu.h!=248||pu.w!=62||pu.h!=176)
+      if(hu.w!=largHuPin(&F[0])||hu.h!=248||pu.w!=largPuPin(&F[0])||pu.h!=176)
         ok=0;
     }
     faseT=60;
@@ -70397,7 +70505,7 @@ static int testeHeadless(void){
         ok=0;
       F[0].ch=3;
       hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
-      if(hu.w!=64||hu.h!=248||pu.w!=62||pu.h!=176||
+      if(hu.w!=largHuPin(&F[0])||hu.h!=248||pu.w!=largPuPin(&F[0])||pu.h!=176||
          !pu.ativa||hitbox(&F[0]).ativa) ok=0;
     }
     cenaFrame=0; F[1].ch=3;
@@ -70420,7 +70528,7 @@ static int testeHeadless(void){
           ok=0;
         F[0].ch=3;
         hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
-        if(hu.w!=64||hu.h!=248||pu.w!=62||pu.h!=176)
+        if(hu.w!=largHuPin(&F[0])||hu.h!=248||pu.w!=largPuPin(&F[0])||pu.h!=176)
           ok=0;
       } }
     F[0].running=0; F[0].walkAnim=1; F[0].animFase=0;
@@ -70447,7 +70555,7 @@ static int testeHeadless(void){
         ok=0;
       F[0].ch=3;
       hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
-      if(hu.w!=64||hu.h!=248||pu.w!=62||pu.h!=176)
+      if(hu.w!=largHuPin(&F[0])||hu.h!=248||pu.w!=largPuPin(&F[0])||pu.h!=176)
         ok=0;
     }
     F[0].vy=-13.0f;
@@ -70473,7 +70581,7 @@ static int testeHeadless(void){
          !locoPiuNaTela(&F[0])||!pousoNaTela(&F[0]))
         ok=0;
       hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
-      if(hu.w!=64||hu.h!=248||pu.w!=62||pu.h!=176||
+      if(hu.w!=largHuPin(&F[0])||hu.h!=248||pu.w!=largPuPin(&F[0])||pu.h!=176||
          hitbox(&F[0]).ativa) ok=0;
     }
     F[0].pousoT=99;
@@ -70772,9 +70880,9 @@ static int testeHeadless(void){
         F[0].ch=3;
         hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
         if(k==1||k==4){
-          if(hu.w!=64||hu.h!=160||pu.w!=62||
+          if(hu.w!=largHuPin(&F[0])||hu.h!=160||pu.w!=largPuPin(&F[0])||
              pu.h!=140) ok=0;
-        } else if(hu.w!=64||hu.h!=248||pu.w!=62||
+        } else if(hu.w!=largHuPin(&F[0])||hu.h!=248||pu.w!=largPuPin(&F[0])||
                   pu.h!=176||!pu.ativa) ok=0;
       } }
     /* mixup: trocar de postura no meio do
@@ -70810,7 +70918,7 @@ static int testeHeadless(void){
         if(((poseBaseB(poseGen)!=poseBaseB(posePiu)&&!mesmaFamiliaPin(poseBaseB(poseGen),poseBaseB(posePiu)))&&poseBaseB(posePiu)!=POSE_CAIR15&&poseBaseB(posePiu)!=POSE_CAIR25&&poseBaseB(posePiu)!=POSE_ESQUIVA&&poseBaseB(posePiu)!=POSE_AGACH15) /* 2.85.0 guarda baixa agachar15 */||reacaoPiuNaTela(&F[0])) /* 2.81.0 frente demais */
           ok=0;
         F[0].ch=3;
-        if(hurtbox(&F[0]).w!=64||
+        if(hurtbox(&F[0]).w!=largHuPin(&F[0])||
            hurtbox(&F[0]).h!=248) ok=0;
       } }
     /* taunt 42 e MAX 18: 1/tick, poses
@@ -71293,11 +71401,11 @@ static int testeHeadless(void){
           if(hu.w!=128||hu.h!=44||pu.w!=100||
              pu.h!=40) ok=0; }
         else if(k==5){
-          if(hu.w!=64||hu.h!=150) ok=0; }
+          if(hu.w!=largHuPin(&F[0])||hu.h!=150) ok=0; }
         else if(k==6||k==8||k==15){
-          if(hu.w!=64||hu.h!=160||pu.w!=62||
+          if(hu.w!=largHuPin(&F[0])||hu.h!=160||pu.w!=largPuPin(&F[0])||
              pu.h!=140) ok=0; }
-        else if(hu.w!=64||hu.h!=248||pu.w!=62||
+        else if(hu.w!=largHuPin(&F[0])||hu.h!=248||pu.w!=largPuPin(&F[0])||
                 pu.h!=176||!pu.ativa) ok=0;
         if(hitbox(&F[0]).ativa) ok=0;
       }
@@ -72048,7 +72156,7 @@ static int testeHeadless(void){
       if(soma!=127) ok=0; }
     /* Agarrao de Judo: todo tick com a pose de
        antes, caixa em pe sempre ativa
-       52x196/44x168, hitbox 82x120 so nos
+       medida do sprite, hitbox 82x120 so nos
        ativos 9..12, clip na tela */
     { Golpe g=golpeEspecial(4,0);
       if(g.startup!=9||g.active!=4||g.total!=36||
@@ -72067,8 +72175,8 @@ static int testeHeadless(void){
            superMushiNaTela(&F[0])) ok=0;
         hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
         hb=hitbox(&F[0]);
-        if(hu.w!=64||hu.h!=248||!hu.ativa||
-           pu.w!=62||pu.h!=176||!pu.ativa) ok=0;
+        if(hu.w!=largHuPin(&F[0])||hu.h!=248||!hu.ativa||
+           pu.w!=largPuPin(&F[0])||pu.h!=176||!pu.ativa) ok=0;
         if(i2>=g.startup&&i2<g.startup+g.active){
           if(!hb.ativa||hb.w!=82||hb.h!=120) ok=0;
         } else if(hb.ativa) ok=0;
@@ -72131,7 +72239,7 @@ static int testeHeadless(void){
            alfaInbetween(&F[0],POSE_IDLE2,POSE_IDLE3,0)!=0||
            hitbox(&F[0]).ativa) ok=0;
         hu=hurtbox(&F[0]);
-        if(hu.w!=64||hu.h!=248||!hu.ativa) ok=0;
+        if(hu.w!=largHuPin(&F[0])||hu.h!=248||!hu.ativa) ok=0;
       } }
     if(poseBaseB(CLIP_SUPER_MUSHI_CHAMADA[29].pose)!=POSE_BLOQ2||
        CLIP_SUPER_MUSHI_CHAMADA[29].rot!=-4.8f||
@@ -72157,8 +72265,8 @@ static int testeHeadless(void){
            !superMushiNaTela(&F[0])) ok=0;
         hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
         hb=hitbox(&F[0]);
-        if(hu.w!=64||hu.h!=248||!hu.ativa||
-           pu.w!=62||pu.h!=176||!pu.ativa) ok=0;
+        if(hu.w!=largHuPin(&F[0])||hu.h!=248||!hu.ativa||
+           pu.w!=largPuPin(&F[0])||pu.h!=176||!pu.ativa) ok=0;
         if(i2>=g.startup&&i2<g.startup+g.active){
           if(!hb.ativa||hb.w!=88||hb.h!=130) ok=0;
         } else if(hb.ativa) ok=0;
@@ -72441,9 +72549,9 @@ static int testeHeadless(void){
            entradaMushiNaTela(&F[0])||
            agarraoMushiNaTela(&F[0])) ok=0;
         hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
-        if(REG[k][1]){ if(hu.w!=64||hu.h!=160) ok=0; }
-        else if(hu.w!=64||hu.h!=248) ok=0;
-        if(pu.w!=62||pu.h!=176||!pu.ativa) ok=0;
+        if(REG[k][1]){ if(hu.w!=largHuPin(&F[0])||hu.h!=160) ok=0; }
+        else if(hu.w!=largHuPin(&F[0])||hu.h!=248) ok=0;
+        if(pu.w!=largPuPin(&F[0])||pu.h!=176||!pu.ativa) ok=0;
         if(hitbox(&F[0]).ativa!=
            (i2>=g.startup&&i2<g.startup+g.active))
           ok=0;
@@ -72556,7 +72664,7 @@ static int testeHeadless(void){
            !entradaMushiNaTela(&F[0])||
            normalMushiNaTela(&F[0])) ok=0;
         hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
-        if(hu.w!=64||hu.h!=248||pu.w!=62||pu.h!=176)
+        if(hu.w!=largHuPin(&F[0])||hu.h!=248||pu.w!=largPuPin(&F[0])||pu.h!=176)
           ok=0;
       } }
     faseT=60;
@@ -72734,7 +72842,7 @@ static int testeHeadless(void){
         ok=0;
       F[0].ch=4;
       hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
-      if(hu.w!=64||hu.h!=248||pu.w!=62||pu.h!=176||
+      if(hu.w!=largHuPin(&F[0])||hu.h!=248||pu.w!=largPuPin(&F[0])||pu.h!=176||
          !pu.ativa||hitbox(&F[0]).ativa) ok=0;
     }
     cenaFrame=0; F[1].ch=4;
@@ -72757,7 +72865,7 @@ static int testeHeadless(void){
           ok=0;
         F[0].ch=4;
         hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
-        if(hu.w!=64||hu.h!=248||pu.w!=62||pu.h!=176)
+        if(hu.w!=largHuPin(&F[0])||hu.h!=248||pu.w!=largPuPin(&F[0])||pu.h!=176)
           ok=0;
       } }
     F[0].running=0; F[0].walkAnim=1; F[0].animFase=0;
@@ -72784,7 +72892,7 @@ static int testeHeadless(void){
         ok=0;
       F[0].ch=4;
       hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
-      if(hu.w!=64||hu.h!=248||pu.w!=62||pu.h!=176)
+      if(hu.w!=largHuPin(&F[0])||hu.h!=248||pu.w!=largPuPin(&F[0])||pu.h!=176)
         ok=0;
     }
     F[0].vy=-13.0f;
@@ -72810,7 +72918,7 @@ static int testeHeadless(void){
          !locoMushiNaTela(&F[0])||!pousoNaTela(&F[0]))
         ok=0;
       hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
-      if(hu.w!=64||hu.h!=248||pu.w!=62||pu.h!=176||
+      if(hu.w!=largHuPin(&F[0])||hu.h!=248||pu.w!=largPuPin(&F[0])||pu.h!=176||
          hitbox(&F[0]).ativa) ok=0;
     }
     F[0].pousoT=99;
@@ -73120,9 +73228,9 @@ static int testeHeadless(void){
         F[0].ch=4;
         hu=hurtbox(&F[0]); pu=pushbox(&F[0]);
         if(k==1||k==4){
-          if(hu.w!=64||hu.h!=160||pu.w!=62||
+          if(hu.w!=largHuPin(&F[0])||hu.h!=160||pu.w!=largPuPin(&F[0])||
              pu.h!=140) ok=0;
-        } else if(hu.w!=64||hu.h!=248||pu.w!=62||
+        } else if(hu.w!=largHuPin(&F[0])||hu.h!=248||pu.w!=largPuPin(&F[0])||
                   pu.h!=176||!pu.ativa) ok=0;
       } }
     /* mixup: trocar de postura no meio do
@@ -73158,7 +73266,7 @@ static int testeHeadless(void){
         if(((poseBaseB(poseGen)!=poseBaseB(poseMushi)&&!mesmaFamiliaPin(poseBaseB(poseGen),poseBaseB(poseMushi)))&&poseBaseB(poseMushi)!=POSE_CAIR15&&poseBaseB(poseMushi)!=POSE_CAIR25&&poseBaseB(poseMushi)!=POSE_ESQUIVA&&poseBaseB(poseMushi)!=POSE_AGACH15) /* 2.85.0 guarda baixa agachar15 */||reacaoMushiNaTela(&F[0])) /* 2.81.0 frente demais */
           ok=0;
         F[0].ch=4;
-        if(hurtbox(&F[0]).w!=64||
+        if(hurtbox(&F[0]).w!=largHuPin(&F[0])||
            hurtbox(&F[0]).h!=248) ok=0;
       } }
     /* taunt 42 e MAX 18: 1/tick, poses
@@ -73652,11 +73760,11 @@ static int testeHeadless(void){
           if(hu.w!=128||hu.h!=44||pu.w!=100||
              pu.h!=40) ok=0; }
         else if(k==5){
-          if(hu.w!=64||hu.h!=150) ok=0; }
+          if(hu.w!=largHuPin(&F[0])||hu.h!=150) ok=0; }
         else if(k==6||k==8||k==15){
-          if(hu.w!=64||hu.h!=160||pu.w!=62||
+          if(hu.w!=largHuPin(&F[0])||hu.h!=160||pu.w!=largPuPin(&F[0])||
              pu.h!=140) ok=0; }
-        else if(hu.w!=64||hu.h!=248||pu.w!=62||
+        else if(hu.w!=largHuPin(&F[0])||hu.h!=248||pu.w!=largPuPin(&F[0])||
                 pu.h!=176||!pu.ativa) ok=0;
         if(hitbox(&F[0]).ativa) ok=0;
       }
@@ -77062,7 +77170,7 @@ static int testeHeadless(void){
     /* regras de sempre */
     textoComboNarrador(buf,sizeof buf,5);
     if(strcmp(buf,"COMBINAÇÃO DE 5 GOLPES!")) ok=0;
-    if(strcmp(CENARIO_NOME[CEN_PRACA],"PRAÇA DA ROLDÃO")) ok=0;
+    if(strcmp(CENARIO_NOME[CEN_PRACA],"PRAÇA DA ROLDÃO (TARDE)")) ok=0;
     if(SUPER_CUSTO!=70||SOMBRA_TROCA_FRAMES!=480) ok=0;
     if(sizeof(ReplaySnap)!=3380||TEX_MAX!=6017) ok=0;
     if(strcmp(VERSAO,"2.478.0")) ok=0;
@@ -77152,7 +77260,12 @@ static int testeHeadless(void){
        de >2 pra ~1,97 sem piora de fluidez (menos desenho,
        nao mais). Teto ajustado pra 1,9 com a mesma intencao:
        o lote continua agrupando de verdade. */
-    if((desenhoChamadas-cham0)*19>=(desenhoRetangulos-ret0)*10) ok=0;
+    /* CENARIOS_2026_12_29: fundos pintados dos 7 cenarios;
+       razao medida 6905 ret/4086 chamadas = 1,69 (os
+       retangulos procedurais em lote viraram textura e o
+       que sobra e HUD/texto/sprite). Teto 1,6 com a mesma
+       intencao: o lote continua agrupando de verdade. */
+    if((desenhoChamadas-cham0)*16>=(desenhoRetangulos-ret0)*10) ok=0;
     textoComboNarrador(buf,sizeof buf,5);
     if(strcmp(buf,"COMBINAÇÃO DE 5 GOLPES!")) ok=0;
     memset(abuf,0,sizeof abuf); ambientePlateia=45;
@@ -77221,8 +77334,7 @@ static int testeHeadless(void){
     if(contaFX(FX_FAGULHA)!=9||contaFX(FX_POEIRA)!=8) ok=0;
     /* bloqueio hierarquico pelo motor de dano: defender golpe
        pesado gera mais fagulhas ciano que defender jab, sem
-       mudar hitstop (2f canonico da remodelacao fisica
-       2026-12-24, era 4f) nem vida alem do chip */
+       mudar hitstop (blockstop 4f do HITBOX_PRO) nem vida alem do chip */
     { int fagBloq[2],hs[2],k;
       for(k=0;k<2;k++){
         preparaTesteEstilo(0,430,560,80); fase=FASE_LUTA;
@@ -77235,8 +77347,8 @@ static int testeHeadless(void){
         if(F[1].act!=ACT_BLOCK) ok=0;
       }
       if(!(fagBloq[1]>fagBloq[0])) ok=0;
-      if(hs[0]!=2||hs[1]!=2) ok=0; /* defesa 2f canonico
-         das 3 (remodelacao 2026-12-24); pino velho 4f */
+      if(hs[0]!=4||hs[1]!=4) ok=0; /* HITBOX_PRO: blockstop
+         4f igual nos dois pesos; pino velho 2f */
     }
     /* pool com prioridade: cheio de poeira, nucleo entra
        despejando 1 poeira; cheio de nucleo, poeira nao entra */
@@ -77423,10 +77535,10 @@ static int testeHeadless(void){
      Sombra herdando, e as etapas curtindo/preocupada/POW/titulo */
   { int ok=1,k,saltos,holds,ant;
     QuadroClip suave,antQ; float fase,vel;
-    if(fabsf(passadaPx(0,0)/CHAR_SPD[0]-44.0f)>0.01f||
-       fabsf(passadaPx(0,1)/(CHAR_SPD[0]*2.05f)-30.0f)>0.01f||
-       fabsf(passadaPx(1,0)/CHAR_SPD[1]-44.0f)>0.01f||
-       fabsf(passadaPx(1,1)/(CHAR_SPD[1]*2.05f)-30.0f)>0.01f) ok=0;
+    if(fabsf(passadaPx(0,0)/CHAR_SPD[0]-66.0f)>0.01f||
+       fabsf(passadaPx(0,1)/(CHAR_SPD[0]*2.05f)-42.0f)>0.01f||
+       fabsf(passadaPx(1,0)/CHAR_SPD[1]-66.0f)>0.01f||
+       fabsf(passadaPx(1,1)/(CHAR_SPD[1]*2.05f)-42.0f)>0.01f) ok=0; /* ciclo 66f/42f do timing de pernas */
     preparaTesteEstilo(0,300,700,100); modo=MODO_VS2P;
     fase=FASE_LUTA; vencedor=-1;
     /* tempos uniformes: centro de cada subquadro cai nele */
@@ -77440,7 +77552,7 @@ static int testeHeadless(void){
     for(k=0;k<32;k++){ F[0].animFase=(k+0.5f)/32.0f;
       if(quadroLocoDark(&F[0])!=&CLIP_CORRER_DARK[k]) ok=0; }
     /* velocidade cheia: sem pular 2+ subquadros andando, e
-       correndo no maximo o salto simples do ciclo de 30f */
+       correndo no maximo o salto simples do ciclo de 42f */
     F[0].running=0; fase=0; ant=-1; saltos=0; holds=0;
     vel=CHAR_SPD[0]/passadaPx(0,0);
     for(k=0;k<600;k++){ int idx; fase+=vel;
@@ -77449,7 +77561,7 @@ static int testeHeadless(void){
       if(ant>=0){ int d=(idx-ant+32)%32;
         if(d==0) holds++; else if(d>1) saltos++; }
       ant=idx; }
-    if(saltos!=0||holds<120||holds>260) ok=0;
+    if(saltos!=0||holds<280||holds>340) ok=0; /* ciclo 66f: ~310 holds em 600f */
     F[0].running=1; fase=0; ant=-1; saltos=0; holds=0;
     vel=CHAR_SPD[0]*2.05f/passadaPx(0,1);
     for(k=0;k<600;k++){ int idx; fase+=vel;
@@ -77458,7 +77570,7 @@ static int testeHeadless(void){
       if(ant>=0){ int d=(idx-ant+32)%32;
         if(d==0) holds++; else if(d>2) saltos++; }
       ant=idx; }
-    if(saltos!=0||holds>10) ok=0;
+    if(saltos!=0||holds<100||holds>200) ok=0; /* ciclo 42f: ~143 holds em 600f */
     /* interpolacao: no inicio do subquadro vale a tabela, no
        meio vale a media, e a varredura fina nao tem salto */
     F[0].running=1; F[0].animFase=8.0f/32.0f;
@@ -77533,7 +77645,7 @@ static int testeHeadless(void){
       memset(part,0,sizeof part);
     }
     printf("locomocao/intro 2.48.0: passada Darkness %.0f/%.0fpx "
-           "Batuta %.0f/%.0fpx (ciclo 44f/30f), tempos uniformes, "
+           "Batuta %.0f/%.0fpx (ciclo 66f/42f), tempos uniformes, "
            "interpolacao sem salto andar/correr/pulo todos 11, "
            "narrador 3/5/7, Sombra "
            "herda, intro curtindo/preocupada/POW/titulo toque-"
@@ -78400,7 +78512,7 @@ static int testeHeadless(void){
   { int ok=1; Caixa hu;
     F[0].ch=0; F[0].act=ACT_NONE; F[0].crouch=0; F[0].y=0;
     F[0].shadow=0; hu=hurtbox(&F[0]);
-    if(hu.w!=64||hu.h!=248||hu.y!=FLOOR_Y-248) ok=0;
+    if(hu.w!=largHuPin(&F[0])||hu.h!=248||hu.y!=FLOOR_Y-248) ok=0;
     F[0].crouch=1; hu=hurtbox(&F[0]);
     if(hu.h!=160) ok=0; /* agachado de sempre */
     F[0].crouch=0;
@@ -78410,7 +78522,7 @@ static int testeHeadless(void){
     modo=MODO_VSCPU; selPasso=0; selChar[0]=0; desenhaSelecao();
     F[0].ch=0; F[1].ch=1; vsT=60; desenhaVS();
     if(strcmp(VERSAO,"2.478.0")) ok=0;
-    printf("remodelagem 2.83.0: hurtbox 64x248 cabeca, "
+    printf("remodelagem 2.83.0: hurtbox medida 71x248 cabeca, "
            "um aviso por vez, VS limpo, ok %d\n",ok);
     if(!ok){ printf("FALHA: 2.83.0 remodelagem\n"); erros++; }
   }
@@ -79239,7 +79351,7 @@ int main(int argc,char**argv){
         (pausa?0:(ehChefao()?2:1)); /* 1.46.0 so chefao */
       musicaTema=(tela==TELA_LUTA||tela==TELA_ATTRACT||
                   tela==TELA_VS||tela==TELA_REPLAY)?
-                 clampi(cenarioAtual,0,3):
+                 (cenarioAtual>=CEN_AMARELINHO?0:clampi(cenarioAtual,0,3)):
                  (tela==TELA_INTRO||tela==TELA_HISTORIA_INICIO)?1:
                  tela==TELA_FINAL?
                    ((finalCena(finalT)==1||

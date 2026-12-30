@@ -4555,7 +4555,16 @@ static int chBaseClip(int ch){
 #define FREIO_FRAMES 12     /* 1.59.0 freio/skid visual (de sempre) */
 #define HIT_AEREO_QUADROS 17 /* 1.60.0 subquadros do hit aereo */
 #define BLOQ_AGACH_QUADROS 13 /* 1.62.0 subquadros defesa agachada */
-#define VIRAR_FRAMES 9       /* 1.63.0 virar de lado total (de sempre; 16 sem tabela = pose 0) */
+#define VIRAR_FRAMES 9       /* subquadros das tabelas CLIP_VIRAR* (poses aprovadas) */
+#define VIRAR_TICKS 22       /* VIRADA_FLUIDA_2026_12_30: duracao da virada
+   ~22 ticks (padrao aprovado, devagarzinho tatico): as 9 poses
+   de sempre lidas em 22 ticks pelo virarIndiceTick, sem pose
+   nova, sem repetir salto: perfil no meio, assenta no fim.
+   So desenho: facing/frame data/hitbox/hurtbox intactos. */
+static int virarIndiceTick(int viraT){
+  if(viraT<0) return 0;
+  if(viraT>=VIRAR_TICKS) return VIRAR_FRAMES-1;
+  return (viraT*(VIRAR_FRAMES-1)+(VIRAR_TICKS-1)/2)/(VIRAR_TICKS-1); }
 #define AGACHA_TRANS_FRAMES 8  /* 1.64.0 descer/subir do agacho (de sempre; 14 sem tabela = pose 0) */
 #define POUSO_FRAMES 11     /* 1.66.0 pouso visual total (de sempre) */
 #define DASH_FRENTE_FRAMES 11 /* 1.67.0 arranque da corrida (paridade Mobile 0.90.0) */
@@ -4886,12 +4895,17 @@ static int cardVisualProvisorio(int idx){
    raiz do DPS medio Mobile (dano/duracao dos 3 golpes)
    pra nao explodir a identidade de cada um. Cards
    mostram a mesma vida nas 3 versoes. */
-static const int CHAR_HP[NCHAR]    = {1100,1320,1000, 960,1220,1000,
-                                        1040,1280,1000,1080, 960};
-static const float CHAR_SPD[NCHAR] = {3.10f,2.12f,3.18f,3.23f,2.26f,3.29f,
-                                      2.90f,2.22f,3.07f,3.03f,3.37f};
-static const float CHAR_DMG[NCHAR] = {1.00f,1.12f,1.11f,1.05f,1.07f,1.10f,
-                                      0.97f,1.06f,0.97f,1.05f,1.06f};
+/* BALANCEAMENTO_TATICO_2026_12_30: sim CPUxCPU pos SFA2 normal
+   (Rafael 11-13%, Mushi 62-68%, Alex 55-64%, Jhonatan 59-65%,
+   Nuscas 43-47%): vida/dano/velocidade ajustados sem trocar
+   identidade (Batuta tanque lento, Piu/PV leves rapidos,
+   Mushi agarrador pesado, Rafael magrao de alcance). */
+static const int CHAR_HP[NCHAR]    = {1100,1320,1040, 960,1160, 960,
+                                        1040,1180,1120,1080, 960};
+static const float CHAR_SPD[NCHAR] = {3.10f,2.12f,3.22f,3.23f,2.26f,3.29f,
+                                      2.90f,2.22f,3.32f,3.08f,3.37f};
+static const float CHAR_DMG[NCHAR] = {1.03f,1.06f,1.16f,1.12f,0.98f,1.02f,
+                                      0.98f,0.96f,1.18f,1.02f,1.04f};
 static const float CHAR_JMP[NCHAR] = {1.0f,0.86f,0.92f,1.12f,1.05f,1.08f,
                                       0.98f,0.84f,1.05f,1.0f,1.10f};
 /* 2.48.0 px por ciclo (2 passos) do andar/correr deste lutador:
@@ -5374,6 +5388,13 @@ static int chDesenhoSombra(int shadow,int ch,int pose){
    274x125 e selecao 216x98 pra todos (+-1 de rounding). */
 static const int FATOR_PROPORCAO[12]={
   1000,882,1010,926,889,922,961,767,1202,882,985,971};
+/* PROPORCAO_IGUAL_2026_12_30: fator CONSTANTE por lutador
+ * (nao varia por pose = sem tremida) reaplicado sobre o
+ * canvas real: idle de todos na largura do Darkness,
+ * altura ja identica. */
+static int larguraProporcao(int ch,int dw){
+  int f=(ch>=0&&ch<12)?FATOR_PROPORCAO[ch]:1000;
+  dw=(dw*f+500)/1000; return dw<1?1:dw; }
 /* TREMIDA_GEOMETRIA_2026_12_30: exibicao do token extra =
    pose-base (invariante dos pinos D2/D3: largura/ancora/
    altura iguais as da base, tronco pregado em x). O que
@@ -7376,7 +7397,7 @@ static void morphNormaliza(unsigned char*canvas,int W,int H,
   int iw=0,ih=0,dh,dw,anc,x0,y0,x,y,real=pose;
   unsigned char*img=morphPixelsPose(ch,pose,&iw,&ih,&real);
   if(!img) return;
-  dh=alturaPose(ch,real,274); dw=larguraCanvasReal(iw,ih,dh);
+  dh=alturaPose(ch,real,274); dw=larguraProporcao(ch,larguraCanvasReal(iw,ih,dh));
   anc=ancoraPose(ch,real);
   x0=ox-dw*anc/100; y0=oy-dh;
   for(y=0;y<dh;y++){
@@ -7493,9 +7514,9 @@ static MorphTex* morphGera(int ch,int a,int b){
   { int wA=0,hA=0,wB=0,hB=0; spriteTex(ch,a,&wA,&hA);
     spriteTex(ch,b,&wB,&hB); /* geometria do arquivo real */
     aGeo=poseRealTex(ch,a); bGeo=poseRealTex(ch,b);
-    dhA=alturaPose(ch,aGeo,274); dwA=larguraCanvasReal(wA,hA,dhA);
+    dhA=alturaPose(ch,aGeo,274); dwA=larguraProporcao(ch,larguraCanvasReal(wA,hA,dhA));
     ancA=ancoraPose(ch,aGeo); esqA=-dwA*ancA/100;
-    dhB=alturaPose(ch,bGeo,274); dwB=larguraCanvasReal(wB,hB,dhB); }
+    dhB=alturaPose(ch,bGeo,274); dwB=larguraProporcao(ch,larguraCanvasReal(wB,hB,dhB)); }
   ancB=ancoraPose(ch,bGeo); esqB=-dwB*ancB/100;
   esq=(esqA<esqB?esqA:esqB)-6;
   dir=(esqA+dwA>esqB+dwB?esqA+dwA:esqB+dwB)+6;
@@ -10021,6 +10042,7 @@ static void fxGuardaPegadaMushi(float x,float y,int dir){
 }
 static int poseAtual(Fighter*f);
 static int podeVirarR(Fighter*f); /* VIRADA_GARANTIDA_2026_12_29 */
+static int quedaTravada(Fighter*f); /* QUEDA_SEM_FLIP_2026_12_30 */
 static void atualizaFX(void){
   int i,p;
   for(i=0;i<MAXPART;i++){ Particula*q=&part[i]; if(!q->ativo) continue;
@@ -10052,10 +10074,29 @@ static void atualizaFX(void){
     if(f->maxAnimT<99) f->maxAnimT++;
     if(f->recAnimT<99) f->recAnimT++;
     if(f->act!=ACT_NONE){ f->maxAnimT=99; f->recAnimT=99; }
+    if(quedaTravada(f)){ /* QUEDA_SEM_FLIP: sem arco
+         de virada nem fantasma do lado antigo na queda */
+      f->viraT=99; f->viraDe=f->facing;
+      f->animFaceAnt=f->facing; }
     if(f->facing!=f->animFaceAnt){
-      if(podeVirarR(f)){ f->viraT=0;
+      /* VIRADA_FLUIDA_2026_12_30: se a virada visual ja
+         estava andando (blockstun/levantar/pouso), nao
+         reinicia do zero no flip real: continua o arco
+         ate assentar de frente, sem degrau. */
+      if(podeVirarR(f)){ if(f->viraT>=VIRAR_TICKS) f->viraT=0;
         f->viraDe=f->animFaceAnt; }
       f->animFaceAnt=f->facing; }
+    /* VIRADA_FLUIDA_2026_12_30: cruzado no blockstun ou
+       levantando, a virada VISUAL arma na hora (escX em
+       arco sobre a pose da reacao/levantar, ver
+       virarSobreNaTela) sem mudar facing/caixa: o flip
+       de gameplay continua so quando libera
+       (podeVirarR), e ai nao reinicia o arco. */
+    if(f->y==0&&(f->act==ACT_BLOCK||f->act==ACT_GETUP)&&
+       f->viraT>=VIRAR_TICKS&&
+       ((F[1-p].x>f->x&&f->facing<0)||
+        (F[1-p].x<f->x&&f->facing>0))){
+      f->viraT=0; f->viraDe=f->facing; }
     if(!!f->crouch!=!!f->animAgachaAnt){
       if(f->act==ACT_NONE&&f->y==0) f->agachaTransT=0;
       f->animAgachaAnt=!!f->crouch; }
@@ -12108,10 +12149,10 @@ static Golpe golpeDe(int act,int crouch,int etapa){
     else { g.startup=7; g.active=3; g.total=25; g.dmg=44;
       g.hitstun=16; g.blockstun=10; g.push=3.0f; }
   }
-  else if(act==ACT_PUNCH){ g.startup=4; g.active=3; g.total=18; g.dmg=crouch?40:46;
-    g.hitstun=13; g.blockstun=8; g.push=3.4f; }
-  else if(act==ACT_KICK){ g.startup=7; g.active=4; g.total=28;
-    g.dmg=crouch?62:72; g.hitstun=18; g.blockstun=12; g.push=5.2f; }
+  else if(act==ACT_PUNCH){ g.startup=5; g.active=3; g.total=22; g.dmg=crouch?40:46;
+    g.hitstun=16; g.blockstun=10; g.push=3.4f; } /* SFA2_TATICO_2026_12_30: 5/3/14, clip inteiro sem pular quadro */
+  else if(act==ACT_KICK){ g.startup=9; g.active=4; g.total=32;
+    g.dmg=crouch?62:72; g.hitstun=22; g.blockstun=14; g.push=5.2f; } /* 9/4/19 */
   else { g.startup=10; g.active=3; g.total=33; g.dmg=95;
     g.hitstun=21; g.blockstun=14; g.push=6.2f; }
   return g;
@@ -12164,11 +12205,11 @@ static Golpe golpeEspecial(int ch,int forte){
     else { g.startup=10; g.active=4; g.total=38; g.dmg=106;
       g.hitstun=26; g.blockstun=0; g.push=7.0f; } }
   else if(ch==8){ /* Rafael: cutucada 2x/perna longa/fala mais */
-    if(forte==1){ g.startup=11; g.active=6; g.total=40; g.dmg=98;
+    if(forte==1){ g.startup=11; g.active=6; g.total=36; g.dmg=98; /* BALANCEAMENTO_TATICO recovery perna longa 23->19 */
       g.hitstun=20; g.blockstun=13; g.push=6.0f; }
     else if(forte==2){ g.startup=6; g.active=8; g.total=30; g.dmg=0;
       g.hitstun=0; g.blockstun=0; g.push=0; }
-    else { g.startup=8; g.active=12; g.total=34; g.dmg=46;
+    else { g.startup=8; g.active=12; g.total=30; g.dmg=46; /* BALANCEAMENTO_TATICO recovery cutucada 14->10 */
       g.hitstun=14; g.blockstun=9; g.push=3.5f; } }
   else if(ch==9){ /* Gil: passo/subida anti-aereo/virada */
     if(forte==1){ g.startup=9; g.active=8; g.total=36; g.dmg=90;
@@ -12274,8 +12315,8 @@ static Golpe golpeLutador(Fighter*f){
      (startup 14, ativo 4, recuperacao 20 = total 38; dano 90;
      push 10,5 = voa bem mais longe que o chute 5,2) */
   if(f->act==ACT_KICK&&f->empurraoCD){ Golpe g;
-    g.startup=10; g.active=4; g.total=34; g.dmg=90;
-    g.hitstun=22; g.blockstun=16; g.push=10.5f; return g; }
+    g.startup=14; g.active=4; g.total=38; g.dmg=90;
+    g.hitstun=24; g.blockstun=16; g.push=10.5f; return g; } /* CD 14/4/20 = clip 38 inteiro */
   if(f->act==ACT_GARRA&&f->garraEtapa<=1)
     return golpeDirecaoEspecial(
       golpeDe(f->act,f->crouchAtk,f->garraEtapa),
@@ -12301,7 +12342,7 @@ static Golpe golpeLutador(Fighter*f){
 static int golpeRecuperacao(Golpe g){
   return g.total-g.startup-g.active; }
 static int cancelJanelaFim(Golpe g){
-  return g.startup+g.active+golpeRecuperacao(g)*55/100; }
+  return g.startup+g.active+6; } /* SFA2_TATICO: cancel so apos hit confirmado, janela curta pos-ativo; fora disso animacao termina */
 static int podeCancelarGolpe(Fighter*f,int bufAct){
   int p=f==&F[0]?0:1; Golpe g;
   if(f->bufT<=0||f->empurraoCD) return 0;
@@ -12309,12 +12350,10 @@ static int podeCancelarGolpe(Fighter*f,int bufAct){
      f->act!=ACT_SPECIAL&&f->act!=ACT_GARRA) return 0;
   g=golpeLutador(f);
   if(f->actT<g.startup||f->actT>cancelJanelaFim(g)) return 0;
-  if(f->act==ACT_PUNCH&&bufAct==ACT_KICK)
-    return !(normalChainUsado[p]&2)&&
-      (golpeAcertouLimpo[p]||golpeContatoBloqueado[p]);
-  if(!golpeAcertouLimpo[p]) return 0; /* resto: so limpo */
+  if(!golpeAcertouLimpo[p]) return 0; /* so hit limpo confirmado pela hitbox: whiff/bloqueio nao cancela, espera terminar */
   if(f->act==ACT_PUNCH)
-    return bufAct==ACT_SPECIAL||bufAct==ACT_SUPER;
+    return (bufAct==ACT_KICK&&!(normalChainUsado[p]&2))||
+      bufAct==ACT_SPECIAL||bufAct==ACT_SUPER;
   if(f->act==ACT_KICK)
     return bufAct==ACT_SPECIAL||bufAct==ACT_SUPER||
       (bufAct==ACT_PUNCH&&!(normalChainUsado[p]&1));
@@ -12325,9 +12364,9 @@ static int garraPodeContinuar(Fighter*f){
   if(f->act!=ACT_GARRA||f->garraEtapa>=3) return 0;
   if(f->bufT<=0||f->bufAct!=ACT_SPECIAL) return 0;
   if(!golpeAcertouLimpo[p]&&!golpeContatoBloqueado[p])
-    return 0; /* whiff/armadura/escape: recupera inteiro */
+    return 0; /* whiff: recupera inteiro (rekka emenda no contato) */
   g=golpeLutador(f);
-  return f->actT>=11&&f->actT<=g.total-4;
+  return f->actT>=g.startup&&f->actT<=g.total-4; /* rekka: emenda no contato confirmado */
 }
 /* ---------- caixas de colisao (hitbox/hurtbox/pushbox) ----------
    Coordenadas do palco, y = topo da caixa (chao em FLOOR_Y).
@@ -12356,7 +12395,12 @@ static const short CAIXA_SPRITE[NCHAR][12]={{-4,95,8,124,-25,118,200,227,185,247
 {25,97,37,97,-34,100,119,175,105,205,143,127}};
 static const short*caixaSprite(Fighter*f){
  int q=f->ch;if(q<0)q=0;if(q>=NCHAR)q=NCHAR-1;
- return CAIXA_SPRITE[q];}
+ return CAIXA_SPRITE[q];} /* caixa medida em cada sprite */
+/* PROPORCAO_IGUAL: caixa acompanha a largura exibida
+ * (fator constante do lutador), sincronizada ao sprite */
+static float fatorPropCaixa(Fighter*f){
+ int q=f->ch; if(q<0)q=0; if(q>11)q=11;
+ return FATOR_PROPORCAO[q]/1000.0f; }
 /* ESCALA_QUEDA_2026_12_30 (Rodolfo crescia ao cair: as
    poses de queda desenhavam maiores que o corpo em pe):
    fator UNIFORME 0,82 pra queda/deitado de TODOS,
@@ -12503,8 +12547,6 @@ static Caixa hitbox(Fighter*f){
   /* POLISH_BUGS_2026_12_23: Rafael (ch 8) membros longos
      nos normais x1,20, igual Mobile alcanceMembro (era so
      la; dano menor compensa). Especial/super/garra fora. */
-  if(f->ch==99&&(f->act==ACT_PUNCH||f->act==ACT_KICK)){
-    x0*=1.20f; x1*=1.20f; }
   if((f->act==ACT_PUNCH||f->act==ACT_KICK)&&!f->crouchAtk&&f->y==0){
     const short*cs=caixaSprite(f);
     int b=f->act==ACT_PUNCH?6:8;
@@ -12518,6 +12560,13 @@ static Caixa hitbox(Fighter*f){
     else if(dir==3){ topo=-72; h=58; x1+=6; }  /* baixo */
     else if(dir==4){ topo=-232; h=118; x1-=16; /* cima */
       if(x1<x0+30) x1=x0+30; } }
+  { /* HITBOX_QUADRO_2026_12_30: alcance acompanha o membro
+     * quadro a quadro do ativo (estende, pico, recolhe),
+     * sincronizado com a pose exibida; fora do ativo nao ha */
+    int t=f->actT-g.startup;
+    float k=t<=0?0.92f:(t>=g.active-1?0.96f:1.0f);
+    x0*=fatorPropCaixa(f); x1*=fatorPropCaixa(f);
+    if(f->act!=ACT_SUPER) x1=x0+(x1-x0)*k; }
   c.w=x1-x0; c.h=h; c.y=FLOOR_Y+f->y+topo; c.ativa=1;
   c.x=f->facing>0? f->x+x0 : f->x-x1;
   return c;
@@ -12719,8 +12768,8 @@ static int poseMultiR(Fighter*f){
     f->posturaBaixa)return 6;
  if(f->act==ACT_BLOCK)return 8;
  if(f->act==ACT_HIT&&f->y==0)return 0;
- if(f->act==ACT_GETUP||f->act==ACT_TONTO||
-    f->act==ACT_GUARDA_QUEBRADA)return 0;
+ if(f->act==ACT_GETUP)return 6; /* levantando: silhueta baixa, nao em pe */
+ if(f->act==ACT_TONTO||f->act==ACT_GUARDA_QUEBRADA)return 0;
  if(f->crouch)return 6;
  if(f->y<0)return 7;
  if(f->vx!=0)return 1;
@@ -12730,30 +12779,56 @@ static int quemMultiR(Fighter*f){int q=f->ch;
  return q<6?q:(q==6?7:(q==7?7:q));} /* sem Sombra aqui */
 static int caixasHurtMultiR(Fighter*f,Caixa*out,int max){
  Caixa unica=hurtbox(f);
- if(!unica.ativa||f->act==ACT_DOWN||f->act==ACT_ESQUIVA){
+ if(!unica.ativa||f->act==ACT_ESQUIVA){
   if(max>0)out[0]=unica; return unica.ativa?1:0;}
+ if(f->act==ACT_DOWN&&f->y==0){ /* QUEDA_MULTI_2026_12_30:
+   corpo deitado em 8 fatias preenchendo a caixa de impacto
+   interpolada (perfil cabeca/tronco/pernas), sem pop nem
+   crescer: a soma das fatias = caixa unica deitada */
+  static const float perfil[8]={0.72f,0.92f,1.0f,0.96f,
+                                0.82f,0.68f,0.55f,0.42f};
+  int n=0; float fatia=unica.w/8.0f;
+  for(int i=0;i<8&&n<max;i++){Caixa c;
+   int j=f->facing>0?i:7-i;
+   c.x=unica.x+i*fatia; c.w=fatia+0.5f;
+   c.h=unica.h*perfil[j]; c.y=unica.y+unica.h-c.h;
+   c.ativa=1; out[n++]=c;}
+  return n;}
  int q=quemMultiR(f),pose=poseMultiR(f),n=0;
- float base=FLOOR_Y+f->y;
+ float base=FLOOR_Y+f->y,k=escalaQueda(f),ky=escalaQueda(f);
  for(int i=0;i<CAIXA_MULTI_N[q][pose]&&n<max;i++){
   const short*r=CAIXA_MULTI[q][pose][i];
-  Caixa c; c.w=r[2]*0.75f; c.h=r[3]*0.75f;
-  c.y=base-(r[1]+r[3])*0.75f;
-  c.x=f->facing>0?f->x+r[0]*0.75f:f->x-(r[0]+r[2])*0.75f;
+  Caixa c; c.w=r[2]*0.75f*k; c.h=r[3]*0.75f*ky;
+  c.y=base-(r[1]+r[3])*0.75f*ky;
+  c.x=f->facing>0?f->x+r[0]*0.75f*k
+                  :f->x-(r[0]+r[2])*0.75f*k;
   c.ativa=1; out[n++]=c;}
  if(n==0&&max>0){out[0]=unica;n=1;}
  return n;}
 static int caixasHitMultiR(Fighter*f,Caixa*out,int max){
  Caixa hit=hitbox(f);
  if(!hit.ativa)return 0;
- Caixa sil[24]; int ns=caixasHurtMultiR(f,sil,24),n=0;
+ Caixa sil[24]; int ns,n=0;
+ if(f->act==ACT_SPECIAL||f->act==ACT_SUPER||f->crouchAtk){
+  /* HITBOX_QUADRO: silhueta do ESPECIAL (membro/efeito
+   * estendido) pro hit; hurt continua corpo idle, senao
+   * o alcance real caia pra largura do tronco */
+  int q=quemMultiR(f); float base=FLOOR_Y+f->y; ns=0;
+  int pm=(f->act==ACT_SPECIAL||f->act==ACT_SUPER)?4:6; /* baixo: silhueta agachada estendida no membro */
+  for(int i=0;i<CAIXA_MULTI_N[q][pm]&&ns<24;i++){
+   const short*r=CAIXA_MULTI[q][pm][i]; Caixa c;
+   float kx=f->crouchAtk?1.35f:1.0f; c.w=r[2]*0.75f*kx; c.h=r[3]*0.75f;
+   c.y=base-(r[1]+r[3])*0.75f;
+   c.x=f->facing>0?f->x+r[0]*0.75f*kx:f->x-(r[0]+r[2])*0.75f*kx;
+   c.ativa=1; sil[ns++]=c;}
+ } else ns=caixasHurtMultiR(f,sil,24);
  for(int i=0;i<ns&&n<max;i++){
   float x0=sil[i].x>hit.x?sil[i].x:hit.x;
   float x1=sil[i].x+sil[i].w<hit.x+hit.w?sil[i].x+sil[i].w:hit.x+hit.w;
   float y0=sil[i].y>hit.y?sil[i].y:hit.y;
   float y1=sil[i].y+sil[i].h<hit.y+hit.h?sil[i].y+sil[i].h:hit.y+hit.h;
   if(x1-x0>2&&y1-y0>2){Caixa c;c.x=x0;c.y=y0;c.w=x1-x0;c.h=y1-y0;c.ativa=1;out[n++]=c;}}
- if(n==0&&max>0){out[0]=hit;n=1;}
- return n;}
+ return n;} /* sem intersecao com o sprite = sem hitbox (nao acerta no ar) */
 static int caixasPushMultiR(Fighter*f,Caixa*out,int max){
  Caixa push=pushbox(f);
  if(!push.ativa){if(max>0)out[0]=push;return push.ativa?1:0;}
@@ -12771,12 +12846,11 @@ static int contatoMultiR(Fighter*f,Fighter*o,float*ocx,float*ocy){
  int nh=caixasHitMultiR(f,hs,24),nu=caixasHurtMultiR(o,us,24);
  for(int i=0;i<nh;i++)for(int j=0;j<nu;j++)
   if(caixasTocam(hs[i],us[j],ocx,ocy))return 1;
- /* multi soma, nunca subtrai: contato logico antigo vale */
- return caixasTocam(hitbox(f),hurtbox(o),ocx,ocy);}
+ return 0;} /* HITBOX_QUADRO: so contato real sprite x sprite */
 static int contatoCaixaMultiR(Caixa c,Fighter*o,float*ocx,float*ocy){
  Caixa us[24]; int nu=caixasHurtMultiR(o,us,24);
  for(int j=0;j<nu;j++)if(caixasTocam(c,us[j],ocx,ocy))return 1;
- return caixasTocam(c,hurtbox(o),ocx,ocy);}
+ return 0;}
 /* Dano so entra por aqui, e so com contato real: contatoX/Y e o
    centro da sobreposicao hitbox x hurtbox. E ali que o impacto
    nasce; sem contato (whiff) nada disto acontece. */
@@ -14948,7 +15022,20 @@ static void atualizaLutador(int p,Input*in){
    dash-tras -- nesses, vira no primeiro frame em que
    libera, nunca fica de costas. Empate exato de x
    mantem o lado atual (antes os dois iam pra direita). */
+/* QUEDA_SEM_FLIP_2026_12_30 (Guigo: Alex derrotado
+   mudando de um lado pro outro deitado no ar antes
+   de cair): hitstun aereo, knockdown, queda, impacto
+   e deitado/derrotado travam facing, virada visual e
+   espelhamento ate assentar (levantar no chao segue
+   com a virada fluida de sempre, nunca no ar). */
+static int quedaTravada(Fighter*f){
+  if(f->hp<=0) return 1;
+  if(f->act==ACT_DOWN) return 1;
+  if(f->y<0&&(f->act==ACT_HIT||f->act==ACT_BLOCK))
+    return 1;
+  return 0; }
 static int podeVirarR(Fighter*f){
+  if(quedaTravada(f)) return 0;
   if(f->y!=0) return 0;
   if(f->act==ACT_NONE||f->act==ACT_TAUNT||f->act==ACT_TONTO||
      f->act==ACT_GUARDA_QUEBRADA) return 1;
@@ -15481,8 +15568,10 @@ static float cenarioPulsoFrame(int frame){
 }
 /* Crista da onda da plateia: viaja pela fileira (0 fora da crista). */
 static int plateiaOnda(int frame,int i,int fileira){
-  float v=sinf(frame*0.075f-i*0.52f-fileira*0.9f);
-  return v>0.70f?(int)((v-0.70f)*19.0f):0;
+  /* PLATEIA_BAR_2026_12_30: onda mais lenta (0,075->0,045) */
+  /* FUNDO_INTEGRADO_2026_12_30: onda lenta e baixa */
+  float v=sinf(frame*0.032f-i*0.52f-fileira*0.9f);
+  return v>0.70f?(int)((v-0.70f)*11.0f):0;
 }
 /* PLATEIA_LEGIVEL_2026_12_30: idle era amp 2,0-2,2+pulso
    (pulo inteiro 0-3px, invisivel no R36S) e bracos so
@@ -15494,12 +15583,25 @@ static int plateiaOnda(int frame,int i,int fileira){
    pros 5 pontos (Usina PNG/procedural, praca PNG/
    procedural, desenhaPlateiaCenario): nenhum fica
    pra tras. So desenho, atras dos lutadores. */
+/* PLATEIA_BAR_2026_12_30 (Guigo: fundo do bar nao
+   animado visivel): amplitude maior e frequencia
+   bem mais lenta -- balanco largo e devagar, sem
+   frenetico/tremida. Idle pulo 0-10px (era 0-7),
+   empolgada 12px; periodo do balanco ~2x. Com o
+   relogio tatico da luta (0,69x) fica ainda mais
+   calmo na tela. So desenho, atras dos lutadores. */
+/* FUNDO_INTEGRADO_2026_12_30 (Guigo: personagens do
+   fundo eram desenhos estranhos que nao combinam com
+   o cenario): plateia vira silhueta da paleta do
+   cenario, contraste baixo, escala plausivel e
+   balanco LENTO visivel (idle pulo 0-4px, empolgada
+   0-7px; era 0-10/12 frenetico). Sem alocacao. */
 static float plateiaAmp(void){
-  return plateiaAnim>0?9.5f:4.8f+pulsoBatida()*2.2f; }
+  return plateiaAnim>0?6.5f:3.2f+pulsoBatida()*1.2f; }
 static float plateiaFreq(void){
-  return plateiaAnim>0?0.26f:0.13f; }
+  return plateiaAnim>0?0.085f:0.045f; }
 static int plateiaBracoSobe(int i,int pulo){
-  return pulo/2+((cenaFrame/6+i)%3)*3; }
+  return pulo/3+((cenaFrame/16+i)%3)*2; }
 /* Altura da barra do equalizador LED: 4..27, muda a cada 4 frames
    e respira com o pulso do riff (140 BPM). */
 static int equalizadorAltura(int frame,int barra,int lado){
@@ -15674,17 +15776,21 @@ static int desenhaFundoUsinaPNG(int escuro,float cam){
      camisetas com faixa/estampa e bracos em 3 jeitos (chifrinho,
      punho socando o ar, palmas) + luzinha de celular de alguns;
      depois de impacto pula bem mais, como antes */
-  { /* declutter: plateia dessaturada/escura, atras dos lutadores */
-    static const int CAMISA[8][3]={{38,24,20},{44,26,22},{30,26,30},
-      {48,34,20},{26,32,28},{40,26,34},{52,38,22},{28,34,36}};
-    static const int PELE[5][3]={{74,54,40},{64,45,32},
-      {50,34,24},{38,26,18},{84,66,50}};
-    static const int CABELO[5][3]={{10,7,8},{22,14,8},{36,24,14},
-      {34,18,36},{16,30,22}}; /* USINA_2026_12_26 silhueta quente */
+  { /* PLATEIA_BAR_2026_12_30: era dessaturada/escura
+       (declutter) e sumia no PNG do bar; agora a
+       paleta viva do procedural, atras dos lutadores */
+    /* FUNDO_INTEGRADO: tons dessaturados/escuros da
+       paleta roxa do cenario, sem bloco cartoon vivo */
+    static const int CAMISA[8][3]={{38,28,52},{54,28,38},{30,36,56},
+      {50,42,28},{30,48,42},{48,34,62},{58,46,30},{28,48,54}};
+    static const int PELE[5][3]={{92,72,56},{80,58,44},
+      {64,45,34},{48,34,26},{102,84,68}};
+    static const int CABELO[5][3]={{14,10,22},{28,20,14},{44,32,20},
+      {46,28,52},{22,38,32}};
     int fileira;
     for(fileira=0;fileira<3;fileira++){
       int base=fileira==0?344:(fileira==1?372:400);
-      int esc=fileira==0?13:(fileira==1?16:20), passo=34;
+      int esc=fileira==0?16:(fileira==1?19:23), passo=34; /* PLATEIA_BAR_2026_12_30 maior */
       for(i=0;i<48;i++){ unsigned h=hashInt((unsigned)(i*37+fileira*101));
         int wx=-46+i*passo+(fileira==1?13:(fileira==2?5:0));
         int x=px((float)wx,cam,0.82f);
@@ -15693,23 +15799,24 @@ static int desenhaFundoUsinaPNG(int escuro,float cam){
         int pulo=(int)(fabsf(sinf(cenaFrame*plateiaFreq()
                      +i*1.71f+fileira))*amp)+onda;
         int alt=esc+16+(int)(h%7), topo=base-alt-pulo;
-        int cabecaDy=(int)(pulsoBatida()*4.0f*((h>>5)%2?1:0))
-                    +((cenaFrame/7+i)%3);
+        int cabecaDy=(int)(pulsoBatida()*2.0f*((h>>5)%2?1:0))
+                    +((cenaFrame/14+i)%2); /* FUNDO_INTEGRADO lento */
         const int*c=CAMISA[h%8],*pele=PELE[(h>>3)%5],
                   *cab=CABELO[(h>>6)%5];
         if(x<-30||x>LW+10) continue;
         if(fileira==0){ /* fundo: silhueta escura, so cabeca/ombros */
-          cor(18,11,34,255);
+          cor(44,32,64,255); /* PLATEIA_BAR_2026_12_30 */
           ret(x,topo+esc,esc+5,alt-esc+8); ret(x+2,topo,esc,esc);
           if(h%4==0) ret(x+esc/2-2,topo-7,5,7);
           continue; }
         cor(c[0],c[1],c[2],255); ret(x,topo+esc,esc+5,alt-esc+8);
-        if(h%3==0){ cor(200,190,215,75);           /* faixa da camisa */
+        if(h%3==0){ cor(150,140,165,70);           /* faixa da camisa */
           ret(x+2,topo+esc+6,esc+1,3); }
-        else if(h%3==1){ cor(210,170,60,75);       /* estampa */
+        else if(h%3==1){ cor(150,122,58,70);       /* estampa */
           ret(x+esc/2-1,topo+esc+5,5,5); }
         cor(pele[0],pele[1],pele[2],255);
-        ret(x+2,topo+cabecaDy,esc,esc);            /* cabeca */
+        ret(x+3,topo+cabecaDy,esc-2,esc);          /* cabeca chanfrada */
+        ret(x+2,topo+cabecaDy+2,esc,esc-4);
         cor(cab[0],cab[1],cab[2],255);
         if(h%7==0){ /* bone virado */ ret(x+1,topo+cabecaDy-3,esc+2,5);
           ret(x+esc+1,topo+cabecaDy-1,6,3); }
@@ -15719,7 +15826,7 @@ static int desenhaFundoUsinaPNG(int escuro,float cam){
           if(h%5==0) ret(x+esc/2-2,topo+cabecaDy-10,5,8); /* moicano */
           if(h%4==2){ ret(x,topo+cabecaDy,3,esc+7);        /* cabelao */
                       ret(x+esc+2,topo+cabecaDy,3,esc+7); } }
-        if(plateiaAnim>0||onda>1||i%2==0){         /* bracos */
+        if(plateiaAnim>0||i%3==0){         /* bracos: 1/3, resto silhueta */
           int sobe=plateiaBracoSobe(i,pulo);
           int jeito=(int)((h>>9)%3);
           cor(c[0],c[1],c[2],255);
@@ -15743,7 +15850,7 @@ static int desenhaFundoUsinaPNG(int escuro,float cam){
             } }
         }
         if(h%11==0){ /* luzinha de celular acesa */
-          cor(200,220,240,105+((cenaFrame/13+i)%3)*14);
+          cor(160,175,195,55+((cenaFrame/13+i)%3)*8);
           ret(x+esc+7,topo-8-pulo,4,6); }
       } } }
   /* reflexo das luzes no chao de metal (1.25.0): filetes
@@ -16049,16 +16156,18 @@ static void desenhaFundo(int escuro,float cam){
      punho socando o ar, palmas) + luzinha de celular de alguns;
      depois de impacto pula bem mais, como antes */
   { /* declutter: plateia dessaturada/escura, atras dos lutadores */
-    static const int CAMISA[8][3]={{52,30,74},{84,32,44},{34,48,84},
-      {76,58,26},{36,74,58},{72,42,96},{96,70,32},{30,76,84}};
-    static const int PELE[5][3]={{128,98,74},{110,77,55},
-      {85,57,40},{62,40,28},{144,116,92}};
-    static const int CABELO[5][3]={{12,8,20},{32,20,12},{64,44,24},
-      {76,30,76},{24,58,42}};
+    /* FUNDO_INTEGRADO: tons dessaturados/escuros da
+       paleta roxa do cenario, sem bloco cartoon vivo */
+    static const int CAMISA[8][3]={{38,28,52},{54,28,38},{30,36,56},
+      {50,42,28},{30,48,42},{48,34,62},{58,46,30},{28,48,54}};
+    static const int PELE[5][3]={{92,72,56},{80,58,44},
+      {64,45,34},{48,34,26},{102,84,68}};
+    static const int CABELO[5][3]={{14,10,22},{28,20,14},{44,32,20},
+      {46,28,52},{22,38,32}};
     int fileira;
     for(fileira=0;fileira<3;fileira++){
       int base=fileira==0?344:(fileira==1?372:400);
-      int esc=fileira==0?13:(fileira==1?16:20), passo=34;
+      int esc=fileira==0?16:(fileira==1?19:23), passo=34; /* PLATEIA_BAR_2026_12_30 maior */
       for(i=0;i<48;i++){ unsigned h=hashInt((unsigned)(i*37+fileira*101));
         int wx=-46+i*passo+(fileira==1?13:(fileira==2?5:0));
         int x=px((float)wx,cam,0.82f);
@@ -16067,23 +16176,24 @@ static void desenhaFundo(int escuro,float cam){
         int pulo=(int)(fabsf(sinf(cenaFrame*plateiaFreq()
                      +i*1.71f+fileira))*amp)+onda;
         int alt=esc+16+(int)(h%7), topo=base-alt-pulo;
-        int cabecaDy=(int)(pulsoBatida()*4.0f*((h>>5)%2?1:0))
-                    +((cenaFrame/7+i)%3);
+        int cabecaDy=(int)(pulsoBatida()*2.0f*((h>>5)%2?1:0))
+                    +((cenaFrame/14+i)%2); /* FUNDO_INTEGRADO lento */
         const int*c=CAMISA[h%8],*pele=PELE[(h>>3)%5],
                   *cab=CABELO[(h>>6)%5];
         if(x<-30||x>LW+10) continue;
         if(fileira==0){ /* fundo: silhueta escura, so cabeca/ombros */
-          cor(18,11,34,255);
+          cor(44,32,64,255); /* PLATEIA_BAR_2026_12_30 */
           ret(x,topo+esc,esc+5,alt-esc+8); ret(x+2,topo,esc,esc);
           if(h%4==0) ret(x+esc/2-2,topo-7,5,7);
           continue; }
         cor(c[0],c[1],c[2],255); ret(x,topo+esc,esc+5,alt-esc+8);
-        if(h%3==0){ cor(200,190,215,75);           /* faixa da camisa */
+        if(h%3==0){ cor(150,140,165,70);           /* faixa da camisa */
           ret(x+2,topo+esc+6,esc+1,3); }
-        else if(h%3==1){ cor(210,170,60,75);       /* estampa */
+        else if(h%3==1){ cor(150,122,58,70);       /* estampa */
           ret(x+esc/2-1,topo+esc+5,5,5); }
         cor(pele[0],pele[1],pele[2],255);
-        ret(x+2,topo+cabecaDy,esc,esc);            /* cabeca */
+        ret(x+3,topo+cabecaDy,esc-2,esc);          /* cabeca chanfrada */
+        ret(x+2,topo+cabecaDy+2,esc,esc-4);
         cor(cab[0],cab[1],cab[2],255);
         if(h%7==0){ /* bone virado */ ret(x+1,topo+cabecaDy-3,esc+2,5);
           ret(x+esc+1,topo+cabecaDy-1,6,3); }
@@ -16093,7 +16203,7 @@ static void desenhaFundo(int escuro,float cam){
           if(h%5==0) ret(x+esc/2-2,topo+cabecaDy-10,5,8); /* moicano */
           if(h%4==2){ ret(x,topo+cabecaDy,3,esc+7);        /* cabelao */
                       ret(x+esc+2,topo+cabecaDy,3,esc+7); } }
-        if(plateiaAnim>0||onda>1||i%2==0){         /* bracos */
+        if(plateiaAnim>0||i%3==0){         /* bracos: 1/3, resto silhueta */
           int sobe=plateiaBracoSobe(i,pulo);
           int jeito=(int)((h>>9)%3);
           cor(c[0],c[1],c[2],255);
@@ -16117,7 +16227,7 @@ static void desenhaFundo(int escuro,float cam){
             } }
         }
         if(h%11==0){ /* luzinha de celular acesa */
-          cor(200,220,240,105+((cenaFrame/13+i)%3)*14);
+          cor(160,175,195,55+((cenaFrame/13+i)%3)*8);
           ret(x+esc+7,topo-8-pulo,4,6); }
       } } }
   /* chao de placas de metal do palco (anda junto com a camera) */
@@ -16217,18 +16327,23 @@ static void desenhaPlateiaCenario(float cam,int base,int n,
   for(i=0;i<n;i++){ unsigned hh=hashInt((unsigned)(i*37+base));
     int x=px((float)(i*(1120/(n>0?n:1))-60),cam,0.82f);
     int pulo=(int)(fabsf(sinf(cenaFrame*plateiaFreq()+i*1.71f))*amp)+plateiaOnda(cenaFrame,i,1);
-    int esc=15+(int)(hh%5),topo=base-esc-18-pulo;
-    int bal=(int)(sinf(cenaFrame*0.11f+i*2.3f)*6.0f);
-    if(x<-34||x>LW+10) continue;
+    int esc=16+(int)(hh%5),topo=base-esc-20-pulo;
+    int bal=(int)(sinf(cenaFrame*0.04f+i*2.3f)*3.0f);
+    if(x<-38||x>LW+10) continue;
+    cor(r,g,b,255);                        /* silhueta do cenario */
+    ret(x,topo+esc,esc+4,28);              /* tronco */
+    cor(r+34,g+28,b+24,255);               /* faixa discreta */
+    ret(x+2,topo+esc+8,esc,3);
+    cor(r+52,g+40,b+30,255);               /* cabeca no tom do fundo */
+    ret(x+4+bal/2,topo,esc-2,esc);         /* cabeca chanfrada */
+    ret(x+3+bal/2,topo+2,esc,esc-4);
     cor(r,g,b,255);
-    ret(x,topo+esc,esc+6,24);              /* tronco */
-    ret(x+3+bal/2,topo,esc,esc);           /* cabeca balancando */
     if(hh%4==0) ret(x+esc/2-2+bal/2,topo-7,5,7); /* moicano */
-    if(plateiaAnim>0||i%2==0){             /* bracos no ar */
+    if(plateiaAnim>0||i%3==0){             /* bracos: 1/3 */
       int sobe=plateiaBracoSobe(i,pulo);
       ret(x-5,topo+2-sobe,5,esc+4);
-      ret(x+esc+5,topo+2-sobe,5,esc+4);
-      if(hh%5==0){ cor(220,230,255,220);   /* celular */
+      ret(x+esc+4,topo+2-sobe,5,esc+4);
+      if(hh%5==0){ cor(170,185,205,120);   /* celular discreto */
         ret(x+esc+6,topo-6-sobe,4,6); cor(r,g,b,255); } }
   }
 }
@@ -16236,7 +16351,7 @@ static void desenhaVidaCenario(int qual,float cam){
   int i;
   modoMistura(SDL_BLENDMODE_BLEND);
   if(qual==1){ /* praca manha: plateia, passaros, sol */
-    desenhaPlateiaCenario(cam,404,18,30,26,38);
+    desenhaPlateiaCenario(cam,404,18,54,46,76);
     for(i=0;i<5;i++){ int x=(int)((i*173+cenaFrame*(1+i%2))%(LW+80))-40;
       int y=64+i*17+(int)(sinf(cenaFrame*0.06f+i*2.0f)*5);
       int asa=((cenaFrame/6+i)%2)?4:-2;
@@ -16245,7 +16360,7 @@ static void desenhaVidaCenario(int qual,float cam){
     cor(255,214,120,26+(int)(12*sinf(cenaFrame*0.03f)));
     ret(470,36,120,90);
   } else if(qual==2){ /* terror/Chatuba: nevoa, lampada, morcegos */
-    desenhaPlateiaCenario(cam,404,10,12,10,22);
+    desenhaPlateiaCenario(cam,404,10,36,30,56);
     for(i=0;i<4;i++){ int y=330+i*24;
       int x=-80+((cenaFrame/(2+i)+i*190)%(LW+240));
       cor(180,190,220,26); ret(x,y,220,10); ret(x+40,y+8,150,8); }
@@ -16257,7 +16372,7 @@ static void desenhaVidaCenario(int qual,float cam){
       cor(10,6,18,230); linha(x-9,y+asa,x,y,3);
       linha(x,y,x+9,y+asa,3); }
   } else if(qual==3){ /* Amarelinho: plateia, lampada balancando, vapor */
-    desenhaPlateiaCenario(cam,404,18,34,24,20);
+    desenhaPlateiaCenario(cam,404,18,70,50,36);
     for(i=0;i<3;i++){ int lx=140+i*180+
         (int)(sinf(cenaFrame*0.045f+i*2.1f)*7);
       cor(20,14,26,255); linha(140+i*180,84,lx,128,2);
@@ -16269,7 +16384,7 @@ static void desenhaVidaCenario(int qual,float cam){
       cor(230,225,215,clampi(90-ciclo/2,0,90));
       ret(x,330-ciclo,3,3); }
   } else if(qual==4){ /* Garage: plateia, neon piscando, faiscas */
-    desenhaPlateiaCenario(cam,404,16,22,18,34);
+    desenhaPlateiaCenario(cam,404,16,46,38,70);
     { int aceso=((cenaFrame/23)%9)!=4;
       cor(255,60,120,aceso?70:14); ret(430,92,150,44);
       cor(120,220,255,aceso?60:12); ret(70,104,110,34); }
@@ -16279,7 +16394,7 @@ static void desenhaVidaCenario(int qual,float cam){
       cor(255,190,80,clampi(220-ciclo*3,0,220));
       ret(x,360-ciclo*2,2,2); }
   } else if(qual==5){ /* praca noite: plateia, estrelas, vagalumes */
-    desenhaPlateiaCenario(cam,404,18,16,13,32);
+    desenhaPlateiaCenario(cam,404,18,40,34,68);
     for(i=0;i<40;i++){ unsigned hh=hashInt((unsigned)i*31u+7u);
       int x=(int)(hh%LW),y=(int)((hh>>8)%170);
       int br=90+(int)((hh>>16)%110)+(((cenaFrame/14)+i)%3)*24;
@@ -16317,11 +16432,15 @@ static int desenhaFundoCenPNG(int qual,int escuro,float cam){
     for(i=0;i<18;i++){ int x=px((float)(i*58-40),cam,0.82f);
       int pulo=(int)(fabsf(sinf(cenaFrame*plateiaFreq()+i*1.71f))*amp);
       if(x<-30||x>LW+10) continue;
-      cor(14,10,28,255);
-      ret(x,398-pulo,26,26); ret(x+4,384-pulo,18,16);
-      if(plateiaAnim>0||i%2==0){ int sobe=plateiaBracoSobe(i,pulo);
-        ret(x-4,388-pulo-sobe,5,16);
-        ret(x+25,388-pulo-sobe,5,16); } }
+      cor(44,36,66,255); /* FUNDO_INTEGRADO silhueta */
+      ret(x,394-pulo,28,30);
+      cor(104,82,64,255); ret(x+5,378-pulo,18,18);
+      ret(x+4,380-pulo,20,14);
+      cor(24,16,40,255); ret(x+4,375-pulo,20,6);
+      if(plateiaAnim>0||i%3==0){ int sobe=plateiaBracoSobe(i,pulo);
+        cor(44,36,66,255);
+        ret(x-5,384-pulo-sobe,6,20);
+        ret(x+29,384-pulo-sobe,6,20); } }
     cor(96,100,124,255); ret(-24,402,LW+48,3);
     ret(-24,420,LW+48,3);
     for(i=0;i<17;i++){ int x=px((float)(i*64-40),cam,0.82f);
@@ -16550,10 +16669,10 @@ static void desenhaFundoPraca(int escuro,float cam){
     ret(x+4,362,6,24); ret(x+64,362,6,24); }
   /* plateia atras da grade (0.82): cabecas pulando no BPM,
      grade na frente; depois de impacto pula mais */
-  { static const int CAMISA[6][3]={{40,22,66},{66,24,40},
-      {24,40,66},{52,40,20},{30,56,44},{58,30,84}};
-    static const int PELE[5][3]={{198,150,112},{168,116,82},
-      {128,84,58},{92,58,40},{222,178,140}};
+  { static const int CAMISA[6][3]={{36,26,52},{50,26,38},
+      {28,34,52},{44,36,24},{28,44,38},{44,30,62}};
+    static const int PELE[5][3]={{118,92,70},{102,74,54},
+      {84,58,42},{64,44,32},{130,106,84}}; /* FUNDO_INTEGRADO */
     for(i=0;i<44;i++){ unsigned h=hashInt((unsigned)i*43u+7u);
       int x=px((float)(-40+i*27),cam,0.82f);
       float amp=plateiaAmp();
@@ -16562,10 +16681,11 @@ static void desenhaFundoPraca(int escuro,float cam){
       const int*c=CAMISA[h%6],*pele=PELE[(h>>3)%5];
       if(x<-28||x>LW+8) continue;
       cor(c[0],c[1],c[2],255); ret(x,398-pulo,18,16);
-      cor(pele[0],pele[1],pele[2],255); ret(x+2,384-pulo,14,14);
-      cor(16,10,28,255); ret(x+1,381-pulo,16,6);
+      cor(pele[0],pele[1],pele[2],255);
+      ret(x+3,384-pulo,12,14); ret(x+2,386-pulo,14,10);
+      cor(16,10,28,255); ret(x+2,381-pulo,14,6);
       if(h%4==0){ ret(x,374-pulo,4,8); ret(x+14,374-pulo,4,8); }
-      if(plateiaAnim>0||i%2==0){ int sobe=plateiaBracoSobe(i,pulo);
+      if(plateiaAnim>0||i%3==0){ int sobe=plateiaBracoSobe(i,pulo);
         cor(c[0],c[1],c[2],255);
         ret(x-5,384-pulo-sobe,5,16); ret(x+18,384-pulo-sobe,5,16);
         cor(pele[0],pele[1],pele[2],255);
@@ -17386,7 +17506,7 @@ static const QuadroClip CLIP_VIRAR[VIRAR_FRAMES]={
    no chao, congela no hitstop junto). Clamp
    pros testes/replay que montam viraT na mao. */
 static const QuadroClip* quadroVirar(Fighter*f){
-  int e=f->viraT;
+  int e=virarIndiceTick(f->viraT);
   if(e<0) e=0;
   if(e>VIRAR_FRAMES-1) e=VIRAR_FRAMES-1;
   return &CLIP_VIRAR[e]; }
@@ -17546,7 +17666,7 @@ static const QuadroClip CLIP_VIRAR_CORRER[VIRAR_FRAMES]={
    Clamp pros testes/replay que montam viraT na
    mao. So chamar com virarPosturaNaTela. */
 static const QuadroClip* quadroVirarPostura(Fighter*f){
-  int e=f->viraT;
+  int e=virarIndiceTick(f->viraT);
   if(e<0) e=0;
   if(e>VIRAR_FRAMES-1) e=VIRAR_FRAMES-1;
   if(f->crouch) return &CLIP_VIRAR_AGACHADO[e];
@@ -19348,9 +19468,7 @@ static const QuadroClip CLIP_ENTRADA_NUSCAS[ENTRADA_NUSCAS_FRAMES]={
 static const QuadroClip* quadroNormalNuscas(Fighter*f){
   int tot=f->act==ACT_PUNCH?SOCO_NUSCAS_FRAMES:
           f->empurraoCD?CD_NUSCAS_FRAMES:CHUTE_NUSCAS_FRAMES;
-  int e=f->act==ACT_PUNCH?(f->actT<4?f->actT*5/4:f->actT+1):
-        f->empurraoCD?(f->actT<10?f->actT*14/10:f->actT+4):
-        (f->actT<7?f->actT*9/7:f->actT+2); /* SFA2: startup comprimido, snap no ativo */
+  int e=f->actT; /* SFA2_TATICO: 1 subquadro/tick, nenhum pulado; recovery segura o ultimo (clamp) ate terminar */
   if(e<0) e=0;
   if(e>tot-1) e=tot-1;
   if(f->act==ACT_PUNCH)
@@ -19699,7 +19817,7 @@ static int locoNuscasNaTela(Fighter*f){
   if(f->pousoT<POUSO_FRAMES) return pousoNaTela(f);
   if(f->assentaT<durAssenta(f)) return 0;
   if(f->freioT<FREIO_FRAMES) return 0;
-  if(f->viraT<VIRAR_FRAMES) return 0;
+  if(f->viraT<VIRAR_TICKS) return 0;
   if(agachaNaTela(f)) return 0;
   if(f->guardaDir<0&&
      f->guardaTransT<GUARDA_TRANS_FRAMES) return 0;
@@ -20768,7 +20886,7 @@ static const QuadroClip* quadroTransNuscas(Fighter*f){
     return f->crouch?&CLIP_AGACHAR_DESCER_NUSCAS[e]
                      :&CLIP_AGACHAR_SUBIR_NUSCAS[e]; }
   if(virarPosturaNaTela(f)){
-    e=f->viraT;
+    e=virarIndiceTick(f->viraT);
     if(e<0) e=0;
     if(e>VIRAR_FRAMES-1) e=VIRAR_FRAMES-1;
     if(f->crouch)
@@ -20829,7 +20947,7 @@ static const QuadroClip* quadroTransNuscas(Fighter*f){
         return &CLIP_ASSENTA_TONTO_NUSCAS[e];
     } }
   if(virarNaTela(f)){
-    e=f->viraT;
+    e=virarIndiceTick(f->viraT);
     if(e<0) e=0;
     if(e>VIRAR_FRAMES-1) e=VIRAR_FRAMES-1;
     return &CLIP_VIRAR_NUSCAS[e]; }
@@ -21987,9 +22105,7 @@ static const QuadroClip CLIP_ENTRADA_MUSHI[ENTRADA_MUSHI_FRAMES]={
 static const QuadroClip* quadroNormalMushi(Fighter*f){
   int tot=f->act==ACT_PUNCH?SOCO_MUSHI_FRAMES:
           f->empurraoCD?CD_MUSHI_FRAMES:CHUTE_MUSHI_FRAMES;
-  int e=f->act==ACT_PUNCH?(f->actT<4?f->actT*5/4:f->actT+1):
-        f->empurraoCD?(f->actT<10?f->actT*14/10:f->actT+4):
-        (f->actT<7?f->actT*9/7:f->actT+2); /* SFA2: startup comprimido, snap no ativo */
+  int e=f->actT; /* SFA2_TATICO: 1 subquadro/tick, nenhum pulado; recovery segura o ultimo (clamp) ate terminar */
   if(e<0) e=0;
   if(e>tot-1) e=tot-1;
   if(f->act==ACT_PUNCH)
@@ -22355,7 +22471,7 @@ static int locoMushiNaTela(Fighter*f){
   if(f->pousoT<POUSO_FRAMES) return pousoNaTela(f);
   if(f->assentaT<durAssenta(f)) return 0;
   if(f->freioT<FREIO_FRAMES) return 0;
-  if(f->viraT<VIRAR_FRAMES) return 0;
+  if(f->viraT<VIRAR_TICKS) return 0;
   if(agachaNaTela(f)) return 0;
   if(f->guardaDir<0&&
      f->guardaTransT<GUARDA_TRANS_FRAMES) return 0;
@@ -23436,7 +23552,7 @@ static const QuadroClip* quadroTransMushi(Fighter*f){
     return f->crouch?&CLIP_AGACHAR_DESCER_MUSHI[e]
                      :&CLIP_AGACHAR_SUBIR_MUSHI[e]; }
   if(virarPosturaNaTela(f)){
-    e=f->viraT;
+    e=virarIndiceTick(f->viraT);
     if(e<0) e=0;
     if(e>VIRAR_FRAMES-1) e=VIRAR_FRAMES-1;
     if(f->crouch)
@@ -23497,7 +23613,7 @@ static const QuadroClip* quadroTransMushi(Fighter*f){
         return &CLIP_ASSENTA_TONTO_MUSHI[e];
     } }
   if(virarNaTela(f)){
-    e=f->viraT;
+    e=virarIndiceTick(f->viraT);
     if(e<0) e=0;
     if(e>VIRAR_FRAMES-1) e=VIRAR_FRAMES-1;
     return &CLIP_VIRAR_MUSHI[e]; }
@@ -23791,9 +23907,7 @@ static const QuadroClip CLIP_ENTRADA_PIU[ENTRADA_PIU_FRAMES]={
 static const QuadroClip* quadroNormalPiu(Fighter*f){
   int tot=f->act==ACT_PUNCH?SOCO_PIU_FRAMES:
           f->empurraoCD?CD_PIU_FRAMES:CHUTE_PIU_FRAMES;
-  int e=f->act==ACT_PUNCH?(f->actT<4?f->actT*5/4:f->actT+1):
-        f->empurraoCD?(f->actT<10?f->actT*14/10:f->actT+4):
-        (f->actT<7?f->actT*9/7:f->actT+2); /* SFA2: startup comprimido, snap no ativo */
+  int e=f->actT; /* SFA2_TATICO: 1 subquadro/tick, nenhum pulado; recovery segura o ultimo (clamp) ate terminar */
   if(e<0) e=0;
   if(e>tot-1) e=tot-1;
   if(f->act==ACT_PUNCH)
@@ -24148,7 +24262,7 @@ static int locoPiuNaTela(Fighter*f){
   if(f->pousoT<POUSO_FRAMES) return pousoNaTela(f);
   if(f->assentaT<durAssenta(f)) return 0;
   if(f->freioT<FREIO_FRAMES) return 0;
-  if(f->viraT<VIRAR_FRAMES) return 0;
+  if(f->viraT<VIRAR_TICKS) return 0;
   if(agachaNaTela(f)) return 0;
   if(f->guardaDir<0&&
      f->guardaTransT<GUARDA_TRANS_FRAMES) return 0;
@@ -25229,7 +25343,7 @@ static const QuadroClip* quadroTransPiu(Fighter*f){
     return f->crouch?&CLIP_AGACHAR_DESCER_PIU[e]
                      :&CLIP_AGACHAR_SUBIR_PIU[e]; }
   if(virarPosturaNaTela(f)){
-    e=f->viraT;
+    e=virarIndiceTick(f->viraT);
     if(e<0) e=0;
     if(e>VIRAR_FRAMES-1) e=VIRAR_FRAMES-1;
     if(f->crouch)
@@ -25290,7 +25404,7 @@ static const QuadroClip* quadroTransPiu(Fighter*f){
         return &CLIP_ASSENTA_TONTO_PIU[e];
     } }
   if(virarNaTela(f)){
-    e=f->viraT;
+    e=virarIndiceTick(f->viraT);
     if(e<0) e=0;
     if(e>VIRAR_FRAMES-1) e=VIRAR_FRAMES-1;
     return &CLIP_VIRAR_PIU[e]; }
@@ -25581,9 +25695,7 @@ static const QuadroClip CLIP_ENTRADA_ALEX[ENTRADA_ALEX_FRAMES]={
 static const QuadroClip* quadroNormalAlex(Fighter*f){
   int tot=f->act==ACT_PUNCH?SOCO_ALEX_FRAMES:
           f->empurraoCD?CD_ALEX_FRAMES:CHUTE_ALEX_FRAMES;
-  int e=f->act==ACT_PUNCH?(f->actT<4?f->actT*5/4:f->actT+1):
-        f->empurraoCD?(f->actT<10?f->actT*14/10:f->actT+4):
-        (f->actT<7?f->actT*9/7:f->actT+2); /* SFA2: startup comprimido, snap no ativo */
+  int e=f->actT; /* SFA2_TATICO: 1 subquadro/tick, nenhum pulado; recovery segura o ultimo (clamp) ate terminar */
   if(e<0) e=0;
   if(e>tot-1) e=tot-1;
   if(f->act==ACT_PUNCH)
@@ -25936,7 +26048,7 @@ static int locoAlexNaTela(Fighter*f){
   if(f->pousoT<POUSO_FRAMES) return pousoNaTela(f);
   if(f->assentaT<durAssenta(f)) return 0;
   if(f->freioT<FREIO_FRAMES) return 0;
-  if(f->viraT<VIRAR_FRAMES) return 0;
+  if(f->viraT<VIRAR_TICKS) return 0;
   if(agachaNaTela(f)) return 0;
   if(f->guardaDir<0&&
      f->guardaTransT<GUARDA_TRANS_FRAMES) return 0;
@@ -27020,7 +27132,7 @@ static const QuadroClip* quadroTransAlex(Fighter*f){
     return f->crouch?&CLIP_AGACHAR_DESCER_ALEX[e]
                      :&CLIP_AGACHAR_SUBIR_ALEX[e]; }
   if(virarPosturaNaTela(f)){
-    e=f->viraT;
+    e=virarIndiceTick(f->viraT);
     if(e<0) e=0;
     if(e>VIRAR_FRAMES-1) e=VIRAR_FRAMES-1;
     if(f->crouch)
@@ -27081,7 +27193,7 @@ static const QuadroClip* quadroTransAlex(Fighter*f){
         return &CLIP_ASSENTA_TONTO_ALEX[e];
     } }
   if(virarNaTela(f)){
-    e=f->viraT;
+    e=virarIndiceTick(f->viraT);
     if(e<0) e=0;
     if(e>VIRAR_FRAMES-1) e=VIRAR_FRAMES-1;
     return &CLIP_VIRAR_ALEX[e]; }
@@ -27355,9 +27467,7 @@ static const QuadroClip CLIP_ENTRADA_BATUTA[ENTRADA_BATUTA_FRAMES]={
 static const QuadroClip* quadroNormalBatuta(Fighter*f){
   int tot=f->act==ACT_PUNCH?SOCO_BATUTA_FRAMES:
           f->empurraoCD?CD_BATUTA_FRAMES:CHUTE_BATUTA_FRAMES;
-  int e=f->act==ACT_PUNCH?(f->actT<4?f->actT*5/4:f->actT+1):
-        f->empurraoCD?(f->actT<10?f->actT*14/10:f->actT+4):
-        (f->actT<7?f->actT*9/7:f->actT+2); /* SFA2: startup comprimido, snap no ativo */
+  int e=f->actT; /* SFA2_TATICO: 1 subquadro/tick, nenhum pulado; recovery segura o ultimo (clamp) ate terminar */
   if(e<0) e=0;
   if(e>tot-1) e=tot-1;
   if(f->act==ACT_PUNCH)
@@ -27704,7 +27814,7 @@ static int locoBatutaNaTela(Fighter*f){
   if(f->pousoT<POUSO_FRAMES) return pousoNaTela(f);
   if(f->assentaT<durAssenta(f)) return 0;
   if(f->freioT<FREIO_FRAMES) return 0;
-  if(f->viraT<VIRAR_FRAMES) return 0;
+  if(f->viraT<VIRAR_TICKS) return 0;
   if(agachaNaTela(f)) return 0;
   if(f->guardaDir<0&&
      f->guardaTransT<GUARDA_TRANS_FRAMES) return 0;
@@ -28829,7 +28939,7 @@ static const QuadroClip* quadroTransBatuta(Fighter*f){
     return f->crouch?&CLIP_AGACHAR_DESCER_BATUTA[e]
                      :&CLIP_AGACHAR_SUBIR_BATUTA[e]; }
   if(virarPosturaNaTela(f)){
-    e=f->viraT;
+    e=virarIndiceTick(f->viraT);
     if(e<0) e=0;
     if(e>VIRAR_FRAMES-1) e=VIRAR_FRAMES-1;
     if(f->crouch)
@@ -28890,7 +29000,7 @@ static const QuadroClip* quadroTransBatuta(Fighter*f){
         return &CLIP_ASSENTA_TONTO_BATUTA[e];
     } }
   if(virarNaTela(f)){
-    e=f->viraT;
+    e=virarIndiceTick(f->viraT);
     if(e<0) e=0;
     if(e>VIRAR_FRAMES-1) e=VIRAR_FRAMES-1;
     return &CLIP_VIRAR_BATUTA[e]; }
@@ -29157,9 +29267,7 @@ static const QuadroClip CLIP_ENTRADA_DARK[ENTRADA_DARK_FRAMES]= {
 static const QuadroClip* quadroNormalDark(Fighter*f){
   int tot=f->act==ACT_PUNCH?SOCO_DARK_FRAMES:
           f->empurraoCD?CD_DARK_FRAMES:CHUTE_DARK_FRAMES;
-  int e=f->act==ACT_PUNCH?(f->actT<4?f->actT*5/4:f->actT+1):
-        f->empurraoCD?(f->actT<10?f->actT*14/10:f->actT+4):
-        (f->actT<7?f->actT*9/7:f->actT+2); /* SFA2: startup comprimido, snap no ativo */
+  int e=f->actT; /* SFA2_TATICO: 1 subquadro/tick, nenhum pulado; recovery segura o ultimo (clamp) ate terminar */
   if(e<0) e=0;
   if(e>tot-1) e=tot-1;
   if(f->act==ACT_PUNCH)
@@ -29481,7 +29589,7 @@ static int locoDarkNaTela(Fighter*f){
   if(f->pousoT<POUSO_FRAMES) return 0;
   if(f->assentaT<durAssenta(f)) return 0;
   if(f->freioT<FREIO_FRAMES) return 0;
-  if(f->viraT<VIRAR_FRAMES) return 0;
+  if(f->viraT<VIRAR_TICKS) return 0;
   if(agachaNaTela(f)) return 0;
   if(f->guardaDir<0&&
      f->guardaTransT<GUARDA_TRANS_FRAMES) return 0;
@@ -30667,7 +30775,7 @@ static const QuadroClip* quadroTransDark(Fighter*f){
     return f->crouch?&CLIP_AGACHAR_DESCER_DARK[e]
                      :&CLIP_AGACHAR_SUBIR_DARK[e]; }
   if(virarPosturaNaTela(f)){
-    e=f->viraT;
+    e=virarIndiceTick(f->viraT);
     if(e<0) e=0;
     if(e>VIRAR_FRAMES-1) e=VIRAR_FRAMES-1;
     if(f->crouch)
@@ -30733,7 +30841,7 @@ static const QuadroClip* quadroTransDark(Fighter*f){
         return &CLIP_ASSENTA_TONTO_DARK[e];
     } }
   if(virarNaTela(f)){
-    e=f->viraT;
+    e=virarIndiceTick(f->viraT);
     if(e<0) e=0;
     if(e>VIRAR_FRAMES-1) e=VIRAR_FRAMES-1;
     return &CLIP_VIRAR_DARK[e]; }
@@ -31195,21 +31303,21 @@ static int poseBaseAtual(Fighter*f){
          poses por tick de antes */
       if(chBaseClip(f->ch)==5) return quadroNormalAlex(f)->pose;
       return f->crouchAtk?
-        (f->actT<1?POSE_AGACH:
-         f->actT<2?POSE_AGACH15:
-         f->actT<4?POSE_AGACH25:
-         f->actT<8?POSE_AGACH2:
-         f->actT<10?POSE_AGACH25:
-         f->actT<13?POSE_AGACH15:POSE_AGACH)
-       :(f->actT<1?POSE_IDLE2:
-         f->actT<2?POSE_IDLE3:
-         f->actT<3?POSE_SOC015:
-         f->actT<4?POSE_SOC02:
-         f->actT<8?POSE_SOCO:
-         f->actT<10?POSE_SOC025:
-         f->actT<12?POSE_SOC02:
-         f->actT<13?POSE_SOC015:
-         f->actT<14?POSE_IDLE25:POSE_IDLE2); /* SFA2 soco 4/3/18 */
+        (f->actT<2?POSE_AGACH:
+         f->actT<3?POSE_AGACH15:
+         f->actT<5?POSE_AGACH25:
+         f->actT<9?POSE_AGACH2:
+         f->actT<12?POSE_AGACH25:
+         f->actT<16?POSE_AGACH15:POSE_AGACH)
+       :(f->actT<2?POSE_IDLE2:
+         f->actT<3?POSE_IDLE3:
+         f->actT<4?POSE_SOC015:
+         f->actT<5?POSE_SOC02:
+         f->actT<9?POSE_SOCO:
+         f->actT<12?POSE_SOC025:
+         f->actT<15?POSE_SOC02:
+         f->actT<17?POSE_SOC015:
+         f->actT<19?POSE_IDLE25:POSE_IDLE2); /* SFA2_TATICO soco 5/3/22, holds na volta */
     case ACT_KICK:
       /* 1.71.0 Darkness: clip proprio do chute
          alto/rasteira/CD, mesmas poses de antes */
@@ -31238,33 +31346,33 @@ static int poseBaseAtual(Fighter*f){
          poses por tick de antes */
       if(chBaseClip(f->ch)==5) return quadroNormalAlex(f)->pose;
       return f->crouchAtk?
-        (f->actT<2?POSE_AGACH:
-         f->actT<4?POSE_AGACH15:
-         f->actT<7?POSE_AGACH25:
-         f->actT<12?POSE_AGACH2:
-         f->actT<15?POSE_AGACH25:
-         f->actT<18?POSE_AGACH15:POSE_AGACH)
-       :f->empurraoCD? /* CD 10/4/34 SFA2: mesmo desenho, mais lento */
-        (f->actT<2?POSE_IDLE2:
-         f->actT<4?POSE_IDLE3:
+        (f->actT<3?POSE_AGACH:
+         f->actT<5?POSE_AGACH15:
+         f->actT<9?POSE_AGACH25:
+         f->actT<14?POSE_AGACH2:
+         f->actT<19?POSE_AGACH25:
+         f->actT<24?POSE_AGACH15:POSE_AGACH)
+       :f->empurraoCD? /* CD 14/4/38 SFA2_TATICO */
+        (f->actT<3?POSE_IDLE2:
+         f->actT<6?POSE_IDLE3:
+         f->actT<10?POSE_CHUTE15:
+         f->actT<14?POSE_CHUTE2:
+         f->actT<16?POSE_CHUTE:
+         f->actT<18?POSE_CHUTE3:
+         f->actT<22?POSE_CHUTE25:
+         f->actT<26?POSE_CHUTE2:
+         f->actT<30?POSE_CHUTE15:
+         f->actT<34?POSE_IDLE25:POSE_IDLE2)
+       :(f->actT<3?POSE_IDLE2:
+         f->actT<5?POSE_IDLE3:
          f->actT<7?POSE_CHUTE15:
-         f->actT<10?POSE_CHUTE2:
+         f->actT<9?POSE_CHUTE2:
          f->actT<12?POSE_CHUTE:
          f->actT<14?POSE_CHUTE3:
          f->actT<17?POSE_CHUTE25:
          f->actT<20?POSE_CHUTE2:
          f->actT<23?POSE_CHUTE15:
-         f->actT<27?POSE_IDLE25:POSE_IDLE2)
-       :(f->actT<2?POSE_IDLE2:
-         f->actT<4?POSE_IDLE3:
-         f->actT<6?POSE_CHUTE15:
-         f->actT<7?POSE_CHUTE2:
-         f->actT<10?POSE_CHUTE:
-         f->actT<12?POSE_CHUTE3:
-         f->actT<14?POSE_CHUTE25:
-         f->actT<16?POSE_CHUTE2:
-         f->actT<18?POSE_CHUTE15:
-         f->actT<20?POSE_IDLE25:POSE_IDLE2); /* SFA2 chute 7/4/28 */
+         f->actT<26?POSE_IDLE25:POSE_IDLE2); /* SFA2_TATICO chute 9/4/32 */
     case ACT_SPECIAL: { Golpe g=golpeLutador(f);
       if(espDirecao[f==&F[0]?0:1]==3) /* baixo: arco rente */
         return posePreparoAtivoRec(f,g,POSE_AGACH2,POSE_CHUTE,
@@ -32013,7 +32121,7 @@ static int poseBaseAtual(Fighter*f){
   /* 1.63.0 clip proprio do virar: 9 subquadros,
      1 por tick (CLIP_VIRAR), mesmas poses por
      tick + escX apertando no perfil */
-  if(f->viraT<VIRAR_FRAMES)
+  if(f->viraT<VIRAR_TICKS)
     /* 1.74.0 Darkness: virar dele;
        1.80.0 Batuta: virar dele;
        1.85.0 Nuscas: virar dele;
@@ -37078,14 +37186,17 @@ static int alfaSmear(Fighter*f){
     return 0; /* Alex some: sem fantasma entregando o truque */
   g=golpeLutador(f);
   if(f->actT<=g.startup) return 0;          /* snap seco */
-  if(f->actT<g.startup+g.active) return 40;
-  if(f->actT<g.startup+g.active+2) return 22;
+  /* NITIDEZ_GOLPE_2026_12_30: fantasma do golpe bem
+     mais fraco (40/22 -> 24/12): o corpo ativo le
+     nitido, sem borrao atras magnificando a leitura */
+  if(f->actT<g.startup+g.active) return 24;
+  if(f->actT<g.startup+g.active+2) return 12;
   return 0;
 }
 static int deslocSmear(Fighter*f){
   Golpe g=golpeLutador(f);
-  int d=(f->actT-g.startup)*4;
-  return d>12?12:(d<0?0:d);
+  int d=(f->actT-g.startup)*3; /* NITIDEZ_GOLPE: teto 8 */
+  return d>8?8:(d<0?0:d);
 }
 /* 1.59.0 o freio esta na tela? Mesma precedencia do
    poseAtual (act/intro/fim/pulo/agacho/guarda/correr/
@@ -37110,7 +37221,7 @@ static int virarNaTela(Fighter*f){
   if(f->pousoT<POUSO_FRAMES) return 0;
   if(f->assentaT<durAssenta(f)) return 0;
   if(f->freioT<FREIO_FRAMES) return 0;
-  return f->viraT<VIRAR_FRAMES; }
+  return f->viraT<VIRAR_TICKS; }
 /* 1.64.0 o agachar<->em pe esta na tela? Mesma
    precedencia do poseAtual: act (golpe/apanhar/
    defesa no blockstun/caido) e ar passam por
@@ -37135,7 +37246,7 @@ static int agachaNaTela(Fighter*f){
   if(f->pousoT<POUSO_FRAMES) return 0;
   if(f->assentaT<durAssenta(f)) return 0;
   if(f->freioT<FREIO_FRAMES) return 0;
-  if(f->viraT<VIRAR_FRAMES) return 0;
+  if(f->viraT<VIRAR_TICKS) return 0;
   return 1; } /* subindo */
 /* 1.65.0 o virar numa postura esta na tela?
    Mesma precedencia do poseAtual: act (golpe/
@@ -37155,11 +37266,24 @@ static int virarPosturaNaTela(Fighter*f){
   if(f->act!=ACT_NONE||f->y!=0) return 0;
   if(fase==FASE_FIM&&vencedor>=0&&f==&F[vencedor])
     return 0;
-  if(f->viraT>=VIRAR_FRAMES) return 0;
+  if(f->viraT>=VIRAR_TICKS) return 0;
   if(agachaNaTela(f)) return 0;
   if(f->crouch) return 1;
   if(f->blocking&&distancia()<180) return 1;
   return f->running||f->walkAnim>0; }
+/* VIRADA_FLUIDA_2026_12_30: virada sobre pouso/
+   levantar/blockstun. A pose continua sendo a do
+   pouso/levantar/defesa (nada rouba golpe/reacao);
+   so a transformacao (escX em arco pro perfil e
+   volta, fantasma do lado antigo) entra por cima
+   no desenhaLutador. Cross-up pousando: o pouso
+   (11f) nao come mais a virada inteira nem o
+   sprite espelha seco no fim dele. */
+static int virarSobreNaTela(Fighter*f){
+  if(f->y!=0||f->viraT>=VIRAR_TICKS) return 0;
+  if(virarNaTela(f)||virarPosturaNaTela(f)) return 0;
+  return f->act==ACT_BLOCK||f->act==ACT_GETUP||
+         (f->act==ACT_NONE&&f->pousoT<POUSO_FRAMES); }
 /* 1.66.0 o pouso esta na tela? Mesma precedencia
    do poseAtual: act (golpe/apanhar/defesa no
    blockstun/caido -- pousou apanhando, a reacao
@@ -37265,7 +37389,7 @@ static int guardaSaidaNaTela(Fighter*f){
   if(f->pousoT<POUSO_FRAMES) return 0;
   if(f->assentaT<durAssenta(f)) return 0;
   if(f->freioT<FREIO_FRAMES) return 0;
-  if(f->viraT<VIRAR_FRAMES) return 0;
+  if(f->viraT<VIRAR_TICKS) return 0;
   if(agachaNaTela(f)) return 0;
   return f->guardaDir<0&&
          f->guardaTransT<GUARDA_TRANS_FRAMES; }
@@ -37307,7 +37431,7 @@ static int maxNaTela(Fighter*f){
   if(f->pousoT<POUSO_FRAMES) return 0;
   if(f->assentaT<durAssenta(f)) return 0;
   if(f->freioT<FREIO_FRAMES) return 0;
-  if(f->viraT<VIRAR_FRAMES) return 0;
+  if(f->viraT<VIRAR_TICKS) return 0;
   if(agachaNaTela(f)) return 0;
   if(f->guardaDir<0&&
      f->guardaTransT<GUARDA_TRANS_FRAMES) return 0;
@@ -38186,8 +38310,8 @@ static const QuadroClip* estiloNovosQuadro(Fighter*f,
   fase=f->pousoT*11.0f/(POUSO_FRAMES-1);
  } else if(f->freioT<FREIO_FRAMES){
   fase=f->freioT*11.0f/(FREIO_FRAMES-1);
- } else if(f->viraT<VIRAR_FRAMES){
-  fase=f->viraT*11.0f/(VIRAR_FRAMES-1);
+ } else if(f->viraT<VIRAR_TICKS){
+  fase=f->viraT*11.0f/(VIRAR_TICKS-1);
  } else if(f->crouch){
   fase=(cenaFrame%24)*11.0f/23.0f;
  } else return q;
@@ -38211,7 +38335,7 @@ static const QuadroClip* estiloNovosQuadro(Fighter*f,
   ox=0; /* pe de apoio pregado */
  else if(f->y==0&&f->pousoT<POUSO_FRAMES){
   ox*=0.5f; oi*=0.5f; oy=oy>0?oy*0.5f:0; }
- else if(f->y==0&&f->viraT<VIRAR_FRAMES){
+ else if(f->y==0&&f->viraT<VIRAR_TICKS){
   ox=0; oi=0; oy*=0.5f; }
  *out=*q; out->dx+=ox; out->dy+=oy; out->rot+=oi;
  return out; }
@@ -38612,17 +38736,42 @@ static int morphPode(Fighter*f,int pose){
      !morphPiuPuraPousa(f,pose)&&
      !morphMushiPuraPousa(f,pose)&&
      !morphSombraPuraPousa(f,pose)) return 0;
-  if(f->viraT<VIRAR_FRAMES) return 0;
+  if(f->viraT<VIRAR_TICKS) return 0;
   if(alfaInbetween(f,f->poseAnt,pose,0)<=0) return 0;
+  /* NITIDEZ_GOLPE_2026_12_30: morph fora do golpe
+     INTEIRO (startup/ativo/recuperacao, soco/chute/
+     especial/super/CD): o intermediario deformado/
+     magnificado embacava e mudava o tamanho do corpo
+     (Mushi); pose pura + fantasma baixo bastam,
+     hitbox legivel em todo tick do golpe. */
+  if(f->act==ACT_PUNCH||f->act==ACT_KICK||
+     f->act==ACT_SPECIAL||f->act==ACT_GARRA||
+     f->act==ACT_SUPER) return 0;
+  return 1;
+}
+/* NITIDEZ_GOLPE_2026_12_30 (Guigo: embacado quando
+   magnifica fazendo golpes; Mushi mudando de tamanho):
+   escala uniforme do clip com teto 1,000 em golpe
+   (soco/chute/especial/super/CD: escY ativo 1,016-
+   1,026 com escX ~0,99 dava escU 1,004-1,007 e o
+   linear borrava) e squash de startup amortecido
+   (so 45% do encolhimento: escU 0,980 -> 0,991).
+   Corpo estavel 0,991-1,000 durante o golpe, sem
+   crescer/encolher por escala extra; a hitbox (que
+   nunca leu escU) volta a acompanhar o sprite no
+   tamanho nominal das tabelas. Queda/deitado/
+   levantar idem teto 1,000 (ja era). Fora de golpe
+   e queda, escU de sempre. */
+static float escalaClipNitida(Fighter*f,float escX,float escY){
+  float escU=sqrtf(escX*escY);
   if(f->act==ACT_PUNCH||f->act==ACT_KICK||
      f->act==ACT_SPECIAL||f->act==ACT_GARRA||
      f->act==ACT_SUPER){
-    Golpe g=golpeLutador(f);
-    if(f->actT>=g.startup&&f->actT<g.startup+g.active)
-      return 0;
-  }
-  return 1;
-}
+    if(escU>1.0f) escU=1.0f;
+    else escU=1.0f-(1.0f-escU)*0.45f;
+  } else if((f->act==ACT_DOWN||f->act==ACT_GETUP)&&
+            escU>1.0f) escU=1.0f;
+  return escU; }
 static void desenhaLutador(Fighter*f,int altura){
   int w=0,h=0,pose=poseAtual(f);
   if(f->ch==5&&((f->act==ACT_SPECIAL&&f->actT>=2&&f->actT<13)||
@@ -38641,7 +38790,7 @@ static void desenhaLutador(Fighter*f,int altura){
     cor(f->shadow?10:120,20,160,255);
     ret((int)f->x-24,FLOOR_Y-170+(int)f->y,48,170); return;
   }
-  dw=larguraCanvasReal(w,h,dh); /* canvas real, escala uniforme */
+  dw=larguraProporcao(chD,larguraCanvasReal(w,h,dh)); /* canvas real + proporcao igual */
   /* 1.34.0 pouso SEM achatar o sprite aprovado (antes dw/dh
      deformavam 9%): o amortecimento e a sequencia de poses
      de 4 tempos + inbetween, pes pregados no chao. */
@@ -38702,7 +38851,9 @@ static void desenhaLutador(Fighter*f,int altura){
       quadroEsquivaPiu(f):chBaseClip(f->ch)==4?
       quadroEsquivaMushi(f):quadroEsquiva(f);
     int cx=dx+dw/2, cy=dy+dh/2;
-    dw=(int)(dw*q->escX+0.5f); dh=(int)(dh*q->escY+0.5f);
+    float escU=sqrtf(q->escX*q->escY); /* uniforme */
+    if(escU>1.0f) escU=1.0f; /* NITIDEZ: nunca magnifica */
+    dw=(int)(dw*escU+0.5f); dh=(int)(dh*escU+0.5f);
     dx=cx-dw/2; dy=cy-dh/2+(int)(q->dy*altura/324.0f);
     angEsq=anguloEsquiva(f);
   } else if(transDarkNaTela(f)||
@@ -38862,6 +39013,15 @@ static void desenhaLutador(Fighter*f,int altura){
      else{pousoVar.rot+=(f->movDir<0?-2.5f:2.5f)*env;
       pousoVar.dy-=1.2f*sinf(6.2832f*prog)*env;}
      q=&pousoVar;}
+    /* VIRADA_FLUIDA_2026_12_30: arco da virada sobre
+       pouso/levantar/blockstun (pose/caixas intactas,
+       so escX/rot do clip de guarda, o mais firme) */
+    QuadroClip virarSobre;
+    if(virarSobreNaTela(f)){
+     const QuadroClip*vq=
+       &CLIP_VIRAR_GUARDA[virarIndiceTick(f->viraT)];
+     virarSobre=*q; virarSobre.escX*=vq->escX;
+     virarSobre.rot+=vq->rot*0.5f; q=&virarSobre; }
     int cx=dx+dw/2, cy=dy+dh/2;
     /* 1.72.0 andando pra tras (1.78.0 idem
        Batuta, 1.84.0 idem Nuscas), o avanco da tabela inverte pelo
@@ -38871,7 +39031,8 @@ static void desenhaLutador(Fighter*f,int altura){
        f->y==0&&
        (f->running||f->walkAnim>0)&&f->movDir<0)
       dxClip=-dxClip;
-    dw=(int)(dw*q->escX+0.5f); dh=(int)(dh*q->escY+0.5f);
+    { float escU=escalaClipNitida(f,q->escX,q->escY);
+      dw=(int)(dw*escU+0.5f); dh=(int)(dh*escU+0.5f); }
     dx=cx-dw/2+(int)(f->facing*dxClip*altura/324.0f);
     dy=cy-dh/2+(int)(q->dy*altura/324.0f);
     angEsq=anguloClip(f,q);
@@ -38997,10 +39158,12 @@ static void desenhaLutador(Fighter*f,int altura){
     /* 1.34.0 virando de lado, o fantasma fica virado pro lado
        ANTIGO e some atras do corpo novo (virada de verdade,
        nao espelho seco); alfa baixo, rosto nao coberto */
-    int ladoFantasma=(virarNaTela(f)||
-      virarPosturaNaTela(f))&&f->viraT<7?
-      f->viraDe:f->facing; /* 1.42.0; 1.63.0 so
-      virando; 1.65.0 idem nas posturas */
+    int ladoFantasma=!quedaTravada(f)&&
+      (virarNaTela(f)||
+      virarPosturaNaTela(f)||virarSobreNaTela(f))&&
+      f->viraT<18?
+      f->viraDe:f->facing; /* QUEDA_SEM_FLIP: na queda
+      o fantasma fica do mesmo lado do corpo */
     int baseDx=f->facing>0?(int)f->x-dw*anc/100
                           :(int)f->x-dw*(100-anc)/100;
     int deltaX=dx-baseDx,deltaY=dy-(FLOOR_Y-dh+(int)f->y);
@@ -39008,7 +39171,7 @@ static void desenhaLutador(Fighter*f,int altura){
     if(t2&&h2>0){
       poseGeoAnt=poseRealTex(chDAnt,f->poseAnt);
       dh2=alturaPose(f->ch,poseGeoAnt,altura);
-      dw2=larguraCanvasReal(w2,h2,dh2);
+      dw2=larguraProporcao(chDAnt,larguraCanvasReal(w2,h2,dh2));
       dh2=(int)(dh2*escQueda+0.5f); /* fantasma na mesma escala */
       dw2=(int)(dw2*escQueda+0.5f);
       anc2=ancoraPose(chDAnt,poseGeoAnt);
@@ -39126,8 +39289,12 @@ static void desenhaLutador(Fighter*f,int altura){
           QuadroClip estiloNovo; /* v2.88.0 idem */
           q=estiloNovosQuadro(f,q,&estiloNovo);
           int cx2=dst.x+dst.w/2, cy2=dst.y+dst.h/2;
-          dst.w=(int)(dst.w*q->escX+0.5f);
-          dst.h=(int)(dst.h*q->escY+0.5f);
+          /* NITIDEZ_GOLPE: fantasma na MESMA escala
+             uniforme com teto do corpo (antes escX/
+             escY separados deformavam/magnificavam) */
+          float escUg=escalaClipNitida(f,q->escX,q->escY);
+          dst.w=(int)(dst.w*escUg+0.5f);
+          dst.h=(int)(dst.h*escUg+0.5f);
           dst.x=cx2-dst.w/2;
           dst.y=cy2-dst.h/2+(int)(q->dy*altura/324.0f); }
         if(f->shadow&&!propriaAnt) SDL_SetTextureColorMod(t2,92,70,126);
@@ -39137,8 +39304,9 @@ static void desenhaLutador(Fighter*f,int altura){
         SDL_SetTextureAlphaMod(t2,255);
         SDL_SetTextureColorMod(t2,255,255,255); }
     }
-    } else if((virarNaTela(f)||virarPosturaNaTela(f))&&
-              f->viraT<7){
+    } else if(!quedaTravada(f)&&
+              (virarNaTela(f)||virarPosturaNaTela(f)||
+              virarSobreNaTela(f))&&f->viraT<18){
     /* virada sem troca de pose: fantasma do lado antigo
        (1.42.0 em 7 degraus, teto 64 igual, cauda longa;
        1.63.0 o alfa vem do ghost do CLIP_VIRAR e o
@@ -39216,14 +39384,14 @@ static void desenhaLutador(Fighter*f,int altura){
      deslocadas 3px (roxo neon atras, ambar quente na frente),
      ATRAS do sprite aprovado opaco - separa o lutador do fundo
      detalhado sem borrar rosto nem mudar silhueta/proporcao */
-  { SDL_Rect dst={dx-3+cenaDX,dy+cenaDY,dw,dh};
+  { SDL_Rect dst={dx-2+cenaDX,dy+cenaDY,dw,dh};
     SDL_SetTextureColorMod(t,168,85,247);
-    SDL_SetTextureAlphaMod(t,58);
+    SDL_SetTextureAlphaMod(t,30); /* NITIDEZ_GOLPE: rim fraco */
     copiaTexEx(t,NULL,&dst,angEsq,NULL,
                f->facing<0?SDL_FLIP_HORIZONTAL:SDL_FLIP_NONE);
-    dst.x=dx+3+cenaDX;
+    dst.x=dx+2+cenaDX;
     SDL_SetTextureColorMod(t,249,170,60);
-    SDL_SetTextureAlphaMod(t,64); /* PSEUDO3D_2026_12_29 rim frente mais presente */
+    SDL_SetTextureAlphaMod(t,34); /* NITIDEZ_GOLPE: era 64/3px */
     copiaTexEx(t,NULL,&dst,angEsq,NULL,
                f->facing<0?SDL_FLIP_HORIZONTAL:SDL_FLIP_NONE);
     SDL_SetTextureAlphaMod(t,255); }
@@ -39349,9 +39517,104 @@ static void desenhaUmaCaixa(Caixa c,int r,int g,int b){
   cor(r,g,b,52); ret((int)c.x,(int)c.y,(int)c.w,(int)c.h);
   cor(r,g,b,255); moldura((int)c.x,(int)c.y,(int)c.w,(int)c.h,2);
 }
+/* ESQUELETO_TREINO_2026_12_30 (Guigo: "Esbocos
+   tracinhos bolinhas base movimentacao todos
+   facilitar sem alterar tamanho proporcao"): guia
+   SO no Treino com as caixas ligadas, junto da
+   exibicao de caixas de sempre. Esqueleto generico
+   (todos os lutadores) de tracinhos ligando
+   bolinhas nas articulacoes aproximadas, derivado
+   de posicao/altura idle 274/facing/postura (em pe,
+   agachado, ar, caindo, deitado, levantando) e da
+   extensao do golpe ativo; + linha do chao, linha
+   da altura idle (teto de proporcao) e eixo central
+   de cada lutador. Nao le nem altera sprite, escala,
+   proporcao, caixa ou frame data; sem alocacao por
+   quadro (tabelas fixas na pilha); fora do Treino
+   nada muda. Indices: 0 cabeca 1 pescoco 2 ombroF
+   3 cotoveloF 4 maoF 5 ombroB 6 cotoveloB 7 maoB
+   8 quadril 9 joelhoF 10 peF 11 joelhoB 12 peB.
+   Local: u = avanco no facing, v = altura do chao. */
+static void esqueletoTreinoPontos(Fighter*f,int pts[13][2]){
+  static const int PE[13][2]={{6,258},{2,232},{16,224},
+    {30,188},{44,158},{-14,224},{-24,190},{6,164},
+    {0,140},{18,76},{24,4},{-20,74},{-30,4}};
+  static const int AGACH[13][2]={{18,168},{12,146},
+    {26,140},{42,112},{54,92},{-8,140},{-16,112},
+    {10,96},{-6,88},{34,44},{30,4},{6,36},{-34,4}};
+  static const int AR[13][2]={{8,252},{4,226},{18,218},
+    {34,190},{40,160},{-12,218},{-28,196},{-18,166},
+    {0,138},{30,92},{16,44},{-8,88},{-30,52}};
+  static const int DEIT[13][2]={{92,20},{70,16},{62,22},
+    {44,10},{26,6},{58,12},{40,4},{20,4},{0,14},
+    {-52,16},{-98,6},{-48,8},{-92,4}};
+  const int (*tab)[2]=PE; int i,base=FLOOR_Y+(int)f->y;
+  int caindo=(f->act==ACT_DOWN&&f->y<0)||
+             (f->act==ACT_HIT&&f->y<0);
+  if(f->act==ACT_DOWN&&f->y==0) tab=DEIT;
+  else if(f->crouch||f->blockCrouch||
+          (f->act!=ACT_NONE&&f->crouchAtk)) tab=AGACH;
+  else if(f->y<0) tab=AR;
+  for(i=0;i<13;i++){
+    int u=tab[i][0],v=tab[i][1];
+    if(f->act==ACT_GETUP){ /* deitado -> em pe no actT */
+      float t=f->actT/(float)LEVANTAR_TICKS;
+      if(t<0)t=0; if(t>1)t=1;
+      u=DEIT[i][0]+(int)((PE[i][0]-DEIT[i][0])*t);
+      v=DEIT[i][1]+(int)((PE[i][1]-DEIT[i][1])*t); }
+    pts[i][0]=(int)f->x+f->facing*u;
+    pts[i][1]=base-v; }
+  if(caindo){ /* tombo pra tras em torno do quadril */
+    float t=-0.85f*f->facing,ct=cosf(t),st=sinf(t);
+    int hx=pts[8][0],hy=pts[8][1];
+    for(i=0;i<13;i++){ float dx=(float)(pts[i][0]-hx);
+      float dy=(float)(pts[i][1]-hy);
+      pts[i][0]=hx+(int)(dx*ct-dy*st);
+      pts[i][1]=hy+(int)(dx*st+dy*ct); } }
+  if(f->act==ACT_PUNCH||f->act==ACT_SPECIAL||
+     f->act==ACT_GARRA||f->act==ACT_SUPER){
+    Golpe g=golpeLutador(f);
+    if(f->actT>=g.startup&&f->actT<g.startup+g.active){
+      pts[4][0]=(int)f->x+f->facing*104; /* mao estendida */
+      pts[4][1]=base-208;
+      pts[3][0]=(pts[2][0]+pts[4][0])/2;
+      pts[3][1]=(pts[2][1]+pts[4][1])/2+10; } }
+  if(f->act==ACT_KICK){
+    Golpe g=golpeLutador(f);
+    if(f->actT>=g.startup&&f->actT<g.startup+g.active){
+      pts[10][0]=(int)f->x+f->facing*112; /* pe estendido */
+      pts[10][1]=base-(f->crouchAtk?36:150);
+      pts[9][0]=(pts[8][0]+pts[10][0])/2;
+      pts[9][1]=(pts[8][1]+pts[10][1])/2+12; } }
+}
+static void desenhaEsqueletoTreino(Fighter*f){
+  static const int OSSO[12][2]={{0,1},{1,2},{2,3},{3,4},
+    {1,5},{5,6},{6,7},{1,8},{8,9},{9,10},{8,11},{11,12}};
+  int pts[13][2],i,x=(int)f->x;
+  esqueletoTreinoPontos(f,pts);
+  modoMistura(SDL_BLENDMODE_BLEND);
+  /* eixo central (tracejado) do teto idle ao chao */
+  cor(120,220,255,150);
+  for(i=0;i<274;i+=16) ret(x,FLOOR_Y-274+i,1,9);
+  cor(250,204,21,235); /* tracinhos */
+  for(i=0;i<12;i++)
+    linha(pts[OSSO[i][0]][0],pts[OSSO[i][0]][1],
+          pts[OSSO[i][1]][0],pts[OSSO[i][1]][1],2);
+  for(i=0;i<13;i++){ /* bolinhas nas articulacoes */
+    cor(255,120,40,255); circuloPixel(pts[i][0],pts[i][1],3);
+    cor(255,255,255,255); ret(pts[i][0]-1,pts[i][1]-1,2,2); }
+}
 static void desenhaCaixas(void){
-  int p;
+  int p,i;
   if(!(treinoHitbox&&modo==MODO_TREINO)) return;
+  /* ESQUELETO_TREINO: linha do chao + teto da altura
+     idle (274, proporcao de referencia) tracejados */
+  modoMistura(SDL_BLENDMODE_BLEND);
+  cor(120,220,255,190);
+  linha((int)camX,FLOOR_Y,(int)camX+LW,FLOOR_Y,2);
+  cor(255,120,200,170);
+  for(i=0;i<LW;i+=24)
+    ret((int)camX+i,FLOOR_Y-274,14,2);
   for(p=0;p<2;p++){
     {Caixa ms[24];int nm;
      nm=caixasHurtMultiR(&F[p],ms,24);
@@ -39361,6 +39624,7 @@ static void desenhaCaixas(void){
      nm=caixasHitMultiR(&F[p],ms,24);
      for(int i=0;i<nm;i++)desenhaUmaCaixa(ms[i],255,60,60);}
     desenhaUmaCaixa(caixaProjetil(&proj[p]),255,60,60);
+    desenhaEsqueletoTreino(&F[p]); /* ESQUELETO_TREINO */
   }
 }
 /* Triangulo preenchido por varredura (lasca do impacto). */
@@ -41532,7 +41796,7 @@ static void geoSpriteTela(int ch,int pose,int cx,int altura,
   spriteTex(ch,pose,&w,&h);
   poseGeo=poseRealTex(ch,pose);
   *dh=alturaPose(ch,poseGeo,altura);
-  *dw=larguraCanvasReal(w,h,*dh);
+  *dw=larguraProporcao(ch,larguraCanvasReal(w,h,*dh));
   anc=ancoraPose(ch,poseGeo);
   *dx=facing>0?cx-*dw*anc/100:cx-*dw*(100-anc)/100; }
 static void desenhaSpriteTelaGeo(int ch,int pose,int cx,int chao,
@@ -41547,7 +41811,7 @@ static void desenhaSpriteTelaGeo(int ch,int pose,int cx,int chao,
   SDL_Texture*t=spriteTex(ch,pose,&w,&h);
   poseGeo=poseRealTex(ch,pose);
   dh=alturaPose(ch,poseGeo,altura);
-  dw=larguraCanvasReal(w,h,dh); anc=ancoraPose(ch,poseGeo);
+  dw=larguraProporcao(ch,larguraCanvasReal(w,h,dh)); anc=ancoraPose(ch,poseGeo);
   dx=facing>0?cx-dw*anc/100:cx-dw*(100-anc)/100;
   if(geoDw>0){ dw=geoDw; dh=geoDh; dx=geoDx; }
   modoMistura(SDL_BLENDMODE_BLEND);
@@ -48698,11 +48962,11 @@ static void desenhaPracaIntro(int dy,int t){
       for(f2=0;f2<3;f2++) for(i=0;i<FIL[f2];i++){
         int px=4+i*(632/FIL[f2])+((i*37+f2*11)%9)-4;
         int tm=TAM[f2]+((i*13+f2)%3);
-        int pulo=tenso?0:(int)(fabsf(sinf(t*0.15f+i*0.9f+f2*1.7f))*(4+f2*3));
+        int pulo=tenso?0:(int)(fabsf(sinf(t*0.09f+i*0.9f+f2*1.7f))*(2+f2*2));
         if(t>=INTRO_POW_T&&t<INTRO_POW_T+30) /* susto do POW */
           pulo+=(30-(t-INTRO_POW_T))/3;
         int hy=BASE[f2]+dy-pulo;
-        int onda=tenso?0:(int)(sinf(t*0.22f+i*1.3f)*5.0f);
+        int onda=tenso?0:(int)(sinf(t*0.13f+i*1.3f)*3.0f);
         cor(8+f2*4,5+f2*2,18+f2*5,255);
         ret(px,hy,tm,tm); ret(px-2,hy+tm,tm+4,40);
         if(tenso){ linha(px+2,hy+tm,px-4,hy+tm+12,4);
@@ -49131,7 +49395,7 @@ static void desenhaFichaSpriteEscala(int idx,int cx,int chao,
   if(!t||h<=0) return;
   pose=poseRealTex(ch,pose);
   dh=alturaPose(ch,pose,altura);
-  dw=(int)(larguraCanvasReal(w,h,dh)*escX);
+  dw=(int)(larguraProporcao(idx,larguraCanvasReal(w,h,dh))*escX);
   if(dw<2) dw=2;
   anc=ancoraPose(ch,pose);
   r.x=cx-dw*anc/100; r.y=chao-dh; r.w=dw; r.h=dh;
@@ -51658,10 +51922,10 @@ static int testeHeadless(void){
      pulo salvo chain limpa, hitbox so no ativo em todos. */
   { int ok=1,ch,v,dir;
     Golpe gp=golpeDe(ACT_PUNCH,0,0),gk=golpeDe(ACT_KICK,0,0);
-    if(gp.startup!=4||gp.active!=3||golpeRecuperacao(gp)!=11) ok=0;
-    if(gk.startup!=7||gk.active!=4||golpeRecuperacao(gk)!=17) ok=0;
+    if(gp.startup!=5||gp.active!=3||golpeRecuperacao(gp)!=14) ok=0;
+    if(gk.startup!=9||gk.active!=4||golpeRecuperacao(gk)!=19) ok=0;
     if(BUFFER_FRAMES<3||BUFFER_FRAMES>5) ok=0;
-    if(cancelJanelaFim(gp)!=13||cancelJanelaFim(gk)!=20) ok=0;
+    if(cancelJanelaFim(gp)!=14||cancelJanelaFim(gk)!=19) ok=0;
     preparaTesteEstilo(0,430,505,100);
     for(ch=0;ch<NCHAR;ch++) for(v=0;v<3;v++){
       Golpe g=golpeEspecial(ch,v),gs=golpeSuper(ch,0);
@@ -51999,8 +52263,8 @@ static int testeHeadless(void){
           desenhaSpriteTela(0,POSE_AGACH,170,414,412,1,0); } }
       if(telaFadeAtivos()!=0) ok=0;
     }
-    printf("recovery/cancel KOF 2026-12-30: soco 5/3/11 "
-           "chute 9/4/17 buffer %df hitstop 7/10/5, chain "
+    printf("recovery/cancel KOF 2026-12-30: soco 5/3/14 "
+           "chute 9/4/19 buffer %df hitstop 7/10/5, chain "
            "limpo tudo/bloqueado soco-chute/whiff nada, "
            "especial-super baixo/frente/cima todos, hitbox "
            "so ativo, um normal por pulo, ok %d\\n",
@@ -52695,7 +52959,7 @@ static int testeHeadless(void){
       {"chute no ar x defesa em pe",  0,1,1,0, 1,0} };
     int c;
     for(c=0;c<10;c++){ int hp0,dano,viuBlock=0,viuDown=0;
-      F[0].x=430;F[1].x=500;F[0].vx=F[1].vx=0;F[0].vy=F[1].vy=0;
+      F[0].x=430;F[1].x=492;F[0].vx=F[1].vx=0;F[0].vy=F[1].vy=0;
       F[0].y=CASOS[c].noAr?-55:0; F[1].y=0;
       F[0].act=ACT_NONE;F[1].act=ACT_NONE;F[0].bufT=F[1].bufT=0;
       F[0].facing=1;F[1].facing=-1;F[0].running=0;hitstop=0;
@@ -52759,8 +53023,8 @@ static int testeHeadless(void){
     F[0].act=ACT_PUNCH;F[0].crouchAtk=0;F[0].y=0;F[0].empurraoCD=0;
     F[0].actT=0; seq[0]=poseAtual(&F[0]);
     F[0].actT=5; seq[1]=poseAtual(&F[0]);
-    F[0].actT=14;seq[2]=poseAtual(&F[0]);
-    F[0].act=ACT_KICK;F[0].actT=18;seq[3]=poseAtual(&F[0]);
+    F[0].actT=19;seq[2]=poseAtual(&F[0]);
+    F[0].act=ACT_KICK;F[0].actT=23;seq[3]=poseAtual(&F[0]);
     printf("inbetween: soco %d->%d->%d, chute volta %d\n",
            seq[0],seq[1],seq[2],seq[3]);
     if(poseBaseB(seq[0])!=POSE_IDLE2||poseBaseB(seq[1])!=POSE_SOCO||
@@ -53533,17 +53797,17 @@ static int testeHeadless(void){
     F[0].ch=0;F[0].crouchAtk=0;F[0].y=0;
     F[0].act=ACT_PUNCH;F[0].actT=9;
     if(poseBaseB(poseAtual(&F[0]))!=POSE_SOC025) ok=0; /* 1.36.0 follow */
-    F[0].actT=10;
+    F[0].actT=12;
     if(poseBaseB(poseAtual(&F[0]))!=POSE_SOC02) ok=0;
-    F[0].actT=12; /* 1.36.0 recolhe soco15 da recuperacao */
+    F[0].actT=15; /* SFA2_TATICO recolhe soco15 da recuperacao */
     if(poseBaseB(poseAtual(&F[0]))!=POSE_SOC015) ok=0;
-    F[0].actT=16; if(poseBaseB(poseAtual(&F[0]))!=POSE_IDLE2) ok=0;
-    F[0].act=ACT_KICK;F[0].actT=13;
+    F[0].actT=19; if(poseBaseB(poseAtual(&F[0]))!=POSE_IDLE2) ok=0;
+    F[0].act=ACT_KICK;F[0].actT=14;
     if(poseBaseB(poseAtual(&F[0]))!=POSE_CHUTE25) ok=0; /* 1.36.0 follow */
-    F[0].actT=14;
+    F[0].actT=17;
     if(poseBaseB(poseAtual(&F[0]))!=POSE_CHUTE2) ok=0;
-    F[0].actT=18; if(poseBaseB(poseAtual(&F[0]))!=POSE_IDLE25) ok=0;
-    F[0].actT=25; if(poseBaseB(poseAtual(&F[0]))!=POSE_IDLE2) ok=0;
+    F[0].actT=23; if(poseBaseB(poseAtual(&F[0]))!=POSE_IDLE25) ok=0;
+    F[0].actT=26; if(poseBaseB(poseAtual(&F[0]))!=POSE_IDLE2) ok=0;
     F[0].crouchAtk=1;F[0].actT=25;
     if(poseBaseB(poseAtual(&F[0]))!=POSE_AGACH) ok=0;
     F[0].crouchAtk=0;F[0].ch=1;F[0].act=ACT_SPECIAL;
@@ -54937,8 +55201,8 @@ static int testeHeadless(void){
        tEspMin<10||tGarraMin<10) ok=0; /* 1.36.0 golpes/pulo */
     /* frame data EXATO de sempre (startup/ativo/total/dano) */
     { static const int FD[14][4]={
-        {4,3,18,46},{7,4,28,72},          /* soco, chute SFA2 */
-        {10,4,34,90},                     /* empurrao CD */
+        {5,3,22,46},{9,4,32,72},          /* soco, chute SFA2_TATICO */
+        {14,4,38,90},                     /* empurrao CD */
         {7,3,25,44},{7,3,25,48},{10,4,36,72}, /* garras 1/2/3 */
         {8,3,26,44},{18,1,46,90},{10,14,38,42}, /* esp 0/1/2 */
         {11,5,36,80},{9,4,36,125},{18,6,42,80}}; /* esp 3/4/5 (1.29.0) */
@@ -55007,10 +55271,10 @@ static int testeHeadless(void){
         F[0].ch=0;F[0].crouchAtk=1;F[0].empurraoCD=0;
         F[0].act=ACT_PUNCH;
         for(k=0;k<=21;k++){ F[0].actT=k;
-          if(hitbox(&F[0]).ativa!=(k>=4&&k<7)) ok=0; }
+          if(hitbox(&F[0]).ativa!=(k>=5&&k<8)) ok=0; }
         F[0].act=ACT_KICK;
         for(k=0;k<=32;k++){ F[0].actT=k;
-          if(hitbox(&F[0]).ativa!=(k>=7&&k<11)) ok=0; }
+          if(hitbox(&F[0]).ativa!=(k>=9&&k<13)) ok=0; }
         F[0].crouchAtk=0; }
     }
     /* alfa do inbetween 1.34.0: dentro do ciclo 64/40/20,
@@ -55206,10 +55470,10 @@ static int testeHeadless(void){
        Alex sumindo nao tem smear */
     F[0].ch=0;F[0].act=ACT_PUNCH;F[0].crouchAtk=0;
     F[0].actT=4; if(alfaSmear(&F[0])!=0) ok=0;
-    F[0].actT=5; if(alfaSmear(&F[0])!=40||
-                    deslocSmear(&F[0])!=4) ok=0;
-    F[0].actT=7; if(deslocSmear(&F[0])!=12) ok=0;
-    F[0].actT=8; if(alfaSmear(&F[0])!=22) ok=0;
+    F[0].actT=5; if(alfaSmear(&F[0])!=24||
+                    deslocSmear(&F[0])!=3) ok=0; /* NITIDEZ_GOLPE */
+    F[0].actT=7; if(deslocSmear(&F[0])!=8) ok=0;
+    F[0].actT=8; if(alfaSmear(&F[0])!=12) ok=0;
     F[0].actT=10; if(alfaSmear(&F[0])!=0) ok=0;
     F[0].ch=5;F[0].act=ACT_SPECIAL;F[0].actT=20;
     if(alfaSmear(&F[0])!=0) ok=0;
@@ -55359,9 +55623,9 @@ static int testeHeadless(void){
        familiaPose(POSE_AGACH25)!=familiaPose(POSE_AGACH2)) ok=0;
     if(PASSADA_ANDAR_FRAMES!=66.0f||PASSADA_CORRER_FRAMES!=42.0f||fabsf(passadaPx(0,0)-204.6f)>0.01f||fabsf(passadaPx(0,1)-223.944f)>0.01f||fabsf(passadaPx(1,0)-139.92f)>0.01f||fabsf(passadaPx(1,1)-153.1488f)>0.01f /* 2.84.0 SPD Batuta canonico */) ok=0;
     /* soco/chute/CD/agachados: tempos + estendida so no ativo */
-    { static const int CASO[5][4]={{ACT_PUNCH,0,18,4},
-        {ACT_KICK,0,28,7},{ACT_KICK,1,34,10},
-        {ACT_PUNCH,2,18,4},{ACT_KICK,2,28,7}}; /* SFA2 */
+    { static const int CASO[5][4]={{ACT_PUNCH,0,22,5},
+        {ACT_KICK,0,32,9},{ACT_KICK,1,38,14},
+        {ACT_PUNCH,2,22,5},{ACT_KICK,2,32,9}}; /* SFA2_TATICO */
       int c2; for(c2=0;c2<5;c2++){ int tempos=0,ext;
         F[0].ch=0;F[0].act=CASO[c2][0];
         F[0].empurraoCD=(CASO[c2][1]==1);
@@ -55385,7 +55649,7 @@ static int testeHeadless(void){
         else if(c2==2)tCd=tempos; else if(c2==3)tBaixo=tempos;
         else tBaixo2=tempos; }
       F[0].empurraoCD=0;F[0].crouchAtk=0; }
-    if(tSoco!=18||tChute!=28||tCd!=34||tBaixo!=18||tBaixo2!=28) ok=0;
+    if(tSoco!=19||tChute!=30||tCd!=38||tBaixo!=19||tBaixo2!=30) ok=0;
     /* snap seco mesmo vindo do subquadro novo */
     F[0].act=ACT_PUNCH;
     for(k=0;k<3;k++){ F[0].actT=4+k;
@@ -55694,7 +55958,7 @@ static int testeHeadless(void){
     for(k=0;k<12;k++){ int ps; F[0].freioT=k; ps=poseAtual(&F[0]);
       if(ps!=ant){ tFreio++; ant=ps; } }
     F[0].freioT=99; ant=-1;
-    for(k=0;k<9;k++){ int ps; F[0].viraT=k; ps=poseAtual(&F[0]);
+    for(k=0;k<VIRAR_TICKS;k++){ int ps; F[0].viraT=k; /* VIRADA_FLUIDA_2026_12_30 22 ticks */ ps=poseAtual(&F[0]);
       if(ps!=ant){ tVira++; ant=ps; } }
     F[0].viraT=99;
     /* assenta: 4 tempos/6f, tonto/guarda 5/8f */
@@ -55959,7 +56223,7 @@ static int testeHeadless(void){
     F[0].assentaT=99;
     /* virar 7/9f e pouso 9/11f */
     ant=-1;
-    for(k=0;k<9;k++){ int ps; F[0].viraT=k;
+    for(k=0;k<VIRAR_TICKS;k++){ int ps; F[0].viraT=k; /* VIRADA_FLUIDA_2026_12_30 */
       ps=poseAtual(&F[0]); if(ps!=ant){ tVira++; ant=ps; } }
     F[0].viraT=99; ant=-1;
     for(k=0;k<11;k++){ int ps; F[0].pousoT=k;
@@ -57445,7 +57709,7 @@ static int testeHeadless(void){
       for(frames=0;frames<240;frames++){ memset(in,0,sizeof in);
         frameCount++; atualizaLuta(in); }
       danoSDM=hp0-F[1].hp;
-      if(danoSDM!=326) ok=0; /* 1.49.0 SDM exato */
+      if(danoSDM!=335) ok=0; /* 1.49.0 SDM exato */
     }
     preparaTesteEstilo(0,430,505,100); F[0].hp=280; /* 2.84.0 vida 1100: 25%=275 */
     comecaSuper(&F[0]);
@@ -59394,7 +59658,7 @@ static int testeHeadless(void){
         if(F[0].superEtapa>etapaMax) etapaMax=F[0].superEtapa;
         if(F[0].combo>comboMax) comboMax=F[0].combo; }
       danoSeq=hp0-F[1].hp;
-      if(danoSeq!=241||quedas!=5||etapaMax!=5||comboMax!=5||
+      if(danoSeq!=248||quedas!=5||etapaMax!=5||comboMax!=5||
          F[0].superContatou!=5||F[0].act!=ACT_NONE||
          F[0].energy!=37||F[1].energy!=35|| /* +7/+5 uma vez */
          F[1].tontura!=20) ok=0; /* tontura so no final, teto */
@@ -59477,7 +59741,7 @@ static int testeHeadless(void){
       for(frames=0;frames<300;frames++){ frameCount++;
         atualizaLuta(zin); }
       danoAr=hp0-F[1].hp;
-      if(danoAr!=241||F[0].superContatou!=1||
+      if(danoAr!=248||F[0].superContatou!=1||
          F[0].superEtapa!=0) ok=0; }
     /* whiff: nada acontece, recuperacao de sempre */
     preparaTesteEstilo(0,300,700,100);
@@ -61442,12 +61706,12 @@ static int testeHeadless(void){
     F[0].facing=-1; atualizaFX();
     if(F[0].viraT!=0||F[0].viraDe!=1||
        poseBaseB(poseAtual(&F[0]))!=POSE_VIRAR2) ok=0;
-    for(i2=0;i2<3;i2++) atualizaFX();
-    if(F[0].viraT!=3||poseBaseB(poseAtual(&F[0]))!=POSE_VIRAR) ok=0;
+    for(i2=0;i2<7;i2++) atualizaFX(); /* perfil no tick 7 de 22 */
+    if(F[0].viraT!=7||poseBaseB(poseAtual(&F[0]))!=POSE_VIRAR) ok=0;
     /* pose/transformacao/caixa por tick */
     for(i2=0;i2<VIRAR_FRAMES;i2++){
       const QuadroClip*q; Caixa hu,pu;
-      F[0].viraT=i2; q=quadroVirar(&F[0]);
+      F[0].viraT=i2*(VIRAR_TICKS-1)/(VIRAR_FRAMES-1); q=quadroVirar(&F[0]);
       if(q!=&CLIP_VIRAR[i2]) ok=0;
       if(poseBaseB(q->pose)!=poseBaseB(ESPERADO[i2])||poseBaseB(poseAtual(&F[0]))!=poseBaseB(ESPERADO[i2]))
         ok=0;
@@ -61486,7 +61750,7 @@ static int testeHeadless(void){
     F[0].viraT=-5;
     if(quadroVirar(&F[0])!=&CLIP_VIRAR[0]) ok=0;
     /* os 2 lados: mesmo aperto/ghost, rot zero */
-    F[0].viraT=3; F[0].facing=-1; F[0].viraDe=1;
+    F[0].viraT=7; /* perfil (indice 3 em 22 ticks) */ F[0].facing=-1; F[0].viraDe=1;
     if(quadroVirar(&F[0])->escX!=0.915f||
        anguloClip(&F[0],quadroVirar(&F[0]))!=0) ok=0;
     F[0].facing=1; F[0].viraDe=-1;
@@ -61496,14 +61760,14 @@ static int testeHeadless(void){
     F[0].viraT=0; /* ghost 64: ESTADO 88 cai pra 64 */
     if(alfaInbetween(&F[0],POSE_AGACH,POSE_ANDAR2,0)!=64)
       ok=0;
-    F[0].viraT=3; /* perfil: teto 34 */
+    F[0].viraT=7; /* perfil (indice 3 em 22 ticks) */ /* perfil: teto 34 */
     if(alfaInbetween(&F[0],POSE_AGACH,POSE_ANDAR,0)!=34)
       ok=0;
-    F[0].viraT=7; /* assentando: ghost zero */
+    F[0].viraT=18; /* assentando: ghost zero */
     if(alfaInbetween(&F[0],POSE_IDLE3,POSE_IDLE25,0)!=0)
       ok=0;
     /* precedencia: ninguem e roubado pelo clip */
-    F[0].viraT=3; F[0].facing=-1; F[0].viraDe=1;
+    F[0].viraT=7; /* perfil (indice 3 em 22 ticks) */ F[0].facing=-1; F[0].viraDe=1;
     F[0].act=ACT_PUNCH; F[0].actT=0; F[0].crouchAtk=0;
     if(virarNaTela(&F[0])||poseBaseB(poseAtual(&F[0]))!=POSE_IDLE2)
       ok=0; /* golpe passa por cima */
@@ -61889,7 +62153,7 @@ static int testeHeadless(void){
       for(i2=0;i2<VIRAR_FRAMES;i2++){
         const QuadroClip*q; Caixa hu,pu; int poseViva;
         F[0].viraT=99; poseViva=poseAtual(&F[0]);
-        F[0].viraT=i2; q=quadroVirarPostura(&F[0]);
+        F[0].viraT=i2*(VIRAR_TICKS-1)/(VIRAR_FRAMES-1); q=quadroVirarPostura(&F[0]);
         if(q!=(post==0?&CLIP_VIRAR_AGACHADO[i2]:
                post==1?&CLIP_VIRAR_GUARDA[i2]:
                        &CLIP_VIRAR_CORRER[i2])) ok=0;
@@ -61933,11 +62197,11 @@ static int testeHeadless(void){
         if(!pu.ativa||hitbox(&F[0]).ativa) ok=0;
       }
       /* perfil/assentado exatos + clamp de replay */
-      F[0].viraT=3;
+      F[0].viraT=7;
       if(quadroVirarPostura(&F[0])->escX!=MIN_ESP[post]||
          quadroVirarPostura(&F[0])->rot!=ROT_ESP[post])
         ok=0;
-      F[0].viraT=8;
+      F[0].viraT=21; /* assentado (indice 8) */
       if(quadroVirarPostura(&F[0])->escX!=1.000f||
          quadroVirarPostura(&F[0])->rot!=0) ok=0;
       F[0].viraT=99;
@@ -61946,7 +62210,7 @@ static int testeHeadless(void){
       if(quadroVirarPostura(&F[0])->escX!=
          (post==0?0.985f:post==1?0.988f:0.982f)) ok=0;
       /* os 2 lados: rot acompanha o novo facing */
-      F[0].viraT=3; F[0].facing=1;
+      F[0].viraT=7; F[0].facing=1;
       if(anguloClip(&F[0],quadroVirarPostura(&F[0]))!=
          ROT_ESP[post]) ok=0;
       F[0].facing=-1;
@@ -61956,17 +62220,17 @@ static int testeHeadless(void){
       F[0].viraT=0;
       if(alfaInbetween(&F[0],POSE_IDLE2,REF_ESP[post],0)
          !=64) ok=0;
-      F[0].viraT=3;
+      F[0].viraT=7;
       if(alfaInbetween(&F[0],POSE_IDLE2,REF_ESP[post],0)
          !=34) ok=0;
-      F[0].viraT=7;
+      F[0].viraT=18; /* ghost zero */
       if(alfaInbetween(&F[0],POSE_IDLE2,REF_ESP[post],0)
          !=0) ok=0;
     }
     /* precedencia: golpe/apanhar/defesa no
        blockstun/ar/vitoria nao sao roubados */
     preparaTesteEstilo(0,430,550,100); cenaFrame=0;
-    F[0].crouch=1; F[0].viraT=3; F[0].facing=-1;
+    F[0].crouch=1; F[0].viraT=7; F[0].facing=-1;
     F[0].viraDe=1; F[0].agachaTransT=99;
     if(!virarPosturaNaTela(&F[0])) ok=0;
     F[0].act=ACT_PUNCH; F[0].actT=0; F[0].crouchAtk=1;
@@ -62022,7 +62286,7 @@ static int testeHeadless(void){
     /* trocar de postura no meio: mesmo tick,
        arcos vizinhos sem degrau */
     { float e1,e2;
-      F[0].running=0; F[0].crouch=1; F[0].viraT=3;
+      F[0].running=0; F[0].crouch=1; F[0].viraT=7;
       e1=quadroVirarPostura(&F[0])->escX;
       F[0].crouch=0; F[0].blocking=1; F[1].x=550;
       e2=quadroVirarPostura(&F[0])->escX;
@@ -62033,13 +62297,13 @@ static int testeHeadless(void){
     /* comando passa no meio dos clips */
     preparaTesteEstilo(0,430,700,100);
     { Input in[2]; memset(in,0,sizeof in);
-      F[0].crouch=1; F[0].viraT=3; F[0].facing=-1;
+      F[0].crouch=1; F[0].viraT=7; F[0].facing=-1;
       in[0].d=1; in[0].pd=1; in[0].punch=1; in[0].ppunch=1;
       frameCount++; atualizaLuta(in);
       if(F[0].act!=ACT_PUNCH||!F[0].crouchAtk) ok=0; }
     preparaTesteEstilo(0,430,700,100);
     { Input in[2]; memset(in,0,sizeof in);
-      F[0].running=1; F[0].viraT=3; F[0].facing=-1;
+      F[0].running=1; F[0].viraT=7; F[0].facing=-1;
       in[0].punch=1; in[0].ppunch=1;
       frameCount++; atualizaLuta(in);
       if(F[0].act!=ACT_PUNCH||F[0].crouchAtk) ok=0; }
@@ -62048,16 +62312,16 @@ static int testeHeadless(void){
        perfil, flash/olhos/rastro acompanhando */
     preparaTesteEstilo(0,430,560,100); cenaFrame=0;
     F[0].act=ACT_NONE; F[0].y=0; F[0].crouch=1;
-    F[0].viraT=3; F[0].facing=-1; F[0].viraDe=1;
+    F[0].viraT=7; F[0].facing=-1; F[0].viraDe=1;
     F[0].agachaTransT=99; F[0].flashT=2;
     F[0].poseAnt=POSE_AGACH15; F[0].poseTransT=0;
     F[1].shadow=1; F[1].act=ACT_NONE; F[1].y=0;
-    F[1].running=1; F[1].vx=-4.0f; F[1].viraT=3;
+    F[1].running=1; F[1].vx=-4.0f; F[1].viraT=7;
     F[1].facing=1; F[1].viraDe=-1; F[1].flashT=2;
     F[1].poseAnt=POSE_CORRER2; F[1].poseTransT=0;
     modo=MODO_VS2P; fase=FASE_LUTA; pausa=0;
     desenhaLuta();
-    if(F[0].viraT!=3||F[1].viraT!=3||F[0].hp<=0||
+    if(F[0].viraT!=7||F[1].viraT!=7||F[0].hp<=0||
        F[0].y!=0||F[1].y!=0||F[0].act!=ACT_NONE) ok=0;
     F[1].shadow=0;
     if(TEX_MAX!=6017||NPOSE!=5358) ok=0;
@@ -63362,7 +63626,7 @@ static int testeHeadless(void){
     F[0].act=ACT_PUNCH; F[0].actT=5; F[0].crouchAtk=0;
     if(garraDarkNaTela(&F[0])||superDarkNaTela(&F[0])||
        poseBaseB(poseAtual(&F[0]))!=POSE_SOCO) ok=0;
-    F[0].act=ACT_KICK; F[0].actT=7; F[0].empurraoCD=0;
+    F[0].act=ACT_KICK; F[0].actT=9; F[0].empurraoCD=0;
     if(garraDarkNaTela(&F[0])||superDarkNaTela(&F[0])||
        poseBaseB(poseAtual(&F[0]))!=POSE_CHUTE) ok=0;
     /* fluxo de verdade da rekka: custo 16/etapa,
@@ -63511,8 +63775,8 @@ static int testeHeadless(void){
         int poseDark,poseGen;
         F[0].actT=i2;
         poseDark=poseAtual(&F[0]);
-        if(poseBaseB(poseDark)!=poseBaseB(TABS[REG[k][3]][REG[k][0]==ACT_PUNCH?(i2<4?i2*5/4:i2+1):REG[k][2]?(i2<10?i2*14/10:i2+4):(i2<7?i2*9/7:i2+2)].pose)||
-           quadroNormalDark(&F[0])!=&TABS[REG[k][3]][REG[k][0]==ACT_PUNCH?(i2<4?i2*5/4:i2+1):REG[k][2]?(i2<10?i2*14/10:i2+4):(i2<7?i2*9/7:i2+2)]||
+        if(poseBaseB(poseDark)!=poseBaseB(TABS[REG[k][3]][i2].pose)||
+           quadroNormalDark(&F[0])!=&TABS[REG[k][3]][i2]||
            !normalDarkNaTela(&F[0])||
            entradaDarkNaTela(&F[0])) ok=0;
         F[0].ch=1; poseGen=poseAtual(&F[0]);
@@ -63533,7 +63797,7 @@ static int testeHeadless(void){
     F[0].empurraoCD=0; F[0].y=-80; F[0].actT=5;
     if(poseBaseB(poseAtual(&F[0]))!=POSE_SOCO||
        !normalDarkNaTela(&F[0])) ok=0;
-    F[0].act=ACT_KICK; F[0].actT=7;
+    F[0].act=ACT_KICK; F[0].actT=9;
     if(poseBaseB(poseAtual(&F[0]))!=POSE_CHUTE||
        !normalDarkNaTela(&F[0])) ok=0;
     F[0].y=0;
@@ -63640,7 +63904,7 @@ static int testeHeadless(void){
       F[0].crouchAtk=0; F[0].empurraoCD=0;
       if(normalDarkNaTela(&F[0])||
          poseBaseB(poseAtual(&F[0]))!=POSE_SOCO) ok=0;
-      F[0].act=ACT_KICK; F[0].actT=7;
+      F[0].act=ACT_KICK; F[0].actT=9;
       if(normalDarkNaTela(&F[0])||
          poseBaseB(poseAtual(&F[0]))!=POSE_CHUTE) ok=0;
     }
@@ -64639,7 +64903,7 @@ static int testeHeadless(void){
     preparaTesteEstilo(0,430,550,100);
     cenaFrame=0; fase=FASE_LUTA; vencedor=-1;
     F[0].blocking=1; F[0].guardaTransT=99;
-    F[0].viraT=3;
+    F[0].viraT=7; /* perfil (indice 3 em 22 ticks) */
     if(quadroTransDark(&F[0])!=
        &CLIP_VIRAR_GUARDA_DARK[3]) ok=0;
     F[0].viraT=99; F[0].guardaTransT=2;
@@ -65180,7 +65444,7 @@ static int testeHeadless(void){
     if(punhoBatutaNaTela(&F[0])||
        superBatutaNaTela(&F[0])||
        poseBaseB(poseAtual(&F[0]))!=POSE_SOCO) ok=0;
-    F[0].act=ACT_KICK; F[0].actT=7; F[0].empurraoCD=0;
+    F[0].act=ACT_KICK; F[0].actT=9; F[0].empurraoCD=0;
     if(punhoBatutaNaTela(&F[0])||
        superBatutaNaTela(&F[0])||
        poseBaseB(poseAtual(&F[0]))!=POSE_CHUTE) ok=0;
@@ -65331,8 +65595,8 @@ static int testeHeadless(void){
         int poseBat,poseGen;
         F[0].actT=i2;
         poseBat=poseAtual(&F[0]);
-        if(poseBaseB(poseBat)!=poseBaseB(TABS[REG[k][3]][REG[k][0]==ACT_PUNCH?(i2<4?i2*5/4:i2+1):REG[k][2]?(i2<10?i2*14/10:i2+4):(i2<7?i2*9/7:i2+2)].pose)||
-           quadroNormalBatuta(&F[0])!=&TABS[REG[k][3]][REG[k][0]==ACT_PUNCH?(i2<4?i2*5/4:i2+1):REG[k][2]?(i2<10?i2*14/10:i2+4):(i2<7?i2*9/7:i2+2)]||
+        if(poseBaseB(poseBat)!=poseBaseB(TABS[REG[k][3]][i2].pose)||
+           quadroNormalBatuta(&F[0])!=&TABS[REG[k][3]][i2]||
            !normalBatutaNaTela(&F[0])||
            entradaBatutaNaTela(&F[0])) ok=0;
         F[0].ch=2; poseGen=poseAtual(&F[0]);
@@ -65353,7 +65617,7 @@ static int testeHeadless(void){
     F[0].empurraoCD=0; F[0].y=-80; F[0].actT=5;
     if(poseBaseB(poseAtual(&F[0]))!=POSE_SOCO||
        !normalBatutaNaTela(&F[0])) ok=0;
-    F[0].act=ACT_KICK; F[0].actT=7;
+    F[0].act=ACT_KICK; F[0].actT=9;
     if(poseBaseB(poseAtual(&F[0]))!=POSE_CHUTE||
        !normalBatutaNaTela(&F[0])) ok=0;
     F[0].y=0;
@@ -65464,7 +65728,7 @@ static int testeHeadless(void){
       F[0].crouchAtk=0; F[0].empurraoCD=0;
       if(normalBatutaNaTela(&F[0])||
          poseBaseB(poseAtual(&F[0]))!=POSE_SOCO) ok=0;
-      F[0].act=ACT_KICK; F[0].actT=7;
+      F[0].act=ACT_KICK; F[0].actT=9;
       if(normalBatutaNaTela(&F[0])||
          poseBaseB(poseAtual(&F[0]))!=POSE_CHUTE) ok=0;
     }
@@ -66545,7 +66809,7 @@ static int testeHeadless(void){
     preparaTesteEstilo(1,430,550,100);
     cenaFrame=0; fase=FASE_LUTA; vencedor=-1;
     F[0].blocking=1; F[0].guardaTransT=99;
-    F[0].viraT=3;
+    F[0].viraT=7; /* perfil (indice 3 em 22 ticks) */
     if(quadroTransBatuta(&F[0])!=
        &CLIP_VIRAR_GUARDA_BATUTA[3]) ok=0;
     F[0].viraT=99; F[0].guardaTransT=2;
@@ -67215,7 +67479,7 @@ static int testeHeadless(void){
     if(giroNuscasNaTela(&F[0])||
        superNuscasNaTela(&F[0])||
        poseBaseB(poseAtual(&F[0]))!=POSE_SOCO) ok=0;
-    F[0].act=ACT_KICK; F[0].actT=7; F[0].empurraoCD=0;
+    F[0].act=ACT_KICK; F[0].actT=9; F[0].empurraoCD=0;
     if(giroNuscasNaTela(&F[0])||
        superNuscasNaTela(&F[0])||
        poseBaseB(poseAtual(&F[0]))!=POSE_CHUTE) ok=0;
@@ -67366,8 +67630,8 @@ static int testeHeadless(void){
         int poseNus,poseGen;
         F[0].actT=i2;
         poseNus=poseAtual(&F[0]);
-        if(poseBaseB(poseNus)!=poseBaseB(TABS[REG[k][3]][REG[k][0]==ACT_PUNCH?(i2<4?i2*5/4:i2+1):REG[k][2]?(i2<10?i2*14/10:i2+4):(i2<7?i2*9/7:i2+2)].pose)||
-           quadroNormalNuscas(&F[0])!=&TABS[REG[k][3]][REG[k][0]==ACT_PUNCH?(i2<4?i2*5/4:i2+1):REG[k][2]?(i2<10?i2*14/10:i2+4):(i2<7?i2*9/7:i2+2)]||
+        if(poseBaseB(poseNus)!=poseBaseB(TABS[REG[k][3]][i2].pose)||
+           quadroNormalNuscas(&F[0])!=&TABS[REG[k][3]][i2]||
            !normalNuscasNaTela(&F[0])||
            entradaNuscasNaTela(&F[0])||
            giroNuscasNaTela(&F[0])) ok=0;
@@ -67389,7 +67653,7 @@ static int testeHeadless(void){
     F[0].empurraoCD=0; F[0].y=-80; F[0].actT=5;
     if(poseBaseB(poseAtual(&F[0]))!=POSE_SOCO||
        !normalNuscasNaTela(&F[0])) ok=0;
-    F[0].act=ACT_KICK; F[0].actT=7;
+    F[0].act=ACT_KICK; F[0].actT=9;
     if(poseBaseB(poseAtual(&F[0]))!=POSE_CHUTE||
        !normalNuscasNaTela(&F[0])) ok=0;
     F[0].y=0;
@@ -67503,7 +67767,7 @@ static int testeHeadless(void){
       F[0].crouchAtk=0; F[0].empurraoCD=0;
       if(normalNuscasNaTela(&F[0])||
          poseBaseB(poseAtual(&F[0]))!=POSE_SOCO) ok=0;
-      F[0].act=ACT_KICK; F[0].actT=7;
+      F[0].act=ACT_KICK; F[0].actT=9;
       if(normalNuscasNaTela(&F[0])||
          poseBaseB(poseAtual(&F[0]))!=POSE_CHUTE) ok=0;
     }
@@ -68607,7 +68871,7 @@ static int testeHeadless(void){
     preparaTesteEstilo(2,430,550,100);
     cenaFrame=0; fase=FASE_LUTA; vencedor=-1;
     F[0].blocking=1; F[0].guardaTransT=99;
-    F[0].viraT=3;
+    F[0].viraT=7; /* perfil (indice 3 em 22 ticks) */
     if(quadroTransNuscas(&F[0])!=
        &CLIP_VIRAR_GUARDA_NUSCAS[3]) ok=0;
     F[0].viraT=99; F[0].guardaTransT=2;
@@ -69283,7 +69547,7 @@ static int testeHeadless(void){
     if(costasAlexNaTela(&F[0])||
        superAlexNaTela(&F[0])||
        poseBaseB(poseAtual(&F[0]))!=POSE_SOCO) ok=0;
-    F[0].act=ACT_KICK; F[0].actT=7; F[0].empurraoCD=0;
+    F[0].act=ACT_KICK; F[0].actT=9; F[0].empurraoCD=0;
     if(costasAlexNaTela(&F[0])||
        superAlexNaTela(&F[0])||
        poseBaseB(poseAtual(&F[0]))!=POSE_CHUTE) ok=0;
@@ -69441,8 +69705,8 @@ static int testeHeadless(void){
         int poseAlex,poseGen;
         F[0].actT=i2;
         poseAlex=poseAtual(&F[0]);
-        if(poseBaseB(poseAlex)!=poseBaseB(TABS[REG[k][3]][REG[k][0]==ACT_PUNCH?(i2<4?i2*5/4:i2+1):REG[k][2]?(i2<10?i2*14/10:i2+4):(i2<7?i2*9/7:i2+2)].pose)||
-           quadroNormalAlex(&F[0])!=&TABS[REG[k][3]][REG[k][0]==ACT_PUNCH?(i2<4?i2*5/4:i2+1):REG[k][2]?(i2<10?i2*14/10:i2+4):(i2<7?i2*9/7:i2+2)]||
+        if(poseBaseB(poseAlex)!=poseBaseB(TABS[REG[k][3]][i2].pose)||
+           quadroNormalAlex(&F[0])!=&TABS[REG[k][3]][i2]||
            !normalAlexNaTela(&F[0])||
            entradaAlexNaTela(&F[0])||
            costasAlexNaTela(&F[0])) ok=0;
@@ -69464,7 +69728,7 @@ static int testeHeadless(void){
     F[0].empurraoCD=0; F[0].y=-80; F[0].actT=5;
     if(poseBaseB(poseAtual(&F[0]))!=POSE_SOCO||
        !normalAlexNaTela(&F[0])) ok=0;
-    F[0].act=ACT_KICK; F[0].actT=7;
+    F[0].act=ACT_KICK; F[0].actT=9;
     if(poseBaseB(poseAtual(&F[0]))!=POSE_CHUTE||
        !normalAlexNaTela(&F[0])) ok=0;
     F[0].y=0;
@@ -69579,7 +69843,7 @@ static int testeHeadless(void){
       F[0].crouchAtk=0; F[0].empurraoCD=0;
       if(normalAlexNaTela(&F[0])||
          poseBaseB(poseAtual(&F[0]))!=POSE_SOCO) ok=0;
-      F[0].act=ACT_KICK; F[0].actT=7;
+      F[0].act=ACT_KICK; F[0].actT=9;
       if(normalAlexNaTela(&F[0])||
          poseBaseB(poseAtual(&F[0]))!=POSE_CHUTE) ok=0;
     }
@@ -70685,7 +70949,7 @@ static int testeHeadless(void){
     preparaTesteEstilo(5,430,550,100);
     cenaFrame=0; fase=FASE_LUTA; vencedor=-1;
     F[0].blocking=1; F[0].guardaTransT=99;
-    F[0].viraT=3;
+    F[0].viraT=7; /* perfil (indice 3 em 22 ticks) */
     if(quadroTransAlex(&F[0])!=
        &CLIP_VIRAR_GUARDA_ALEX[3]) ok=0;
     F[0].viraT=99; F[0].guardaTransT=2;
@@ -71310,7 +71574,7 @@ static int testeHeadless(void){
     if(alfaInbetween(&F[0],POSE_SOC015,POSE_SOC02,0)!=
        (int)(CLIP_BEAT_PIU[9].ghost*255.0f)) ok=0;
     F[0].actT=13;
-    if(alfaSmear(&F[0])!=40) ok=0;
+    if(alfaSmear(&F[0])!=24) ok=0;
     /* clamp de actT montado na mao, nos 2
        regimes do beat */
     F[0].actT=99;
@@ -71421,7 +71685,7 @@ static int testeHeadless(void){
     F[0].act=ACT_PUNCH; F[0].actT=5; F[0].crouchAtk=0;
     if(beatPiuNaTela(&F[0])||superPiuNaTela(&F[0])||
        poseBaseB(poseAtual(&F[0]))!=POSE_SOCO) ok=0;
-    F[0].act=ACT_KICK; F[0].actT=7; F[0].empurraoCD=0;
+    F[0].act=ACT_KICK; F[0].actT=9; F[0].empurraoCD=0;
     if(beatPiuNaTela(&F[0])||superPiuNaTela(&F[0])||
        poseBaseB(poseAtual(&F[0]))!=POSE_CHUTE) ok=0;
     /* fluxo de verdade do beat fraco: custo
@@ -71605,8 +71869,8 @@ static int testeHeadless(void){
         int posePiu,poseGen,esp;
         F[0].actT=i2;
         posePiu=poseAtual(&F[0]);
-        if(poseBaseB(posePiu)!=poseBaseB(TABS[REG[k][3]][REG[k][0]==ACT_PUNCH?(i2<4?i2*5/4:i2+1):REG[k][2]?(i2<10?i2*14/10:i2+4):(i2<7?i2*9/7:i2+2)].pose)||
-           quadroNormalPiu(&F[0])!=&TABS[REG[k][3]][REG[k][0]==ACT_PUNCH?(i2<4?i2*5/4:i2+1):REG[k][2]?(i2<10?i2*14/10:i2+4):(i2<7?i2*9/7:i2+2)]||
+        if(poseBaseB(posePiu)!=poseBaseB(TABS[REG[k][3]][i2].pose)||
+           quadroNormalPiu(&F[0])!=&TABS[REG[k][3]][i2]||
            !normalPiuNaTela(&F[0])||
            entradaPiuNaTela(&F[0])||
            beatPiuNaTela(&F[0])) ok=0;
@@ -71631,7 +71895,7 @@ static int testeHeadless(void){
     F[0].empurraoCD=0; F[0].y=-80; F[0].actT=5;
     if(poseBaseB(poseAtual(&F[0]))!=POSE_SOCO||
        !normalPiuNaTela(&F[0])) ok=0;
-    F[0].act=ACT_KICK; F[0].actT=7;
+    F[0].act=ACT_KICK; F[0].actT=9;
     if(poseBaseB(poseAtual(&F[0]))!=POSE_CHUTE||
        !normalPiuNaTela(&F[0])) ok=0;
     F[0].y=0;
@@ -71750,7 +72014,7 @@ static int testeHeadless(void){
       F[0].crouchAtk=0; F[0].empurraoCD=0;
       if(normalPiuNaTela(&F[0])||
          poseBaseB(poseAtual(&F[0]))!=POSE_SOCO) ok=0;
-      F[0].act=ACT_KICK; F[0].actT=7;
+      F[0].act=ACT_KICK; F[0].actT=9;
       if(normalPiuNaTela(&F[0])||
          poseBaseB(poseAtual(&F[0]))!=POSE_CHUTE) ok=0;
     }
@@ -72866,7 +73130,7 @@ static int testeHeadless(void){
     preparaTesteEstilo(3,430,550,100);
     cenaFrame=0; fase=FASE_LUTA; vencedor=-1;
     F[0].blocking=1; F[0].guardaTransT=99;
-    F[0].viraT=3;
+    F[0].viraT=7; /* perfil (indice 3 em 22 ticks) */
     if(quadroTransPiu(&F[0])!=
        &CLIP_VIRAR_GUARDA_PIU[3]) ok=0;
     F[0].viraT=99; F[0].guardaTransT=2;
@@ -73160,7 +73424,7 @@ static int testeHeadless(void){
     if(contaFX(FX_BOUNCE)!=8+1+1+1) ok=0;
     /* fluxo real: soco dele conecta com whiff
        esforcado, trilha nos ativos, impacto
-       de beat azul e dano de sempre (46x1,08) */
+       de beat azul e dano de sempre (46x1,12) */
     preparaTesteEstilo(3,430,505,100); cenaFrame=0;
     modo=MODO_VS2P; fase=FASE_LUTA; vencedor=-1;
     primeiroGolpeFeito=1; limpaVozes();
@@ -73176,7 +73440,7 @@ static int testeHeadless(void){
            vozes[v].f1==44) vozImp=1;
       if(!vozAr||!vozImp||!viuTrilha||
          F[1].flashTipo!=3||
-         F[1].maxhp-F[1].hp!=48) ok=0; }
+         F[1].maxhp-F[1].hp!=51) ok=0; }
     /* prioridade: primeiro golpe manda no som */
     preparaTesteEstilo(3,430,505,100); cenaFrame=0;
     modo=MODO_VS2P; fase=FASE_LUTA; vencedor=-1;
@@ -73207,7 +73471,7 @@ static int testeHeadless(void){
         if(vozes[v].ativo&&vozes[v].f0==1500&&
            vozes[v].f1==1000) vozDef=1;
       if(!vozDef||!viuGuarda||
-         F[1].maxhp-F[1].hp!=4) ok=0; }
+         F[1].maxhp-F[1].hp!=5) ok=0; }
     /* armadura do Batuta absorvendo o beat:
        caixa abafada, 1/4 do dano, segue */
     preparaTesteEstilo(3,430,505,100); cenaFrame=0;
@@ -73225,7 +73489,7 @@ static int testeHeadless(void){
          F[1].act!=ACT_SPECIAL) ok=0; }
     /* especial fraco de verdade: beat mole
        tropecando, bounce e dano de sempre
-       (80 x 1,08) */
+       (80 x 1,12) */
     preparaTesteEstilo(3,430,560,100); cenaFrame=0;
     modo=MODO_VS2P; fase=FASE_LUTA; vencedor=-1;
     primeiroGolpeFeito=1; limpaVozes();
@@ -73239,9 +73503,9 @@ static int testeHeadless(void){
       for(i2=0;i2<60;i2++){ frameCount++; atualizaLuta(in);
         if(contaFX(FX_BOUNCE)>0) viuBounce=1; }
       if(!vozFraco||!viuBounce||
-         F[1].maxhp-F[1].hp!=84) ok=0; }
+         F[1].maxhp-F[1].hp!=89) ok=0; }
     /* especial aceso (3o uso): beat firme,
-       dano de sempre (124 x 1,08) e derruba */
+       dano de sempre (124 x 1,12) e derruba */
     preparaTesteEstilo(3,430,560,100); cenaFrame=0;
     modo=MODO_VS2P; fase=FASE_LUTA; vencedor=-1;
     primeiroGolpeFeito=1; F[0].espContador=2;
@@ -73254,7 +73518,7 @@ static int testeHeadless(void){
         if(vozes[v].ativo&&vozes[v].f0==1900&&
            vozes[v].atraso==22050*100/1000) vozAceso=1;
       for(i2=0;i2<60;i2++){ frameCount++; atualizaLuta(in); }
-      if(!vozAceso||F[1].maxhp-F[1].hp!=130) ok=0; }
+      if(!vozAceso||F[1].maxhp-F[1].hp!=138) ok=0; }
     /* sequencia do Beat Final: golpe final
        com impacto na forca 2, bounce e a
        parte de sempre do total 245 */
@@ -73319,7 +73583,7 @@ static int testeHeadless(void){
         if(vozes[v].f0==150&&vozes[v].f1==42) vozBeat=1;
         if(vozes[v].f0==120&&vozes[v].f1==34) vozGen=1; }
       if(!vozAr||!vozEmp||!vozBeat||vozGen||
-         F[1].maxhp-F[1].hp!=94) ok=0; }
+         F[1].maxhp-F[1].hp!=100) ok=0; }
     /* outros intactos: Mushi com pano/tatame
        proprios (2.01.0), MAX sem beat/quack,
        nenhuma FX_BOUNCE */
@@ -73364,8 +73628,12 @@ static int testeHeadless(void){
       if(!beat||contaFX(FX_BOUNCE)==0) ok=0;
       for(i2=0;i2<45;i2++){ frameCount++; atualizaLuta(in); }
       for(v=0;v<MAXVOZ;v++)
-        if(vozes[v].ativo&&vozes[v].pcm&&
-           vozes[v].pcm==patoRealPiuPcm) quack=1;
+        if(vozes[v].ativo&&
+           ((patoRealPiuPcm&&vozes[v].pcm==
+             patoRealPiuPcm)||
+            (!patoRealPiuPcm&&vozes[v].f0==920)))
+          quack=1; /* wav no pacote = real;
+             ausente no CI = reserva declarada */
       if(!quack||F[0].energy!=energiaAntes+12) ok=0; }
     F[0].act=ACT_NONE; F[0].energy=100; limpaVozes();
     memset(part,0,sizeof part);
@@ -73420,22 +73688,32 @@ static int testeHeadless(void){
       memset(in,0,sizeof in);
       frameCount++; atualizaLuta(in);
       for(v=0;v<MAXVOZ;v++)
-        if(vozes[v].ativo&&vozes[v].pcm&&
-           vozes[v].pcm==patoRealPiuPcm) quack=1;
+        if(vozes[v].ativo&&
+           ((patoRealPiuPcm&&vozes[v].pcm==
+             patoRealPiuPcm)||
+            (!patoRealPiuPcm&&vozes[v].f0==920)))
+          quack=1; /* wav no pacote = real;
+             ausente no CI = reserva declarada */
       if(!quack) ok=0;
       limpaVozes();
       frameCount++; atualizaLuta(in);
       for(v=0;v<MAXVOZ;v++)
-        if(vozes[v].ativo&&vozes[v].pcm&&
-           vozes[v].pcm==patoRealPiuPcm) ok=0; }
+        if(vozes[v].ativo&&
+           ((patoRealPiuPcm&&vozes[v].pcm==
+             patoRealPiuPcm)||
+            (!patoRealPiuPcm&&vozes[v].f0==920)))
+          ok=0; }
     preparaTesteEstilo(3,430,700,100);
     modo=MODO_VS2P; fase=FASE_LUTA; vencedor=-1;
     cenaFrame=719; F[0].walkAnim=1; limpaVozes();
     { Input in[2]; memset(in,0,sizeof in);
       frameCount++; atualizaLuta(in);
       for(v=0;v<MAXVOZ;v++)
-        if(vozes[v].ativo&&vozes[v].pcm&&
-           vozes[v].pcm==patoRealPiuPcm) ok=0; }
+        if(vozes[v].ativo&&
+           ((patoRealPiuPcm&&vozes[v].pcm==
+             patoRealPiuPcm)||
+            (!patoRealPiuPcm&&vozes[v].f0==920)))
+          ok=0; }
     /* selecao dele com beat; de outro, sem */
     modo=MODO_VS2P; selPasso=0; selChar[0]=3; selChar[1]=4;
     selShadow[0]=selShadow[1]=0; limpaVozes();
@@ -73609,7 +73887,7 @@ static int testeHeadless(void){
     if(alfaInbetween(&F[0],POSE_BLOQ15,POSE_BLOQ2,0)!=
        (int)(CLIP_AGARRAO_MUSHI[7].ghost*255.0f)) ok=0;
     F[0].actT=11;
-    if(alfaSmear(&F[0])!=40) ok=0;
+    if(alfaSmear(&F[0])!=24) ok=0;
     /* clamp de actT montado na mao */
     F[0].actT=99;
     if(quadroAgarraoMushi(&F[0])!=
@@ -73713,7 +73991,7 @@ static int testeHeadless(void){
     if(agarraoMushiNaTela(&F[0])||
        superMushiNaTela(&F[0])||
        poseBaseB(poseAtual(&F[0]))!=POSE_SOCO) ok=0;
-    F[0].act=ACT_KICK; F[0].actT=7; F[0].empurraoCD=0;
+    F[0].act=ACT_KICK; F[0].actT=9; F[0].empurraoCD=0;
     if(agarraoMushiNaTela(&F[0])||
        superMushiNaTela(&F[0])||
        poseBaseB(poseAtual(&F[0]))!=POSE_CHUTE) ok=0;
@@ -73910,14 +74188,10 @@ static int testeHeadless(void){
       for(i2=0;i2<g.total;i2++){ Caixa hu,pu;
         int esp;
         F[0].actT=i2;
-        esp=TABS[REG[k][3]][REG[k][0]==ACT_PUNCH?
-          (i2<4?i2*5/4:i2+1):REG[k][2]?
-          (i2<10?i2*14/10:i2+4):(i2<7?i2*9/7:i2+2)].pose;
+        esp=TABS[REG[k][3]][i2].pose;
         if(poseBaseB(poseAtual(&F[0]))!=poseBaseB(esp)||
            quadroNormalMushi(&F[0])!=
-             &TABS[REG[k][3]][REG[k][0]==ACT_PUNCH?
-               (i2<4?i2*5/4:i2+1):REG[k][2]?
-               (i2<10?i2*14/10:i2+4):(i2<7?i2*9/7:i2+2)]||
+             &TABS[REG[k][3]][i2]||
            !normalMushiNaTela(&F[0])||
            entradaMushiNaTela(&F[0])||
            agarraoMushiNaTela(&F[0])) ok=0;
@@ -73935,7 +74209,7 @@ static int testeHeadless(void){
     F[0].empurraoCD=0; F[0].y=-80; F[0].actT=5;
     if(poseBaseB(poseAtual(&F[0]))!=POSE_SOCO||
        !normalMushiNaTela(&F[0])) ok=0;
-    F[0].act=ACT_KICK; F[0].actT=7;
+    F[0].act=ACT_KICK; F[0].actT=9;
     if(poseBaseB(poseAtual(&F[0]))!=POSE_CHUTE||
        !normalMushiNaTela(&F[0])) ok=0;
     F[0].y=0;
@@ -74066,7 +74340,7 @@ static int testeHeadless(void){
       F[0].crouchAtk=0; F[0].empurraoCD=0;
       if(normalMushiNaTela(&F[0])||
          poseBaseB(poseAtual(&F[0]))!=POSE_SOCO) ok=0;
-      F[0].act=ACT_KICK; F[0].actT=7;
+      F[0].act=ACT_KICK; F[0].actT=9;
       if(normalMushiNaTela(&F[0])||
          poseBaseB(poseAtual(&F[0]))!=POSE_CHUTE) ok=0;
     }
@@ -75207,7 +75481,7 @@ static int testeHeadless(void){
     preparaTesteEstilo(4,430,550,100);
     cenaFrame=0; fase=FASE_LUTA; vencedor=-1;
     F[0].blocking=1; F[0].guardaTransT=99;
-    F[0].viraT=3;
+    F[0].viraT=7; /* perfil (indice 3 em 22 ticks) */
     if(quadroTransMushi(&F[0])!=
        &CLIP_VIRAR_GUARDA_MUSHI[3]) ok=0;
     F[0].viraT=99; F[0].guardaTransT=2;
@@ -78034,7 +78308,7 @@ static int testeHeadless(void){
     if(CHUTE_DARK_FRAMES!=30||CD_DARK_FRAMES!=38) ok=0;
     for(ch=0;ch<NCHAR;ch++){
       preparaTesteEstilo(ch,430,700,50);
-      F[0].act=ACT_KICK; F[0].actT=7; F[0].crouchAtk=0;
+      F[0].act=ACT_KICK; F[0].actT=9; F[0].crouchAtk=0;
       F[0].empurraoCD=0;
       if(poseBaseB(poseAtual(&F[0]))!=POSE_CHUTE) ok=0;
       desenhaLuta(); /* chute ativo novo desenha sem crash */
@@ -79317,7 +79591,7 @@ static int testeHeadless(void){
       modo=MODO_VSCPU; fase=FASE_LUTA;
       iniciaLutador(&F[0],0,300,1,0,1,1);
       F[0].poseAnt=POSE_ANDAR_B; F[0].poseTransT=0;
-      morphFamAntT[0]=1; F[0].viraT=VIRAR_FRAMES;
+      morphFamAntT[0]=1; F[0].viraT=VIRAR_TICKS; /* VIRADA_FLUIDA_2026_12_30 */
       if(!morphPode(&F[0],POSE_ANDAR15)) ok=0;
       morphFamAntT[0]=0;
       if(morphPode(&F[0],POSE_ANDAR15)) ok=0;
@@ -80434,6 +80708,43 @@ static int testeHeadless(void){
            maxDh,arTicks,ok);
     if(!ok){ printf("FALHA: sfa2 leitura 2026-12-30\n");
       erros++; } }
+  /* ESQUELETO_TREINO_2026_12_30: pontos genericos por
+     postura/facing, guia so no Treino com caixas */
+  { int ok=1,pts[13][2],pts2[13][2]; long ret0;
+    preparaTesteEstilo(4,430,700,100); /* Mushi */
+    F[0].facing=1; F[0].y=0; F[0].act=ACT_NONE;
+    F[0].crouch=0; F[0].crouchAtk=0;
+    esqueletoTreinoPontos(&F[0],pts);
+    if(pts[0][1]!=FLOOR_Y-258||pts[10][1]!=FLOOR_Y-4||
+       pts[4][0]<=430) ok=0; /* em pe: cabeca/pe/mao */
+    F[0].facing=-1; esqueletoTreinoPontos(&F[0],pts2);
+    if(pts2[4][0]>=430||pts2[0][1]!=pts[0][1]) ok=0;
+    F[0].facing=1; F[0].crouch=1;
+    esqueletoTreinoPontos(&F[0],pts2);
+    if(pts2[0][1]<=pts[0][1]+60) ok=0; /* agachado baixa */
+    F[0].crouch=0; F[0].y=-90;
+    esqueletoTreinoPontos(&F[0],pts2);
+    if(pts2[10][1]>=FLOOR_Y-90) ok=0; /* ar: pe fora do chao */
+    F[0].y=0; F[0].act=ACT_DOWN;
+    esqueletoTreinoPontos(&F[0],pts2);
+    if(pts2[0][0]<430+70||pts2[0][1]<FLOOR_Y-30||
+       pts2[10][0]>430-70) ok=0; /* deitado horizontal */
+    F[0].act=ACT_PUNCH;
+    F[0].actT=golpeLutador(&F[0]).startup;
+    esqueletoTreinoPontos(&F[0],pts2);
+    if(pts2[4][0]!=430+104) ok=0; /* mao do soco ativo */
+    modo=MODO_TREINO; treinoHitbox=1; cenaDX=0; cenaDY=0;
+    ret0=desenhoRetangulos; desenhaCaixas();
+    if(desenhoRetangulos<=ret0) ok=0; /* guia desenha */
+    modo=MODO_VS2P; ret0=desenhoRetangulos;
+    desenhaCaixas();
+    if(desenhoRetangulos!=ret0) ok=0; /* fora do treino nada */
+    treinoHitbox=0;
+    printf("esqueleto treino 2026-12-30: tracinhos/"
+           "bolinhas por postura, teto idle 274, so "
+           "Treino+caixas, ok %d\n",ok);
+    if(!ok){ printf("FALHA: esqueleto treino 2026-12-30\n");
+      erros++; } }
   printf(erros?"TESTE HEADLESS: %d FALHA(S)\n":"TESTE HEADLESS: OK\n",erros);
   return erros?1:0;
 }
@@ -80966,9 +81277,25 @@ int main(int argc,char**argv){
       ambientePlateia=plateiaAnim; /* 2.39.0 murmureio da plateia */
       if(accUs>250000L) accUs=250000L; /* travou: nao acelera pra compensar */
       passos=0;
-      /* simulacao sempre em passos fixos de 1/60s, em qualquer tela/
-         refresh: a luta anda igual no R36S, no 720x720 e no desktop */
-      while(accUs>=16667L&&passos<4){ accUs-=16667L; passos++; frameCount++;
+      /* TATICO_DEVAGAR_2026_12_30 (Guigo: ainda acelerado/
+         frenetico; quer devagarzinho, tatico, fluido, dar
+         pra perceber o botao): so na luta e no attract o
+         passo de simulacao custa 24155us em vez de
+         16667us (~0,69x, ~41,4 ticks/s na tela; era
+         21368us/0,78x e o Guigo achou ainda um
+         pouquinho rapido no spoiler Mushi x Alex). Menus/
+         intro/logo/VS/selecao continuam 16667us (60/s).
+         NENHUM tick muda por dentro: frame data, hitbox,
+         hurtbox, buffer e combos sao os mesmos em ticks,
+         so o relogio de parede da luta anda mais devagar
+         (testes headless chamam atualizaLuta direto e nao
+         sao afetados). passoUs recalcula a cada passo:
+         trocar de tela no meio nao acelera nem arrasta. */
+      while(passos<4){
+        long passoUs=(tela==TELA_LUTA||tela==TELA_ATTRACT)?
+                     24155L:16667L;
+        if(accUs<passoUs) break;
+        accUs-=passoUs; passos++; frameCount++;
         if(tela==TELA_APRESENTA){ if(apresentaT==0) somApresenta();
           apresentaT++;
           if(apresentaT>=APRESENTA_FRAMES){
@@ -81133,9 +81460,11 @@ int main(int argc,char**argv){
       /* 2.39.0 sem vsync: dorme so ate o proximo passo vencer
          (antes SDL_Delay(5) fixo somava latencia e brigava com o
          vsync). Com vsync o Present ja espera o refresh. */
-      if(!vsyncAtivo&&accUs<16667L){
-        long faltaMs=(16667L-accUs)/1000L;
-        if(faltaMs>0) SDL_Delay((Uint32)faltaMs); }
+      { long passoUs=(tela==TELA_LUTA||tela==TELA_ATTRACT)?
+                     24155L:16667L; /* TATICO_DEVAGAR_2026_12_30 */
+      if(!vsyncAtivo&&accUs<passoUs){
+        long faltaMs=(passoUs-accUs)/1000L;
+        if(faltaMs>0) SDL_Delay((Uint32)faltaMs); } }
     }
   }
   logJogoTela(logNomeTela(tela));

@@ -6,7 +6,8 @@
  * usuario/aparelho de rede, IP, texto digitado ou save;
  * so eventos do jogo, modelo generico, tela e memoria.
  * Log quebrado NUNCA fecha o jogo: toda falha aqui e
- * engolida e o jogo segue. */
+ * engolida e o jogo segue. Rotacao bloqueada (.1 travado)
+ * recomeca o arquivo: o teto de 512 KiB nunca estoura. */
 #ifndef AQUELA_GALERA_LOG_JOGO_H
 #define AQUELA_GALERA_LOG_JOGO_H
 

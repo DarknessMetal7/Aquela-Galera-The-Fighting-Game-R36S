@@ -36,6 +36,7 @@ static char logUltimoDetalhe[LOG_DETALHE_MAX + 1];
 static int logRepetidos;
 #ifdef LOG_SINAIS
 static volatile sig_atomic_t logPediuSairFlag;
+static void logAtualizarCrash(void);
 #endif
 
 const char *logJogoCaminho(void) { return logCaminho; }
@@ -72,11 +73,15 @@ static void logGravarLinha(const char *linha) {
     if (!f) return;
     if (fseek(f, 0, SEEK_END) == 0 && (tam = ftell(f)) > LOG_TETO_BYTES) {
         char velho[680];
+        int girou;
         fclose(f);
         snprintf(velho, sizeof velho, "%s.1", logCaminho);
         remove(velho);
-        rename(logCaminho, velho);
-        f = fopen(logCaminho, "ab");
+        girou = rename(logCaminho, velho) == 0;
+        /* Rotacao bloqueada (.1 travado/corrompido no SD):
+         * o teto manda -- comeca o arquivo de novo em vez
+         * de crescer sem fim e encher o cartao. */
+        f = fopen(logCaminho, girou ? "ab" : "wb");
         if (!f) return;
     }
     fputs(linha, f);
@@ -122,6 +127,9 @@ void logJogo(const char *nivel, const char *evento,
         snprintf(logUltimoEvento, sizeof logUltimoEvento, "%s", evento);
         snprintf(logUltimoDetalhe, sizeof logUltimoDetalhe, "%s", detalhe);
     }
+#ifdef LOG_SINAIS
+    logAtualizarCrash(); /* hora/tela do ultimo evento */
+#endif
     logMontar(linha, sizeof linha, nivel, evento, detalhe);
     logGravarLinha(linha);
 }
@@ -148,7 +156,16 @@ void logJogoEncerrar(const char *motivo) {
  * montado, depois devolve pro tratador padrao pra o
  * sistema registrar do jeito dele. A ultima tela e a
  * sessao ja estao nos buffers estaticos. */
-static char logCrashPrefixo[256];
+static char logCrashPrefixo[320];
+static char logVersao[64] = "?";
+static void logAtualizarCrash(void) {
+    char agora[32];
+    logAgora(agora, sizeof agora, "%Y-%m-%d %H:%M:%S");
+    snprintf(logCrashPrefixo, sizeof logCrashPrefixo,
+             "%s | %s | ERRO | crash_sinal | versao=%s "
+             "tela=%s sinal=",
+             agora, logSessao, logVersao, logTelaAtual);
+}
 static void logSinalCrash(int sig) {
     char num[16];
     int fd, n = 0;
@@ -179,15 +196,9 @@ static void logInstalarSinais(const char *versao) {
     static const int crash[] = {SIGSEGV, SIGABRT, SIGBUS,
                                 SIGFPE, SIGILL};
     size_t i;
-    char agora[32];
-    logAgora(agora, sizeof agora, "%Y-%m-%d %H:%M:%S");
-    /* A tela entra no prefixo a cada troca? Nao: o
-     * prefixo e montado na abertura e a ultima tela ja
-     * esta na linha "tela" anterior do arquivo; aqui vai
-     * versao/sessao pra amarrar o crash a abertura. */
-    snprintf(logCrashPrefixo, sizeof logCrashPrefixo,
-             "%s | %s | ERRO | crash_sinal | versao=%s sinal=",
-             agora, logSessao, versao ? versao : "?");
+    snprintf(logVersao, sizeof logVersao, "%s",
+             versao ? versao : "?");
+    logAtualizarCrash();
     for (i = 0; i < sizeof crash / sizeof crash[0]; i++)
         signal(crash[i], logSinalCrash);
     signal(SIGTERM, logSinalSair);
@@ -283,6 +294,7 @@ void logJogoIniciar(const char *pasta, const char *versao) {
     logAgora(logSessao, sizeof logSessao, "%Y%m%d-%H%M%S");
     aberta = logSessaoAnteriorAberta(anterior, sizeof anterior);
     logIniciado = 1;
+    snprintf(logTelaAtual, sizeof logTelaAtual, "-");
     logRepetidos = 0;
     logUltimoEvento[0] = 0;
     logUltimoDetalhe[0] = 0;

@@ -1,0 +1,514 @@
+{
+ "data": "2026-12-26",
+ "fonte": "Mobile 0.303.0 q_* Darkness (24 poses)",
+ "lutadores": 1,
+ "plataforma": "r36s",
+ "poses_por_lutador": 24,
+ "slots": {
+  "guigo/agachar": {
+   "antes": "48e141285f859f3746d06f92e4efa1d5",
+   "arquivo": "agachar.png",
+   "canvas_antes": [
+    186,
+    204
+   ],
+   "canvas_depois": [
+    186,
+    204
+   ],
+   "ch": 0,
+   "depois": "48e141285f859f3746d06f92e4efa1d5",
+   "fator_largura": 1.0,
+   "permille": 1000,
+   "permille_base": 1000,
+   "pose": "q_agachar_descendo_garra_chao",
+   "pose_idx": 21,
+   "ressalva": "slot livre da familia/base semantica",
+   "slot": "agachar"
+  },
+  "guigo/agachar15": {
+   "antes": "78ecf77f0d78c22d71b39672d34425cc",
+   "arquivo": "agachar15.png",
+   "canvas_antes": [
+    193,
+    204
+   ],
+   "canvas_depois": [
+    193,
+    204
+   ],
+   "ch": 0,
+   "depois": "78ecf77f0d78c22d71b39672d34425cc",
+   "fator_largura": 1.0,
+   "permille": 1000,
+   "permille_base": 1000,
+   "pose": "q_pouso_agachado_garra_chao",
+   "pose_idx": 36,
+   "ressalva": "slot livre da familia/base semantica",
+   "slot": "agachar15"
+  },
+  "guigo/agachar2": {
+   "antes": "5f178414aba686803293da21509ae913",
+   "arquivo": "agachar2.png",
+   "canvas_antes": [
+    369,
+    360
+   ],
+   "canvas_depois": [
+    369,
+    360
+   ],
+   "ch": 0,
+   "depois": "5f178414aba686803293da21509ae913",
+   "fator_largura": 1.0,
+   "permille": 1000,
+   "permille_base": 1000,
+   "pose": "q_pouso_joelhos_dobrados",
+   "pose_idx": 22,
+   "ressalva": "slot livre da familia/base semantica",
+   "slot": "agachar2"
+  },
+  "guigo/agachar_e": {
+   "antes": "e4487d3ae3870cbfb8ac6bc0b58312e9",
+   "arquivo": "agachar_e.png",
+   "canvas_antes": [
+    186,
+    204
+   ],
+   "canvas_depois": [
+    186,
+    204
+   ],
+   "ch": 0,
+   "depois": "ac94ba8d471f6d68201be03f9b97f4ce",
+   "fator_largura": 1.0,
+   "permille": 1000,
+   "permille_base": 1000,
+   "pose": "q_garra_baixa_prep",
+   "pose_idx": 145,
+   "ressalva": "slot livre da familia/base semantica",
+   "slot": "agachar_e"
+  },
+  "guigo/andar": {
+   "antes": "56dd7d5eb41d15163f3b1e6cf92509df",
+   "arquivo": "andar.png",
+   "canvas_antes": [
+    341,
+    422
+   ],
+   "canvas_depois": [
+    341,
+    422
+   ],
+   "ch": 0,
+   "depois": "56dd7d5eb41d15163f3b1e6cf92509df",
+   "fator_largura": 1.0,
+   "permille": 1000,
+   "permille_base": 1000,
+   "pose": "q_entrar_guarda_passo",
+   "pose_idx": 3,
+   "ressalva": "slot livre da familia/base semantica",
+   "slot": "andar"
+  },
+  "guigo/bloquear": {
+   "antes": "297c3f95304bfcf7933c981251eded00",
+   "arquivo": "bloquear.png",
+   "canvas_antes": [
+    197,
+    244
+   ],
+   "canvas_depois": [
+    197,
+    244
+   ],
+   "ch": 0,
+   "depois": "297c3f95304bfcf7933c981251eded00",
+   "fator_largura": 1.0,
+   "permille": 1000,
+   "permille_base": 1000,
+   "pose": "q_bloquear_garras_cruzadas",
+   "pose_idx": 19,
+   "ressalva": "slot livre da familia/base semantica",
+   "slot": "bloquear"
+  },
+  "guigo/bloquear2": {
+   "antes": "a3a03b76b00c9457030211c593344c63",
+   "arquivo": "bloquear2.png",
+   "canvas_antes": [
+    330,
+    440
+   ],
+   "canvas_depois": [
+    330,
+    440
+   ],
+   "ch": 0,
+   "depois": "a3a03b76b00c9457030211c593344c63",
+   "fator_largura": 1.0,
+   "permille": 1000,
+   "permille_base": 1000,
+   "pose": "q_bloquear_agachado_garras",
+   "pose_idx": 20,
+   "ressalva": "slot livre da familia/base semantica",
+   "slot": "bloquear2"
+  },
+  "guigo/bloquear_e": {
+   "antes": "bcdf51cd03fe3a1b2e840ec3eebdc7fe",
+   "arquivo": "bloquear_e.png",
+   "canvas_antes": [
+    197,
+    244
+   ],
+   "canvas_depois": [
+    197,
+    244
+   ],
+   "ch": 0,
+   "depois": "bcdf51cd03fe3a1b2e840ec3eebdc7fe",
+   "fator_largura": 1.0,
+   "permille": 1000,
+   "permille_base": 1000,
+   "pose": "q_impacto_guarda_recua",
+   "pose_idx": 147,
+   "ressalva": "slot livre da familia/base semantica",
+   "slot": "bloquear_e"
+  },
+  "guigo/chute2": {
+   "antes": "904f5338216eb7d24b08a87dabbfd0ec",
+   "arquivo": "chute2.png",
+   "canvas_antes": [
+    243,
+    440
+   ],
+   "canvas_depois": [
+    349,
+    440
+   ],
+   "ch": 0,
+   "depois": "3644e5d853874c4e095c671a89360c5a",
+   "fator_largura": 1.4382,
+   "permille": 1438,
+   "permille_base": 1000,
+   "pose": "q_entrar_guarda_agachado",
+   "pose_idx": 13,
+   "ressalva": "slot livre da familia/base semantica",
+   "slot": "chute2"
+  },
+  "guigo/chute3": {
+   "antes": "0f08c2b526c6d9bda830b0a59d0ba556",
+   "arquivo": "chute3.png",
+   "canvas_antes": [
+    415,
+    383
+   ],
+   "canvas_depois": [
+    415,
+    383
+   ],
+   "ch": 0,
+   "depois": "0f08c2b526c6d9bda830b0a59d0ba556",
+   "fator_largura": 1.0,
+   "permille": 1370,
+   "permille_base": 1370,
+   "pose": "q_rasteira_garra_chao",
+   "pose_idx": 70,
+   "ressalva": "slot livre da familia/base semantica",
+   "slot": "chute3"
+  },
+  "guigo/correr15": {
+   "antes": "a4e76a7d4b5ea61e2a3f26cf88d44173",
+   "arquivo": "correr15.png",
+   "canvas_antes": [
+    344,
+    360
+   ],
+   "canvas_depois": [
+    344,
+    360
+   ],
+   "ch": 0,
+   "depois": "a4e76a7d4b5ea61e2a3f26cf88d44173",
+   "fator_largura": 1.0,
+   "permille": 1000,
+   "permille_base": 1000,
+   "pose": "q_sair_guarda_agachado_sobe",
+   "pose_idx": 34,
+   "ressalva": "slot livre da familia/base semantica",
+   "slot": "correr15"
+  },
+  "guigo/correr2": {
+   "antes": "d2ef6020ebaf4a34706ca2e65ac78b20",
+   "arquivo": "correr2.png",
+   "canvas_antes": [
+    436,
+    440
+   ],
+   "canvas_depois": [
+    436,
+    440
+   ],
+   "ch": 0,
+   "depois": "d2ef6020ebaf4a34706ca2e65ac78b20",
+   "fator_largura": 1.0,
+   "permille": 1000,
+   "permille_base": 1000,
+   "pose": "q_subir_agachado_pe",
+   "pose_idx": 7,
+   "ressalva": "slot livre da familia/base semantica",
+   "slot": "correr2"
+  },
+  "guigo/correr25": {
+   "antes": "edbcb9a33dd58d51a6976b8558e1aebe",
+   "arquivo": "correr25.png",
+   "canvas_antes": [
+    437,
+    440
+   ],
+   "canvas_depois": [
+    437,
+    440
+   ],
+   "ch": 0,
+   "depois": "edbcb9a33dd58d51a6976b8558e1aebe",
+   "fator_largura": 1.0,
+   "permille": 1000,
+   "permille_base": 1000,
+   "pose": "q_descer_pe_agachado",
+   "pose_idx": 35,
+   "ressalva": "slot livre da familia/base semantica",
+   "slot": "correr25"
+  },
+  "guigo/correr_e": {
+   "antes": "c05f2e5370f6c8f7e9cabd4ac0d93910",
+   "arquivo": "correr_e.png",
+   "canvas_antes": [
+    333,
+    360
+   ],
+   "canvas_depois": [
+    333,
+    360
+   ],
+   "ch": 0,
+   "depois": "72d59940f9878b66cea2b645544b1c5d",
+   "fator_largura": 1.0,
+   "permille": 1000,
+   "permille_base": 1000,
+   "pose": "q_idle_respira_garras",
+   "pose_idx": 149,
+   "ressalva": "slot livre da familia/base semantica",
+   "slot": "correr_e"
+  },
+  "guigo/dash": {
+   "antes": "65141504e2ce9cf51fdbeb274fdaded4",
+   "arquivo": "dash.png",
+   "canvas_antes": [
+    513,
+    360
+   ],
+   "canvas_depois": [
+    513,
+    360
+   ],
+   "ch": 0,
+   "depois": "65141504e2ce9cf51fdbeb274fdaded4",
+   "fator_largura": 1.0,
+   "permille": 1000,
+   "permille_base": 1000,
+   "pose": "q_esquiva_deslize_baixo",
+   "pose_idx": 60,
+   "ressalva": "slot livre da familia/base semantica",
+   "slot": "dash"
+  },
+  "guigo/dash2": {
+   "antes": "c3317d3c1d39eab3449d91d1c39de8af",
+   "arquivo": "dash2.png",
+   "canvas_antes": [
+    477,
+    300
+   ],
+   "canvas_depois": [
+    477,
+    300
+   ],
+   "ch": 0,
+   "depois": "c3317d3c1d39eab3449d91d1c39de8af",
+   "fator_largura": 1.0,
+   "permille": 1000,
+   "permille_base": 1000,
+   "pose": "q_dash_tras_passo",
+   "pose_idx": 61,
+   "ressalva": "slot livre da familia/base semantica",
+   "slot": "dash2"
+  },
+  "guigo/dash3": {
+   "antes": "89b9aa5720330025cc8440c004c170c4",
+   "arquivo": "dash3.png",
+   "canvas_antes": [
+    403,
+    360
+   ],
+   "canvas_depois": [
+    403,
+    360
+   ],
+   "ch": 0,
+   "depois": "89b9aa5720330025cc8440c004c170c4",
+   "fator_largura": 1.0,
+   "permille": 1000,
+   "permille_base": 1000,
+   "pose": "q_garra_recuo_passo",
+   "pose_idx": 62,
+   "ressalva": "slot livre da familia/base semantica",
+   "slot": "dash3"
+  },
+  "guigo/dash4": {
+   "antes": "30cb320b34f91870460312d54bc0cb28",
+   "arquivo": "dash4.png",
+   "canvas_antes": [
+    306,
+    300
+   ],
+   "canvas_depois": [
+    306,
+    300
+   ],
+   "ch": 0,
+   "depois": "c1177bf398253c5d4e25f3af11ded378",
+   "fator_largura": 1.0,
+   "permille": 1000,
+   "permille_base": 1000,
+   "pose": "q_impacto_guarda_agachado_recua",
+   "pose_idx": 63,
+   "ressalva": "slot livre da familia/base semantica",
+   "slot": "dash4"
+  },
+  "guigo/especial15": {
+   "antes": "77bc44e5abacf530a11edd9ab0eb006a",
+   "arquivo": "especial15.png",
+   "canvas_antes": [
+    378,
+    440
+   ],
+   "canvas_depois": [
+    378,
+    440
+   ],
+   "ch": 0,
+   "depois": "77bc44e5abacf530a11edd9ab0eb006a",
+   "fator_largura": 1.0011,
+   "permille": 1041,
+   "permille_base": 1040,
+   "pose": "q_especial_prep_garras",
+   "pose_idx": 42,
+   "ressalva": "slot livre da familia/base semantica",
+   "slot": "especial15"
+  },
+  "guigo/hit": {
+   "antes": "f06b505914e26877d81dd6468bac83ab",
+   "arquivo": "hit.png",
+   "canvas_antes": [
+    448,
+    480
+   ],
+   "canvas_depois": [
+    448,
+    480
+   ],
+   "ch": 0,
+   "depois": "f06b505914e26877d81dd6468bac83ab",
+   "fator_largura": 1.0,
+   "permille": 1000,
+   "permille_base": 1000,
+   "pose": "q_apanhar_cabeca_tras",
+   "pose_idx": 18,
+   "ressalva": "slot livre da familia/base semantica",
+   "slot": "hit"
+  },
+  "guigo/hit2": {
+   "antes": "16083b89e57d1cea18885e3f358d07e7",
+   "arquivo": "hit2.png",
+   "canvas_antes": [
+    363,
+    440
+   ],
+   "canvas_depois": [
+    363,
+    440
+   ],
+   "ch": 0,
+   "depois": "16083b89e57d1cea18885e3f358d07e7",
+   "fator_largura": 1.0,
+   "permille": 1000,
+   "permille_base": 1000,
+   "pose": "q_apanhar_aereo_arqueado",
+   "pose_idx": 17,
+   "ressalva": "slot livre da familia/base semantica",
+   "slot": "hit2"
+  },
+  "guigo/idle2": {
+   "antes": "c5e8753e66e46a6327fb0d84eacbaa66",
+   "arquivo": "idle2.png",
+   "canvas_antes": [
+    324,
+    440
+   ],
+   "canvas_depois": [
+    324,
+    440
+   ],
+   "ch": 0,
+   "depois": "c5e8753e66e46a6327fb0d84eacbaa66",
+   "fator_largura": 1.0,
+   "permille": 1000,
+   "permille_base": 1000,
+   "pose": "q_sair_guarda_relaxa",
+   "pose_idx": 1,
+   "ressalva": "slot livre da familia/base semantica",
+   "slot": "idle2"
+  },
+  "guigo/pular15": {
+   "antes": "0a1873c5ea132085e15a0600ac0285e9",
+   "arquivo": "pular15.png",
+   "canvas_antes": [
+    296,
+    307
+   ],
+   "canvas_depois": [
+    296,
+    307
+   ],
+   "ch": 0,
+   "depois": "0a1873c5ea132085e15a0600ac0285e9",
+   "fator_largura": 1.0,
+   "permille": 1000,
+   "permille_base": 1000,
+   "pose": "q_pre_pulo_enrolado",
+   "pose_idx": 44,
+   "ressalva": "slot livre da familia/base semantica",
+   "slot": "pular15"
+  },
+  "guigo/pular2_c": {
+   "antes": "d80c00b59b7253921c11aa0f487416d8",
+   "arquivo": "pular2_c.png",
+   "canvas_antes": [
+    317,
+    380
+   ],
+   "canvas_depois": [
+    317,
+    380
+   ],
+   "ch": 0,
+   "depois": "d80c00b59b7253921c11aa0f487416d8",
+   "fator_largura": 1.0,
+   "permille": 1000,
+   "permille_base": 1000,
+   "pose": "q_rec_aerea_giro",
+   "pose_idx": 155,
+   "ressalva": "slot livre da familia/base semantica",
+   "slot": "pular2_c"
+  }
+ },
+ "total": 24
+}

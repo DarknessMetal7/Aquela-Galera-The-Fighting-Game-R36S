@@ -1,0 +1,514 @@
+{
+ "data": "2026-12-26",
+ "fonte": "Mobile 0.299.0 rf4_* Rafael (24 poses)",
+ "lutadores": 1,
+ "plataforma": "r36s",
+ "poses_por_lutador": 24,
+ "slots": {
+  "rafael/andar3_b": {
+   "antes": "69807253e4d1ba7ea6c99964c882b8ce",
+   "arquivo": "andar3_b.png",
+   "canvas_antes": [
+    287,
+    440
+   ],
+   "canvas_depois": [
+    287,
+    440
+   ],
+   "ch": 8,
+   "depois": "bcfa177304cc0fea32633f655e262632",
+   "fator_largura": 1.0,
+   "permille": 1000,
+   "permille_base": 1000,
+   "pose": "rf4_andar_cambaleando",
+   "pose_idx": 125,
+   "ressalva": "slot variante livre",
+   "slot": "andar3_b"
+  },
+  "rafael/bloquear_e": {
+   "antes": "bddf570139c3fdcf181f2ddce5995d56",
+   "arquivo": "bloquear_e.png",
+   "canvas_antes": [
+    157,
+    244
+   ],
+   "canvas_depois": [
+    224,
+    244
+   ],
+   "ch": 8,
+   "depois": "f8a5f2cf3e9b2a454d1f8fe1e5c5b8e4",
+   "fator_largura": 1.4288,
+   "permille": 1429,
+   "permille_base": 1000,
+   "pose": "rf4_empurrao_palmas_bebado",
+   "pose_idx": 147,
+   "ressalva": "slot variante livre",
+   "slot": "bloquear_e"
+  },
+  "rafael/cair15_b": {
+   "antes": "aab5688e7bbea85efe9abd692e2c604e",
+   "arquivo": "cair15_b.png",
+   "canvas_antes": [
+    382,
+    300
+   ],
+   "canvas_depois": [
+    382,
+    300
+   ],
+   "ch": 8,
+   "depois": "8deca0326bdd320c06b34ecc777b3140",
+   "fator_largura": 1.0,
+   "permille": 1000,
+   "permille_base": 1000,
+   "pose": "rf4_derrota_joelhos",
+   "pose_idx": 105,
+   "ressalva": "slot variante livre",
+   "slot": "cair15_b"
+  },
+  "rafael/cair15_c": {
+   "antes": "9d0187e26938245fbe3bf92a69ba7de1",
+   "arquivo": "cair15_c.png",
+   "canvas_antes": [
+    382,
+    300
+   ],
+   "canvas_depois": [
+    382,
+    300
+   ],
+   "ch": 8,
+   "depois": "f3ed5efe56816f8ae900e854505c9f99",
+   "fator_largura": 1.0,
+   "permille": 1000,
+   "permille_base": 1000,
+   "pose": "rf4_cair_de_costas",
+   "pose_idx": 151,
+   "ressalva": "slot variante livre",
+   "slot": "cair15_c"
+  },
+  "rafael/cair2_b": {
+   "antes": "f6efb7505d67b91e4739ba4120f2279d",
+   "arquivo": "cair2_b.png",
+   "canvas_antes": [
+    325,
+    300
+   ],
+   "canvas_depois": [
+    325,
+    300
+   ],
+   "ch": 8,
+   "depois": "b1b2d2efb25b30afa2b6c8bf86b035df",
+   "fator_largura": 1.0,
+   "permille": 1000,
+   "permille_base": 1000,
+   "pose": "rf4_pular_giro_bebado",
+   "pose_idx": 92,
+   "ressalva": "slot variante livre",
+   "slot": "cair2_b"
+  },
+  "rafael/cair2_c": {
+   "antes": "826c9f60c97680a356079eb418bddd19",
+   "arquivo": "cair2_c.png",
+   "canvas_antes": [
+    325,
+    300
+   ],
+   "canvas_depois": [
+    325,
+    300
+   ],
+   "ch": 8,
+   "depois": "722579f36edd503cd5ce0706fea5a85d",
+   "fator_largura": 1.0,
+   "permille": 1000,
+   "permille_base": 1000,
+   "pose": "rf4_rec_aerea_giro",
+   "pose_idx": 150,
+   "ressalva": "slot variante livre",
+   "slot": "cair2_c"
+  },
+  "rafael/chute2_c": {
+   "antes": "35cc0bf42193ad0a0b35ec6d5ec64895",
+   "arquivo": "chute2_c.png",
+   "canvas_antes": [
+    276,
+    440
+   ],
+   "canvas_depois": [
+    478,
+    440
+   ],
+   "ch": 8,
+   "depois": "850b7f787d77f248cf6580928072598c",
+   "fator_largura": 1.7324,
+   "permille": 1732,
+   "permille_base": 1000,
+   "pose": "rf4_chute_cambaleando",
+   "pose_idx": 182,
+   "ressalva": "slot variante livre",
+   "slot": "chute2_c"
+  },
+  "rafael/correr3_b": {
+   "antes": "2892a619c12a2a5ba51c918589972bc8",
+   "arquivo": "correr3_b.png",
+   "canvas_antes": [
+    466,
+    440
+   ],
+   "canvas_depois": [
+    466,
+    440
+   ],
+   "ch": 8,
+   "depois": "bac46a9d55af1da4f55209bea43e7204",
+   "fator_largura": 1.0,
+   "permille": 1000,
+   "permille_base": 1000,
+   "pose": "rf4_frente_avanco_cambaleando",
+   "pose_idx": 128,
+   "ressalva": "slot variante livre",
+   "slot": "correr3_b"
+  },
+  "rafael/correr_c": {
+   "antes": "b343d71634b2704d6e7e5bcc06ab384a",
+   "arquivo": "correr_c.png",
+   "canvas_antes": [
+    322,
+    360
+   ],
+   "canvas_depois": [
+    322,
+    360
+   ],
+   "ch": 8,
+   "depois": "83f0bb75b108c200fff5a7e91d48b649",
+   "fator_largura": 1.0,
+   "permille": 1000,
+   "permille_base": 1000,
+   "pose": "rf4_correr_cambaleando",
+   "pose_idx": 129,
+   "ressalva": "slot variante livre",
+   "slot": "correr_c"
+  },
+  "rafael/correr_e": {
+   "antes": "a2f99aa482f146862102457b2e02d3c6",
+   "arquivo": "correr_e.png",
+   "canvas_antes": [
+    322,
+    360
+   ],
+   "canvas_depois": [
+    329,
+    360
+   ],
+   "ch": 8,
+   "depois": "fb3f902c6a4a5871a2f0e0d458a76b0f",
+   "fator_largura": 1.0228,
+   "permille": 1023,
+   "permille_base": 1000,
+   "pose": "rf4_unico_chute_alto_bebado",
+   "pose_idx": 149,
+   "ressalva": "slot variante livre",
+   "slot": "correr_e"
+  },
+  "rafael/dash4_c": {
+   "antes": "a0f9fd849471df17a5296e8515e19e23",
+   "arquivo": "dash4_c.png",
+   "canvas_antes": [
+    376,
+    300
+   ],
+   "canvas_depois": [
+    376,
+    300
+   ],
+   "ch": 8,
+   "depois": "91f601f1864d966ff9c6fd440be88e52",
+   "fator_largura": 1.0,
+   "permille": 1000,
+   "permille_base": 1000,
+   "pose": "rf4_andar_tras_cambaleando",
+   "pose_idx": 143,
+   "ressalva": "slot variante livre",
+   "slot": "dash4_c"
+  },
+  "rafael/especial15_b": {
+   "antes": "91262d74522d024bea6e2f4c2d60b1c8",
+   "arquivo": "especial15_b.png",
+   "canvas_antes": [
+    527,
+    440
+   ],
+   "canvas_depois": [
+    527,
+    440
+   ],
+   "ch": 8,
+   "depois": "cd58ce031d7c237a5f870b22b8dfb875",
+   "fator_largura": 1.0,
+   "permille": 1000,
+   "permille_base": 1000,
+   "pose": "rf4_especial_giro_bebado",
+   "pose_idx": 80,
+   "ressalva": "slot variante livre",
+   "slot": "especial15_b"
+  },
+  "rafael/especial25_b": {
+   "antes": "310b494e99963fe82cb07fd772e2925e",
+   "arquivo": "especial25_b.png",
+   "canvas_antes": [
+    407,
+    440
+   ],
+   "canvas_depois": [
+    407,
+    440
+   ],
+   "ch": 8,
+   "depois": "22d3533d32b40a30a70ec3658f963e80",
+   "fator_largura": 1.0,
+   "permille": 1000,
+   "permille_base": 1000,
+   "pose": "rf4_super_giro_final",
+   "pose_idx": 95,
+   "ressalva": "slot variante livre",
+   "slot": "especial25_b"
+  },
+  "rafael/especial2_b": {
+   "antes": "067e83b7ff863217c94393bf963987ef",
+   "arquivo": "especial2_b.png",
+   "canvas_antes": [
+    276,
+    440
+   ],
+   "canvas_depois": [
+    287,
+    440
+   ],
+   "ch": 8,
+   "depois": "4c5bd885a06962fb34c60bba6e883f3b",
+   "fator_largura": 1.0387,
+   "permille": 1039,
+   "permille_base": 1000,
+   "pose": "rf4_max_carregando_bebado",
+   "pose_idx": 79,
+   "ressalva": "slot variante livre",
+   "slot": "especial2_b"
+  },
+  "rafael/esquiva2_b": {
+   "antes": "4c15c739f6d26fdbc81fc7af6cf3d8f3",
+   "arquivo": "esquiva2_b.png",
+   "canvas_antes": [
+    275,
+    260
+   ],
+   "canvas_depois": [
+    275,
+    260
+   ],
+   "ch": 8,
+   "depois": "dc86610da057cf5c7a3de8157a31473d",
+   "fator_largura": 1.0,
+   "permille": 1000,
+   "permille_base": 1000,
+   "pose": "rf4_esquiva_abaixa_bebado",
+   "pose_idx": 91,
+   "ressalva": "slot variante livre",
+   "slot": "esquiva2_b"
+  },
+  "rafael/esquiva3_c": {
+   "antes": "b5d0d5988da131249072c4416dd3c035",
+   "arquivo": "esquiva3_c.png",
+   "canvas_antes": [
+    210,
+    340
+   ],
+   "canvas_depois": [
+    356,
+    340
+   ],
+   "ch": 8,
+   "depois": "d600180aefed8c9d2ab9c9d9ef950a19",
+   "fator_largura": 1.6944,
+   "permille": 1694,
+   "permille_base": 1000,
+   "pose": "rf4_rasteira_giro_bebado",
+   "pose_idx": 183,
+   "ressalva": "slot variante livre",
+   "slot": "esquiva3_c"
+  },
+  "rafael/esquiva_c": {
+   "antes": "5a47fa11e6cdd5971d7799d8a420bac8",
+   "arquivo": "esquiva_c.png",
+   "canvas_antes": [
+    240,
+    300
+   ],
+   "canvas_depois": [
+    240,
+    300
+   ],
+   "ch": 8,
+   "depois": "7693a0f59ee055ca9a64bd37f43358c9",
+   "fator_largura": 1.0,
+   "permille": 1000,
+   "permille_base": 1000,
+   "pose": "rf4_rolamento_mao_chao",
+   "pose_idx": 142,
+   "ressalva": "slot variante livre",
+   "slot": "esquiva_c"
+  },
+  "rafael/hit2_b": {
+   "antes": "ebb8e5c561df6b91ed0feb616ebd96b1",
+   "arquivo": "hit2_b.png",
+   "canvas_antes": [
+    296,
+    440
+   ],
+   "canvas_depois": [
+    444,
+    440
+   ],
+   "ch": 8,
+   "depois": "c1fefadf80f7dcd792349e7d6ded2f14",
+   "fator_largura": 1.4993,
+   "permille": 1499,
+   "permille_base": 1000,
+   "pose": "rf4_forte_soco_giro",
+   "pose_idx": 94,
+   "ressalva": "slot variante livre",
+   "slot": "hit2_b"
+  },
+  "rafael/idle25_c": {
+   "antes": "c76ef09a07b076ad63b27bc6d6cdc662",
+   "arquivo": "idle25_c.png",
+   "canvas_antes": [
+    407,
+    440
+   ],
+   "canvas_depois": [
+    407,
+    440
+   ],
+   "ch": 8,
+   "depois": "d3030ada97b5f8f0b8dfeb9ba521f4d6",
+   "fator_largura": 1.0,
+   "permille": 1000,
+   "permille_base": 1000,
+   "pose": "rf4_recuo_escorregando",
+   "pose_idx": 174,
+   "ressalva": "slot variante livre",
+   "slot": "idle25_c"
+  },
+  "rafael/idle3_b": {
+   "antes": "2c04176e07657cce54b13397ae423fa4",
+   "arquivo": "idle3_b.png",
+   "canvas_antes": [
+    276,
+    440
+   ],
+   "canvas_depois": [
+    276,
+    440
+   ],
+   "ch": 8,
+   "depois": "b4720bed77b023729f9ea636bc4df918",
+   "fator_largura": 1.0,
+   "permille": 1000,
+   "permille_base": 1000,
+   "pose": "rf4_entrada_cambaleando",
+   "pose_idx": 72,
+   "ressalva": "slot variante livre",
+   "slot": "idle3_b"
+  },
+  "rafael/levantar25_b": {
+   "antes": "c675124d82ee797b3a84876b8cf4c259",
+   "arquivo": "levantar25_b.png",
+   "canvas_antes": [
+    159,
+    171
+   ],
+   "canvas_depois": [
+    159,
+    171
+   ],
+   "ch": 8,
+   "depois": "fd52c78dc719725f47af9b0f3114167c",
+   "fator_largura": 1.0,
+   "permille": 1000,
+   "permille_base": 1000,
+   "pose": "rf4_levantar_cambaleando",
+   "pose_idx": 109,
+   "ressalva": "slot variante livre",
+   "slot": "levantar25_b"
+  },
+  "rafael/taunt15_b": {
+   "antes": "a5bcb54c8d99fdd06ef5e0590a1fe119",
+   "arquivo": "taunt15_b.png",
+   "canvas_antes": [
+    235,
+    440
+   ],
+   "canvas_depois": [
+    235,
+    440
+   ],
+   "ch": 8,
+   "depois": "a4ae3aa216cc769fd281f0a583e76f32",
+   "fator_largura": 1.0,
+   "permille": 1000,
+   "permille_base": 1000,
+   "pose": "rf4_taunt_riso_bebado",
+   "pose_idx": 83,
+   "ressalva": "slot variante livre",
+   "slot": "taunt15_b"
+  },
+  "rafael/tonto_c": {
+   "antes": "b636d9e20965f8fa82d5955c5e5fae87",
+   "arquivo": "tonto_c.png",
+   "canvas_antes": [
+    256,
+    440
+   ],
+   "canvas_depois": [
+    256,
+    440
+   ],
+   "ch": 8,
+   "depois": "c6e4ebd5753a45284ef2c8ae25755965",
+   "fator_largura": 1.0,
+   "permille": 1000,
+   "permille_base": 1000,
+   "pose": "rf4_tonto_olhos_girando",
+   "pose_idx": 156,
+   "ressalva": "slot variante livre",
+   "slot": "tonto_c"
+  },
+  "rafael/vitoria25_b": {
+   "antes": "f5b04a49b8ecb59f9261e6ad0fa23cc8",
+   "arquivo": "vitoria25_b.png",
+   "canvas_antes": [
+    269,
+    440
+   ],
+   "canvas_depois": [
+    307,
+    440
+   ],
+   "ch": 8,
+   "depois": "245c645f6a826d889d5d7a429a853627",
+   "fator_largura": 1.1424,
+   "permille": 1142,
+   "permille_base": 1000,
+   "pose": "rf4_vitoria_comemora_cambaleando",
+   "pose_idx": 159,
+   "ressalva": "slot variante livre",
+   "slot": "vitoria25_b"
+  }
+ },
+ "total": 24
+}

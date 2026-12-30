@@ -5362,6 +5362,16 @@ static int chDesenhoSombra(int shadow,int ch,int pose){
    274x125 e selecao 216x98 pra todos (+-1 de rounding). */
 static const int FATOR_PROPORCAO[12]={
   1000,882,1010,926,889,922,961,767,1202,882,985,971};
+/* TREMIDA_GEOMETRIA_2026_12_30: exibicao do token extra =
+   pose-base (invariante dos pinos D2/D3: largura/ancora/
+   altura iguais as da base, tronco pregado em x). O que
+   tremia era o resto: fantasma inbetween renascendo a
+   cada tick (token troca todo tick no clip idle/loco,
+   transT sempre 0, silhueta anterior sempre atras) e a
+   geometria seguir o token quando o arquivo carregado
+   era a reserva (base/idle). Correcoes: alfaInbetween
+   so na troca de pose-base e geometria da pose real do
+   arquivo (poseRealTex). */
 static int larguraPoseBruta(int ch,int pose,int dh){
   if(ch==6&&ALEXD_W[pose]) return ALEXD_W[pose]*96*dh/(100*DARK_H[pose]);
   if(ch==7&&MUSHIE_W[pose]) return MUSHIE_W[pose]*116*dh/(100*DARK_H[pose]);
@@ -6357,12 +6367,6 @@ static void tocarRiffLogo(void){
     vozes[slot].fase=0; vozes[slot].pan=0;
     vozes[slot].seq=++vozSeq; vozes[slot].ativo=1; }
   if(audioDev) SDL_UnlockAudioDevice(audioDev); }
-static void cortarRiffLogo(void){
-  if(!riffLogoPcm) return;
-  if(audioDev) SDL_LockAudioDevice(audioDev);
-  { int i; for(i=0;i<MAXVOZ;i++)
-      if(vozes[i].ativo&&vozes[i].pcm==riffLogoPcm) vozes[i].ativo=0; }
-  if(audioDev) SDL_UnlockAudioDevice(audioDev); }
 static void somVitoria(void){ somPanCentro(); /* fim da partida: frase subindo
    em Mi menor (mi-sol-si-mi), original, sem voz */
   somTom(659,659,420,5400,0); somTom(784,784,420,4800,0);
@@ -6979,6 +6983,13 @@ static void somEscolheuEstilo(int ch){
 #define TEX_MAX 6017 /* TRIPLO30_PV_2026_12_29: pior par 5358+659=6017 */ /* TRIPLO30_JAO_2026_12_29: pior par 5334+659=5993 */ /* TRIPLO30_BATUTA_2026_12_29: pior par 5142+635=5777 */ /* TRIPLO30_DARKNESS_2026_12_29: pior par 5118+635=5753 */ /* TRIPLO29_PV_2026_12_29: pior par 5094+635=5729 */ /* TRIPLO29_JAO_2026_12_29: pior par 5070+635=5705 */ /* TRIPLO29_GIL_2026_12_29: pior par 5046+635=5681 */ /* TRIPLO29_RAFAEL_2026_12_29: pior par 5022+635=5657 */ /* TRIPLO29_SOMBRA_2026_12_29: pior par 4998+635=5633 */ /* TRIPLO29_MUSHI_2026_12_29: pior par 4974+635=5609 */ /* TRIPLO29_PIU_2026_12_29: pior par 4950+635=5585 */ /* TRIPLO29_ALEX_2026_12_29: pior par 4926+635=5561 */ /* TRIPLO29_NUSCAS_2026_12_29: pior par 4902+635=5537 */ /* TRIPLO29_BATUTA_2026_12_29: pior par 4878+611=5489 */ /* TRIPLO29_DARKNESS_2026_12_29: pior par 4854+611=5465 */ /* TRIPLO28_PV_2026_12_29: pior par 4830+611=5441 */ /* TRIPLO28_JAO_2026_12_29: pior par 4806+611=5417 */ /* TRIPLO28_GIL_2026_12_29: pior par 4782+611=5393 */ /* TRIPLO28_RAFAEL_2026_12_29: pior par 4758+611=5369 */ /* TRIPLO28_SOMBRA_2026_12_29: pior par 4734+611=5345 */ /* TRIPLO28_MUSHI_2026_12_29: pior par 4710+611=5321 */ /* TRIPLO28_PIU_2026_12_29: pior par 4686+611=5297 */ /* TRIPLO28_ALEX_2026_12_29: pior par 4662+611=5273 */ /* TRIPLO28_NUSCAS_2026_12_29: pior par 4638+611=5249 */ /* TRIPLO28_BATUTA_2026_12_29: pior par 4614+587=5201 */ /* TRIPLO28_DARKNESS_2026_12_29: pior par 4590+587=5177 */ /* TRIPLO27_PV_2026_12_29: pior par 4566+587=5153 */ /* TRIPLO27_JAO_2026_12_29: pior par 4542+587=5129 */ /* TRIPLO27_GIL_2026_12_29: pior par 4518+587=5105 */ /* TRIPLO27_RAFAEL_2026_12_29: pior par 4494+587=5081 */ /* TRIPLO27_SOMBRA_2026_12_29: pior par 4470+587=5057 */ /* TRIPLO27_MUSHI_2026_12_29: pior par 4446+587=5033 */ /* TRIPLO27_PIU_2026_12_29: pior par 4422+587=5009 */ /* TRIPLO27_ALEX_2026_12_29: pior par 4398+587=4985 */ /* TRIPLO27_NUSCAS_2026_12_29: pior par 4374+587=4961 */ /* TRIPLO27_BATUTA_2026_12_29: pior par 4350+563=4913 */ /* TRIPLO27_DARKNESS_2026_12_29: pior par 4326+563=4889 */ /* TRIPLO26_RAFAEL_2026_12_29: pior par 4302+563=4865 */ /* TRIPLO26_ALEX_2026_12_29: pior par 4278+563=4841 */ /* TRIPLO26_NUSCAS_2026_12_29: pior par 4254+563=4817 */ /* TRIPLO25_PV_2026_12_29: pior par 4230+539=4769 */ /* TRIPLO25_JAO_2026_12_29: pior par 4206+539=4745 */ /* TRIPLO25_GIL_2026_12_29: pior par 4182+539=4721 */ /* TRIPLO25_RAFAEL_2026_12_29: pior par 4158+539=4697 */ /* TRIPLO25_SOMBRA_2026_12_29: pior par 4134+539=4673 */ /* TRIPLO25_MUSHI_2026_12_29: pior par 4110+539=4649 */ /* TRIPLO25_PIU_2026_12_29: pior par 4086+539=4625 */ /* TRIPLO25_ALEX_2026_12_29: pior par 4062+539=4601 */ /* TRIPLO25_NUSCAS_2026_12_29: pior par 4038+539=4577 */ /* TRIPLO25_BATUTA_2026_12_29: pior par 4014+539=4553 */ /* TRIPLO25_DARKNESS_2026_12_29: pior par 3990+515=4505 */ /* TRIPLO24_PV_2026_12_29: pior par 3966+515=4481 */ /* TRIPLO24_JAO_2026_12_29: pior par 3942+515=4457 */ /* TRIPLO24_GIL_2026_12_29: pior par 3918+515=4433 */ /* TRIPLO24_RAFAEL_2026_12_29: pior par 3894+515=4409 */ /* TRIPLO24_SOMBRA_2026_12_29: pior par 3870+515=4385 */ /* TRIPLO24_MUSHI_2026_12_29: pior par 3846+515=4361 */ /* TRIPLO24_PIU_2026_12_29: pior par 3822+515=4337 */ /* TRIPLO24_ALEX_2026_12_29: pior par 3798+515=4313 */ /* TRIPLO24_NUSCAS_2026_12_29: pior par 3774+515=4289 */ /* TRIPLO24_BATUTA_2026_12_29: pior par 3750+515=4265 */ /* TRIPLO24_DARKNESS_2026_12_29: pior par 3726+491=4217 */ /* TRIPLO23_JAO_2026_12_29: pior par 3678+491=4169 */ /* TRIPLO23_GIL_2026_12_29: pior par 3654+491=4145 */ /* TRIPLO23_RAFAEL_2026_12_29: pior par 3630+491=4121 */ /* TRIPLO23_SOMBRA_2026_12_29: pior par 3606+491=4097 */ /* TRIPLO23_MUSHI_2026_12_29: pior par 3582+491=4073 */ /* TRIPLO23_PIU_2026_12_29: pior par 3558+491=4049 */ /* TRIPLO23_ALEX_2026_12_29: pior par 3534+491=4025 */ /* TRIPLO23_NUSCAS_2026_12_29: pior par 3510+491=4001 */ /* TRIPLO23_BATUTA_2026_12_29: pior par 3486+491=3977 */ /* TRIPLO23_DARKNESS_2026_12_29: pior par 3462+467=3929 */ /* TRIPLO22_JAO_2026_12_29: pior par 3414+467=3881 */ /* TRIPLO22_GIL_2026_12_29: pior par 3390+467=3857 */ /* TRIPLO22_RAFAEL_2026_12_29: pior par 3366+467=3833 */ /* TRIPLO22_SOMBRA_2026_12_29: pior par 3342+467=3809 */ /* TRIPLO22_MUSHI_2026_12_29: pior par 3318+467=3785 */ /* TRIPLO22_PIU_2026_12_29: pior par 3294+467=3761 */ /* TRIPLO22_ALEX_2026_12_29: pior par 3270+467=3737 */ /* TRIPLO22_NUSCAS_2026_12_29: pior par 3246+467=3713 */ /* TRIPLO22_BATUTA_2026_12_29: pior par 3222+467=3689 */ /* TRIPLO22_DARKNESS_2026_12_29: pior par 3198+443=3641 */ /* TRIPLO16_JAO_2026_12_28: pior par 1830+323=2153 */ /* TRIPLO14_DARKNESS_2026_12_28: pior par 1086+251=1337 */ /* TRIPLO12_BATUTA_2026_12_28: pior par Batuta582+203=785 */ /* TRIPLO12_DARKNESS_2026_12_27: pior par Darkness558+203=761 */ /* TRIPLO11_PV_2026_12_27: pior par Darkness534+203=737 */ /* TRIPLO11_JAO_2026_12_27: pior par Darkness510+203=713 */ /* TRIPLO11_GIL_2026_12_27: pior par Darkness486+203=689 */ /* TRIPLO11_RAFAEL_2026_12_27: pior par Darkness462+203=665 */ /* TRIPLO11_SOMBRA_2026_12_27: pior par Darkness438+203=641 */ /* TRIPLO11_MUSHI_2026_12_27: pior par Darkness414+203=617 */ /* TRIPLO11_PIU_2026_12_27: pior par Darkness390+203=593 */ /* TRIPLO11_ALEX_2026_12_27: pior par Darkness366+Alex203=569 */ /* TRIPLO11_NUSCAS_2026_12_27: pior par 318+203=521 */ /* TRIPLO11_BATUTA_2026_12_27: pior par 294+203=497 */ /* TRIPLO11_DARKNESS_2026_12_27: pior par 294+179=473 */ /* TRIPLO10_DARKNESS_2026_12_27: pior par 270+179=449 */ /* ATLAS_EXTRA8_2026_12_27: pior par 246+179=425 */ /* ATLAS_EXTRA3_2026_12_27: pior par 222+179=401 */ /* ATLAS_EXTRA_2026_12_27: pior par 198+179=377 */
 static SDL_Texture* texCache[NCHAR+1][NPOSE];
 static int texW[NCHAR+1][NPOSE], texH[NCHAR+1][NPOSE];
+/* TREMIDA_GEOMETRIA_2026_12_30: pose do arquivo que de fato
+   carregou (token, pose-base de reserva ou idle). A
+   geometria do desenho segue ESTA pose, nao o token
+   pedido: token de outro lutador sem arquivo aqui caia
+   pra textura da base mas era desenhado no retangulo do
+   token (espremia/esticava e pulava a ancora). */
+static short texPoseReal[NCHAR+1][NPOSE];
 static int texUso[NCHAR+1][NPOSE]; /* ordem do ultimo uso */
 static int texTotal, texRelogio;
 /* 1.29.0 contadores do cache (harness de performance/memoria):
@@ -7011,6 +7022,7 @@ static void texAbreEspaco(void){
   SDL_DestroyTexture(texCache[vc][vp]);
   texBytes-=(long)texW[vc][vp]*texH[vc][vp]*4;
   texCache[vc][vp]=NULL; texW[vc][vp]=texH[vc][vp]=0;
+  texPoseReal[vc][vp]=(short)vp;
   texTotal--; texDescartes++;
   }
 }
@@ -7088,6 +7100,7 @@ static SDL_Texture* spriteTex(int ch,int pose,int*w,int*h){
     texAbreEspaco();
     snprintf(path,sizeof path,"%s/sprites/%s/skin1/%s.png",baseDir,
              CHAR_DIR[ch],POSE_NAME[pose]);
+    texPoseReal[ch][pose]=(short)pose;
     texCache[ch][pose]=carregaPNG(path,&texW[ch][pose],
                                   &texH[ch][pose]);
     if(!texCache[ch][pose]){
@@ -7106,12 +7119,14 @@ static SDL_Texture* spriteTex(int ch,int pose,int*w,int*h){
                  baseDir,CHAR_DIR[ch],POSE_NAME[base]);
         texCache[ch][pose]=carregaPNG(path,&texW[ch][pose],
                                       &texH[ch][pose]);
+        if(texCache[ch][pose]) texPoseReal[ch][pose]=(short)base;
       }
       if(!texCache[ch][pose]){
         snprintf(path,sizeof path,"%s/sprites/%s/skin1/idle.png",
                  baseDir,CHAR_DIR[ch]);
         texCache[ch][pose]=carregaPNG(path,&texW[ch][pose],
                                       &texH[ch][pose]);
+        if(texCache[ch][pose]) texPoseReal[ch][pose]=POSE_IDLE;
       }
     }
     if(texCache[ch][pose]){ texTotal++; texCargas++;
@@ -7127,6 +7142,12 @@ static SDL_Texture* spriteTex(int ch,int pose,int*w,int*h){
   return texCache[ch][pose];
 }
 
+
+/* pose cuja geometria (altura/largura/ancora) vale pro
+   desenho: a do arquivo carregado; sem textura, o token */
+static int poseRealTex(int ch,int pose){
+  if(ch<0||ch>CH_SOMBRA||pose<0||pose>=NPOSE) return pose;
+  return texCache[ch][pose]?texPoseReal[ch][pose]:pose; }
 
 /* ---------- 2.51.0 INTERMEDIARIO MORPH ENTRE POSES ----------
    O Guigo cobrou (2026-12-22 19:39-19:41): animacoes
@@ -7180,7 +7201,7 @@ static float morphGridC[40*30],morphGridT[40*30];
 /* pixels do PNG da pose (mesma reserva do spriteTex:
    pose-base da familia, depois idle) */
 static unsigned char* morphPixelsPose(int ch,int pose,
-                                      int*ow,int*oh){
+                                      int*ow,int*oh,int*oreal){
   char path[768]; int tent;
   for(tent=0;tent<3;tent++){
     int p=tent==0?pose:(tent==1?poseBaseB(pose):POSE_IDLE);
@@ -7199,18 +7220,18 @@ static unsigned char* morphPixelsPose(int ch,int pose,
     lodepng_state_cleanup(&st);
     if(lodepng_decode32(&px,&w,&h,dadosPNG,n)!=0||!px){
       free(px); continue; }
-    *ow=(int)w; *oh=(int)h; return px;
+    *ow=(int)w; *oh=(int)h; if(oreal) *oreal=p; return px;
   }
   return NULL;
 }
 /* desenha a pose normalizada (premultiplicado) no canvas */
 static void morphNormaliza(unsigned char*canvas,int W,int H,
                            int ox,int oy,int ch,int pose){
-  int iw=0,ih=0,dh,dw,anc,x0,y0,x,y;
-  unsigned char*img=morphPixelsPose(ch,pose,&iw,&ih);
+  int iw=0,ih=0,dh,dw,anc,x0,y0,x,y,real=pose;
+  unsigned char*img=morphPixelsPose(ch,pose,&iw,&ih,&real);
   if(!img) return;
-  dh=alturaPose(ch,pose,274); dw=larguraPose(ch,pose,dh);
-  anc=ancoraPose(ch,pose);
+  dh=alturaPose(ch,real,274); dw=larguraPose(ch,real,dh);
+  anc=ancoraPose(ch,real);
   x0=ox-dw*anc/100; y0=oy-dh;
   for(y=0;y<dh;y++){
     float sy=((y+0.5f)*ih/dh)-0.5f;
@@ -7320,13 +7341,16 @@ static float morphSaltoSilhueta(const unsigned char*X,
 }
 /* gera a textura do intermediario A->B (t=0,5) ou NULL */
 static MorphTex* morphGera(int ch,int a,int b){
-  int dhA,dhB,dwA,dwB,ancA,ancB,esqA,esqB,esq,dir,topo,W,H,ox,oy;
+  int dhA,dhB,dwA,dwB,ancA,ancB,esqA,esqB,esq,dir,topo,W,H,ox,oy,aGeo,bGeo;
   int fw,fh,gw,gh,gx,gy,x,y,i,vitima=-1;
   Uint64 ini,freq; MorphTex*m;
-  dhA=alturaPose(ch,a,274); dwA=larguraPose(ch,a,dhA);
-  ancA=ancoraPose(ch,a); esqA=-dwA*ancA/100;
-  dhB=alturaPose(ch,b,274); dwB=larguraPose(ch,b,dhB);
-  ancB=ancoraPose(ch,b); esqB=-dwB*ancB/100;
+  { int wtmp,htmp; spriteTex(ch,a,&wtmp,&htmp);
+    spriteTex(ch,b,&wtmp,&htmp); } /* geometria do arquivo real */
+  aGeo=poseRealTex(ch,a); bGeo=poseRealTex(ch,b);
+  dhA=alturaPose(ch,aGeo,274); dwA=larguraPose(ch,aGeo,dhA);
+  ancA=ancoraPose(ch,aGeo); esqA=-dwA*ancA/100;
+  dhB=alturaPose(ch,bGeo,274); dwB=larguraPose(ch,bGeo,dhB);
+  ancB=ancoraPose(ch,bGeo); esqB=-dwB*ancB/100;
   esq=(esqA<esqB?esqA:esqB)-6;
   dir=(esqA+dwA>esqB+dwB?esqA+dwA:esqB+dwB)+6;
   topo=-(dhA>dhB?dhA:dhB)-6;
@@ -30171,6 +30195,14 @@ static int alfaInbetween(Fighter*f,int poseAnt,int pose,int transT){
      congelada, entao o alfa velho ficaria grudado) */
   if(superCongelaT>0) return 0;
   if(poseAnt==pose||transT<0||transT>=4) return 0;
+  /* TREMIDA_2026_12_30: token variante da MESMA pose-base
+     nao renasce fantasma. O clip idle/locomocao troca de
+     token todo tick; sem isto transT ficava sempre 0 e a
+     silhueta anterior (alfa do ghost do clip) ficava
+     permanentemente atras, deslocada a cada troca de
+     desenho = tremida. Fantasma so quando a pose-base
+     muda de verdade (transicao legivel, como antes). */
+  if(poseBaseB(poseAnt)==poseBaseB(pose)) return 0;
   /* 1.58.0 esquiva girando: teto baixo no fantasma
      (0,22 do Mobile = 56), sem segundo rosto no giro */
   if(f->act==ACT_ESQUIVA){
@@ -36399,7 +36431,7 @@ static int poseAtual(Fighter*f){
  if(estado==6) ciclo=0;
  else if(estado==7) ciclo=faseT/72;
  else if(f->act!=ACT_NONE) ciclo=cenaFrame-f->actT;
- else ciclo=cenaFrame/36;
+ else ciclo=(cenaFrame+(f==&F[1]?18:0))/36; /* P2 defasado */
  long variante=((ciclo%(nVar+nRefit+1))+nVar+nRefit+1)%(nVar+nRefit+1);
  if(variante==nVar+nRefit) return pose;
  if(variante>=nVar){ variante-=nVar;
@@ -37893,17 +37925,18 @@ static void desenhaLutador(Fighter*f,int altura){
   int chD=chDesenhoSombra(f->shadow,f->ch,pose);
   int chDAnt=chDesenhoSombra(f->shadow,f->ch,f->poseAnt);
   SDL_Texture*t=spriteTex(chD,pose,&w,&h);
-  int dw,dh=alturaPose(f->ch,pose,altura),dx,dy,anc;
+  int poseGeo=poseRealTex(chD,pose);
+  int dw,dh=alturaPose(f->ch,poseGeo,altura),dx,dy,anc;
   if(!t||h<=0){ /* reserva: silhueta simples, nunca tela vazia */
     cor(f->shadow?10:120,20,160,255);
     ret((int)f->x-24,FLOOR_Y-170+(int)f->y,48,170); return;
   }
-  dw=larguraPose(chD,pose,dh); /* 1.6.3: proporcao do Darkness */
+  dw=larguraPose(chD,poseGeo,dh); /* geometria do arquivo real */
   /* 1.34.0 pouso SEM achatar o sprite aprovado (antes dw/dh
      deformavam 9%): o amortecimento e a sequencia de poses
      de 4 tempos + inbetween, pes pregados no chao. */
   /* ancora no centro do corpo: o membro estendido nao desloca o tronco */
-  anc=ancoraPose(chD,pose);
+  anc=ancoraPose(chD,poseGeo);
   dx=f->facing>0? (int)f->x-dw*anc/100 : (int)f->x-dw*(100-anc)/100;
   dy=FLOOR_Y-dh+(int)f->y;   /* pes no chao (pose caida rente ao chao) */
   /* 2.51.0 intermediario morph: 1 quadro opaco entre a
@@ -38242,7 +38275,7 @@ static void desenhaLutador(Fighter*f,int altura){
     if(morphPoseF[morphLado(f)]==pose&&f->poseTransT<4) alfaIb=0; /* 2.51.0
       morph ja fez a transicao: sem fantasma crossfade */
     if(alfaIb>0){
-    int w2=0,h2=0,dh2=alturaPose(f->ch,f->poseAnt,altura),dw2,dx2,anc2;
+    int w2=0,h2=0,dh2,dw2,dx2,anc2,poseGeoAnt;
     /* 1.34.0 virando de lado, o fantasma fica virado pro lado
        ANTIGO e some atras do corpo novo (virada de verdade,
        nao espelho seco); alfa baixo, rosto nao coberto */
@@ -38255,8 +38288,10 @@ static void desenhaLutador(Fighter*f,int altura){
     int deltaX=dx-baseDx,deltaY=dy-(FLOOR_Y-dh+(int)f->y);
     SDL_Texture*t2=spriteTex(chDAnt,f->poseAnt,&w2,&h2);
     if(t2&&h2>0){
-      dw2=larguraPose(chDAnt,f->poseAnt,dh2);
-      anc2=ancoraPose(chDAnt,f->poseAnt);
+      poseGeoAnt=poseRealTex(chDAnt,f->poseAnt);
+      dh2=alturaPose(f->ch,poseGeoAnt,altura);
+      dw2=larguraPose(chDAnt,poseGeoAnt,dh2);
+      anc2=ancoraPose(chDAnt,poseGeoAnt);
       dx2=(ladoFantasma>0?(int)f->x-dw2*anc2/100
                       :(int)f->x-dw2*(100-anc2)/100)+deltaX;
       { SDL_Rect dst={dx2+cenaDX,
@@ -40733,9 +40768,11 @@ static void desenhaSpriteTelaAlfa(int ch,int pose,int cx,int chao,
      em versao trevas (tinta escura + olhos vermelhos),
      nunca o corpo encapuzado; escuro=2 e o veu do final */
   int propriaTela=0;
-  int w=0,h=0,dh=alturaPose(ch,pose,altura),dw,dx,anc,i;
+  int w=0,h=0,dh,dw,dx,anc,i,poseGeo;
   SDL_Texture*t=spriteTex(ch,pose,&w,&h);
-  dw=larguraPose(ch,pose,dh); anc=ancoraPose(ch,pose);
+  poseGeo=poseRealTex(ch,pose);
+  dh=alturaPose(ch,poseGeo,altura);
+  dw=larguraPose(ch,poseGeo,dh); anc=ancoraPose(ch,poseGeo);
   dx=facing>0?cx-dw*anc/100:cx-dw*(100-anc)/100;
   modoMistura(SDL_BLENDMODE_BLEND);
   for(i=3;i>=0;i--){ int sw=dw*(46+i*14)/100;
@@ -47815,8 +47852,8 @@ static void desenhaPracaIntro(int dy,int t){
 static void desenhaLogoTeam(void){
  /* 2.468.0 LOGO_TEAM_DARKNESS_METAL_2026_12_29: logo da
   * desenvolvedora aprovada antes da intro, 144 quadros (2,4s),
-  * fit sem cortar (640x384 centrado em 640x480), qualquer
-  * aperto pula pra intro, sem travar. */
+  * fit sem cortar (640x384 centrado em 640x480), NAO
+  * pulavel: completa ate a intro, sem travar. */
  cor(0,0,0,255); ret(0,0,LW,LH);
  if(texLogoTeam){ int w=LW,h=logoTeamH*w/(logoTeamW?logoTeamW:1);
   if(h>LH){h=LH;w=logoTeamW*h/(logoTeamH?logoTeamH:1);}
@@ -48123,6 +48160,7 @@ static void desenhaFichaSpriteEscala(int idx,int cx,int chao,
   SDL_Texture*t=spriteTex(ch,pose,&w,&h);
   SDL_Rect r;
   if(!t||h<=0) return;
+  pose=poseRealTex(ch,pose);
   dh=alturaPose(ch,pose,altura);
   dw=(int)(larguraPose(ch,pose,dh)*escX);
   if(dw<2) dw=2;
@@ -79366,8 +79404,11 @@ int main(int argc,char**argv){
          refresh: a luta anda igual no R36S, no 720x720 e no desktop */
       while(accUs>=16667L&&passos<4){ accUs-=16667L; passos++; frameCount++;
         if(tela==TELA_LOGO){ if(logoT==0) tocarRiffLogo(); logoT++;
-          if(logoT>=144||qualquerAperto(&fis[0],&fis[1])){
-            cortarRiffLogo();
+          /* logo da equipe NAO pulavel: roda completa (144f,
+             fade/zoom/riff inteiros); toque/botao aqui nao
+             pula nem fica travado pra pular a intro depois
+             (aperto consumido e limpo a cada passo) */
+          if(logoT>=144){
             tela=TELA_INTRO; introT=0; introIdleT=0; } }
         else if(tela==TELA_INTRO){ /* 1.26.0 intro da praca -> titulo */
           introAtualiza();

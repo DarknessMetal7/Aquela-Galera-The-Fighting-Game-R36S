@@ -1,0 +1,514 @@
+{
+ "data": "2026-12-26",
+ "fonte": "Mobile 0.279.0 hr_* Rafael historia (24 poses de cena)",
+ "lutadores": 1,
+ "plataforma": "r36s",
+ "poses_por_lutador": 24,
+ "slots": {
+  "rafael/andar15": {
+   "antes": "78dbb34aaea9fba8e67d113cb1a88ac2",
+   "arquivo": "andar15.png",
+   "canvas_antes": [
+    225,
+    422
+   ],
+   "canvas_depois": [
+    239,
+    422
+   ],
+   "ch": 8,
+   "depois": "61d685f4caceba7163d375ae466454c8",
+   "fator_largura": 1.063,
+   "permille": 1063,
+   "permille_base": 1000,
+   "pose": "hr_chega_cambaleio",
+   "pose_idx": 32,
+   "ressalva": "DERIVADO: cena em slot derivado",
+   "slot": "andar15"
+  },
+  "rafael/andar25": {
+   "antes": "e4205244c7cf360f4dec60ad2be0b28d",
+   "arquivo": "andar25.png",
+   "canvas_antes": [
+    282,
+    440
+   ],
+   "canvas_depois": [
+    310,
+    440
+   ],
+   "ch": 8,
+   "depois": "40b28a97954e0d153f69b3a290f77305",
+   "fator_largura": 1.1002,
+   "permille": 1100,
+   "permille_base": 1000,
+   "pose": "hr_guarda_baixa",
+   "pose_idx": 33,
+   "ressalva": "DERIVADO: cena em slot derivado",
+   "slot": "andar25"
+  },
+  "rafael/bloquear15": {
+   "antes": "32f49dbf0e3948a987e390165da19855",
+   "arquivo": "bloquear15.png",
+   "canvas_antes": [
+    158,
+    244
+   ],
+   "canvas_depois": [
+    160,
+    244
+   ],
+   "ch": 8,
+   "depois": "03a14b9e2c8bf358819e557608a9a077",
+   "fator_largura": 1.0097,
+   "permille": 1010,
+   "permille_base": 1000,
+   "pose": "hr_guarda_rival",
+   "pose_idx": 37,
+   "ressalva": "DERIVADO: cena em slot derivado",
+   "slot": "bloquear15"
+  },
+  "rafael/bloquear25": {
+   "antes": "0d48945c3ae7bd8969549e83bf455050",
+   "arquivo": "bloquear25.png",
+   "canvas_antes": [
+    166,
+    244
+   ],
+   "canvas_depois": [
+    166,
+    244
+   ],
+   "ch": 8,
+   "depois": "b310793cfdb94ab792268a2c196abd2a",
+   "fator_largura": 1.0,
+   "permille": 1000,
+   "permille_base": 1000,
+   "pose": "hr_cruzado_respiro",
+   "pose_idx": 49,
+   "ressalva": "DERIVADO: cena em slot derivado",
+   "slot": "bloquear25"
+  },
+  "rafael/bloquear25_b": {
+   "antes": "2fb72548acab2674afb4f4247c0cab4c",
+   "arquivo": "bloquear25_b.png",
+   "canvas_antes": [
+    166,
+    244
+   ],
+   "canvas_depois": [
+    166,
+    244
+   ],
+   "ch": 8,
+   "depois": "0f8646db2cef7940138f3eb15b123823",
+   "fator_largura": 1.0,
+   "permille": 1000,
+   "permille_base": 1000,
+   "pose": "hr_tropeco_recupera",
+   "pose_idx": 134,
+   "ressalva": "DERIVADO: cena em slot derivado",
+   "slot": "bloquear25_b"
+  },
+  "rafael/bloquear25_c": {
+   "antes": "de4dbb6ee60e2936dfb7acec5bd9f1ed",
+   "arquivo": "bloquear25_c.png",
+   "canvas_antes": [
+    166,
+    244
+   ],
+   "canvas_depois": [
+    166,
+    244
+   ],
+   "ch": 8,
+   "depois": "6836759d36acdb23dba8dbeea28ee703",
+   "fator_largura": 1.0,
+   "permille": 1000,
+   "permille_base": 1000,
+   "pose": "hr_riso_final",
+   "pose_idx": 178,
+   "ressalva": "DERIVADO: cena em slot derivado",
+   "slot": "bloquear25_c"
+  },
+  "rafael/especial25": {
+   "antes": "13060135a5b9822e8354ef11447dab6d",
+   "arquivo": "especial25.png",
+   "canvas_antes": [
+    407,
+    440
+   ],
+   "canvas_depois": [
+    407,
+    440
+   ],
+   "ch": 8,
+   "depois": "01b0d976d09b94e48b22ba5fece6174a",
+   "fator_largura": 1.0,
+   "permille": 1000,
+   "permille_base": 1000,
+   "pose": "hr_recua_susto",
+   "pose_idx": 43,
+   "ressalva": "DERIVADO: cena em slot derivado",
+   "slot": "especial25"
+  },
+  "rafael/hit25": {
+   "antes": "e5cefd8b051e6f87b44083ad5c06e165",
+   "arquivo": "hit25.png",
+   "canvas_antes": [
+    348,
+    440
+   ],
+   "canvas_depois": [
+    348,
+    440
+   ],
+   "ch": 8,
+   "depois": "b3f7191124a343c3ccafec633c6c10b9",
+   "fator_largura": 1.0,
+   "permille": 1000,
+   "permille_base": 1000,
+   "pose": "hr_avanca_palma",
+   "pose_idx": 48,
+   "ressalva": "DERIVADO: cena em slot derivado",
+   "slot": "hit25"
+  },
+  "rafael/idle15": {
+   "antes": "6444f9a0a6b9ad206a91c45c811332da",
+   "arquivo": "idle15.png",
+   "canvas_antes": [
+    269,
+    440
+   ],
+   "canvas_depois": [
+    269,
+    440
+   ],
+   "ch": 8,
+   "depois": "8703e9947cf810fc024e559dd8e41a88",
+   "fator_largura": 1.0,
+   "permille": 1000,
+   "permille_base": 1000,
+   "pose": "hr_olha_lua",
+   "pose_idx": 30,
+   "ressalva": "DERIVADO: cena em slot derivado",
+   "slot": "idle15"
+  },
+  "rafael/idle25": {
+   "antes": "9ebb52b153a366a23179e2ba6a4888a0",
+   "arquivo": "idle25.png",
+   "canvas_antes": [
+    407,
+    440
+   ],
+   "canvas_depois": [
+    407,
+    440
+   ],
+   "ch": 8,
+   "depois": "ffde7f7b588c60ba1d83920afb15e4ce",
+   "fator_largura": 1.0,
+   "permille": 1000,
+   "permille_base": 1000,
+   "pose": "hr_bracos_cruzados",
+   "pose_idx": 31,
+   "ressalva": "DERIVADO: cena em slot derivado",
+   "slot": "idle25"
+  },
+  "rafael/levantar15": {
+   "antes": "7f3aec5d67dac746c5cb73c129e41c02",
+   "arquivo": "levantar15.png",
+   "canvas_antes": [
+    274,
+    171
+   ],
+   "canvas_depois": [
+    274,
+    171
+   ],
+   "ch": 8,
+   "depois": "45a37d667886cd5e04fc0517fd6f53a2",
+   "fator_largura": 1.0,
+   "permille": 1000,
+   "permille_base": 1000,
+   "pose": "hr_palma_levantada",
+   "pose_idx": 52,
+   "ressalva": "DERIVADO: cena em slot derivado",
+   "slot": "levantar15"
+  },
+  "rafael/levantar25": {
+   "antes": "b759de5f545f29d5e3f324fb7a172e29",
+   "arquivo": "levantar25.png",
+   "canvas_antes": [
+    159,
+    171
+   ],
+   "canvas_depois": [
+    159,
+    171
+   ],
+   "ch": 8,
+   "depois": "72d88c23d5eda2b1ac0f3a75e1f0c500",
+   "fator_largura": 1.0,
+   "permille": 1000,
+   "permille_base": 1000,
+   "pose": "hr_acena_turma",
+   "pose_idx": 53,
+   "ressalva": "DERIVADO: cena em slot derivado",
+   "slot": "levantar25"
+  },
+  "rafael/soco25": {
+   "antes": "e0393f7c2dc3cc369c44cd0e64d7936b",
+   "arquivo": "soco25.png",
+   "canvas_antes": [
+    269,
+    440
+   ],
+   "canvas_depois": [
+    269,
+    440
+   ],
+   "ch": 8,
+   "depois": "4afa09e815807b37ba36ca3356d1c62e",
+   "fator_largura": 1.0,
+   "permille": 1000,
+   "permille_base": 1000,
+   "pose": "hr_comemora_bracos_altos",
+   "pose_idx": 39,
+   "ressalva": "DERIVADO: cena em slot derivado",
+   "slot": "soco25"
+  },
+  "rafael/taunt15": {
+   "antes": "261b79eccf04443673d4470b80f89328",
+   "arquivo": "taunt15.png",
+   "canvas_antes": [
+    235,
+    440
+   ],
+   "canvas_depois": [
+    235,
+    440
+   ],
+   "ch": 8,
+   "depois": "5dee8f92e059708f4d89aceb586e0182",
+   "fator_largura": 1.0,
+   "permille": 1000,
+   "permille_base": 1000,
+   "pose": "hr_ajeita_faixa",
+   "pose_idx": 54,
+   "ressalva": "DERIVADO: cena em slot derivado",
+   "slot": "taunt15"
+  },
+  "rafael/taunt25": {
+   "antes": "c4fccf49b5308d12b31c70dbc1949c04",
+   "arquivo": "taunt25.png",
+   "canvas_antes": [
+    269,
+    440
+   ],
+   "canvas_depois": [
+    269,
+    440
+   ],
+   "ch": 8,
+   "depois": "99dee7e9213235cea509a25e680f69af",
+   "fator_largura": 1.0,
+   "permille": 1000,
+   "permille_base": 1000,
+   "pose": "hr_mao_chamando",
+   "pose_idx": 56,
+   "ressalva": "DERIVADO: cena em slot derivado",
+   "slot": "taunt25"
+  },
+  "rafael/taunt25_b": {
+   "antes": "d276c916e2d42e72f76ef8d9be64692b",
+   "arquivo": "taunt25_b.png",
+   "canvas_antes": [
+    269,
+    440
+   ],
+   "canvas_depois": [
+    355,
+    440
+   ],
+   "ch": 8,
+   "depois": "28a89a257c590bc592d1be900093068c",
+   "fator_largura": 1.3213,
+   "permille": 1321,
+   "permille_base": 1000,
+   "pose": "hr_aponta_rival",
+   "pose_idx": 101,
+   "ressalva": "DERIVADO: cena em slot derivado",
+   "slot": "taunt25_b"
+  },
+  "rafael/taunt25_c": {
+   "antes": "c525535368b860d6507761e66dce4536",
+   "arquivo": "taunt25_c.png",
+   "canvas_antes": [
+    269,
+    440
+   ],
+   "canvas_depois": [
+    269,
+    440
+   ],
+   "ch": 8,
+   "depois": "e7fc2ffe2adeb937714f5a4aed67300e",
+   "fator_largura": 1.0,
+   "permille": 1000,
+   "permille_base": 1000,
+   "pose": "hr_cambaleio_chamando",
+   "pose_idx": 177,
+   "ressalva": "DERIVADO: cena em slot derivado",
+   "slot": "taunt25_c"
+  },
+  "rafael/taunt_c": {
+   "antes": "f3d3305fd7b914aa93a844baa2ebff8e",
+   "arquivo": "taunt_c.png",
+   "canvas_antes": [
+    235,
+    440
+   ],
+   "canvas_depois": [
+    340,
+    440
+   ],
+   "ch": 8,
+   "depois": "b4e05739b97b3491310edf2333916a03",
+   "fator_largura": 1.4456,
+   "permille": 1446,
+   "permille_base": 1000,
+   "pose": "hr_respira_fundo",
+   "pose_idx": 175,
+   "ressalva": "DERIVADO: cena em slot derivado",
+   "slot": "taunt_c"
+  },
+  "rafael/tonto3_c": {
+   "antes": "7e11cbd2734c36c48d1c51bd8789a855",
+   "arquivo": "tonto3_c.png",
+   "canvas_antes": [
+    269,
+    400
+   ],
+   "canvas_depois": [
+    269,
+    400
+   ],
+   "ch": 8,
+   "depois": "df32a7df2f9b33771c369fd0cb4f297f",
+   "fator_largura": 1.0,
+   "permille": 1000,
+   "permille_base": 1000,
+   "pose": "hr_cabeca_baixa_respira",
+   "pose_idx": 158,
+   "ressalva": "DERIVADO: cena em slot derivado",
+   "slot": "tonto3_c"
+  },
+  "rafael/virar": {
+   "antes": "960cb7f723b7b394f6a40184ccaaca61",
+   "arquivo": "virar.png",
+   "canvas_antes": [
+    285,
+    440
+   ],
+   "canvas_depois": [
+    285,
+    440
+   ],
+   "ch": 8,
+   "depois": "d0db9036485f92cb93066e5bffd4920f",
+   "fator_largura": 1.0,
+   "permille": 1000,
+   "permille_base": 1000,
+   "pose": "hr_vira_guarda",
+   "pose_idx": 58,
+   "ressalva": "DERIVADO: cena em slot derivado",
+   "slot": "virar"
+  },
+  "rafael/virar2": {
+   "antes": "e3fecbcb0044b488bf2dfc2cd8609518",
+   "arquivo": "virar2.png",
+   "canvas_antes": [
+    295,
+    440
+   ],
+   "canvas_depois": [
+    295,
+    440
+   ],
+   "ch": 8,
+   "depois": "f957ebd056922c3f92e2188535dbacc7",
+   "fator_largura": 1.0,
+   "permille": 1000,
+   "permille_base": 1000,
+   "pose": "hr_olhar_lateral",
+   "pose_idx": 59,
+   "ressalva": "DERIVADO: cena em slot derivado",
+   "slot": "virar2"
+  },
+  "rafael/vitoria15": {
+   "antes": "e2c236294e496d210a0cd15d1a7f4a1f",
+   "arquivo": "vitoria15.png",
+   "canvas_antes": [
+    236,
+    440
+   ],
+   "canvas_depois": [
+    236,
+    440
+   ],
+   "ch": 8,
+   "depois": "152e8aa95c83033d83bb098269608d88",
+   "fator_largura": 1.0,
+   "permille": 1000,
+   "permille_base": 1000,
+   "pose": "hr_palma_peito",
+   "pose_idx": 55,
+   "ressalva": "DERIVADO: cena em slot derivado",
+   "slot": "vitoria15"
+  },
+  "rafael/vitoria15_b": {
+   "antes": "7728b4710ba4c3d1d3b588de6c34503f",
+   "arquivo": "vitoria15_b.png",
+   "canvas_antes": [
+    236,
+    440
+   ],
+   "canvas_depois": [
+    236,
+    440
+   ],
+   "ch": 8,
+   "depois": "162864f1352dbed02890801d8bb96cab",
+   "fator_largura": 1.0,
+   "permille": 1000,
+   "permille_base": 1000,
+   "pose": "hr_passo_frente",
+   "pose_idx": 86,
+   "ressalva": "DERIVADO: cena em slot derivado",
+   "slot": "vitoria15_b"
+  },
+  "rafael/vitoria2_b": {
+   "antes": "28b57824d082bb710dd9e01b5548c8ca",
+   "arquivo": "vitoria2_b.png",
+   "canvas_antes": [
+    236,
+    440
+   ],
+   "canvas_depois": [
+    236,
+    440
+   ],
+   "ch": 8,
+   "depois": "a6c389a93e3ee1e457859e0a926e4456",
+   "fator_largura": 1.0,
+   "permille": 1000,
+   "permille_base": 1000,
+   "pose": "hr_alivio_maos_joelhos",
+   "pose_idx": 85,
+   "ressalva": "DERIVADO: cena em slot derivado",
+   "slot": "vitoria2_b"
+  }
+ },
+ "total": 24
+}

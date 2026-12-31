@@ -17,12 +17,20 @@ SRC = src/main.c src/lodepng.c src/log_jogo.c
 
 all: aquela-galera-host
 
+# Intro aprovada + Piu reais via base64 em tools/: decodifica pra gamedata/
+decodificar-assets:
+	mkdir -p gamedata/narrador
+	base64 -d tools/riff-intro-metal.wav.b64 > gamedata/riff-intro-metal.wav
+	base64 -d tools/piu-pato.wav.b64 > gamedata/piu-pato.wav
+	base64 -d tools/vozes.adpcm.b64 > gamedata/narrador/vozes.adpcm
+	ls -lh gamedata/riff-intro-metal.wav gamedata/piu-pato.wav gamedata/narrador/vozes.adpcm
+
 aquela-galera-host: $(SRC) src/lodepng.h src/log_jogo.h
 	$(CC) $(CFLAGS) $(shell $(SDL2_CONFIG) --cflags) -o $@ $(SRC) \
 		$(shell $(SDL2_CONFIG) --libs) -lm
 
 # Compila com o stub SDL2 vendored e roda a simulacao de luta
-teste:
+teste: decodificar-assets
 	$(CC) $(CFLAGS) -Isrc/sdl_stub -o /tmp/aquela-galera-teste $(SRC) \
 		src/sdl_stub/sdl_stub.c -lm
 	/tmp/aquela-galera-teste --teste-headless
@@ -68,7 +76,7 @@ teste-asan:
 		-o /tmp/aquela-galera-teste-asan $(SRC) src/sdl_stub/sdl_stub.c -lm
 	/tmp/aquela-galera-teste-asan --teste-headless
 
-aarch64: gamedata/aquela-galera
+aarch64: decodificar-assets gamedata/aquela-galera
 
 gamedata/aquela-galera: $(SRC) src/lodepng.h src/log_jogo.h
 	$(CROSS_COMPILE)gcc $(CFLAGS) $(shell $(SDL2_CONFIG) --cflags) \

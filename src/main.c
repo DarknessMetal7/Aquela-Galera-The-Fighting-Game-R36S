@@ -4847,7 +4847,7 @@ static const char* CARD_HISTORIA[NCHAR+1][2] = {
   {"Entende de computacao e gira sem se prender:","ninguem sabe de onde vem o proximo chute."},
   {"Rap, rimas e producao, bobo e de mordomia:","no fim, um quack de pato do nada. Qua!"},
   {"Falante, birrento, inteligente e talentoso:","o drama passa, o talento fica, amigo!"},
-  {"Dramatico e poser do rock, estressa com bobeira:","dessa vez ele ficou ate o fim, sem pose."},
+  {"Dramatico, carequinha de bandana azul, estressa:","dessa vez ele ficou ate o fim, sem pose."},
   {"Chato e esnobe, joga as coisas na cara,","mas foi quem mais ajudou a turma a chegar."},
   {"Trabalhador sem mimimi, pai orgulhoso:","faz o beat com a boca e cumpre o turno."},
   {"Magrão chato pra caramba, no estilo bebado:","cambaleia, gira, cai e acerta sem querer."},
@@ -6103,6 +6103,19 @@ static void ambienteGera(float*buf,int n){
     ambienteFiltro+=( (float)(ambienteRuido%2000u)/1000.0f-1.0f
                       -ambienteFiltro)*0.045f;
     buf[i]+=ambienteFiltro*alvo; } }
+/* INTRO_3_VARIANTES_2026_12_30: riff metal pesadao da nova
+   intro (gamedata/riff-intro-metal.wav, PCM16 mono 22050,
+   21,60s opcao 3 Tumulo Tremolo alongada igual ao Mobile,
+   original nosso; soco 11,10s e acorde do logo 18,60s). E
+   MUSICA: respeita musicaLigada (efeitos seguem separados).
+   Enquanto ele toca, o sequenciador cala (sem dobrar a
+   musica); arquivo ausente = sequenciador de sempre. */
+static Sint16*riffIntroPcm; static int riffIntroLen,riffIntroTentou;
+static int riffIntroTocando(void){
+  int i; if(!riffIntroPcm) return 0;
+  for(i=0;i<MAXVOZ;i++)
+    if(vozes[i].ativo&&vozes[i].pcm==riffIntroPcm) return 1;
+  return 0; }
 static void audioCallback(void*userdata,Uint8*stream,int len){
   /* AUDITORIA_SOM_DISTANCIA_2026_12_27: saida ESTEREO
      (era mono); musica/ambiente/narrador no centro,
@@ -6111,9 +6124,11 @@ static void audioCallback(void*userdata,Uint8*stream,int len){
   (void)userdata;
   while(feito<n){ float buf[1024],bufR[1024]; int i,m=n-feito;
     if(m>1024) m=1024;
-    if(musicaLigada) musicaGera(buf,m,musicaIntensidade);
+    if(musicaLigada&&!riffIntroTocando())
+      musicaGera(buf,m,musicaIntensidade);
     else memset(buf,0,sizeof(float)*(size_t)m);
-    if(musicaLigada&&efeitosLigados) ambienteGera(buf,m); /* 2.39.0 */
+    if(musicaLigada&&efeitosLigados&&!riffIntroTocando())
+      ambienteGera(buf,m); /* 2.39.0 */
     memcpy(bufR,buf,sizeof(float)*(size_t)m);
     misturaVozesEstereo(buf,bufR,m);
     for(i=0;i<m;i++){ float sl=musSatura(buf[i]*1.05f);
@@ -6229,6 +6244,18 @@ static void somVS(void){ /* tela VS: baque + subida metal */
   somTom(150,45,320,10000,1); somTom(392,784,340,5200,0); }
 static void somLutem(void){ /* LUTEM!: dois golpes secos */
   somTom(220,70,140,9000,1); somTom(880,1320,180,5600,0); }
+static void somRound(void){ /* ROUND_PULO_2026_12_30 ROUND N!:
+   tensao crescendo grave subindo ate o LUTEM, no mesmo
+   sintetizador somTom dos anuncios (sem asset novo); toca
+   no fim da entrada, depois das frases escalonadas */
+  somPanCentro();
+  somTom(147,294,260,5200,1); somTom(294,440,260,3600,0); }
+static void somPulo(void){ /* ROUND_PULO_2026_12_30 saida do
+   chao: subida de ar equivalente ao SOM_PULO do 3DS (tom
+   290->720Hz por 0,18s + ruido subindo), no sintetizador
+   daqui, sem asset novo; leve, por baixo do contato;
+   pan definido por quem chama, na posicao do lutador */
+  somTom(290,720,180,3800,0); somTom(500,1400,180,2200,1); }
 /* 2026-12-25 NARRADOR COM VOZ TTS pt-BR EMBUTIDA: pacote
    gamedata/narrador/combos.adpcm (mesmo arquivo do Mobile
    assets/narrador/ e do 3DS data/narrador_combos.bin):
@@ -6483,6 +6510,64 @@ static void tocarRiffLogo(void){
     vozes[slot].vol=0; vozes[slot].ruido=0; vozes[slot].atraso=0;
     vozes[slot].fase=0; vozes[slot].pan=0;
     vozes[slot].seq=++vozSeq; vozes[slot].ativo=1; }
+  if(audioDev) SDL_UnlockAudioDevice(audioDev); }
+/* INTRO_3_VARIANTES_2026_12_30: toca o riff da intro uma vez
+   (impacto do soco e acorde do logo ja estao no audio, nos
+   tempos da cena); pular a intro para na hora. Parser WAV
+   por chunks (fmt/data), sem assumir cabecalho de 44 bytes;
+   ausente/invalido = silencio e o sequenciador assume. */
+static void tocarRiffIntro(void){
+  if(!musicaLigada) return;
+  if(!riffIntroTentou){ riffIntroTentou=1;
+    char path[768]; FILE*f; long tam;
+    snprintf(path,sizeof path,"%s/riff-intro-metal.wav",baseDir);
+    f=fopen(path,"rb");
+    if(f){ unsigned char cab[12];
+      if(fseek(f,0,SEEK_END)==0&&(tam=ftell(f))>44&&
+         tam<2097152&&fseek(f,0,SEEK_SET)==0&&
+         fread(cab,1,12,f)==12&&!memcmp(cab,"RIFF",4)&&
+         !memcmp(cab+8,"WAVE",4)){
+        long pos=12; int achou=0;
+        while(pos+8<=tam&&!achou){
+          unsigned char ch[8]; unsigned sz;
+          if(fseek(f,pos,SEEK_SET)!=0||fread(ch,1,8,f)!=8) break;
+          sz=(unsigned)ch[4]|((unsigned)ch[5]<<8)|
+             ((unsigned)ch[6]<<16)|((unsigned)ch[7]<<24);
+          if(!memcmp(ch,"data",4)&&sz>=2&&
+             pos+8+(long)sz<=tam){
+            riffIntroLen=(int)(sz/2);
+            riffIntroPcm=(Sint16*)malloc(
+              sizeof(Sint16)*(size_t)riffIntroLen);
+            if(riffIntroPcm&&fread(riffIntroPcm,2,
+                 (size_t)riffIntroLen,f)!=(size_t)riffIntroLen){
+              free(riffIntroPcm); riffIntroPcm=NULL;
+              riffIntroLen=0; }
+            achou=1;
+          }
+          pos+=8+(long)sz+((long)sz&1);
+        } }
+      fclose(f); } }
+  if(!riffIntroPcm||riffIntroLen<=0) return;
+  if(audioDev) SDL_LockAudioDevice(audioDev);
+  { int i,slot=-1;
+    /* reiniciar nunca empilha duas copias do riff */
+    for(i=0;i<MAXVOZ;i++)
+      if(vozes[i].ativo&&vozes[i].pcm==riffIntroPcm)
+        vozes[i].ativo=0;
+    for(i=0;i<MAXVOZ;i++) if(!vozes[i].ativo){ slot=i; break; }
+    if(slot<0) slot=0;
+    vozes[slot].pos=0; vozes[slot].len=riffIntroLen;
+    vozes[slot].pcm=riffIntroPcm; vozes[slot].ganho=0.95f;
+    vozes[slot].vol=0; vozes[slot].ruido=0; vozes[slot].atraso=0;
+    vozes[slot].fase=0; vozes[slot].pan=0;
+    vozes[slot].seq=++vozSeq; vozes[slot].ativo=1; }
+  if(audioDev) SDL_UnlockAudioDevice(audioDev); }
+static void pararRiffIntro(void){
+  int i; if(!riffIntroPcm) return;
+  if(audioDev) SDL_LockAudioDevice(audioDev);
+  for(i=0;i<MAXVOZ;i++)
+    if(vozes[i].ativo&&vozes[i].pcm==riffIntroPcm)
+      vozes[i].ativo=0;
   if(audioDev) SDL_UnlockAudioDevice(audioDev); }
 static void somVitoria(void){ somPanCentro(); /* fim da partida: frase subindo
    em Mi menor (mi-sol-si-mi), original, sem voz */
@@ -7150,6 +7235,16 @@ static void somEscolheuEstilo(int ch){
 #define TEX_MAX 6017 /* TRIPLO30_PV_2026_12_29: pior par 5358+659=6017 */ /* TRIPLO30_JAO_2026_12_29: pior par 5334+659=5993 */ /* TRIPLO30_BATUTA_2026_12_29: pior par 5142+635=5777 */ /* TRIPLO30_DARKNESS_2026_12_29: pior par 5118+635=5753 */ /* TRIPLO29_PV_2026_12_29: pior par 5094+635=5729 */ /* TRIPLO29_JAO_2026_12_29: pior par 5070+635=5705 */ /* TRIPLO29_GIL_2026_12_29: pior par 5046+635=5681 */ /* TRIPLO29_RAFAEL_2026_12_29: pior par 5022+635=5657 */ /* TRIPLO29_SOMBRA_2026_12_29: pior par 4998+635=5633 */ /* TRIPLO29_MUSHI_2026_12_29: pior par 4974+635=5609 */ /* TRIPLO29_PIU_2026_12_29: pior par 4950+635=5585 */ /* TRIPLO29_ALEX_2026_12_29: pior par 4926+635=5561 */ /* TRIPLO29_NUSCAS_2026_12_29: pior par 4902+635=5537 */ /* TRIPLO29_BATUTA_2026_12_29: pior par 4878+611=5489 */ /* TRIPLO29_DARKNESS_2026_12_29: pior par 4854+611=5465 */ /* TRIPLO28_PV_2026_12_29: pior par 4830+611=5441 */ /* TRIPLO28_JAO_2026_12_29: pior par 4806+611=5417 */ /* TRIPLO28_GIL_2026_12_29: pior par 4782+611=5393 */ /* TRIPLO28_RAFAEL_2026_12_29: pior par 4758+611=5369 */ /* TRIPLO28_SOMBRA_2026_12_29: pior par 4734+611=5345 */ /* TRIPLO28_MUSHI_2026_12_29: pior par 4710+611=5321 */ /* TRIPLO28_PIU_2026_12_29: pior par 4686+611=5297 */ /* TRIPLO28_ALEX_2026_12_29: pior par 4662+611=5273 */ /* TRIPLO28_NUSCAS_2026_12_29: pior par 4638+611=5249 */ /* TRIPLO28_BATUTA_2026_12_29: pior par 4614+587=5201 */ /* TRIPLO28_DARKNESS_2026_12_29: pior par 4590+587=5177 */ /* TRIPLO27_PV_2026_12_29: pior par 4566+587=5153 */ /* TRIPLO27_JAO_2026_12_29: pior par 4542+587=5129 */ /* TRIPLO27_GIL_2026_12_29: pior par 4518+587=5105 */ /* TRIPLO27_RAFAEL_2026_12_29: pior par 4494+587=5081 */ /* TRIPLO27_SOMBRA_2026_12_29: pior par 4470+587=5057 */ /* TRIPLO27_MUSHI_2026_12_29: pior par 4446+587=5033 */ /* TRIPLO27_PIU_2026_12_29: pior par 4422+587=5009 */ /* TRIPLO27_ALEX_2026_12_29: pior par 4398+587=4985 */ /* TRIPLO27_NUSCAS_2026_12_29: pior par 4374+587=4961 */ /* TRIPLO27_BATUTA_2026_12_29: pior par 4350+563=4913 */ /* TRIPLO27_DARKNESS_2026_12_29: pior par 4326+563=4889 */ /* TRIPLO26_RAFAEL_2026_12_29: pior par 4302+563=4865 */ /* TRIPLO26_ALEX_2026_12_29: pior par 4278+563=4841 */ /* TRIPLO26_NUSCAS_2026_12_29: pior par 4254+563=4817 */ /* TRIPLO25_PV_2026_12_29: pior par 4230+539=4769 */ /* TRIPLO25_JAO_2026_12_29: pior par 4206+539=4745 */ /* TRIPLO25_GIL_2026_12_29: pior par 4182+539=4721 */ /* TRIPLO25_RAFAEL_2026_12_29: pior par 4158+539=4697 */ /* TRIPLO25_SOMBRA_2026_12_29: pior par 4134+539=4673 */ /* TRIPLO25_MUSHI_2026_12_29: pior par 4110+539=4649 */ /* TRIPLO25_PIU_2026_12_29: pior par 4086+539=4625 */ /* TRIPLO25_ALEX_2026_12_29: pior par 4062+539=4601 */ /* TRIPLO25_NUSCAS_2026_12_29: pior par 4038+539=4577 */ /* TRIPLO25_BATUTA_2026_12_29: pior par 4014+539=4553 */ /* TRIPLO25_DARKNESS_2026_12_29: pior par 3990+515=4505 */ /* TRIPLO24_PV_2026_12_29: pior par 3966+515=4481 */ /* TRIPLO24_JAO_2026_12_29: pior par 3942+515=4457 */ /* TRIPLO24_GIL_2026_12_29: pior par 3918+515=4433 */ /* TRIPLO24_RAFAEL_2026_12_29: pior par 3894+515=4409 */ /* TRIPLO24_SOMBRA_2026_12_29: pior par 3870+515=4385 */ /* TRIPLO24_MUSHI_2026_12_29: pior par 3846+515=4361 */ /* TRIPLO24_PIU_2026_12_29: pior par 3822+515=4337 */ /* TRIPLO24_ALEX_2026_12_29: pior par 3798+515=4313 */ /* TRIPLO24_NUSCAS_2026_12_29: pior par 3774+515=4289 */ /* TRIPLO24_BATUTA_2026_12_29: pior par 3750+515=4265 */ /* TRIPLO24_DARKNESS_2026_12_29: pior par 3726+491=4217 */ /* TRIPLO23_JAO_2026_12_29: pior par 3678+491=4169 */ /* TRIPLO23_GIL_2026_12_29: pior par 3654+491=4145 */ /* TRIPLO23_RAFAEL_2026_12_29: pior par 3630+491=4121 */ /* TRIPLO23_SOMBRA_2026_12_29: pior par 3606+491=4097 */ /* TRIPLO23_MUSHI_2026_12_29: pior par 3582+491=4073 */ /* TRIPLO23_PIU_2026_12_29: pior par 3558+491=4049 */ /* TRIPLO23_ALEX_2026_12_29: pior par 3534+491=4025 */ /* TRIPLO23_NUSCAS_2026_12_29: pior par 3510+491=4001 */ /* TRIPLO23_BATUTA_2026_12_29: pior par 3486+491=3977 */ /* TRIPLO23_DARKNESS_2026_12_29: pior par 3462+467=3929 */ /* TRIPLO22_JAO_2026_12_29: pior par 3414+467=3881 */ /* TRIPLO22_GIL_2026_12_29: pior par 3390+467=3857 */ /* TRIPLO22_RAFAEL_2026_12_29: pior par 3366+467=3833 */ /* TRIPLO22_SOMBRA_2026_12_29: pior par 3342+467=3809 */ /* TRIPLO22_MUSHI_2026_12_29: pior par 3318+467=3785 */ /* TRIPLO22_PIU_2026_12_29: pior par 3294+467=3761 */ /* TRIPLO22_ALEX_2026_12_29: pior par 3270+467=3737 */ /* TRIPLO22_NUSCAS_2026_12_29: pior par 3246+467=3713 */ /* TRIPLO22_BATUTA_2026_12_29: pior par 3222+467=3689 */ /* TRIPLO22_DARKNESS_2026_12_29: pior par 3198+443=3641 */ /* TRIPLO16_JAO_2026_12_28: pior par 1830+323=2153 */ /* TRIPLO14_DARKNESS_2026_12_28: pior par 1086+251=1337 */ /* TRIPLO12_BATUTA_2026_12_28: pior par Batuta582+203=785 */ /* TRIPLO12_DARKNESS_2026_12_27: pior par Darkness558+203=761 */ /* TRIPLO11_PV_2026_12_27: pior par Darkness534+203=737 */ /* TRIPLO11_JAO_2026_12_27: pior par Darkness510+203=713 */ /* TRIPLO11_GIL_2026_12_27: pior par Darkness486+203=689 */ /* TRIPLO11_RAFAEL_2026_12_27: pior par Darkness462+203=665 */ /* TRIPLO11_SOMBRA_2026_12_27: pior par Darkness438+203=641 */ /* TRIPLO11_MUSHI_2026_12_27: pior par Darkness414+203=617 */ /* TRIPLO11_PIU_2026_12_27: pior par Darkness390+203=593 */ /* TRIPLO11_ALEX_2026_12_27: pior par Darkness366+Alex203=569 */ /* TRIPLO11_NUSCAS_2026_12_27: pior par 318+203=521 */ /* TRIPLO11_BATUTA_2026_12_27: pior par 294+203=497 */ /* TRIPLO11_DARKNESS_2026_12_27: pior par 294+179=473 */ /* TRIPLO10_DARKNESS_2026_12_27: pior par 270+179=449 */ /* ATLAS_EXTRA8_2026_12_27: pior par 246+179=425 */ /* ATLAS_EXTRA3_2026_12_27: pior par 222+179=401 */ /* ATLAS_EXTRA_2026_12_27: pior par 198+179=377 */
 static SDL_Texture* texCache[NCHAR+1][NPOSE];
 static int texW[NCHAR+1][NPOSE], texH[NCHAR+1][NPOSE];
+/* ESCALA_CONTEUDO_2026_12_30 (Guigo 23:35: mudando tamanho,
+   tremedeiras, foto pra outra -- intro E luta, todos):
+   altura REAL do conteudo (bbox alfa>16) de cada arquivo,
+   medida na carga. As familias de sprite tem escala de arte
+   diferente (agachar conteudo 87 na exibicao antiga contra
+   185 do idle; bloquear15 150 contra bloquear 200): sem
+   medir o arquivo, o boneco cresce/encolhe a cada troca.
+   texConteudoH=0 = nao medido (correcao 1,0). */
+static short texConteudoH[NCHAR+1][NPOSE];
+static int ultimoConteudoH; /* bbox do ultimo carregaPNG */
 /* TREMIDA_GEOMETRIA_2026_12_30: pose do arquivo que de fato
    carregou (token, pose-base de reserva ou idle). A
    geometria do desenho segue ESTA pose, nao o token
@@ -7189,6 +7284,7 @@ static void texAbreEspaco(void){
   SDL_DestroyTexture(texCache[vc][vp]);
   texBytes-=(long)texW[vc][vp]*texH[vc][vp]*4;
   texCache[vc][vp]=NULL; texW[vc][vp]=texH[vc][vp]=0;
+  texConteudoH[vc][vp]=0;
   texPoseReal[vc][vp]=(short)vp;
   texTotal--; texDescartes++;
   }
@@ -7243,6 +7339,11 @@ static SDL_Texture* carregaPNG(const char*path,int*ow,int*oh){
     if(t&&(SDL_UpdateTexture(t,NULL,px,(int)w*4)!=0)){
       SDL_DestroyTexture(t); t=NULL; } }
   if(t) SDL_SetTextureBlendMode(t,SDL_BLENDMODE_BLEND);
+  { unsigned x,y; int y0=(int)h,y1=-1;
+    for(y=0;y<h;y++) for(x=0;x<w;x++)
+      if(px[(y*w+x)*4+3]>16){ if((int)y<y0)y0=(int)y;
+        if((int)y>y1)y1=(int)y; break; }
+    ultimoConteudoH=y1>=y0?y1-y0+1:0; }
   free(px);
   if(!t) return NULL; /* tamanho so com textura de verdade */
   if(ow) *ow=(int)w;
@@ -7296,6 +7397,7 @@ static SDL_Texture* spriteTex(int ch,int pose,int*w,int*h){
         if(texCache[ch][pose]) texPoseReal[ch][pose]=POSE_IDLE;
       }
     }
+    if(texCache[ch][pose]) texConteudoH[ch][pose]=(short)ultimoConteudoH;
     if(texCache[ch][pose]){ texTotal++; texCargas++;
       texBytes+=(long)texW[ch][pose]*texH[ch][pose]*4; }
     else { texFalhou[ch][pose]=1; texFalhas++;
@@ -7315,6 +7417,55 @@ static SDL_Texture* spriteTex(int ch,int pose,int*w,int*h){
 static int poseRealTex(int ch,int pose){
   if(ch<0||ch>CH_SOMBRA||pose<0||pose>=NPOSE) return pose;
   return texCache[ch][pose]?texPoseReal[ch][pose]:pose; }
+/* ESCALA_CONTEUDO_2026_12_30: alvo de altura do CONTEUDO
+   exibido (referencia 216; idle em pe = 185) por familia da
+   pose, e correcao = alvo/conteudo-que-a-exibicao-antiga-
+   dava, limitada [0,82,1,55] (golpe [0,88,1,18] pra nao
+   dessincronizar alcance/hitbox). dh e dw escalam pelo
+   MESMO fator (dw segue o canvas real x fator constante do
+   lutador): proporcao nunca deforma, tamanho do corpo nao
+   muda de pose pra pose -- so a altura natural da pose
+   (agachado 116, tonto 150, caido 42...). Sem arquivo
+   medido (headless antes da carga) correcao = 1,0. */
+static int alvoConteudoPose(int pose){
+  const char*n=(pose>=0&&pose<NPOSE)?POSE_NAME[pose]:"";
+  int a=(pose>=0&&pose<NPOSE)?POSE_ALT[pose]:216;
+  if(strstr(n,"tonto")) return 150;
+  if(strstr(n,"esquiva")||strstr(n,"rolamento")) return 118;
+  if(strstr(n,"derrota")) return 60;
+  if(strstr(n,"cair")) return a>=100?118:42;
+  if(strstr(n,"levantar")) return 92;
+  if(strstr(n,"agachar")) return 116;
+  if(strstr(n,"dash")) return 150;
+  if(strstr(n,"soco")||strstr(n,"chute")||
+     strstr(n,"especial")) return 178;
+  if(strstr(n,"correr")||strstr(n,"corrida")) return 175;
+  if(strstr(n,"pular")) return 168;
+  if(a>=200) return 185;
+  if(a>=180) return 168;
+  if(a>=150) return 142;
+  if(a>=130) return 116;
+  if(a>=100) return 92;
+  return 42; }
+static float correcaoConteudo(int ch,int poseToken,int poseGeo){
+  int bh,th; float conteudo,c; const char*n;
+  if(ch<0||ch>CH_SOMBRA||poseToken<0||poseToken>=NPOSE||
+     poseGeo<0||poseGeo>=NPOSE) return 1.0f;
+  bh=texConteudoH[ch][poseToken]; th=texH[ch][poseToken];
+  if(bh<=0||th<=0) return 1.0f;
+  conteudo=bh*(float)POSE_ALT[poseGeo]/(float)th;
+  if(conteudo<=1.0f) return 1.0f;
+  c=alvoConteudoPose(poseGeo)/conteudo;
+  n=POSE_NAME[poseGeo];
+  if(strstr(n,"soco")||strstr(n,"chute")||
+     strstr(n,"especial")){
+    if(c<0.88f)c=0.88f; if(c>1.18f)c=1.18f; }
+  else { if(c<0.82f)c=0.82f; if(c>1.55f)c=1.55f; }
+  return c; }
+static int alturaExibicao(int ch,int poseToken,int poseGeo,
+                          int altura){
+  return (int)(alturaPose(ch,poseGeo,altura)*
+               correcaoConteudo(ch,poseToken,poseGeo)+0.5f); }
 
 /* ---------- 2.51.0 INTERMEDIARIO MORPH ENTRE POSES ----------
    O Guigo cobrou (2026-12-22 19:39-19:41): animacoes
@@ -10176,7 +10327,7 @@ static void iniciaLutador(Fighter*f,int ch,float x,int facing,
   int wins=f->wins; memset(f,0,sizeof *f);
   f->ch=ch; f->x=x; f->facing=facing; f->shadow=shadow;
   f->maxhp=(int)(CHAR_HP[ch]*hpMul); f->hp=f->maxhp;
-  f->hpExibido=(float)f->hp; f->energy=30;
+  f->hpExibido=(float)f->hp; f->energy=0; /* BARRA_ESPECIAL_2026_12_30 round zerado, teto 300 */
   f->dmgMul=CHAR_DMG[ch]*dmgMul; f->wins=wins; f->lastFwdTap=-99;
   f->poseAnt=f->poseVista=POSE_IDLE; f->poseTransT=99; f->pousoT=99;
   morphFamT[morphLado(f)]=morphFamAntT[morphLado(f)]=99;
@@ -10236,14 +10387,12 @@ static void iniciaRound(void){
   float dm1=modo==MODO_SOBREVIVENCIA?
     sobrevivenciaMulDmg(sobrevivenciaOnda):
     (ehChefao()?CHEFAO_DMG_MUL:1.0f);
-  int e0=F[0].energy,e1=F[1].energy;
   iniciaLutador(&F[0],c0,WORLD_W/2-150,1,sh0,1.0f,1.0f);
   iniciaLutador(&F[1],c1,WORLD_W/2+150,-1,sh1,hm1,dm1);
-  /* 2.238.0 piso de energia 30 por round, canonico Mobile
-     comecarRound (era preservar seco: gastar tudo no round 1
-     comecava o round 2 com menos de 30 so aqui/3DS; acima
-     de 30 atravessa igual, vencedor de time incluso) */
-  F[0].energy=e0<30?30:e0; F[1].energy=e1<30?30:e1;
+  /* BARRA_ESPECIAL_2026_12_30 barra 0..300 (3 stocks) zera a
+     cada round; vencedor de time e carry de onda da
+     Sobrevivencia reaplicam depois do iniciaRound */
+  F[0].energy=0; F[1].energy=0;
   fase=FASE_INTRO; faseT=0; timerF=tempoRoundFrames(modo);
   vencedor=-1; hitstop=0; contraTimer=0; defesaPerfeitaTimer=0;
   cruzadoTimer=0; escapeTimer=0; rolamentoTimer=0; puniuTimer=0;
@@ -10266,14 +10415,28 @@ static void iniciaRound(void){
              "ONDA %d: A SOMBRA!":"ONDA %d!",
              sobrevivenciaOnda);
     anuncia(buf,80);
-  } else
-  anuncia(ehChefao()?"A SOMBRA APARECEU!":
+  } else if(ehChefao()||
+          (arcadeEhTime()&&arcadeTotal>0&&
+           arcadeEtapa==arcadeTotal-2)||
+          (modo==MODO_ARCADE&&arcadeTotal>0&&
+           arcadeEtapa==arcadeTotal-2&&c1==0))
+    anuncia(ehChefao()?"A SOMBRA APARECEU!":
           (arcadeEhTime()&&arcadeTotal>0&&
            arcadeEtapa==arcadeTotal-2)?
           "DARKNESS ANTES DO CHEFÃO!":
-          (modo==MODO_ARCADE&&arcadeTotal>0&&
-           arcadeEtapa==arcadeTotal-2&&c1==0)?
-          "PENÚLTIMA LUTA: DARKNESS!":"LUTEM!",80);
+          "PENÚLTIMA LUTA: DARKNESS!",80);
+  else { /* ROUND_PULO_2026_12_30 ROUND 1/2/3... com tensao
+            na entrada inteira (80f; gestos e frases
+            escalonadas intactos) e o LUTEM! so no fim da
+            entrada, com somLutem, paridade Mobile/3DS.
+            Numero = rounds vencidos dos dois lados + 1
+            (wins atravessa iniciaLutador); empate repete
+            o numero, como manda o placar. Anuncios
+            especiais acima (chefao/penultima/onda) ficam. */
+    char buf[64];
+    snprintf(buf,sizeof buf,"ROUND %d!",
+             F[0].wins+F[1].wins+1);
+    anuncia(buf,80); }
 }
 /* 2.31.0 TROCA DE ESTILO DA SOMBRA (paridade exata
    Mobile atualizarAssombrado / 3DS atualizarAssombrados):
@@ -12566,7 +12729,7 @@ static Caixa hitbox(Fighter*f){
      * sincronizado com a pose exibida; fora do ativo nao ha */
     int t=f->actT-g.startup;
     float k=t<=0?0.92f:(t>=g.active-1?0.96f:1.0f);
-    x0*=fatorPropCaixa(f); x1*=fatorPropCaixa(f);
+    x0*=fatorPropCaixa(f); x1*=fatorPropCaixa(f); /* correcao de conteudo do golpe limitada [0,88,1,18], mediana ~1,0: alcance nominal sincronizado sem mudar frame data/chain */
     if(f->act!=ACT_SUPER) x1=x0+(x1-x0)*k; }
   c.w=x1-x0; c.h=h; c.y=FLOOR_Y+f->y+topo; c.ativa=1;
   c.x=f->facing>0? f->x+x0 : f->x-x1;
@@ -12848,11 +13011,20 @@ static int caixasPushMultiR(Fighter*f,Caixa*out,int max){
  if(n==0&&max>0){out[0]=push;n=1;}
  return n;}
 static int contatoMultiR(Fighter*f,Fighter*o,float*ocx,float*ocy){
- Caixa hs[24],us[24];
+ Caixa hs[24],us[24]; Caixa hit=hitbox(f);
  int nh=caixasHitMultiR(f,hs,24),nu=caixasHurtMultiR(o,us,24);
+ /* MULTI_SOMA_2026_12_30 (paridade Mobile contatoMulti):
+  * a silhueta multi soma contato, nunca subtrai: a caixa
+  * logica do golpe tocando a hurt unica ou qualquer
+  * retangulo multi conecta (Rafael soco medido de costas
+  * e Jhonatan chute curto nao atravessam mais), e o
+  * multi x multi continua valendo por cima. */
+ if(hit.ativa&&caixasTocam(hit,hurtbox(o),ocx,ocy))return 1;
+ if(hit.ativa)for(int j=0;j<nu;j++)
+  if(caixasTocam(hit,us[j],ocx,ocy))return 1;
  for(int i=0;i<nh;i++)for(int j=0;j<nu;j++)
   if(caixasTocam(hs[i],us[j],ocx,ocy))return 1;
- return 0;} /* HITBOX_QUADRO: so contato real sprite x sprite */
+ return 0;}
 static int contatoCaixaMultiR(Caixa c,Fighter*o,float*ocx,float*ocy){
  Caixa us[24]; int nu=caixasHurtMultiR(o,us,24);
  for(int j=0;j<nu;j++)if(caixasTocam(c,us[j],ocx,ocy))return 1;
@@ -13077,7 +13249,7 @@ static void aplicaDanoEx(int atk,int def,int dmg,int hitstun,int blockstun,
       d->escapeT=0; escapeTimer=54; escapeLado=def;
       d->act=ACT_BLOCK; d->actT=0; d->stunT=6;
       d->vx=dir*3.4f; a->vx=-dir*2.8f;
-      d->energy=clampi(d->energy+4,0,100);
+      /* BARRA_ESPECIAL_2026_12_30 escape nao enche */
       d->flashT=2; d->flashTipo=3;
       hitstop=7; treme(2,6); /* escape: medio */
       fxImpactoEx(contatoX,contatoY,dir,3,0,0);
@@ -13177,7 +13349,7 @@ static void aplicaDanoEx(int atk,int def,int dmg,int hitstun,int blockstun,
        (no canto e ele quem volta, abrindo espaco) */
     if(!ehProjetil) a->vx=-dir*((a->act==ACT_KICK&&
                                 a->empurraoCD)?6.0f:1.8f);
-    d->energy=clampi(d->energy+4,0,100);
+    /* BARRA_ESPECIAL_2026_12_30 defendido nao enche */
     if(quebrou) somGuardaQuebrada();
     else if(perfeita){ defesaPerfeitaTimer=54; defesaPerfeitaLado=def;
       somDefesaPerfeita(); }
@@ -13400,10 +13572,12 @@ static void aplicaDanoEx(int atk,int def,int dmg,int hitstun,int blockstun,
     else if(derruba&&d->y==0) d->vy=-7.4f; /* SFA2_LEITURA: lancamento mais baixo/legivel */
     else if(noAr&&(tipo>=1)) d->vy=-7.8f;
     else if(noAr&&d->vy<0) d->vy=0;
-    /* 1.49.0 energia uma vez so na sequencia (sem farm) */
-    if(!seqSuper||etapaSuper==1){
-      a->energy=clampi(a->energy+7,0,100);
-      d->energy=clampi(d->energy+5,0,100); }
+    /* BARRA_ESPECIAL_2026_12_30 barra 0..300 enche devagar
+       so com soco/chute normais limpos (+10; 10 normais =
+       1 barra): especial/super/projetil/CD/defensor nada */
+    if(!ehProjetil&&!a->empurraoCD&&
+       (a->act==ACT_PUNCH||a->act==ACT_KICK))
+      a->energy=clampi(a->energy+10,0,300);
     /* RECOVERY_CANCEL_KOF_2026_12_30 hitstop por peso
        (pesquisa 60fps): leve 6-9 (soco 7, parte do super 6),
        medio 9-12 (chute 10), pesado 12-16 (garra/especial/
@@ -13912,7 +14086,9 @@ static int comecaGolpe(Fighter*f,int act){
   if(act==ACT_TAUNT&&f->ch==4){ /* 2.01.0 provocacao dele */
     somProvocacaoMushi();
     fxPegadasMushi(f->x,(float)FLOOR_Y-56,f->facing,0); }
-  if(act==ACT_TAUNT) tocarVozPersonagem(f->ch,1,
+  /* FECHAMENTO_2026_12_31 Piu: pacote taunt = pato real e
+     o fecho do taunt ja toca o pato real (actT 38); sem dobrar */
+  if(act==ACT_TAUNT&&f->ch!=3) tocarVozPersonagem(f->ch,1,
     f==&F[0]?-0.35f:0.35f); /* VOZES taunt (copiado) */
   if(act==ACT_PUNCH&&f->ch==0) /* 1.75.0 garra curta, nao soco */
     somGarraCurtaAr(f->crouch||f->bufBaixo,f->y<0);
@@ -14145,7 +14321,7 @@ static int tentaEsquiva(int p,Input*in){
     int custo=esquivaCusto[p];
     if(f->ch==3&&f->espContador>0) f->espContador--;
     /* uso convertido nao conta pro acende do Piu */
-    f->energy=clampi(f->energy+custo,0,100);
+    f->energy=clampi(f->energy+custo,0,300); /* BARRA_ESPECIAL_2026_12_30 devolve custo convertido */
     return comecaEsquiva(p,dir);
   }
   if(f->act==ACT_TAUNT&&in->pspecial&&
@@ -14485,8 +14661,7 @@ static void atualizaLutador(int p,Input*in){
   }
   else if(f->act==ACT_TAUNT){
     /* 2.37.2 taunt curto da troca: sem os +12 */
-    if(f->actT==20&&!sombraTauntSemEnergia[p])
-      f->energy=clampi(f->energy+12,0,100);
+    /* BARRA_ESPECIAL_2026_12_30 taunt so provoca, sem energia */
     /* 1.96.0 quack do fecho da provocacao dele */
     if(f->ch==3&&f->actT==38){
       somPatoRealPiu(0,5200);
@@ -14867,7 +15042,7 @@ static void atualizaLutador(int p,Input*in){
          dele (sem sequencia aberta) */
       if(f->ch==3&&f->act==ACT_SUPER&&
          f->superEtapa==0){
-        somQuackPiu(0,5600);
+        somPatoRealPiu(0,5600); /* FECHAMENTO_2026_12_31 pato real, nao sintetizado */
         fxAnelChaoPiu(f->x,f->facing,1); }
       f->act=ACT_NONE; f->actT=0; f->empurraoCD=0;
       golpeAcertouLimpo[p]=0; golpeContatoBloqueado[p]=0;
@@ -14925,6 +15100,10 @@ static void atualizaLutador(int p,Input*in){
       /* 2.48.0 arrancada do pulo: anel de poeira rente ao chao,
          deterministico (sem rnd), peso na saida do solo */
       fxPoeiraImpactoPesado(f->x,f->facing,0);
+      /* ROUND_PULO_2026_12_30 som de pulo na saida do chao
+         (paridade 3DS SOM_PULO/Mobile; era so poeira),
+         pan na posicao dele igual ao 3DS */
+      somPanDefine(f->x); somPulo();
     }
   }
   /* movimento horizontal com aceleracao: andar arranca rapido,
@@ -15166,6 +15345,7 @@ static void proximoRoundOuFim(void){
   }
   { int v=vencedor, perdedor=1-v; /* iniciaRound zera vencedor: guarda */
     int hpGuardado=F[v].hp+F[v].maxhp*15/100; /* 2.110.0 */
+    int energiaGuardada=F[v].energy; /* BARRA_ESPECIAL_2026_12_30 */
     if(hpGuardado>F[v].maxhp) hpGuardado=F[v].maxhp;
     equipeIdx[perdedor]++;
     if(equipeIdx[perdedor]>=tam){ fase=FASE_FIM; faseT=0;
@@ -15175,6 +15355,7 @@ static void proximoRoundOuFim(void){
                   WORLD_W/2+(perdedor?150:-150),perdedor?-1:1,
                   equipeShadow[perdedor][equipeIdx[perdedor]],1,1);
     iniciaRound();
+    F[v].energy=energiaGuardada; /* BARRA_ESPECIAL_2026_12_30 vencedor mantem, entrante zerado */
     F[v].hp=hpGuardado; F[v].hpExibido=(float)hpGuardado;
     snprintf(buf,sizeof buf,"PROXIMO: %s!",
              equipeShadow[perdedor][equipeIdx[perdedor]]?
@@ -15269,11 +15450,13 @@ static void atualizaLuta(Input in[2]){
       somEntradaPiu();
       fxAnelChaoPiu(F[1].x,F[1].facing,1); }
     if(faseT==54&&F[0].ch==3&&F[0].act==ACT_NONE){
-      somQuackPiu(0,5200);
+      /* FECHAMENTO_2026_12_31 entrada do Piu = frase real do
+         pacote; sem quack sintetizado por cima */
       fxBouncePiu(F[0].x,(float)FLOOR_Y-120,
                   F[0].facing,0); }
     if(faseT==60&&F[1].ch==3&&F[1].act==ACT_NONE){
-      somQuackPiu(0,5200);
+      /* FECHAMENTO_2026_12_31 entrada do Piu = frase real do
+         pacote; sem quack sintetizado por cima */
       fxBouncePiu(F[1].x,(float)FLOOR_Y-120,
                   F[1].facing,0); }
     /* 2.01.0 pegada da entrada dele, mesmo
@@ -15284,6 +15467,11 @@ static void atualizaLuta(Input in[2]){
     if(faseT==7&&F[1].ch==4&&F[1].act==ACT_NONE){
       somEntradaMushi();
       fxBaqueTatameMushi(F[1].x,F[1].facing,1); }
+    /* ROUND_PULO_2026_12_30 tensao do anuncio: crescendo
+       curto depois das frases/gestos escalonados
+       (ticks 1/7/25/54/60) e antes do LUTEM do tick 81,
+       sem mexer no timing da entrada nem da luta */
+    if(faseT==64) somRound();
     if(faseT>80){ fase=FASE_LUTA; faseT=0;
       anuncia("LUTEM!",35); somLutem(); } separaCorpos(); atualizaFX();
     atualizaCamera(); return; }
@@ -15336,7 +15524,7 @@ static void atualizaLuta(Input in[2]){
       somPatoRealPiu(0,4600);
       fxAnelChaoPiu(f->x,f->facing,0); } }
   if(modo==MODO_TREINO&&(treinoEnergiaCheia||desafiosAtivo))
-    F[0].energy=100; /* 1.7.3 X pronto; 1.32.0 da pra desligar */
+    F[0].energy=300; /* BARRA_ESPECIAL_2026_12_30 treino cheio = 3 barras */
   /* 2.114.0 VIDA do boneco igual Mobile/3DS: Cheia (ou
      Desafios) volta ao maximo so com ele livre e sem
      combo, sem apagar o combo no meio; Regenera sobe
@@ -37143,9 +37331,9 @@ static int poseAtual(Fighter*f){
  if(!nVar&&!nRefit) return pose;
  long ciclo;
  if(estado==6) ciclo=0;
- else if(estado==7) ciclo=faseT/72;
- else if(f->act!=ACT_NONE) ciclo=cenaFrame-f->actT;
- else ciclo=(cenaFrame+(f==&F[1]?18:0))/36; /* P2 defasado */
+ else if(estado==7) ciclo=faseT/18;
+ else if(f->act!=ACT_NONE) ciclo=(cenaFrame-f->actT)/2;
+ else ciclo=(cenaFrame+(f==&F[1]?18:0))/3; /* DENSIDADE_2026_12_30: variante a cada 3 ticks no neutro (era 36: foto congelada), 2 no golpe; P2 defasado */
  long variante=((ciclo%(nVar+nRefit+1))+nVar+nRefit+1)%(nVar+nRefit+1);
  if(variante==nVar+nRefit) return pose;
  if(variante>=nVar){ variante-=nVar;
@@ -38809,6 +38997,59 @@ static float escalaClipNitida(Fighter*f,float escX,float escY){
      f->act==ACT_SUPER)
     escU=1.0f-(1.0f-escU)*0.45f;
   return escU; }
+/* SEM_TREMIDA_2026_12_30: escX/escY do clip por EIXO com
+   teto 1,0 (nunca magnifica/borra); a versao uniforme
+   sqrt(escX*escY) encolhia o corpo inteiro na virada de
+   perfil (escX baixo) e no squash -- tamanho mudando.
+   Squash de golpe amortecido igual ao de sempre. */
+static float escalaClipEixo(Fighter*f,float esc){
+  if(esc>1.0f) esc=1.0f;
+  else if(f->act==ACT_PUNCH||f->act==ACT_KICK||
+     f->act==ACT_SPECIAL||f->act==ACT_GARRA||
+     f->act==ACT_SUPER)
+    esc=1.0f-(1.0f-esc)*0.45f;
+  return esc; }
+/* SEM_TREMIDA: transformacao do clip suavizada no tempo
+   (lerp 0,62/tick pro alvo): dente-de-serra de dx/dy/esc/
+   rot entre subquadros vira movimento continuo, sem
+   fantasma nem pose nova inventada. Snap do golpe
+   (startup->ativo) nao suaviza: impacto seco de sempre.
+   Estado so de desenho, por lado; hitbox nao le daqui. */
+static float transSuaveAnt[2][6];
+static int transSuaveInit[2],transSuaveFrame[2];
+static void suavizaTransformacao(Fighter*f,const QuadroClip*q,
+                                 QuadroClip*out){
+  int lado=f==&F[1]?1:0; float u=0.62f;
+  *out=*q;
+  if((f->act==ACT_PUNCH||f->act==ACT_KICK||
+      f->act==ACT_SPECIAL||f->act==ACT_GARRA||
+      f->act==ACT_SUPER)&&f->actT<=2){
+    transSuaveInit[lado]=0; return; }
+  if(!transSuaveInit[lado]||
+     frameCount-transSuaveFrame[lado]>3){
+    transSuaveAnt[lado][0]=q->dx; transSuaveAnt[lado][1]=q->dy;
+    transSuaveAnt[lado][2]=q->escX; transSuaveAnt[lado][3]=q->escY;
+    transSuaveAnt[lado][4]=q->rot; transSuaveAnt[lado][5]=q->ghost;
+    transSuaveInit[lado]=1; transSuaveFrame[lado]=frameCount;
+    return; }
+  if(frameCount==transSuaveFrame[lado]){
+    out->dx=transSuaveAnt[lado][0]; out->dy=transSuaveAnt[lado][1];
+    out->escX=transSuaveAnt[lado][2];
+    out->escY=transSuaveAnt[lado][3];
+    out->rot=transSuaveAnt[lado][4];
+    out->ghost=transSuaveAnt[lado][5]; return; }
+  transSuaveFrame[lado]=frameCount;
+  transSuaveAnt[lado][0]+=(q->dx-transSuaveAnt[lado][0])*u;
+  transSuaveAnt[lado][1]+=(q->dy-transSuaveAnt[lado][1])*u;
+  transSuaveAnt[lado][2]+=(q->escX-transSuaveAnt[lado][2])*u;
+  transSuaveAnt[lado][3]+=(q->escY-transSuaveAnt[lado][3])*u;
+  transSuaveAnt[lado][4]+=(q->rot-transSuaveAnt[lado][4])*u;
+  transSuaveAnt[lado][5]+=(q->ghost-transSuaveAnt[lado][5])*u;
+  out->dx=transSuaveAnt[lado][0]; out->dy=transSuaveAnt[lado][1];
+  out->escX=transSuaveAnt[lado][2];
+  out->escY=transSuaveAnt[lado][3];
+  out->rot=transSuaveAnt[lado][4];
+  out->ghost=transSuaveAnt[lado][5]; }
 static void desenhaLutador(Fighter*f,int altura){
   int w=0,h=0,pose=poseAtual(f);
   if(f->ch==5&&((f->act==ACT_SPECIAL&&f->actT>=2&&f->actT<13)||
@@ -38822,7 +39063,7 @@ static void desenhaLutador(Fighter*f,int altura){
   int chDAnt=chDesenhoSombra(f->shadow,f->ch,f->poseAnt);
   SDL_Texture*t=spriteTex(chD,pose,&w,&h);
   int poseGeo=poseRealTex(chD,pose);
-  int dw,dh=alturaPose(f->ch,poseGeo,altura),dx,dy,anc;
+  int dw,dh=alturaExibicao(chD,pose,poseGeo,altura),dx,dy,anc;
   if(!t||h<=0){ /* reserva: silhueta simples, nunca tela vazia */
     cor(f->shadow?10:120,20,160,255);
     ret((int)f->x-24,FLOOR_Y-170+(int)f->y,48,170); return;
@@ -38899,9 +39140,8 @@ static void desenhaLutador(Fighter*f,int altura){
       quadroEsquivaPiu(f):chBaseClip(f->ch)==4?
       quadroEsquivaMushi(f):quadroEsquiva(f);
     int cx=dx+dw/2, cy=dy+dh/2;
-    float escU=sqrtf(q->escX*q->escY); /* uniforme */
-    if(escU>1.0f) escU=1.0f; /* NITIDEZ: nunca magnifica */
-    dw=(int)(dw*escU+0.5f); dh=(int)(dh*escU+0.5f);
+    dw=(int)(dw*escalaClipEixo(f,q->escX)+0.5f);
+    dh=(int)(dh*escalaClipEixo(f,q->escY)+0.5f);
     dx=cx-dw/2; dy=cy-dh/2+(int)(q->dy*altura/324.0f);
     angEsq=anguloEsquiva(f);
   } else if(transDarkNaTela(f)||
@@ -39070,6 +39310,8 @@ static void desenhaLutador(Fighter*f,int altura){
        &CLIP_VIRAR_GUARDA[virarIndiceTick(f->viraT)];
      virarSobre=*q; virarSobre.escX*=vq->escX;
      virarSobre.rot+=vq->rot*0.5f; q=&virarSobre; }
+    QuadroClip transSuave;
+    suavizaTransformacao(f,q,&transSuave); q=&transSuave;
     int cx=dx+dw/2, cy=dy+dh/2;
     /* 1.72.0 andando pra tras (1.78.0 idem
        Batuta, 1.84.0 idem Nuscas), o avanco da tabela inverte pelo
@@ -39079,8 +39321,8 @@ static void desenhaLutador(Fighter*f,int altura){
        f->y==0&&
        (f->running||f->walkAnim>0)&&f->movDir<0)
       dxClip=-dxClip;
-    { float escU=escalaClipNitida(f,q->escX,q->escY);
-      dw=(int)(dw*escU+0.5f); dh=(int)(dh*escU+0.5f); }
+    dw=(int)(dw*escalaClipEixo(f,q->escX)+0.5f);
+    dh=(int)(dh*escalaClipEixo(f,q->escY)+0.5f);
     dx=cx-dw/2+(int)(f->facing*dxClip*altura/324.0f);
     dy=cy-dh/2+(int)(q->dy*altura/324.0f);
     angEsq=anguloClip(f,q);
@@ -39089,7 +39331,7 @@ static void desenhaLutador(Fighter*f,int altura){
        aperta/estica em torno do centro, pe plantado */
     const float*q=quadroSombraTrans(f);
     int cx=dx+dw/2, pe=dy+dh;
-    dw=(int)(dw*q[0]+0.5f);
+    dw=(int)(dw*(q[0]>1.0f?1.0f:q[0])+0.5f);
     dh=(int)(dh*(q[1]>1.0f?1.0f:q[1])+0.5f); /* sem magnificar */
     dx=cx-dw/2; dy=pe-dh; }
   /* ESCALA_QUEDA_2026_12_30: dw/dh uniformes pelo fator
@@ -39222,7 +39464,7 @@ static void desenhaLutador(Fighter*f,int altura){
     SDL_Texture*t2=spriteTex(chDAnt,f->poseAnt,&w2,&h2);
     if(t2&&h2>0){
       poseGeoAnt=poseRealTex(chDAnt,f->poseAnt);
-      dh2=alturaPose(f->ch,poseGeoAnt,altura);
+      dh2=alturaExibicao(chDAnt,f->poseAnt,poseGeoAnt,altura);
       dw2=larguraProporcao(chDAnt,larguraCanvasReal(w2,h2,dh2));
       dh2=(int)(dh2*escQueda+0.5f); /* fantasma na mesma escala */
       dw2=(int)(dw2*escQueda+0.5f);
@@ -40417,9 +40659,12 @@ static void desenhaHUD(void){
        filete de tontura no HUD (pedido do Guigo, paridade
        Mobile 0.181.0/3DS); medidores/mecanica e avisos
        GUARDA QUEBRADA!/TONTURA! intactos. */
-    barra(x,452,220,13,f->energy/100.0f,64,200,255,p); /* ciano video */
-    { /* 1.33.0 marca dos 70 do super na barra de energia */
-      int mx=p?x+220-154:x+154;
+    barra(x,452,220,13,f->energy/300.0f,64,200,255,p); /* BARRA_ESPECIAL_2026_12_30 3 barras de 100 */
+    { /* BARRA_ESPECIAL_2026_12_30 divisorias das 3 barras */
+      int seg; cor(4,10,24,230);
+      for(seg=1;seg<3;seg++) ret(x+220*seg/3-1,452,3,13); }
+    { /* marca dos 70 do super dentro da 1a barra */
+      int mx=p?x+220-51:x+51; /* 220*70/300 */
       cor(f->energy>=SUPER_CUSTO?250:120,f->energy>=SUPER_CUSTO?204:90,
           21,255); ret(mx,449,3,19); }
     /* declutter: SUPER PRONTO na ponta interna da linha do
@@ -40429,7 +40674,7 @@ static void desenhaHUD(void){
       textoSombra(p?x:x+220-textoLarg("SUPER!",1),440,1,
                   "SUPER!",f->hp*4<=f->maxhp?255:250,
                   f->hp*4<=f->maxhp?80:204,21);
-    if(f->energy>=100&&piscaHUD(20,12)){
+    if(f->energy>=300&&piscaHUD(20,12)){ /* BARRA_ESPECIAL_2026_12_30 3 barras cheias */
       cor(255,255,255,200); moldura(x-3,449,226,19,2); }
     if(p==0){ textoSombra(24,440,1,"ENERGIA",255,255,255);
       textoCSombra(320,469,1,CENARIO_NOME[cenarioAtual],
@@ -40848,7 +41093,7 @@ static void treinoReposiciona(int avisa){
     treinoRecAtual=treinoRecSlot; }
   treinoDefAposT=0; treinoDef50Trava=0;
   if(treinoGravando||treinoBoneco==TREINO_GRAVADO)
-    F[1].energy=100;
+    F[1].energy=300; /* BARRA_ESPECIAL_2026_12_30 */
   if(avisa){ fase=FASE_LUTA; faseT=0;
     snprintf(buf,sizeof buf,"POSIÇÃO: %s",
              TREINO_POSICAO_NOME[treinoPosicao]);
@@ -40864,7 +41109,7 @@ static void treinoLimpaBonecoIA(void){
   F[1].aiCruzado=0; F[1].aiAntiAereo=0; treinoPulaEspera=0;
 }
 static void treinoReinicia(void){
-  F[0].wins=0; F[1].wins=0; F[0].energy=30; F[1].energy=30;
+  F[0].wins=0; F[1].wins=0; F[0].energy=0; F[1].energy=0; /* BARRA_ESPECIAL_2026_12_30 */
   treinoGravando=0; /* 1.48.0 reiniciar descarta a gravacao */
   treinoComboDano=0; treinoComboAcertos=0; treinoComboT=0;
   iniciaRound(); treinoReposiciona(0); treinoLimpaBonecoIA();
@@ -40879,7 +41124,7 @@ static void treinoComecaGravacao(void){
   treinoGravando=1; treinoRecPos=0; pausa=0;
   treinoReposiciona(0); treinoLimpaBonecoIA();
   F[0].hp=F[0].maxhp; F[1].hp=F[1].maxhp;
-  F[0].energy=100; F[1].energy=100;
+  F[0].energy=300; F[1].energy=300; /* BARRA_ESPECIAL_2026_12_30 gravacao treino */
   fase=FASE_LUTA; faseT=0;
   anuncia("GRAVANDO: VOCÊ CONTROLA O BONECO!",100);
 }
@@ -41014,7 +41259,7 @@ static void cenarioDecidePartida(void){
 static void comecaPartida(void){
   cenarioDecidePartida(); /* 1.52.0 palco antes do VS/replay */
   pontosComecaEtapa(); /* 1.30.0 snapshot anti-farm da etapa */
-  F[0].wins=0; F[1].wins=0; F[0].energy=30; F[1].energy=30;
+  F[0].wins=0; F[1].wins=0; F[0].energy=0; F[1].energy=0; /* BARRA_ESPECIAL_2026_12_30 */
   iniciaRound();
   if(modo==MODO_TREINO){ treinoGravando=0;
     treinoComboDano=0; treinoComboAcertos=0; treinoComboT=0;
@@ -41026,7 +41271,7 @@ static void comecaPartida(void){
     treinoLimpaBonecoIA(); } /* 1.32.0 posicao salva vale */
   if(desafiosAtivo){ int i,idx=desafioIndice();
     F[0].x=WORLD_W/2-110; F[1].x=WORLD_W/2+110; /* comeca perto */
-    camX=CAM_MAX/2.0f; F[0].energy=100;
+    camX=CAM_MAX/2.0f; F[0].energy=300; /* BARRA_ESPECIAL_2026_12_30 desafios cheio */
     desafioAtual=0; desafioPasso=0; desafioInstancia=-1;
     for(i=0;i<5;i++) if(!desafioFeitos[idx][i]){
       desafioAtual=i; break; } } /* 1.47.0 1o nao concluido */
@@ -41849,7 +42094,7 @@ static void geoSpriteTela(int ch,int pose,int cx,int altura,
   int w=0,h=0,poseGeo,anc;
   spriteTex(ch,pose,&w,&h);
   poseGeo=poseRealTex(ch,pose);
-  *dh=alturaPose(ch,poseGeo,altura);
+  *dh=alturaExibicao(ch,pose,poseGeo,altura);
   *dw=larguraProporcao(ch,larguraCanvasReal(w,h,*dh));
   anc=ancoraPose(ch,poseGeo);
   *dx=facing>0?cx-*dw*anc/100:cx-*dw*(100-anc)/100; }
@@ -41864,7 +42109,7 @@ static void desenhaSpriteTelaGeo(int ch,int pose,int cx,int chao,
   int w=0,h=0,dh,dw,dx,anc,i,poseGeo;
   SDL_Texture*t=spriteTex(ch,pose,&w,&h);
   poseGeo=poseRealTex(ch,pose);
-  dh=alturaPose(ch,poseGeo,altura);
+  dh=alturaExibicao(ch,pose,poseGeo,altura);
   dw=larguraProporcao(ch,larguraCanvasReal(w,h,dh)); anc=ancoraPose(ch,poseGeo);
   dx=facing>0?cx-dw*anc/100:cx-dw*(100-anc)/100;
   if(geoDw>0){ dw=geoDw; dh=geoDh; dx=geoDx; }
@@ -41984,6 +42229,44 @@ static void desenhaSpriteTela(int ch,int pose,int cx,int chao,
                               int altura,int facing,int escuro){
   desenhaSpriteTelaAlfa(ch,pose,cx,chao,altura,facing,escuro,255,0);
 }
+/* INTRO_SEM_FANTASMA_2026_12_30: intro desenha DIRETO, um
+   sprite opaco por personagem/quadro, sem o crossfade de
+   6f das telas (fantasma desaparecendo/aparecendo que o
+   Guigo viu). A fluidez da intro vem dos quadros
+   intermediarios reais, nao de blend. As outras telas
+   seguem com o crossfade aprovado delas.
+   INTRO_ESCALA_UNIFORME_2026_12_30 (Guigo 23:23: bonecos
+   mudando tamanho, nao podem mudar tamanho nem
+   proporcao): a altura de exibicao da intro e
+   PROPORCIONAL ao canvas real do arquivo (dh =
+   altura*texH/440, 440 = canvas do idle), entao a escala
+   altura/440 e a MESMA em toda pose de todo personagem:
+   agachado (canvas 204) fica baixo porque o desenho e
+   baixo, sem esticar nem encolher o boneco. Antes o dh
+   vinha da tabela POSE_ALT (altura fixa por pose) e a
+   escala variava de 0,394 (agachar2) a 0,647 (agachar) --
+   o boneco crescia/encolhia a cada troca. Largura segue
+   o canvas real (larguraCanvasReal) com o fator constante
+   de proporcao por lutador (nao varia por pose). */
+static int alturaCanvasIntro(int altura,int texH){
+  if(texH<=0) return altura;
+  return (altura*texH+220)/440; }
+static void desenhaSpriteTelaDireto(int ch,int pose,int cx,
+                              int chao,int altura,int facing,
+                              int escuro){
+  int w=0,h=0,dh,dw,dx,anc;
+  spriteTex(ch,pose,&w,&h);
+  /* ESCALA_CONTEUDO: dh pela altura calibrada da pose x
+     correcao do arquivo (antes altura*h/440 encolhia
+     agachar/bloquear, cuja arte e menor: boneco mudava
+     de tamanho na danca). dw segue o canvas real. */
+  dh=alturaExibicao(ch,pose,poseRealTex(ch,pose),altura);
+  dw=larguraProporcao(ch,larguraCanvasReal(w,h,dh));
+  anc=ancoraPose(ch,poseRealTex(ch,pose));
+  dx=facing>0?cx-dw*anc/100:cx-dw*(100-anc)/100;
+  desenhaSpriteTelaGeo(ch,pose,cx,chao,altura,facing,escuro,
+                       255,0,dw,dh,dx,1);
+}
 static void balaoFala(int cx,int y,const char*txt,int px,int py){
   int w=textoLarg(txt,2)+30,h=42,x=cx-w/2,i;
   if(x<6) x=6;
@@ -42042,17 +42325,6 @@ static void estrelaVersus(int cx,int cy,int r){
     cor(255,60,60,255); linha(cx,cy,x2,y2,9);
     cor(250,204,21,255); linha(cx,cy,x2,y2,5); }
   cor(20,12,30,235); circuloPixel(cx,cy,r*46/100);
-}
-static void estrelaPow(int cx,int cy,int r){
-  int k;
-  for(k=0;k<12;k++){ float a=k*0.5236f;
-    int rr=(k%2)?r*62/100:r;
-    int x2=cx+(int)(cosf(a)*rr),y2=cy+(int)(sinf(a)*rr*0.82f);
-    cor(255,60,60,255); linha(cx,cy,x2,y2,9);
-    cor(250,204,21,255); linha(cx,cy,x2,y2,5); }
-  { int bw=textoLarg("POW!",3)+18; if(bw<r) bw=r;
-    cor(255,240,200,255); ret(cx-bw/2,cy-r/4,bw,r/2); }
-  textoCSombra(cx,cy-11,3,"POW!",220,38,38);
 }
 /* frases de vitoria e de final, uma por lutador (pt-BR) */
 static const char* FRASE_VITORIA[NCHAR+1]={ /* +Sombra */
@@ -42144,7 +42416,7 @@ static const char* HISTORIA_INICIO_TXT[NCHAR+1][2]={
    "no fim, um quack de pato do nada. Qua!"},
   {"Falante, birrento, inteligente e talentoso:",
    "o drama passa, o talento fica, amigo!"},
-  {"Dramático e poser do rock, estressa com bobeira:",
+  {"Dramático, carequinha de bandana azul, estressa:",
    "dessa vez ele ficou até o fim, sem pose."},
   {"Chato e esnobe, joga as coisas na cara,",
    "mas foi quem mais ajudou a turma a chegar."},
@@ -42293,31 +42565,97 @@ static void finalConfirma(void){ /* A/START: pula pra proxima cena */
 static void finalPula(void){ finalTermina(); somVolta(); }
 
 
-/* ---------- 1.26.0 INTRO: praca, show, POW, baloes, lua ----------
-   Linha do tempo em frames (60Hz), contas puras testaveis:
-   0-149 show na praca; 150 Alex soca o Mushi (POW!);
-   baloes 175 Darkness, 245 Batuta, 315 Nuscas, 385 Piu;
-   455-574 camera sobe pra lua; 575+ logo + APERTE START. */
-/* 2.48.0 intro show de metal (Guigo): 0 turma curtindo o show,
-   1 turma preocupada (Alex estranho, luz tensa), 2 Alex agride
-   o Mushi (POW + baloes), 3 titulo forte no centro. A camera
-   sobe de INTRO_CAMERA_T ao titulo, como antes. */
-#define INTRO_PREOCUPA_T 210
-#define INTRO_POW_T 330
-#define INTRO_CAMERA_T 455
-#define INTRO_TITULO_T 575
+/* ---------- INTRO: evento de metal, soco, subida pra lua ----------
+   TIMELINE_IGUALADA_2026_12_31: timeline igualada a do
+   Mobile aprovado (21,60s/1296q, ver defines abaixo);
+   descricoes historicas de 19,64s abaixo ficam como registro.
+   INTRO_3_VARIANTES_2026_12_30 (aprovada pelo Guigo 19:19):
+   3 variantes da mesma cena sorteadas a cada abertura --
+   Usina do Metal, Garage Grindhouse e Bar Amarelinho -- com
+   o riff metal pesadao (opcao 3) acompanhando ate o logo.
+   INTRO_ALONGADA_DANCAS_2026_12_30 (Guigo 22:52/22:55) e
+   INTRO_DESACELERADA_2026_12_30 (Guigo 23:19/23:20:
+   personagens muito acelerados, faltando quadros, TODOS
+   dancando direitinho um de cada vez, nao so o Darkness):
+   timeline nova de 19,64s = 1178 frames (60Hz), contas
+   puras testaveis: 0-359 (0-6s) TODOS dancando diferente
+   e OBSERVAVEL, cada pose segurada 7-9f (Darkness/Nuscas
+   9f, Sombra bem lento 12f) nas cadeias intermediarias
+   reais + sway continuo lento, escala fixa, rostos
+   visiveis, elenco espalhado; 360-540 (6-9s) Alex para de
+   dancar no canto e ANDA devagar ate o Mushi (outro canto,
+   dancando ate 540, depois idle lento virado pra ele);
+   540-583 (9-9,72s) Alex prepara; 583 (9,72s) Alex soca o
+   Mushi (impacto do riff); todos param, se olham,
+   exclamacoes e apontam pra cima surpresos (636+
+   escalonado, pose segurada 9f); reacoes (Nuscas levanta
+   da mesa, Piu recua, Rodolfo olha pra tras); 718-1054
+   (11,96s) camera sobe sem cortar: interior ->
+   fachada/placa -> telha -> ceu/nuvens cinzas/trovoes/
+   Sombra no ceu mais nitido -> lua; 1025 (17,08s) logo se
+   forma a partir da lua (acorde do riff); 1178 titulo +
+   APERTE START. Pulavel como antes. Velocidade da luta
+   (0,65x), frame data e hitbox intocados.
+   INTRO_SEM_FANTASMA_2026_12_30 (Guigo 23:08/23:09:
+   faltam quadros, fantasmas crossfade desaparecendo/
+   aparecendo, juntinhos; regrediu o comeco, quer muitas
+   animacoes/muitos quadros, multiplas vezes mais): intro
+   SEM crossfade/blend de personagem (desenhaSpriteTelaDireto,
+   um sprite opaco por quadro, nunca dois sobrepostos);
+   fluidez vem de quadros intermediarios REAIS
+   (cadeias base/_b/_15/_15_b/2/_2_b/_25/_25_b/3/_3_b e
+   volta; desde 23:19/23:20 cada pose SEGURADA 7-9f --
+   Darkness/Nuscas 9f, Sombra 12f -- pra dar pra observar
+   um de cada vez, ciclos exclusivos de 44-60 quadros por
+   personagem); elenco espalhado sem a
+   compressao fatorX das variantes (cantos/meio/beirada/
+   fundo, proporcional a tela nas 3 variantes). Sem
+   transicoes m_* no R36S (nao existem); andar vai ate
+   andar3/_25_b, idle ate idle3, agachar ate agachar25,
+   pular ate pular25 -- e o que ha de real no disco. */
+/* TIMELINE_IGUALADA_2026_12_31: mesma timeline do Mobile
+   aprovado (1296q/21,60s): danca 0-450, Alex anda 450-630,
+   prep 630-666, soco q666, apontar q720+, camera q828-1188,
+   logo q1116, toque/titulo q1224, fim do riff q1296. */
+#define INTRO_ALEX_ANDAR_T 450 /* 7,50s: Alex sai da danca */
+#define INTRO_PREOCUPA_T 630 /* 10,50s: prepara/Mushi percebe */
+#define INTRO_POW_T 666 /* 11,10s: soco */
+#define INTRO_CAMERA_T 828 /* 13,80s: camera comeca a subir */
+#define INTRO_CAMERA_FIM_T 1188 /* 19,80s: fim da subida (6,0s) */
+#define INTRO_LOGO_T 1116 /* 18,60s: logo na lua */
+#define INTRO_TITULO_T 1224 /* 20,40s: toque/APERTE START */
+#define INTRO_DUR_T 1296 /* 21,60s: duracao total/riff */
+#define INTRO_CAMERA_MAX 840 /* altura do panorama acima do interior */
+static int introVariante; /* 0 Usina, 1 Garage, 2 Amarelinho */
 static int introEtapa(int t){
   if(t<INTRO_PREOCUPA_T) return 0;
   if(t<INTRO_POW_T) return 1;
   if(t<INTRO_TITULO_T) return 2;
   return 3;
 }
-static int introBalao(int t){ /* -1 nenhum; 0..3 na ordem da turma */
-  if(t<INTRO_PREOCUPA_T||t>=INTRO_CAMERA_T) return -1;
-  if(t<270) return 0;          /* Darkness, preocupado */
-  if(t<INTRO_POW_T) return 1;  /* Batuta, preocupado */
-  if(t<392) return 2;          /* Nuscas, depois do POW */
-  return 3;                    /* Piu, depois do POW */
+static int introExclamaAtraso(int ch){ /* surpresa 22:07:
+   atraso (frames 60Hz) do balao de cada um apos o soco;
+   -1 = sem balao (Alex, Mushi, Sombra) */
+  switch(ch){
+    case 3: return 5;   /* Piu */
+    case 1: return 7;   /* Rodolfo */
+    case 2: return 10;  /* Nuscas */
+    case 0: return 12;  /* Darkness */
+    case 9: return 14;  /* Gil */
+    case 6: return 17;  /* Jao */
+    case 8: return 19;  /* Rafael */
+    case 10:return 22;  /* PV */
+    default:return -1;
+  }
+}
+static int introBalao(int t){ /* quantos baloes ja
+   apareceram, menos 1 (-1 nenhum, 7 = os oito) */
+  static const int chs[8]={3,1,2,0,9,6,8,10};
+  int i,n=-1;
+  if(t>=INTRO_CAMERA_T+32) return -1; /* baloes ate q860, igual Mobile */
+  for(i=0;i<8;i++)
+    if(t>=INTRO_POW_T+introExclamaAtraso(chs[i])) n++;
+  return n;
 }
 /* INTRO_MENU_SUAVE_2026_12_30: padrao da virada aprovada
    nas telas -- smoothstep (velocidade zero nos dois
@@ -42327,15 +42665,58 @@ static float suave01(float u){
   if(u<0) u=0;
   if(u>1) u=1;
   return u*u*(3.0f-2.0f*u); }
-static int introCamera(int t){ /* deslocamento da cena, 0..300 */
+static int introCamera(int t){ /* subida continua, 0..MAX */
   if(t<=INTRO_CAMERA_T) return 0;
-  if(t>=INTRO_TITULO_T) return 300;
-  return (int)(300.0f*suave01((t-INTRO_CAMERA_T)/120.0f)+0.5f);
+  if(t>=INTRO_CAMERA_FIM_T) return INTRO_CAMERA_MAX;
+  return (int)(INTRO_CAMERA_MAX*
+    suave01((t-INTRO_CAMERA_T)/
+            (float)(INTRO_CAMERA_FIM_T-INTRO_CAMERA_T))+0.5f);
 }
 static int introLogoAlfa(int t){
-  if(t<INTRO_TITULO_T-45) return 0;
-  if(t>=INTRO_TITULO_T+25) return 255;
-  return (int)(255.0f*suave01((t-(INTRO_TITULO_T-45))/70.0f)+0.5f);
+  if(t<INTRO_LOGO_T) return 0;
+  if(t>=INTRO_LOGO_T+72) return 255; /* logo em 72f, igual Mobile */
+  return (int)(255.0f*suave01((t-INTRO_LOGO_T)/72.0f)+0.5f);
+}
+/* Alex andando do canto (x167) ate o Mushi (x453): dx
+   0->207 em 640 de largura (310/960*640 da previa), suave
+   nas pontas (smoothstep, sem arranque/parada seca),
+   igual nas 3 variantes (elenco espalhado, sem compressao
+   fatorX desde 23:08). Puro/testavel. */
+static int introAlexDx(int t,int fatorX){
+  if(t<=INTRO_ALEX_ANDAR_T) return 0;
+  if(t>=INTRO_PREOCUPA_T) return 207*fatorX/100;
+  return (int)(207.0f*suave01((t-INTRO_ALEX_ANDAR_T)/
+             (float)(INTRO_PREOCUPA_T-INTRO_ALEX_ANDAR_T))*
+             fatorX/100.0f+0.5f);
+}
+/* ciclo de andar completo e SEGURADO, sem fantasma:
+   cadeia real andar/_b/_15/_15_b/2/_2_b/_25/_25_b/3/_3_b
+   e volta (16 quadros, pose segurada 8f, ciclo de 128f;
+   nos 180f da travessia devagar e mais de um ciclo
+   completo ate o Mushi). Um sprite opaco por quadro. */
+static int introAlexAndarPose(int t){
+  static const int CICLO[16]={POSE_ANDAR,POSE_ANDAR_B,
+    POSE_ANDAR15,POSE_ANDAR15_B,POSE_ANDAR2,POSE_ANDAR2_B,
+    POSE_ANDAR25,POSE_ANDAR25_B,POSE_ANDAR3,POSE_ANDAR3_B,
+    POSE_ANDAR25,POSE_ANDAR25_B,POSE_ANDAR2,POSE_ANDAR2_B,
+    POSE_ANDAR15,POSE_ANDAR15_B};
+  int q=(t-INTRO_ALEX_ANDAR_T)/4; /* DENSIDADE: pose a cada 4f */
+  if(q<0) q=0;
+  return CICLO[q%16];
+}
+/* sorteio da variante a cada abertura, sem consumir o RNG
+   da luta; AG_INTRO_VARIANTE=0..2 fixa (captura/teste) */
+static int sorteiaIntroVariante(void){
+  const char*env=getenv("AG_INTRO_VARIANTE");
+  if(env&&env[0]>='0'&&env[0]<='2'&&!env[1])
+    return env[0]-'0';
+  return (int)(hashInt((unsigned)SDL_GetTicks()*2654435761u^
+             (unsigned)(frameCount+1)*40503u)%3u);
+}
+static void iniciaIntro(void){ /* depois da logo da equipe */
+  tela=TELA_INTRO; introT=0; introIdleT=0;
+  introVariante=sorteiaIntroVariante();
+  tocarRiffIntro();
 }
 static void introAtualiza(void){
   introT++;
@@ -42344,10 +42725,12 @@ static void introAtualiza(void){
   if(introT==INTRO_TITULO_T) somConfirma();
 }
 static void introConfirma(void){
-  if(introT<INTRO_TITULO_T){ introT=INTRO_TITULO_T; somConfirma(); }
+  if(introT<INTRO_TITULO_T){ introT=INTRO_TITULO_T;
+    pararRiffIntro(); somConfirma(); }
   else { tela=TELA_MENU; somConfirma(); }
 }
-static void introPulaMenu(void){ tela=TELA_MENU; somMenu(); }
+static void introPulaMenu(void){ pararRiffIntro();
+  tela=TELA_MENU; somMenu(); }
 /* ---------- 1.26.0 tela VS (antes de cada partida) ---------- */
 #define VS_DURACAO 150
 static int vsDeslize(int t){ /* entrada lateral, 300 -> 0 */
@@ -48040,7 +48423,7 @@ static void comecaAttract(void){
   attractUltimoCenario=cenarioAtual; /* 1.54.0 gira os 3 palcos */
   iniciaLutador(&F[0],a,WORLD_W/2-150,1,0,1,1);
   iniciaLutador(&F[1],b,WORLD_W/2+150,-1,0,1,1);
-  F[0].wins=0; F[1].wins=0; F[0].energy=30; F[1].energy=30;
+  F[0].wins=0; F[1].wins=0; F[0].energy=0; F[1].energy=0; /* BARRA_ESPECIAL_2026_12_30 */
   iniciaRound();
   timerF=30*60; /* tempo proprio da demo, nao o das opcoes */
   anuncia("DEMONSTRAÇÃO",90);
@@ -48943,7 +49326,7 @@ static void desenhaPracaIntro(int dy,int t){
       if(b<70)b=70; if(b>255)b=255;
       cor(b,b-10,255,255); ret(sx,sy,2,2); } }
   /* lua roxa: comeca no canto e a camera a traz pro centro */
-  { int u=introCamera(t)*100/300;
+  { int u=introCamera(t)*100/300; if(u>100)u=100; /* lua da praca: teto de sempre */
     int mx=472-152*u/100,my=74+82*u/100+dy/8,r=34+30*u/100,yy;
     modoMistura(SDL_BLENDMODE_BLEND);
     cor(168,85,247,60); /* halo limpo em aneis */
@@ -49097,151 +49480,750 @@ static void desenhaLogoTeam(void){
   copiaTex(texLogoTeam,NULL,&d);
   SDL_SetTextureAlphaMod(texLogoTeam,255); }
  else textoCGrosso(320,220,4,"TEAM DARKNESS METAL",255,255,255); }
-static void desenhaIntro(void){
-  int t=introT,dy=introCamera(t),chao=402+dy,balao,etapa=introEtapa(t),i;
-  /* 2.48.0 turma espalhada no palco (antes apertada na metade
-     esquerda, com o POW longe do soco): Darkness, Batuta,
-     Nuscas, Piu, Mushi e Alex fechando a fila */
-  static const int CX[6]={66,154,242,332,438,542};
-  /* 2.50.0 novos amigos no tablado de tras, nomeados,
-     no visual do jogo (sprite de verdade, proporcao nova) */
-  static const int CX2[4]={136,272,392,512};
-  static const int TRAS[4]={6,8,9,10}; /* 2.118.0 sem Jhonatan */
-  desenhaPracaIntro(dy,t);
-  if(etapa==2&&t<INTRO_POW_T+90){ /* destaque Alex x Mushi:
-       resto do palco escurece, feixe de luz na dupla */
-    int k,dt=t-INTRO_POW_T;
-    int esc=dt<0?(int)(64.0f*suave01((t-(INTRO_POW_T-26))/26.0f))
-               :(dt>60?64-(dt-60)*2:64);
-    if(esc<0)esc=0;
+/* INTRO_3_VARIANTES_2026_12_30: panorama vertical unico da
+   previa aprovada, desenhado em coordenadas de mundo (640 de
+   largura; interior embaixo, y=INTRO_CAMERA_MAX..+480, e a
+   camera e uma janela 640x480 que sobe sem cortar):
+   ceu/estrelas/lua no topo, nuvens CINZAS de tempestade
+   em parallax + trovoes/relampagos laterais quando o ceu
+   aparece (som no riff, respeita acessFlash), telhado de
+   telhas com cumeeira/calha/chamine/antena/fios e casas
+   vizinhas, fachada de tijolo com a placa do lugar e, embaixo,
+   o interior real do cenario (bar/garage/amarelinho.png) com
+   o elenco espalhado. Nada some de repente: quem esta no
+   interior sai por baixo conforme a camera sobe. */
+typedef struct { const char*placa; int placaCor[3],fachada[3],
+                 telha[3],fatorX,dyElenco; } IntroVariante;
+static const IntroVariante INTRO_VARIANTES[3]={
+  {"USINA DO METAL",{255,214,80},{66,40,34},{104,54,44},100,0},
+  {"GARAGE GRINDHOUSE",{255,92,72},{52,34,30},{90,39,31},90,4},
+  {"BAR AMARELINHO",{255,214,64},{34,30,26},{106,46,27},84,2}};
+/* elenco ESPALHADO (Guigo 23:08: juntinhos nao; cantos/
+   meio/beirada/fundo, proporcional a tela): posicoes FIXAS
+   nas 3 variantes, SEM a compressao fatorX que juntava
+   todo mundo no centro na Garage/Amarelinho. Tres
+   profundidades com cabecas desencontradas (fundo chao368/
+   altura116, meio 406/142, frente 443-448/170-174) pra
+   nenhum rosto ficar atras de outro; centro livre pra
+   travessia do Alex (167) ate o Mushi (453). Jhonatan fora
+   (aguardando foto melhor/aprovacao); Sombra ao fundo no
+   centro, na penumbra (copia do Darkness em trevas). */
+typedef struct { int ch,x,chao,altura,face; } IntroElenco;
+static const IntroElenco INTRO_ELENCO[11]={
+  {6,70,368,116,1},    /* Jao, fundo canto esquerdo */
+  {8,204,368,116,1},   /* Rafael, fundo */
+  {11,404,368,116,1},  /* Sombra, fundo centro */
+  {10,570,368,116,-1}, /* PV, fundo canto direito */
+  {0,50,448,170,1},    /* Darkness, frente beirada */
+  {1,136,406,142,1},   /* Rodolfo, meio */
+  {9,258,406,142,1},   /* Gil, meio */
+  {5,167,443,174,1},   /* Alex, canto (250/960*640) */
+  {4,453,443,174,-1},  /* Mushi, outro canto (680/960*640) */
+  {2,524,406,142,-1},  /* Nuscas, mesa meio-direita */
+  {3,592,448,170,-1}}; /* Piu, frente beirada */
+/* dancas exclusivas da intro (Guigo 22:52/22:55 +
+   23:08/23:09 sem fantasma + 23:19/23:20 DESACELERAR
+   TODOS): cadeias de quadros intermediarios REAIS de
+   cada familia -- base, _b, _15, _15_b, 2, _2_b, _25,
+   _25_b, 3, _3_b e a volta (16 quadros; familias sem o 3
+   voltam do _25, 14) -- sem repetir pose vizinha e sem
+   blend: cada pose SEGURADA 7-9f (3-4x mais que os 2-4f
+   acelerados; Darkness/Nuscas 9f, Sombra bem lento 12f),
+   ciclos exclusivos de 44-60 quadros combinando familias
+   em ordem propria, fase desencontrada, sway continuo
+   lento (periodo = ciclo inteiro), altura/escala FIXAS,
+   pes firmes e rostos visiveis. Nos 0-359 (6s) da pra
+   observar um de cada vez; todo mundo ja entra no meio
+   do seu ciclo longo. Indice = ch (7 fora). */
+#define INTRO_CAD_IDLE POSE_IDLE,POSE_IDLE_B,POSE_IDLE15, \
+  POSE_IDLE15_B,POSE_IDLE2,POSE_IDLE2_B,POSE_IDLE25, \
+  POSE_IDLE25_B,POSE_IDLE3,POSE_IDLE3_B,POSE_IDLE25, \
+  POSE_IDLE25_B,POSE_IDLE2,POSE_IDLE2_B,POSE_IDLE15, \
+  POSE_IDLE15_B
+#define INTRO_CAD_ANDAR POSE_ANDAR,POSE_ANDAR_B,POSE_ANDAR15, \
+  POSE_ANDAR15_B,POSE_ANDAR2,POSE_ANDAR2_B,POSE_ANDAR25, \
+  POSE_ANDAR25_B,POSE_ANDAR3,POSE_ANDAR3_B,POSE_ANDAR25, \
+  POSE_ANDAR25_B,POSE_ANDAR2,POSE_ANDAR2_B,POSE_ANDAR15, \
+  POSE_ANDAR15_B
+#define INTRO_CAD_AGACH POSE_AGACH,POSE_AGACH_B,POSE_AGACH15, \
+  POSE_AGACH15_B,POSE_AGACH2,POSE_AGACH2_B,POSE_AGACH25, \
+  POSE_AGACH25_B,POSE_AGACH25,POSE_AGACH2_B,POSE_AGACH2, \
+  POSE_AGACH15_B,POSE_AGACH15,POSE_AGACH_B
+#define INTRO_CAD_TAUNT POSE_TAUNT,POSE_TAUNT_B,POSE_TAUNT15, \
+  POSE_TAUNT15_B,POSE_TAUNT2,POSE_TAUNT2_B,POSE_TAUNT25, \
+  POSE_TAUNT25_B,POSE_TAUNT25,POSE_TAUNT2_B,POSE_TAUNT2, \
+  POSE_TAUNT15_B,POSE_TAUNT15,POSE_TAUNT_B
+#define INTRO_CAD_VITORIA POSE_VITORIA,POSE_VITORIA_B, \
+  POSE_VITORIA15,POSE_VITORIA15_B,POSE_VITORIA2, \
+  POSE_VITORIA2_B,POSE_VITORIA25,POSE_VITORIA25_B, \
+  POSE_VITORIA25,POSE_VITORIA2_B,POSE_VITORIA2, \
+  POSE_VITORIA15_B,POSE_VITORIA15,POSE_VITORIA_B
+#define INTRO_CAD_PULAR POSE_PULAR,POSE_PULAR_B,POSE_PULAR15, \
+  POSE_PULAR15_B,POSE_PULAR2,POSE_PULAR2_B,POSE_PULAR25, \
+  POSE_PULAR25_B,POSE_PULAR25,POSE_PULAR2_B,POSE_PULAR2, \
+  POSE_PULAR15_B,POSE_PULAR15,POSE_PULAR_B
+#define INTRO_CAD_CHUTE POSE_CHUTE,POSE_CHUTE_B,POSE_CHUTE15, \
+  POSE_CHUTE15_B,POSE_CHUTE2,POSE_CHUTE2_B,POSE_CHUTE25, \
+  POSE_CHUTE25_B,POSE_CHUTE3,POSE_CHUTE3_B,POSE_CHUTE25, \
+  POSE_CHUTE25_B,POSE_CHUTE2,POSE_CHUTE2_B,POSE_CHUTE15, \
+  POSE_CHUTE15_B
+#define INTRO_CAD_TONTO POSE_TONTO,POSE_TONTO_B,POSE_TONTO2, \
+  POSE_TONTO2_B,POSE_TONTO3,POSE_TONTO3_B,POSE_TONTO2, \
+  POSE_TONTO_B
+#define INTRO_CAD_VIRAR POSE_VIRAR,POSE_VIRAR_B,POSE_VIRAR2, \
+  POSE_VIRAR2_B,POSE_VIRAR2,POSE_VIRAR_B
+/* DENSIDADE_DANCA_2026_12_30 (Guigo 23:35-23:38: muito
+   mais quadros todos, remover poses fora danca, sem
+   tremida/muda tamanho): cadeias extras so com variantes
+   _b/_c/_d/_e reais das familias de danca (idle/taunt/
+   agachar). Fora da danca: chute, tonto, bloquear, soco,
+   especial, hit, cair, correr, dash, esquiva, levantar. */
+#define INTRO_CAD_IDLE_C POSE_IDLE,POSE_IDLE_B,POSE_IDLE15, \
+  POSE_IDLE2_C,POSE_IDLE2,POSE_IDLE25_C,POSE_IDLE25, \
+  POSE_IDLE3_C,POSE_IDLE3,POSE_IDLE25_B,POSE_IDLE2_B, \
+  POSE_IDLE15_B
+#define INTRO_CAD_TAUNT_C POSE_TAUNT,POSE_TAUNT_B, \
+  POSE_TAUNT15,POSE_TAUNT15_C,POSE_TAUNT2,POSE_TAUNT2_C, \
+  POSE_TAUNT25,POSE_TAUNT25_C,POSE_TAUNT25_B, \
+  POSE_TAUNT2_B,POSE_TAUNT15_B,POSE_TAUNT_C
+#define INTRO_CAD_AGACH_C POSE_AGACH,POSE_AGACH_C, \
+  POSE_AGACH15,POSE_AGACH15_C,POSE_AGACH2,POSE_AGACH2_C, \
+  POSE_AGACH25,POSE_AGACH25_C,POSE_AGACH25_B, \
+  POSE_AGACH2_B,POSE_AGACH15_B,POSE_AGACH_D,POSE_AGACH_E, \
+  POSE_AGACH_B
+/* PARIDADE_DANCA_2026_12_31 (padrao coerente do Mobile,
+   DANCA-COERENTE-60FPS.md): a danca da intro so usa
+   familia idle (idle/idle2/idle3 + intermediarios reais),
+   andar no lugar e abaixada curta de headbang. Fora das
+   cadeias dos 11: taunt, vitoria, pular, virar, chute,
+   tonto, bloquear, soco, especial, hit, cair, correr,
+   dash, esquiva, levantar, entrada. Sem sway/bounce/
+   rotacao/jitter/crossfade/fantasma: dx=dy=0 na danca, o
+   movimento e so a sequencia de poses reais (Rafael
+   bebado cambaleia pelas proprias poses de agachar/
+   andar, sem deslocamento senoidal). Cadeias _R sao a
+   volta gradual das mesmas poses reais (ordem inversa,
+   sem pose nova) e HEADBANG e a abaixada curta. Timeline,
+   audio, velocidade 0,65x, frame data e caixas intactos;
+   Jhonatan fora. Apontar pra cima e a comemoracao do
+   Alex apos o soco sao narrativa pos-soco, nao danca, e
+   nao mudaram. */
+#define INTRO_CAD_IDLE_R POSE_IDLE15_B,POSE_IDLE15, \
+  POSE_IDLE2_B,POSE_IDLE2,POSE_IDLE25_B,POSE_IDLE25, \
+  POSE_IDLE3_B,POSE_IDLE3,POSE_IDLE25,POSE_IDLE25_B, \
+  POSE_IDLE2,POSE_IDLE2_B,POSE_IDLE15,POSE_IDLE15_B, \
+  POSE_IDLE_B,POSE_IDLE
+#define INTRO_CAD_ANDAR_R POSE_ANDAR15_B,POSE_ANDAR15, \
+  POSE_ANDAR2_B,POSE_ANDAR2,POSE_ANDAR25_B,POSE_ANDAR25, \
+  POSE_ANDAR3_B,POSE_ANDAR3,POSE_ANDAR25,POSE_ANDAR25_B, \
+  POSE_ANDAR2,POSE_ANDAR2_B,POSE_ANDAR15,POSE_ANDAR15_B, \
+  POSE_ANDAR_B,POSE_ANDAR
+#define INTRO_CAD_HEADBANG POSE_AGACH_B,POSE_AGACH15, \
+  POSE_AGACH2,POSE_AGACH25,POSE_AGACH25_B,POSE_AGACH2_B, \
+  POSE_AGACH15_B
+static const int INTRO_CADEIA_IDLE[16]={INTRO_CAD_IDLE};
+static const int INTRO_CADEIA_TAUNT[14]={INTRO_CAD_TAUNT};
+static const int INTRO_CADEIA_VITORIA[14]={INTRO_CAD_VITORIA};
+static const int INTRO_DANCA_0[]={INTRO_CAD_IDLE,
+  INTRO_CAD_ANDAR,INTRO_CAD_IDLE_C,INTRO_CAD_HEADBANG,
+  INTRO_CAD_ANDAR_R,INTRO_CAD_IDLE_R,INTRO_CAD_AGACH_C};
+static const int INTRO_DANCA_1[]={INTRO_CAD_ANDAR,
+  INTRO_CAD_IDLE,INTRO_CAD_AGACH_C,INTRO_CAD_IDLE_R,
+  INTRO_CAD_ANDAR_R,INTRO_CAD_IDLE_C,INTRO_CAD_HEADBANG};
+static const int INTRO_DANCA_2[]={INTRO_CAD_IDLE,
+  INTRO_CAD_AGACH_C,INTRO_CAD_IDLE_R,INTRO_CAD_AGACH,
+  INTRO_CAD_IDLE_C,INTRO_CAD_HEADBANG}; /* Nuscas na mesa: sem andar */
+static const int INTRO_DANCA_3[]={INTRO_CAD_IDLE_C,
+  INTRO_CAD_ANDAR,INTRO_CAD_HEADBANG,INTRO_CAD_IDLE_R,
+  INTRO_CAD_ANDAR_R,INTRO_CAD_AGACH_C,INTRO_CAD_IDLE};
+static const int INTRO_DANCA_4[]={INTRO_CAD_AGACH,
+  INTRO_CAD_IDLE_R,INTRO_CAD_ANDAR,INTRO_CAD_IDLE_C,
+  INTRO_CAD_ANDAR_R,INTRO_CAD_HEADBANG,INTRO_CAD_IDLE};
+static const int INTRO_DANCA_5[]={INTRO_CAD_ANDAR_R,
+  INTRO_CAD_IDLE_C,INTRO_CAD_AGACH_C,INTRO_CAD_IDLE_R,
+  INTRO_CAD_ANDAR,INTRO_CAD_HEADBANG,INTRO_CAD_IDLE};
+static const int INTRO_DANCA_6[]={INTRO_CAD_HEADBANG,
+  INTRO_CAD_IDLE,INTRO_CAD_ANDAR_R,INTRO_CAD_IDLE_C,
+  INTRO_CAD_AGACH_C,INTRO_CAD_IDLE_R,INTRO_CAD_ANDAR};
+static const int INTRO_DANCA_7[]={INTRO_CAD_IDLE};
+static const int INTRO_DANCA_8[]={INTRO_CAD_AGACH_C,
+  INTRO_CAD_ANDAR,INTRO_CAD_IDLE_R,INTRO_CAD_AGACH,
+  INTRO_CAD_IDLE_C,INTRO_CAD_ANDAR_R,INTRO_CAD_HEADBANG};
+static const int INTRO_DANCA_9[]={INTRO_CAD_IDLE_C,
+  INTRO_CAD_ANDAR_R,INTRO_CAD_HEADBANG,INTRO_CAD_IDLE_R,
+  INTRO_CAD_AGACH_C,INTRO_CAD_ANDAR,INTRO_CAD_IDLE};
+static const int INTRO_DANCA_10[]={INTRO_CAD_ANDAR,
+  INTRO_CAD_IDLE_C,INTRO_CAD_ANDAR_R,INTRO_CAD_AGACH,
+  INTRO_CAD_IDLE_R,INTRO_CAD_HEADBANG,INTRO_CAD_IDLE};
+static const int INTRO_DANCA_11[]={INTRO_CAD_IDLE,
+  INTRO_CAD_AGACH_C,INTRO_CAD_IDLE_R,INTRO_CAD_ANDAR,
+  INTRO_CAD_IDLE_C}; /* Sombra lento */
+typedef struct { const int*pose; int n,passo,sway,fase; }
+  IntroDanca;
+#define INTRO_DANCA_DEF(a,p,sw,f) \
+  {a,(int)(sizeof a/sizeof a[0]),p,sw,f}
+static const IntroDanca INTRO_DANCAS[12]={
+  INTRO_DANCA_DEF(INTRO_DANCA_0,4,0,0),    /* Darkness */
+  INTRO_DANCA_DEF(INTRO_DANCA_1,4,0,37),   /* Rodolfo */
+  INTRO_DANCA_DEF(INTRO_DANCA_2,5,0,71),   /* Nuscas mesa */
+  INTRO_DANCA_DEF(INTRO_DANCA_3,4,0,13),   /* Piu */
+  INTRO_DANCA_DEF(INTRO_DANCA_4,4,0,53),   /* Mushi */
+  INTRO_DANCA_DEF(INTRO_DANCA_5,4,0,29),   /* Alex */
+  INTRO_DANCA_DEF(INTRO_DANCA_6,4,0,97),   /* Jao */
+  INTRO_DANCA_DEF(INTRO_DANCA_7,5,0,0),    /* Jhonatan fora */
+  INTRO_DANCA_DEF(INTRO_DANCA_8,5,0,43),   /* Rafael bebado pelas poses */
+  INTRO_DANCA_DEF(INTRO_DANCA_9,4,0,83),   /* Gil */
+  INTRO_DANCA_DEF(INTRO_DANCA_10,4,0,7),   /* PV */
+  INTRO_DANCA_DEF(INTRO_DANCA_11,8,0,61)}; /* Sombra bem lento */
+static int introDancaPose(int ch,int t){
+  const IntroDanca*d=&INTRO_DANCAS[clampi(ch,0,11)];
+  return d->pose[((t+d->fase)/d->passo)%d->n];
+}
+static int introDancaSway(int ch,int t){
+  /* PARIDADE_DANCA_2026_12_31: sway/bounce zerados, igual
+     ao Mobile; movimento so pela sequencia de poses */
+  (void)ch; (void)t; return 0;
+}
+/* olhar/apontar pra cima: cadeia vitoria/taunt real
+   ping-pong com pose SEGURADA 9f, fase por personagem,
+   sem fantasma */
+static int introApontaPose(int ch,int t){
+  if(ch==6||ch==8||ch==10||ch==3)
+    return INTRO_CADEIA_TAUNT[((t/6)+ch*3)%14];
+  return INTRO_CADEIA_VITORIA[((t/6)+ch*3)%14];
+}
+static void introNuvem(int cx,int cy,int w,int h,int alfa,
+                       unsigned seed){
+  int i; modoMistura(SDL_BLENDMODE_BLEND);
+  for(i=0;i<9;i++){ unsigned hh=hashInt(seed+(unsigned)i*40503u);
+    int bx=cx-w/2+(int)(hh%(unsigned)w);
+    int by=cy-h/3+(int)((hh>>8)%(unsigned)(2*h/3+1));
+    int rx=w/6+(int)((hh>>16)%(unsigned)(w/5+1));
+    int ry=rx/4+3,yy;
+    cor(72,78,96,alfa);
+    for(yy=-ry;yy<=ry;yy+=3){
+      float u=1.0f-(float)(yy*yy)/(float)(ry*ry);
+      int hw=u>0?(int)sqrtf((float)(rx*rx)*u):0;
+      if(hw>0) ret(bx-hw,by+yy,hw*2,3); } }
+}
+static void introExclama(int x,int y){
+  int yy; modoMistura(SDL_BLENDMODE_BLEND);
+  cor(20,16,30,255);
+  for(yy=-16;yy<=16;yy+=2){
+    int hw=(int)sqrtf((float)(256-yy*yy));
+    ret(x-hw-2,y+yy,hw*2+4,2); }
+  cor(255,248,220,255);
+  for(yy=-14;yy<=14;yy+=2){
+    int hw=(int)sqrtf((float)(196-yy*yy));
+    ret(x-hw,y+yy,hw*2,2); }
+  cor(255,248,220,255); linha(x-4,y+13,x,y+24,4);
+  linha(x+4,y+13,x,y+24,4);
+  textoCSombra(x,y-10,2,"!",200,30,40);
+}
+/* mesa+cadeira do Nuscas (tampo no quadril), desenhada na
+   frente dele; garrafa e copo em cima */
+static void introMesaNuscas(int x,int chao){
+  cor(70,44,24,255); ret(x+25,chao-85,7,58); /* encosto */
+  cor(92,58,32,255); ret(x-44,chao-71,86,11); /* tampo */
+  cor(150,98,54,255); ret(x-44,chao-71,86,4);
+  cor(70,44,24,255); ret(x-37,chao-60,6,60); ret(x+31,chao-60,6,60);
+  cor(40,90,40,255); ret(x-15,chao-90,5,19); /* garrafa */
+  cor(240,190,90,255); ret(x+9,chao-82,9,11); /* copo */
+}
+/* interior real do cenario da variante, deslocado pela
+   camera (dy): so o PNG existente, sem as camadas vivas da
+   luta (plateia/neon) competindo com o elenco da intro */
+static void introInterior(int variante,int dy){
+  SDL_Texture*tex=NULL; SDL_Rect dst;
+  modoMistura(SDL_BLENDMODE_BLEND);
+  cor(10,6,14,255); ret(0,dy,LW,LH-dy); /* teto/paredes */
+  if(variante==0){
+    if(!fundoUsinaTentou){ char path[768]; int w=0,h=0;
+      fundoUsinaTentou=1;
+      snprintf(path,sizeof path,"%s/cenarios/bar.png",baseDir);
+      texFundoUsina=carregaPNG(path,&w,&h);
+      if(texFundoUsina&&(w!=960||h!=540)){
+        SDL_DestroyTexture(texFundoUsina); texFundoUsina=NULL; } }
+    tex=texFundoUsina; dst=(SDL_Rect){-66,53+dy,772,434};
+  } else { int qual=variante==1?4:3; /* garage/amarelinho */
+    if(!fundoCenTentou[qual]){ char path[768]; int w=0,h=0;
+      fundoCenTentou[qual]=1;
+      snprintf(path,sizeof path,"%s/cenarios/%s.png",baseDir,
+               qual==4?"garage":"amarelinho");
+      texFundoCen[qual]=carregaPNG(path,&w,&h);
+      if(texFundoCen[qual]&&(w!=960||h!=540)){
+        SDL_DestroyTexture(texFundoCen[qual]);
+        texFundoCen[qual]=NULL; } }
+    tex=texFundoCen[qual];
+    dst=qual==4?(SDL_Rect){-66,46+dy,772,434}
+               :(SDL_Rect){-73,46+dy,785,442};
+  }
+  if(tex) copiaTex(tex,NULL,&dst);
+  else { cenaDY=dy; desenhaFundo(0,CAM_MAX/2.0f); cenaDY=0; }
+  /* luz do show pulsando de leve no interior (previa) */
+  { float pulso=0.5f+0.5f*sinf(introT*0.09f); int yy;
     modoMistura(SDL_BLENDMODE_BLEND);
-    cor(6,2,16,esc); ret(0,0,LW,LH);
-    for(k=0;k<12;k++){ int hw=130-k*9;
-      cor(255,214,120,esc/6); ret(492-hw,60+dy,hw*2,342); } }
-  if(etapa<3||dy<300){
-    cor(26,14,48,255); ret(52,chao-64,536,10);
-    cor(168,85,247,255); ret(52,chao-64,536,3);
-    for(i=0;i<4;i++){ int ch=TRAS[i],pose,px=CX2[i],py=chao-64;
-      int face=px<438?1:-1;
-      if(etapa==0){ int quique=(int)((0.5f-0.5f*cosf(t*0.42f+i*2.62f+4.0f))*8.0f);
-        static const int CURTE2[4]={POSE_VITORIA,POSE_TAUNT2,
-                                    POSE_IDLE2,POSE_TAUNT};
-        pose=CURTE2[((t/12)+i*2)%4]; py-=quique;
-      } else if(etapa==1){ pose=(i%2)?POSE_IDLE3:POSE_IDLE;
-      } else { /* reage ao soco: recua assustado */
-        static const int REAGE[3]={POSE_HIT2,POSE_BLOQ,POSE_TONTO};
-        int rec=(t-INTRO_POW_T)/3; if(rec>14) rec=14;
-        pose=REAGE[(i+((t-INTRO_POW_T)/16))%3];
-        px+=(px<492?-rec:rec);
-        py-=(t<INTRO_POW_T+16?(t-INTRO_POW_T)/2:8);
+    for(yy=0;yy<150;yy+=6){ int hw=60+yy;
+      cor(60,255,140,(int)(6+8*pulso)); ret(150-hw,dy+yy,hw*2,6);
+      cor(255,70,60,(int)(5+7*(1.0f-pulso)));
+      ret(430-hw,dy+yy,hw*2,6); } }
+  /* sombra suave na juncao fachada/interior, sem emenda dura */
+  { int i; modoMistura(SDL_BLENDMODE_BLEND);
+    for(i=0;i<20;i++){ cor(0,0,0,84-i*4); ret(0,dy+i,LW,1); } }
+}
+
+/* trovoes da intro: clarão nas nuvens cinzas + raio lateral
+   quando o ceu aparece na subida (q900/954/1014/1080,
+   camera+72/126/186/252, igual Mobile), nunca sobre
+   lua/logo, sem flash de tela cheia; som grave no riff logo
+   depois do clarão. acessFlash reduz/desliga como no resto. */
+static void introRelampagos(int t,int camY){
+  static const int ev[4][5]={{INTRO_CAMERA_T+72,527,350,470,75},
+    {INTRO_CAMERA_T+126,117,300,470,100},
+    {INTRO_CAMERA_T+186,530,120,260,90},
+    {INTRO_CAMERA_T+252,83,20,105,55}}; /* q900/954/1014/1080 */
+  static const int pulso[7]={38,100,28,78,34,16,6};
+  static const int desvio[9]={0,-12,9,-17,7,-8,15,-5,0};
+  int k,i,camada;
+  if(acessFlash==2) return;
+  for(k=0;k<4;k++){ int dt=(t-ev[k][0])*25/60;
+    int inten,x,y0,y1,lado,px[9],py[9];
+    if(t<ev[k][0]||dt<0||dt>6) continue;
+    inten=pulso[dt]*ev[k][4]/100;
+    if(acessFlash==1) inten=inten*35/100;
+    x=ev[k][1]; y0=ev[k][2]; y1=ev[k][3];
+    lado=x<320?17:-17;
+    modoMistura(SDL_BLENDMODE_BLEND);
+    for(i=-34;i<=34;i+=4){ int hw=(int)sqrtf((float)(1156-i*i))*4;
+      cor(188,204,255,92*inten/100);
+      ret(x-hw,y0+18-camY+i,hw*2,4); }
+    for(i=0;i<9;i++){ px[i]=x+desvio[i]*(k%2?-1:1)+lado*i/8;
+      py[i]=y0+(y1-y0)*i/8-camY; }
+    for(camada=0;camada<3;camada++){
+      int esp=camada==0?10:camada==1?5:3;
+      int alfa=(camada==0?84:camada==1?152:245)*inten/100;
+      if(camada==0) cor(150,175,255,alfa);
+      else if(camada==1) cor(205,222,255,alfa);
+      else cor(255,255,255,alfa);
+      for(i=0;i<8;i++) linha(px[i],py[i],px[i+1],py[i+1],esp);
+      linha(px[2],py[2],px[2]+(x<320?-48:48),py[2]+49,
+            esp>2?esp-1:1);
+      linha(px[5],py[5],px[5]+(x<320?39:-39),py[5]+41,
+            esp>2?esp-1:1); } }
+}
+
+/* epico 21:56: chuva fina no ceu da subida, raios de luar
+   atras da lua e brasas subindo nas bordas do logo (logo e
+   desenhado depois, por cima). Sem tremida/tamanho mudando. */
+static void introEpicoCeu(int t,int camY){
+  int i,k;
+  modoMistura(SDL_BLENDMODE_BLEND);
+  if(t>INTRO_CAMERA_T+72&&t<INTRO_LOGO_T){ /* chuva q900-1116 */
+    int teto=470-camY; float forca;
+    if(teto>LH) teto=LH;
+    forca=suave01((t-(INTRO_CAMERA_T+72))/36.0f)*
+          (1.0f-suave01((t-(INTRO_LOGO_T-36))/36.0f));
+    if(teto>0) for(i=0;i<90;i++){
+      unsigned hh=hashInt((unsigned)i*40503u+2026u);
+      int x0=(int)(hh%700)-30;
+      int y=(int)((hh>>8)%(unsigned)(teto+90)+
+                  (t-(INTRO_CAMERA_T+72))*7)%(teto+90)-14;
+      if(y>=0&&y<teto){
+        cor(178,198,235,(int)(64*forca));
+        linha(x0-y/5,y,x0-y/5-3,y+14,2); } } }
+  if(t>INTRO_LOGO_T-96){ /* raios de luar q1020, igual Mobile */
+    float gu=suave01((t-(INTRO_LOGO_T-96))/96.0f);
+    int cx=320,cy=150-camY;
+    for(k=0;k<12;k++){ float ang=k*0.5236f+0.10f*sinf(t*0.0075f);
+      cor(196,178,255,(int)(30*gu));
+      linha(cx+(int)(100*cosf(ang)),cy+(int)(100*sinf(ang)),
+            cx+(int)(380*cosf(ang)),cy+(int)(380*sinf(ang)),9); } }
+  if(t>INTRO_LOGO_T-16){ /* brasas q1100, igual Mobile */
+    float gu=suave01((t-(INTRO_LOGO_T-16))/44.0f);
+    for(i=0;i<44;i++){
+      int x0=(i%2)?440+(int)((i*83)%170):26+(int)((i*71)%170);
+      int y=480-(int)((i*61+(t-(INTRO_LOGO_T-16))*(2+(i%5)))%430);
+      int x=x0+(int)(6*sinf(t*0.045f+i*1.7f));
+      if(i%3) cor(255,150,70,(int)(190*gu));
+      else cor(196,120,255,(int)(190*gu));
+      circuloPixel(x,y,2+(i%3)); } }
+}
+/* entidade gigante 22:32/22:34: rosto/capuz do Sombra no
+   fundo de TODO o ceu, atras da lua/logo/estrelas e entre
+   as nuvens cinzas, olhando pra baixo. MAIS NITIDO
+   (22:52): presenca 0,30, assenta 0,18, flash 0,75, teto
+   0,95 e olhos fortes; flashes dos trovoes (q900/954/
+   1014/1080 + acorde do logo q1116) revelam o
+   rosto e o ceu pisca sincronizado (igual Mobile). Lua depois.
+   acessFlash reduz/desliga so a piscada. Escala/posicao
+   FIXAS no mundo, sem crescer/tremida. */
+static void introElipseCeu(int cx,int cy,int rx,int ry){
+  int yy; for(yy=-ry;yy<=ry;yy+=3){
+    float u=1.0f-(float)(yy*yy)/(float)(ry*ry);
+    int hw=u>0?(int)(rx*sqrtf(u)):0;
+    if(hw>0) ret(cx-hw,cy+yy,hw*2,3); } }
+static void introSombraCeu(int t,int camY){
+  static const int ev[5][2]={{INTRO_CAMERA_T+72,75},
+    {INTRO_CAMERA_T+126,100},{INTRO_CAMERA_T+186,90},
+    {INTRO_CAMERA_T+252,85},{INTRO_LOGO_T,100}};
+  static const int pulso[7]={38,100,28,78,34,16,6};
+  int k,flash=0,a,oa;
+  float inten;
+  if(t<INTRO_CAMERA_T+42) return; /* Sombra no ceu q870 */
+  for(k=0;k<5;k++){ int dt=(t-ev[k][0])*25/60;
+    if(t>=ev[k][0]&&dt>=0&&dt<7){
+      int f=pulso[dt]*ev[k][1]/100;
+      if(f>flash) flash=f; } }
+  if(acessFlash==2) flash=0;
+  else if(acessFlash==1) flash=flash*35/100;
+  inten=0.30f*suave01((t-(INTRO_CAMERA_T+62))/110.0f)+
+        0.18f*suave01((t-(INTRO_LOGO_T-66))/80.0f)+
+        /* presenca q890/110f, assenta q1050/80f (Mobile) */
+        0.75f*flash/100.0f;
+  if(inten>0.95f) inten=0.95f;
+  if(inten<=0.01f) return;
+  modoMistura(SDL_BLENDMODE_BLEND);
+  if(flash>2){ int teto=470-camY; if(teto>LH)teto=LH;
+    if(teto>0){ cor(176,196,255,50*flash/100);
+      ret(0,0,LW,teto); } }
+  a=(int)(255*inten);
+  cor(58,36,110,a); /* ponta do capuz */
+  { int yy; for(yy=0;yy<220;yy+=4){
+      int hw=240*yy/220;
+      ret(320-hw,yy-286-camY,hw*2,4); } }
+  cor(66,42,122,a); introElipseCeu(320,150-camY,327,327);
+  cor(50,30,96,a);  introElipseCeu(320,190-camY,280,280);
+  cor(44,26,86,a);  introElipseCeu(320,530-camY,427,240);
+  cor(16,10,34,a);  introElipseCeu(320,153-camY,180,213);
+  oa=(int)(120+135*(inten+0.35f*flash/100.0f>1?1:
+                    inten+0.35f*flash/100.0f)); /* olhos fortes */
+  for(k=0;k<2;k++){ int cx=k?439:201,cy=127-camY;
+    int incl=k?-9:9;
+    cor(255,30,40,(int)(90*inten)+14);
+    introElipseCeu(cx,cy,52,31);
+    cor(255,36,48,oa);
+    linha(cx-29,cy-incl,cx+29,cy+incl,13);
+    cor(255,130,130,oa);
+    linha(cx-16,cy-incl*3/5,cx+17,cy+incl*3/5,5); }
+}
+static void desenhaIntroMundo(int dy,int t){
+  const IntroVariante*v=&INTRO_VARIANTES[clampi(introVariante,0,2)];
+  int camY=INTRO_CAMERA_MAX-dy; /* topo da janela no mundo */
+  int i,x,y;
+  float pan=dy/(float)INTRO_CAMERA_MAX;
+  /* ceu noturno em degrade continuo ate o telhado */
+  for(y=0;y<LH;y+=4){ int wy=y+camY; int u=wy>700?255:wy*255/700;
+    cor(6+u/9,7+u/13,30+u/5,255); ret(0,y,LW,4); }
+  /* estrelas cintilando no ceu do mundo */
+  for(i=0;i<130;i++){ unsigned hh=hashInt((unsigned)i*2654435761u);
+    int sx=(int)(hh%LW),sy=(int)((hh>>10)%580)-camY;
+    if(sy<-2||sy>=LH) continue;
+    { int b=110+(int)(hh%120)+(int)(sinf(t*0.11f+i*1.7f)*38.0f);
+      if(b<60) b=60;
+      if(b>255) b=255;
+      cor(b,b-8,255,255); ret(sx,sy,i%7==0?3:2,2); } }
+  introSombraCeu(t,camY); /* entidade atras da lua */
+  /* lua cheia com halo (o logo se forma a partir dela) */
+  { int mx=320,my=150-camY,r=76,yy;
+    modoMistura(SDL_BLENDMODE_BLEND);
+    for(i=3;i>=0;i--){ int rr=r+16+i*22;
+      cor(168,150,255,16+i*6);
+      for(yy=-rr;yy<=rr;yy+=6){
+        int hw=(int)sqrtf((float)(rr*rr-yy*yy));
+        ret(mx-hw,my+yy,hw*2,6); } }
+    cor(233,230,255,255);
+    for(yy=-r;yy<=r;yy+=3){
+      int hw=(int)sqrtf((float)(r*r-yy*yy));
+      ret(mx-hw,my+yy,hw*2,3); }
+    cor(206,200,236,255); /* crateras */
+    circuloPixel(mx-30,my-24,16); circuloPixel(mx+34,my+22,12);
+    circuloPixel(mx+8,my-42,9); circuloPixel(mx-44,my+30,10);
+    circuloPixel(mx+46,my-12,8); }
+  /* nuvens de fundo, fixas no mundo */
+  introNuvem(70,300-camY,460,110,27,31u);
+  introNuvem(570,340-camY,470,115,26,32u);
+  introNuvem(120,520-camY,520,110,26,11u);
+  introNuvem(520,640-camY,560,120,24,12u);
+  introNuvem(180,730-camY,480,100,24,13u);
+  /* casas vizinhas em silhueta, janelinha acesa */
+  { static const int HX[2]={-14,566},HW[2]={92,96},
+      HT[2]={600,578};
+    for(i=0;i<2;i++){ int topo=HT[i]-camY,cx=HX[i]+HW[i]/2;
+      cor(15,13,32,255);
+      for(y=0;y<52;y+=4){ int hw=HW[i]/2*y/52;
+        ret(cx-hw,topo+y,hw*2,4); }
+      ret(HX[i],topo+52,HW[i],INTRO_CAMERA_MAX-HT[i]-52);
+      cor(255,196,110,235);
+      ret(cx-11,topo+96,22,30);
+      cor(15,13,32,255); ret(cx-1,topo+96,2,30); } }
+  /* chamine, antena e fios acima da cumeeira */
+  { int cum=470-camY;
+    cor(58,36,32,255); ret(492,cum-84,34,112);
+    cor(84,52,44,255); ret(486,cum-94,46,12);
+    cor(40,24,22,255);
+    for(y=cum-70;y<cum+20;y+=14) ret(492,y,34,2);
+    cor(16,16,28,255); ret(108,cum-104,4,110);
+    ret(58,cum-104,104,3); ret(70,cum-82,80,3);
+    ret(82,cum-60,56,3);
+    for(i=0;i<3;i++){ int queda=i*18,px0=-20,py0=0;
+      for(x=-20;x<=660;x+=40){
+        float u=(x-320)/360.0f;
+        int py=cum-122+queda+(int)(30.0f*(1.0f-u*u));
+        if(x>-20) linha(px0,py0,x,py,2);
+        px0=x; py0=py; } } }
+  /* telhado de telhas em perspectiva: cumeeira 470, beiral 715 */
+  { int cum=470-camY,bei=715-camY,fileira=0;
+    float yy=470.0f;
+    cor(v->telha[0]*3/4,v->telha[1]*3/4,v->telha[2]*3/4,255);
+    for(y=cum;y<bei;y+=4){ float u=(y-cum)/245.0f;
+      int x0=(int)(52-84*u),x1=(int)(588+84*u);
+      ret(x0,y,x1-x0,4); }
+    while(yy<715.0f){ float u=(yy-470.0f)/245.0f;
+      float alt=20.0f+26.0f*u;
+      int y0=(int)yy-camY,y1=(int)(yy+alt)-camY;
+      int x0=(int)(52-84*u),x1=(int)(588+84*u);
+      int larg=(int)(24+18*u);
+      int desloc=(fileira%2)*larg/2;
+      if(y1>0&&y0<LH) for(x=x0-desloc;x<x1;x+=larg){
+        unsigned hh=hashInt((unsigned)(x*131+fileira*17));
+        int base=(int)(hh%25)-12;
+        cor(clampi(v->telha[0]+base,0,255),
+            clampi(v->telha[1]+base/2,0,255),
+            clampi(v->telha[2]+base/3,0,255),255);
+        ret(x,y0,larg,y1-y0);
+        cor(v->telha[0]/2,v->telha[1]/2,v->telha[2]/2,255);
+        ret(x+larg*3/8,y0,larg/4,y1-y0); /* canal da telha */
+        cor(clampi(v->telha[0]+40,0,255),
+            clampi(v->telha[1]+34,0,255),
+            clampi(v->telha[2]+24,0,255),255);
+        ret(x+larg-5,y0+2,3,y1-y0-4); /* borda direita */
+        cor(clampi(v->telha[0]+64,0,255),
+            clampi(v->telha[1]+52,0,255),
+            clampi(v->telha[2]+38,0,255),255);
+        ret(x+2,y0+2,2,y1-y0-4); /* brilho da borda */
       }
-      desenhaSpriteTela(ch,pose,px,py,148,face,0);
-      { int nw=textoLarg(CHAR_FULL[ch],1);
+      if(y1>0&&y1<LH){
         modoMistura(SDL_BLENDMODE_BLEND);
-        cor(6,2,16,190); ret(px-nw/2-5,py-172,nw+10,15);
-        cor(168,85,247,255); ret(px-nw/2-5,py-172,nw+10,2);
-        textoCSombra(px,py-168,1,CHAR_FULL[ch],255,255,255); }
-    }
-    for(i=0;i<6;i++){
-      int pose,px=CX[i],py=chao,face=1;
-      if(etapa==0){ /* curtindo o show: headbang no ritmo */
-        int quique=(int)((0.5f-0.5f*cosf(t*0.42f+i*2.10f))*9.0f);
-        static const int CURTE[4]={POSE_TAUNT,POSE_TAUNT2,
-                                   POSE_VITORIA,POSE_IDLE2};
-        pose=CURTE[((t/14)+i)%4]; py=chao-quique;
-        if(i==5) face=-1;
-      } else if(i<4&&etapa==2){ /* reagem ao soco, em cascata:
-           cada um assusta uns quadros depois do vizinho */
-        static const int REAGE2[4]={POSE_HIT2,POSE_BLOQ,
-                                    POSE_TONTO,POSE_IDLE3};
-        int dt=t-INTRO_POW_T-(3-i)*7; if(dt<0)dt=0;
-        pose=REAGE2[(i+dt/14)%4];
-        px-=(int)(14.0f*suave01(dt/26.0f));
-        py=chao-(dt<20?(int)(sinf(dt/20.0f*3.14159f)*7.0f):0);
-      } else if(i<4){ /* preocupados, olhando pro Alex */
-        pose=((t/22)+i)%2?POSE_IDLE:POSE_IDLE3;
-      } else if(i==4){ /* Mushi: apanha com quadros de reacao */
-        if(etapa==1){ pose=((t/24)%2)?POSE_IDLE2:POSE_IDLE3;
-          if(t>INTRO_POW_T-24) pose=POSE_BLOQ; /* ve o soco vindo */
-        } else { int dt=t-INTRO_POW_T;
-          static const int REAC_MUSHI[6]={POSE_HIT,POSE_HIT2,
-            POSE_HIT15,POSE_HIT25,POSE_TONTO,POSE_IDLE3};
-          int qi=dt/11; if(qi>5)qi=5;
-          pose=REAC_MUSHI[qi];
-          px-=(int)(40.0f*suave01(dt/34.0f)); /* recuo suave */
-          py=chao-(dt<30?(int)(sinf(dt/30.0f*3.14159f)*13.0f):0);
+        cor(28,13,11,96); ret(x0,y1-8,x1-x0,8);
+        modoMistura(SDL_BLENDMODE_NONE);
+        cor(34,17,17,255); ret(x0,y1-2,x1-x0,2);
+        cor(168,104,78,150); modoMistura(SDL_BLENDMODE_BLEND);
+        ret(x0,y1,x1-x0,1); modoMistura(SDL_BLENDMODE_NONE); }
+      yy+=alt; fileira++; }
+    /* luar prateando as fileiras de cima */
+    modoMistura(SDL_BLENDMODE_BLEND);
+    for(i=0;i<60;i++){ cor(190,200,255,42-i*2/3);
+      ret(52-i/3,cum+i,536+i*2/3,1); }
+    /* luz do show vazando de baixo sobre as telhas */
+    for(i=0;i<44;i++){ int a=34-i*3/4,k; if(a<0)a=0;
+      for(k=0;k<12;k++){ int fade=k<6?k:11-k;
+        cor(60,255,140,a*fade/5); ret(30+k*20,bei-44+i,20,1);
+        cor(255,80,60,a*fade/5); ret(390+k*19,bei-44+i,19,1); } }
+    /* cumeeira: caps redondos */
+    for(x=64;x<580;x+=32){
+      cor(clampi(v->telha[0]+22,0,255),
+          clampi(v->telha[1]+14,0,255),
+          clampi(v->telha[2]+10,0,255),255);
+      circuloPixel(x,cum+1,14);
+      cor(v->telha[0]*3/4,v->telha[1]*3/4,v->telha[2]*3/4,255);
+      ret(x-14,cum+2,28,13); /* so o semicirculo de cima */
+      cor(46,24,22,255); ret(x-14,cum+1,28,2); }
+    /* calha no beiral + cano de descida */
+    cor(34,34,44,255); ret(-30,bei,700,13);
+    cor(96,100,118,255); ret(-30,bei,700,4);
+    cor(40,40,52,255); ret(602,bei,12,INTRO_CAMERA_MAX-715); }
+  /* fachada de tijolo entre beiral e interior, com a placa */
+  { int f0=728-camY,f1=INTRO_CAMERA_MAX-camY;
+    cor(v->fachada[0],v->fachada[1],v->fachada[2],255);
+    ret(0,f0,LW,f1-f0);
+    cor(v->fachada[0]*2/3,v->fachada[1]*2/3,v->fachada[2]*2/3,255);
+    for(y=f0+6;y<f1;y+=15){ ret(0,y,LW,2);
+      for(x=((y/15)%2)*24;x<LW;x+=48) ret(x,y,2,15); }
+    /* placa do lugar */
+    cor(24,18,16,255); ret(140,f0+22,360,62);
+    cor(240,190,60,255); moldura(140,f0+22,360,62,3);
+    textoCSombra(320,f0+42,3,v->placa,
+                 v->placaCor[0],v->placaCor[1],v->placaCor[2]);
+    /* arandelas quentes dos lados da placa */
+    modoMistura(SDL_BLENDMODE_BLEND);
+    for(i=0;i<2;i++){ int lx=i?556:84,ly=f0+52,yy;
+      for(yy=-34;yy<=34;yy+=4){
+        int hw=(int)sqrtf((float)(1156-yy*yy));
+        cor(255,180,90,26); ret(lx-hw,ly+yy,hw*2,4); }
+      cor(255,226,160,255); circuloPixel(lx,ly,7); } }
+  /* nuvens da frente: derivam em parallax e descobrem a lua */
+  introNuvem(150+(int)(300*pan),120-camY,460,100,30,21u);
+  introNuvem(500-(int)(260*pan),250-camY,400,90,28,22u);
+  introNuvem(240+(int)(120*pan),430-camY,540,110,28,23u);
+  introEpicoCeu(t,camY);
+  introRelampagos(t,camY);
+  /* interior + elenco por cima de tudo que e mundo */
+  introInterior(clampi(introVariante,0,2),dy);
+}
+static void desenhaIntro(void){
+  int t=introT,dy=introCamera(t),etapa=introEtapa(t),i;
+  const IntroVariante*v=&INTRO_VARIANTES[clampi(introVariante,0,2)];
+  int alexX=0,mushiX=0,chaoFrente=443+v->dyElenco+dy;
+  desenhaIntroMundo(dy,t);
+  if(dy<LH){ /* elenco sai por baixo com a camera */
+    for(i=0;i<11;i++){ const IntroElenco*e=&INTRO_ELENCO[i];
+      int pose,face=e->face,escuro=0;
+      int px=e->x; /* espalhado igual nas 3 variantes */
+      int py=e->chao+v->dyElenco+dy;
+      int dt=t-INTRO_POW_T;
+      if(e->ch==11){ escuro=1; } /* Sombra na penumbra */
+      if(e->ch==5){ /* Alex: danca no canto, anda, prepara, soca */
+        int dx=introAlexDx(t,100);
+        int socoDx=17;
+        if(t<INTRO_ALEX_ANDAR_T){ /* dancando no canto */
+          pose=introDancaPose(e->ch,t);
+          px+=introDancaSway(e->ch,t);
+        } else if(t<INTRO_PREOCUPA_T){ /* andando ate o Mushi */
+          pose=introAlexAndarPose(t); px+=dx; face=1;
+        } else if(t<INTRO_PREOCUPA_T+18){ /* prepara 630-648 */
+          static const int PREP[5]={POSE_IDLE2,POSE_IDLE2_B,
+            POSE_IDLE25,POSE_IDLE25_B,POSE_IDLE3};
+          int pi=(t-INTRO_PREOCUPA_T)*5/18; if(pi>4)pi=4;
+          pose=PREP[pi]; px+=dx; }
+        else if(t<INTRO_POW_T){ /* arma o soco 648-666 */
+          int qi=(t-(INTRO_PREOCUPA_T+18))*5/18;
+          if(qi>4)qi=4;
+          pose=CLIP_SOCO_ALEX[qi].pose;
+          px+=dx+(int)(9.0f*suave01(
+            (t-(INTRO_PREOCUPA_T+18))/18.0f)); }
+        else if(dt<30){ int qi=5+dt*8/30; if(qi>12)qi=12;
+          pose=CLIP_SOCO_ALEX[qi].pose; px+=dx+socoDx; }
+        else if(dt<66){ int qi=13+(dt-30)*6/36; if(qi>18)qi=18;
+          pose=CLIP_SOCO_ALEX[qi].pose;
+          px+=dx+socoDx-(int)(9.0f*suave01((dt-30)/36.0f)); }
+        else { /* comemora na cadeia taunt real, segurada */
+          pose=INTRO_CADEIA_TAUNT[(t/8)%14];
+               px+=dx+8; }
+        alexX=px;
+      } else if(e->ch==4){ /* Mushi: danca, percebe, apanha */
+        if(t<INTRO_PREOCUPA_T){ /* dancando no outro canto */
+          pose=introDancaPose(e->ch,t);
+          px+=introDancaSway(e->ch,t);
+        } else if(t<INTRO_POW_T){ /* percebe o Alex: cadeia
+           idle real completa virado pra ele, pose a cada 7f */
+          pose=INTRO_CADEIA_IDLE[((t-INTRO_PREOCUPA_T)/7)%16];
+          face=-1;
         }
-      } else { /* Alex: quadros do clip de soco dele */
-        face=-1;
-        if(etapa==1){
-          if(t<INTRO_POW_T-26){ pose=POSE_SOC02;
-            px+=(int)(sinf(t*0.35f)*2.0f); }
-          else { int qi=(t-(INTRO_POW_T-26))*5/26; /* prepara */
-            if(qi>4)qi=4;
-            pose=CLIP_SOCO_ALEX[qi].pose;
-            px+=(int)(6.0f*suave01((t-(INTRO_POW_T-26))/26.0f)); }
-        } else { int dt=t-INTRO_POW_T;
-          if(dt<54){ int qi=5+dt*14/54; /* impacto->recupera */
-            if(qi>18)qi=18;
-            pose=CLIP_SOCO_ALEX[qi].pose;
-            px-=(int)(10.0f*suave01(dt/20.0f)); }
-          else pose=((t/30)%2)?POSE_TAUNT:POSE_IDLE2; }
+        else if(dt<36){ /* apanha: hit/_b/15/2/25 segurado */
+          static const int APANHA[6]={POSE_HIT,POSE_HIT_B,
+            POSE_HIT15,POSE_HIT15_B,POSE_HIT2,POSE_HIT25};
+          pose=APANHA[dt/6>5?5:dt/6];
+          px+=(int)(20.0f*suave01(dt/18.0f)); }
+        else { pose=INTRO_CADEIA_IDLE[(t/8)%16]; px+=20; }
+        mushiX=px;
+      } else if(t<INTRO_POW_T){ /* resto dancando ate o soco,
+         cada um a sua danca (Nuscas na mesa, Sombra lento) */
+        pose=introDancaPose(e->ch,t);
+        px+=introDancaSway(e->ch,t);
+        /* escala fixa: sem balanco vertical, pes firmes,
+           altura igual em toda pose */
+      } else if(e->ch==2){ /* Nuscas: levanta surpreso da
+         mesa, cadeia agachar->idle real segurada 6f */
+        if(dt<42){ static const int LEVANTA[7]={POSE_AGACH2,
+            POSE_AGACH2_B,POSE_AGACH15,POSE_AGACH15_B,
+            POSE_IDLE15,POSE_IDLE15_B,POSE_IDLE2};
+          pose=LEVANTA[dt/6>6?6:dt/6];
+          px-=(int)(7.0f*suave01(dt/38.0f)); }
+        else { pose=INTRO_CADEIA_IDLE[(t/8+5)%16]; px-=9; }
+      } else if(e->ch==3){ /* Piu: reage surpreso, recua */
+        if(dt<48){ static const int SUSTO[8]={POSE_VIRAR,
+            POSE_VIRAR_B,POSE_VIRAR2,POSE_VIRAR2_B,
+            POSE_IDLE15,POSE_IDLE15_B,POSE_IDLE2,
+            POSE_IDLE2_B}; /* sem pose de apanhar: so susto */
+          pose=SUSTO[dt/6>7?7:dt/6];
+          px+=(int)(11.0f*suave01(dt/24.0f)); }
+        else { pose=INTRO_CADEIA_IDLE[(t/8+3)%16]; px+=11; }
+      } else if(e->ch==1){ /* Rodolfo: olha pra tras e ve,
+         cadeia virar real segurada 6f */
+        if(dt<36){ static const int OLHA[6]={POSE_VIRAR,
+            POSE_VIRAR_B,POSE_VIRAR2,POSE_VIRAR2_B,
+            POSE_IDLE15,POSE_IDLE2};
+          pose=OLHA[dt/6>5?5:dt/6]; }
+        else pose=INTRO_CADEIA_IDLE[(t/8+1)%16];
+      } else { /* resto para de dancar e olha pro centro,
+         cadeia idle real segurada (nada congelado) */
+        pose=INTRO_CADEIA_IDLE[(t/8+e->ch)%16];
+        face=px>320?-1:1;
       }
-      desenhaSpriteTela(i,pose,px,py,196,face,0);
+      /* olhar/apontar pra cima (22:40): apos a surpresa,
+         todo mundo percebe algo la em cima e aponta,
+         escalonado, antes da camera subir; Sombra nao */
+      if(e->ch!=11&&t>=INTRO_POW_T+54+(i%5)*8) /* q720+8f */
+        pose=introApontaPose(e->ch,t);
+      /* SEM FANTASMA: desenho direto opaco, sem crossfade */
+      desenhaSpriteTelaDireto(e->ch==11?0:e->ch,pose,px,py,
+                        e->altura,face,escuro);
+      if(e->ch==2) /* mesa na frente dele */
+        introMesaNuscas(528,py);
+      /* exclamacoes de surpresa (22:07) acima das cabecas,
+         sem esconder rostos, escalonadas apos o soco */
+      { int atraso=introExclamaAtraso(e->ch);
+        if(atraso>=0&&t>=INTRO_POW_T+atraso&&
+           t<INTRO_CAMERA_T+32){ /* ate q860 */
+          int edx=0,ealt=34;
+          switch(e->ch){
+            case 3: edx=-8;ealt=26;break;  /* Piu */
+            case 1: edx=-30;break;         /* Rodolfo */
+            case 2: edx=-24;ealt=26;break; /* Nuscas */
+            case 0: edx=14;ealt=38;break;  /* Darkness */
+            case 9: edx=23;break;          /* Gil */
+            case 6: edx=28;ealt=48;break;          /* Jao */
+            case 8: edx=-20;ealt=48;break;         /* Rafael */
+            case 10:edx=-20;ealt=48;break;         /* PV */
+            default:break; }
+          introExclama(px+edx,py-e->altura-ealt); } }
     }
-    if(t>=INTRO_POW_T&&t<INTRO_POW_T+62){ int dt=t-INTRO_POW_T;
-      /* POW nasce grande, assenta e some; linhas de impacto */
-      estrelaPow(492,chao-146,
-        dt<7?30+dt*6:72-(dt-7)/2);
-      if(dt<16){ int k; modoMistura(SDL_BLENDMODE_BLEND);
-        cor(255,230,160,200-dt*12);
+    if(t>=INTRO_POW_T&&t<INTRO_POW_T+17){ int dt=t-INTRO_POW_T;
+      /* impacto do soco entre Alex e Mushi */
+      estrelaVersus((alexX+mushiX)/2+6,chaoFrente-160,
+                    34-dt>10?34-dt:10);
+      cor(255,248,220,255);
+      circuloPixel((alexX+mushiX)/2+6,chaoFrente-160,7);
+      if(dt<10){ int k; modoMistura(SDL_BLENDMODE_BLEND);
+        cor(255,230,160,200-dt*18);
         for(k=0;k<8;k++){ float an=k*0.785f+0.4f;
-          int r0=44+dt*3,r1=r0+26;
-          linha(492+(int)(cosf(an)*r0),chao-146+(int)(sinf(an)*r0),
-                492+(int)(cosf(an)*r1),chao-146+(int)(sinf(an)*r1),3); } } }
-    balao=introBalao(t);
-    if(balao==0) balaoFala(150,104+dy,"Alex, calma!",CX[0]+6,chao-182);
-    else if(balao==1) balaoFala(238,88+dy,"Eita!",
-                                CX[1]+4,chao-186);
-    else if(balao==2) balaoFala(330,104+dy,"Carregando...",
-                                CX[2]+4,chao-182);
-    else if(balao==3) balaoFala(420,88+dy,"Qua?!",CX[3]+4,chao-186);
-    /* 2.50.0 sem escrito no canto (Guigo) */
+          int r0=26+dt*3,r1=r0+18;
+          linha((alexX+mushiX)/2+6+(int)(cosf(an)*r0),
+                chaoFrente-160+(int)(sinf(an)*r0),
+                (alexX+mushiX)/2+6+(int)(cosf(an)*r1),
+                chaoFrente-160+(int)(sinf(an)*r1),3); } } }
   }
   if(introLogoAlfa(t)>0){
     int alfa=introLogoAlfa(t);
-    /* 2.48.0 titulo FORTE no centro: logo grande, subtitulo
-       grosso embaixo, sem competir com o palco */
-    modoMistura(SDL_BLENDMODE_BLEND);
-    cor(6,2,16,alfa*3/4); ret(0,40,LW,300);
-    cor(168,85,247,alfa); ret(0,40,LW,3); ret(0,337,LW,3);
-    if(texLogo){ float z=0.96f+0.04f*suave01(alfa/255.0f);
-      int w=(int)(560*z),h=logoH*w/(logoW?logoW:1);
-      SDL_Rect d={320-w/2,58+(int)((1.0f-z)*90.0f),w,h};
+    /* logo se formando a partir da lua, ancorado no mundo:
+       cresce e ganha opacidade ate assentar no titulo */
+    if(texLogo){ float u=suave01(alfa/255.0f);
+      int w=(int)(400+140*u),h=logoH*w/(logoW?logoW:1);
+      int cy=190-(INTRO_CAMERA_MAX-dy);
+      SDL_Rect d={320-w/2,cy-h/2,w,h};
       SDL_SetTextureAlphaMod(texLogo,(Uint8)alfa);
       copiaTex(texLogo,NULL,&d);
       SDL_SetTextureAlphaMod(texLogo,255); }
     else textoCGrosso(320,120,6,"AQUELA GALERA",250,204,21);
     if(alfa>200)
-      textoCGrosso(320,282,3,"THE FIGHTING GAME",255,255,255);
+      textoCGrosso(320,302,3,"THE FIGHTING GAME",255,255,255);
   }
   if(etapa==3){
-    /* 2.48.0 faixa escura atras dos creditos: o palco que
-       desceu com a camera nao compete com o texto do titulo */
+    /* faixa escura atras dos creditos do titulo */
     modoMistura(SDL_BLENDMODE_BLEND);
     cor(6,2,16,215); ret(0,340,LW,140);
     cor(168,85,247,255); ret(0,340,LW,2);
-    if(acessFlash!=0||(t%60)<42) /* AUDITORIA_ACESSIBILIDADE_OPCOES_2026_12_27: firme fora do Normal; normal ligado 70% do ciclo */
-      textoCGrosso(320,362,3,"APERTE START",250,204,21); /* TELA_INICIAL_BOTAO_2026_12_30: R36S so botao */
+    if(acessFlash!=0||(t%60)<42)
+      textoCGrosso(320,362,3,"APERTE START",250,204,21);
     textoCSombra(320,408,2,"BY DARKNESSMETAL7",216,180,254);
     { char buf[32]; snprintf(buf,sizeof buf,"V%s  R36S/R36H",VERSAO);
       textoCSombra(320,434,1,buf,200,180,230); }
     textoCSombra(320,458,1,
       "SEM APERTAR NADA, ENTRA A DEMONSTRAÇÃO CPU X CPU",
-      168,140,210); /* 1.27.0 attract anunciado no titulo */
+      168,140,210); /* attract anunciado no titulo */
   }
   if(t<12){ modoMistura(SDL_BLENDMODE_BLEND);
-    cor(16,6,32,(12-t)*5); ret(0,0,LW,LH); } /* intro visivel desde o 1o quadro, sem tela escura */
+    cor(16,6,32,(12-t)*5); ret(0,0,LW,LH); } /* intro visivel desde o 1o quadro */
 }
 static void desenhaVS(void){
   int y,off=vsDeslize(vsT);
@@ -49448,7 +50430,7 @@ static void desenhaFichaSpriteEscala(int idx,int cx,int chao,
   SDL_Rect r;
   if(!t||h<=0) return;
   pose=poseRealTex(ch,pose);
-  dh=alturaPose(ch,pose,altura);
+  dh=alturaExibicao(ch,pose,pose,altura);
   dw=(int)(larguraProporcao(idx,larguraCanvasReal(w,h,dh))*escX);
   if(dw<2) dw=2;
   anc=ancoraPose(ch,pose);
@@ -51359,7 +52341,7 @@ static void simUmaLuta(int ch0,int sombra0,int ch1,int sombra1,
     for(p=0;p<2;p++){
       Fighter*f=&F[p];
       if(f->x!=f->x||f->y!=f->y||f->vx!=f->vx||f->vy!=f->vy||
-         f->hp<0||f->hp>f->maxhp||f->energy<0||f->energy>100||
+         f->hp<0||f->hp>f->maxhp||f->energy<0||f->energy>300 /* BARRA_ESPECIAL_2026_12_30 */||
          f->guarda<-0.01f||f->guarda>100.01f||
          f->act<ACT_NONE||f->act>ACT_ESQUIVA||
          f->x<0||f->x>WORLD_W||f->y>0.01f)
@@ -51769,7 +52751,7 @@ static int testeHeadless(void){
   for(i=0;i<80;i++){ frameCount++; atualizaLuta(in); memset(in,0,sizeof in); }
   printf("batuta punho sismico: vida %d -> %d, energia %d\n",
          hpAntes,F[1].hp,F[0].energy);
-  if(hpAntes-F[1].hp<90||hpAntes-F[1].hp>105||F[0].energy!=57){ /* 1.29.0 onda 94; 80-30+7 */
+  if(hpAntes-F[1].hp<90||hpAntes-F[1].hp>105||F[0].energy!=50){ /* BARRA_ESPECIAL_2026_12_30 onda 80-30, sem ganho */
     printf("FALHA: onda do Batuta nao acertou\n"); erros++; }
   preparaTesteEstilo(0,300,370,30); /* volta o Darkness */
   /* IA anda/ataca sozinha por 600 frames sem travar */
@@ -52001,7 +52983,8 @@ static int testeHeadless(void){
     for(ch=0;ch<NCHAR;ch++) for(v=0;v<3;v++){
       Golpe g=golpeEspecial(ch,v),gs=golpeSuper(ch,0);
       int semHitbox=(ch==1||(ch==6&&v==0)||(ch==8&&v==2));
-      if(g.startup<5||g.active<1||golpeRecuperacao(g)<14||
+      if(g.startup<5||g.active<1||
+         golpeRecuperacao(g)<(ch==8&&v==0?10:14)|| /* cutucada multi-hit: excecao BALANCEAMENTO_TATICO */
          golpeRecuperacao(g)>40) ok=0;
       if(gs.startup<10||golpeRecuperacao(gs)<18||
          golpeRecuperacao(gs)>40) ok=0;
@@ -52018,15 +53001,15 @@ static int testeHeadless(void){
       F[0].actT=gs.startup+gs.active;
       if(hitbox(&F[0]).ativa) ok=0;
     }
-    /* rotas: whiff nada, bloqueado so soco->chute, limpo tudo */
+    /* rotas: whiff/bloqueado nada, limpo tudo (hit-confirm) */
     preparaTesteEstilo(0,430,505,100);
     F[0].act=ACT_PUNCH; F[0].actT=6; F[0].bufT=BUFFER_FRAMES;
     if(podeCancelarGolpe(&F[0],ACT_KICK)||
        podeCancelarGolpe(&F[0],ACT_SPECIAL)) ok=0;
     golpeContatoBloqueado[0]=1;
-    if(!podeCancelarGolpe(&F[0],ACT_KICK)||
+    if(podeCancelarGolpe(&F[0],ACT_KICK)||
        podeCancelarGolpe(&F[0],ACT_SPECIAL)||
-       podeCancelarGolpe(&F[0],ACT_SUPER)) ok=0;
+       podeCancelarGolpe(&F[0],ACT_SUPER)) ok=0; /* bloqueado nao cancela: so hit limpo confirmado */
     golpeContatoBloqueado[0]=0; golpeAcertouLimpo[0]=1;
     if(!podeCancelarGolpe(&F[0],ACT_KICK)||
        !podeCancelarGolpe(&F[0],ACT_SPECIAL)||
@@ -52055,7 +53038,7 @@ static int testeHeadless(void){
     if(!garraPodeContinuar(&F[0])) ok=0; /* defendido emenda */
     golpeContatoBloqueado[0]=0; golpeAcertouLimpo[0]=1;
     if(!podeCancelarGolpe(&F[0],ACT_SUPER)) ok=0;
-    /* real: soco defendido emenda chute, nao especial */
+    /* real: soco defendido nao emenda chute nem especial */
     { int viuChute=0,viuGarra=0,apertou=0;
       preparaTesteEstilo(0,430,505,100);
       for(i=0;i<45;i++){ memset(in,0,sizeof in); in[1].r=1;
@@ -52064,7 +53047,7 @@ static int testeHeadless(void){
           in[0].kick=1; in[0].pkick=1; apertou=1; }
         frameCount++; atualizaLuta(in);
         if(F[0].act==ACT_KICK) viuChute=1; }
-      if(!viuChute) ok=0;
+      if(viuChute) ok=0;
       preparaTesteEstilo(0,430,505,100); apertou=0;
       for(i=0;i<45;i++){ memset(in,0,sizeof in); in[1].r=1;
         if(i==0){ in[0].punch=1; in[0].ppunch=1; }
@@ -52246,7 +53229,9 @@ static int testeHeadless(void){
          larguraCanvasReal(0,0,216)!=1) ok=0;
       { int dw,dh,dx; geoSpriteTela(0,POSE_IDLE,320,216,1,
           &dw,&dh,&dx);
-        if(dh!=216||dw<1) ok=0; }
+        /* ESCALA_CONTEUDO: dh calibrado pelo conteudo real
+           do arquivo (idle guigo 211, conteudo no alvo) */
+        if(dh<208||dh>217||dw<1) ok=0; }
       /* crossfade de tela: troca de pose ativa o fade por
          6 quadros e depois assenta (sem pulo seco) */
       frameCount++; desenhaSpriteTela(0,POSE_IDLE,320,400,216,1,0);
@@ -52336,7 +53321,7 @@ static int testeHeadless(void){
     }
     printf("recovery/cancel KOF 2026-12-30: soco 5/3/14 "
            "chute 9/4/19 buffer %df hitstop 7/10/5, chain "
-           "limpo tudo/bloqueado soco-chute/whiff nada, "
+           "limpo tudo/bloqueado-whiff nada, "
            "especial-super baixo/frente/cima todos, hitbox "
            "so ativo, um normal por pulo, ok %d\\n",
            BUFFER_FRAMES,ok);
@@ -53099,7 +54084,7 @@ static int testeHeadless(void){
     printf("inbetween: soco %d->%d->%d, chute volta %d\n",
            seq[0],seq[1],seq[2],seq[3]);
     if(poseBaseB(seq[0])!=POSE_IDLE2||poseBaseB(seq[1])!=POSE_SOCO||
-       poseBaseB(seq[2])!=POSE_IDLE2||poseBaseB(seq[3])!=POSE_IDLE25){ /* 1.36.0 chute volta pelo idle25 */
+       poseBaseB(seq[2])!=POSE_IDLE2||poseBaseB(seq[3])!=POSE_IDLE2){ /* clip chute 30 assenta na guarda e segura ate o total 32 */
       printf("FALHA: recuperacao sem inbetween\n"); erros++; }
     F[0].act=ACT_NONE;F[0].crouch=0;F[0].blocking=0;F[0].running=0;
     F[0].walkAnim=0;F[0].pousoT=99;F[1].x=F[0].x+300;
@@ -53465,7 +54450,7 @@ static int testeHeadless(void){
            "energia %d avancou %.0f\n",
            hp0-F[1].hp,viuDown,viuOnda,viuFX,F[0].energy,F[0].x-x0);
     if(hp0-F[1].hp<90||hp0-F[1].hp>105||!viuDown||!viuOnda||!viuFX||
-       F[0].energy!=77||F[0].x-x0>25){ /* 100-30+7 do acerto */
+       F[0].energy!=70||F[0].x-x0>25){ /* BARRA_ESPECIAL_2026_12_30 100-30 sem ganho */
       printf("FALHA: Punho Sísmico do Batuta\n"); erros++; }
     /* defendida em pe e agachada (MEDIO): so chip, sem derrubar,
        e a onda some no contato */
@@ -53496,7 +54481,7 @@ static int testeHeadless(void){
         erros++; } }
     printf("batuta um por vez: dano %d energia %d\n",
            hp0-F[1].hp,F[0].energy);
-    if(hp0-F[1].hp<90||hp0-F[1].hp>105||F[0].energy!=77){
+    if(hp0-F[1].hp<90||hp0-F[1].hp>105||F[0].energy!=70){ /* BARRA_ESPECIAL_2026_12_30 */
       printf("FALHA: um Punho Sísmico por vez\n"); erros++; }
     preparaTesteEstilo(1,300,560,29);
     memset(in,0,sizeof in); in[0].special=1; in[0].pspecial=1;
@@ -53607,7 +54592,7 @@ static int testeHeadless(void){
       if(contaFX(FX_CORTE)>0) viuFX=1; } /* 1.91.0 */
     printf("alex sumico: dano %d atras %d corte %d energia %d\n",
            hp0-F[1].hp,viuAtras,viuFX,F[0].energy);
-    if(hp0-F[1].hp<75||!viuAtras||!viuFX||F[0].energy!=77){
+    if(hp0-F[1].hp<75||!viuAtras||!viuFX||F[0].energy!=70){ /* BARRA_ESPECIAL_2026_12_30 */
       printf("FALHA: sumico do Alex\n"); erros++; }
   }
   /* CPU usa o X de cada estilo na distancia certa */
@@ -53726,7 +54711,7 @@ static int testeHeadless(void){
     iniciaLutador(&F[1],5,560,-1,0,1,1);
     F[0].energy=0;
     memset(in,0,sizeof in); frameCount++; atualizaLuta(in);
-    if(F[0].energy!=100) ok=0;
+    if(F[0].energy!=300) ok=0; /* BARRA_ESPECIAL_2026_12_30 */
     modo=MODO_VS2P;
     printf("auditoria 1.7.3: dificuldade/config/efeitos/defesa/"
            "select/treino, ok %d\n",ok);
@@ -53871,13 +54856,13 @@ static int testeHeadless(void){
     F[0].actT=12;
     if(poseBaseB(poseAtual(&F[0]))!=POSE_SOC02) ok=0;
     F[0].actT=15; /* SFA2_TATICO recolhe soco15 da recuperacao */
-    if(poseBaseB(poseAtual(&F[0]))!=POSE_SOC015) ok=0;
+    if(poseBaseB(poseAtual(&F[0]))!=POSE_IDLE2) ok=0; /* clip soco 19 assenta e segura ate o total 22 */
     F[0].actT=19; if(poseBaseB(poseAtual(&F[0]))!=POSE_IDLE2) ok=0;
     F[0].act=ACT_KICK;F[0].actT=14;
     if(poseBaseB(poseAtual(&F[0]))!=POSE_CHUTE25) ok=0; /* 1.36.0 follow */
     F[0].actT=17;
     if(poseBaseB(poseAtual(&F[0]))!=POSE_CHUTE2) ok=0;
-    F[0].actT=23; if(poseBaseB(poseAtual(&F[0]))!=POSE_IDLE25) ok=0;
+    F[0].actT=23; if(poseBaseB(poseAtual(&F[0]))!=POSE_IDLE2) ok=0; /* clip chute assenta e segura */
     F[0].actT=26; if(poseBaseB(poseAtual(&F[0]))!=POSE_IDLE2) ok=0;
     F[0].crouchAtk=1;F[0].actT=25;
     if(poseBaseB(poseAtual(&F[0]))!=POSE_AGACH) ok=0;
@@ -54247,8 +55232,8 @@ static int testeHeadless(void){
     atualizaLutador(0,&in[0]);
     g=golpeLutador(&F[0]);
     if(F[0].act!=ACT_KICK||!F[0].empurraoCD||F[0].energy!=100||
-       F[0].atkAltura!=ALT_MEDIO||g.startup!=10||g.active!=4||
-       g.total!=34||g.dmg!=90||g.blockstun!=16||g.push<10.0f) ok=0;
+       F[0].atkAltura!=ALT_MEDIO||g.startup!=14||g.active!=4||
+       g.total!=38||g.dmg!=90||g.blockstun!=16||g.push<10.0f) ok=0;
     /* VS local: P2 usa igual */
     preparaTesteEstilo(0,430,520,100);
     memset(in,0,sizeof in); in[1].ppunch=1; in[1].pkick=1;
@@ -54328,7 +55313,7 @@ static int testeHeadless(void){
     atualizaLutador(0,&in[0]);
     for(i2=0;i2<20&&F[1].act!=ACT_DOWN;i2++){
       memset(in,0,sizeof in); atualizaLutador(0,&in[0]); }
-    if(hp0-F[1].hp!=90||F[1].act!=ACT_DOWN||F[1].vx<10.0f||
+    if(hp0-F[1].hp!=92||F[1].act!=ACT_DOWN||F[1].vx<10.0f|| /* 90 x 1.03 */
        F[1].vy>=-6.0f||empurraoTimer!=54||empurraoLado!=0) ok=0;
     { float xAntes=F[1].x;
       for(i2=0;i2<40;i2++){ memset(in,0,sizeof in);
@@ -54352,7 +55337,7 @@ static int testeHeadless(void){
     for(i2=0;i2<20&&F[1].act!=ACT_BLOCK;i2++){
       memset(in,0,sizeof in); atualizaLutador(0,&in[0]); }
     if(hp0-F[1].hp!=9||F[1].act!=ACT_BLOCK||F[1].stunT!=16||
-       F[1].guarda!=86.0f||F[1].vx<8.0f||F[0].vx<-6.5f||
+       F[1].guarda!=85.0f||F[1].vx<8.0f||F[0].vx<-6.5f||
        F[0].vx>-5.0f||empurraoTimer!=0) ok=0;
     /* guarda baixa defendendo o CD: quebra e fica tonto */
     preparaTesteEstilo(0,430,520,100);
@@ -54370,7 +55355,7 @@ static int testeHeadless(void){
     atualizaLutador(0,&in[0]);
     for(i2=0;i2<20&&!F[1].armaduraUsada;i2++){
       memset(in,0,sizeof in); atualizaLutador(0,&in[0]); }
-    if(hp0-F[1].hp!=22||F[1].act!=ACT_SPECIAL||
+    if(hp0-F[1].hp!=23||F[1].act!=ACT_SPECIAL|| /* armadura 1/4 de 92 */
        empurraoTimer!=0) ok=0;
     /* contra-ataque normal: CD na preparacao = +20% */
     preparaTesteEstilo(0,430,520,100);
@@ -54380,7 +55365,7 @@ static int testeHeadless(void){
     atualizaLutador(0,&in[0]);
     for(i2=0;i2<20&&F[1].act!=ACT_DOWN;i2++){
       memset(in,0,sizeof in); atualizaLutador(0,&in[0]); }
-    if(hp0-F[1].hp!=108||contraTimer!=54||
+    if(hp0-F[1].hp!=111||contraTimer!=54|| /* CD 92 contra +20% */
        empurraoTimer!=54) ok=0;
     /* CPU de perto, jogador defendendo: chance por
        dificuldade (facil 10%, assombrado 55%, nunca sempre) */
@@ -55043,10 +56028,10 @@ static int testeHeadless(void){
     if(F[0].act!=ACT_TAUNT) ok=0;
     for(i=0;i<25;i++){ memset(in,0,sizeof in);
       frameCount++; atualizaLuta(in); }
-    if(F[0].energy!=12) ok=0;
+    if(F[0].energy!=0) ok=0; /* BARRA_ESPECIAL_2026_12_30 taunt sem ganho */
     /* buffer: baixo+Y no fim da recuperacao ativa ao liberar */
     preparaTesteEstilo(0,430,560,80);
-    F[0].act=ACT_PUNCH; F[0].actT=16;
+    F[0].act=ACT_PUNCH; F[0].actT=19; /* total 22: buffer de 5f alcanca o fim */
     memset(in,0,sizeof in); in[0].d=1; in[0].taunt=1;
     in[0].ptaunt=1; frameCount++; atualizaLuta(in);
     for(i=0;i<5&&F[0].maxT==0;i++){ memset(in,0,sizeof in);
@@ -55094,7 +56079,7 @@ static int testeHeadless(void){
     memset(in,0,sizeof in); in[0].special=1; in[0].pspecial=1;
     for(i=0;i<80;i++){ frameCount++; atualizaLuta(in);
       memset(in,0,sizeof in); }
-    if(hp0-F[1].hp!=115||F[0].energy!=77) ok=0; /* 2.84.0 onda com DMG canonico */
+    if(hp0-F[1].hp!=109||F[0].energy!=70) ok=0; /* BARRA_ESPECIAL_2026_12_30 onda sem ganho */
     /* contra-ataque e escala de combo multiplicam depois:
        100 MAX contra = 138; 2o acerto do combo = 103 */
     preparaTesteEstilo(0,430,500,100); hp0=F[1].hp;
@@ -55267,8 +56252,8 @@ static int testeHeadless(void){
         if(ps!=ant){ tVit++; ant=ps; } }
       if(tVit!=72) ok=0; /* 2026-12-22 variantes */ }
     fase=FASE_LUTA; vencedor=-1;
-    if(tIdle!=72||tAndar!=32||tCorrer!=32||tPulo!=31||tSoco!=18 /* SFA2 total 18 */||
-       tChute!=28||tCd!=34||tHit!=20 /* TRIPLO22_DARKNESS_2026_12_29 dk22 impacto guarda agachado base repetida, pino mantido */ /* TRIPLO21_PV_2026_12_29 pv21 impacto guarda base repetida, pino mantido */ /* TRIPLO21_JAO_2026_12_29 j21 impacto guarda base repetida, pino mantido */ /* TRIPLO21_GIL_2026_12_29 gl21 impacto guarda base repetida, pino mantido */ /* TRIPLO21_RAFAEL_2026_12_29 rf21 impacto guarda base repetida, pino mantido */ /* TRIPLO21_SOMBRA_2026_12_29 so21 impacto guarda base repetida, pino mantido */ /* TRIPLO21_MUSHI_2026_12_29 mu21 impacto guarda base repetida, pino mantido */ /* TRIPLO20_SOMBRA_2026_12_28 so20 bloquear base repetida, pino mantido */ /* TRIPLO20_MUSHI_2026_12_28 mu20 bloquear base repetida, pino mantido */ /* TRIPLO20_PIU_2026_12_28 p20 bloquear base repetida, pino mantido */ /* TRIPLO20_ALEX_2026_12_28 a20 bloquear base repetida, pino mantido */ /* TRIPLO20_NUSCAS_2026_12_28 n20 bloquear base repetida, pino mantido */ /* TRIPLO20_BATUTA_2026_12_28 bt20 bloquear base repetida, pino mantido */ /* TRIPLO20_DARKNESS_2026_12_28 dk20 bloquear base repetida, pino mantido */ /* TRIPLO19_PV_2026_12_28 pv19 apanhar_aereo base repetida, pino mantido */ /* TRIPLO19_JAO_2026_12_28 j19 apanhar_aereo base repetida, pino mantido */ /* TRIPLO19_GIL_2026_12_28 gl19 apanhar_aereo base repetida, pino mantido */ /* TRIPLO19_RAFAEL_2026_12_28 rf19 apanhar_aereo base repetida, pino mantido */ /* TRIPLO19_SOMBRA_2026_12_28 so19 apanhar_aereo base repetida, pino mantido */ /* TRIPLO19_MUSHI_2026_12_28 mu19 apanhar_aereo base repetida, pino mantido */ /* TRIPLO19_PIU_2026_12_28 p19 apanhar_aereo base repetida, pino mantido */ /* TRIPLO19_ALEX_2026_12_28 a19 apanhar_aereo base repetida, pino mantido */ /* TRIPLO19_NUSCAS_2026_12_28 n19 apanhar_aereo base repetida, pino mantido */ /* TRIPLO19_BATUTA_2026_12_28 bt19 apanhar_aereo base repetida, pino mantido */ /* TRIPLO19_DARKNESS_2026_12_28 dk19 apanhar_aereo base repetida, pino mantido */ /* TRIPLO18_PV_2026_12_28 pv18 apanhar base repetida, pino mantido */ /* TRIPLO18_JAO_2026_12_28 j18 apanhar base repetida, pino mantido */ /* TRIPLO18_GIL_2026_12_28 gl18 apanhar base repetida, pino mantido */ /* TRIPLO18_RAFAEL_2026_12_28 rf18 apanhar base repetida, pino mantido */ /* TRIPLO18_SOMBRA_2026_12_28 so18 apanhar +1 pose */ /* TRIPLO18_DARKNESS_2026_12_28 dk18 apanhar +1 pose */||tBloq!=16 /* TRIPLO15_PV_2026_12_28 pv15 bloquear base repetida, pino mantido */ /* TRIPLO10_DARKNESS_2026_12_27 dk10 bloquear firme +1 pose */||tTaunt!=42||
+    if(tIdle!=72||tAndar!=32||tCorrer!=32||tPulo!=31||tSoco!=19||
+       tChute!=30||tCd!=38|| /* clips 19/30/38, totais 22/32/38 com hold */tHit!=20 /* TRIPLO22_DARKNESS_2026_12_29 dk22 impacto guarda agachado base repetida, pino mantido */ /* TRIPLO21_PV_2026_12_29 pv21 impacto guarda base repetida, pino mantido */ /* TRIPLO21_JAO_2026_12_29 j21 impacto guarda base repetida, pino mantido */ /* TRIPLO21_GIL_2026_12_29 gl21 impacto guarda base repetida, pino mantido */ /* TRIPLO21_RAFAEL_2026_12_29 rf21 impacto guarda base repetida, pino mantido */ /* TRIPLO21_SOMBRA_2026_12_29 so21 impacto guarda base repetida, pino mantido */ /* TRIPLO21_MUSHI_2026_12_29 mu21 impacto guarda base repetida, pino mantido */ /* TRIPLO20_SOMBRA_2026_12_28 so20 bloquear base repetida, pino mantido */ /* TRIPLO20_MUSHI_2026_12_28 mu20 bloquear base repetida, pino mantido */ /* TRIPLO20_PIU_2026_12_28 p20 bloquear base repetida, pino mantido */ /* TRIPLO20_ALEX_2026_12_28 a20 bloquear base repetida, pino mantido */ /* TRIPLO20_NUSCAS_2026_12_28 n20 bloquear base repetida, pino mantido */ /* TRIPLO20_BATUTA_2026_12_28 bt20 bloquear base repetida, pino mantido */ /* TRIPLO20_DARKNESS_2026_12_28 dk20 bloquear base repetida, pino mantido */ /* TRIPLO19_PV_2026_12_28 pv19 apanhar_aereo base repetida, pino mantido */ /* TRIPLO19_JAO_2026_12_28 j19 apanhar_aereo base repetida, pino mantido */ /* TRIPLO19_GIL_2026_12_28 gl19 apanhar_aereo base repetida, pino mantido */ /* TRIPLO19_RAFAEL_2026_12_28 rf19 apanhar_aereo base repetida, pino mantido */ /* TRIPLO19_SOMBRA_2026_12_28 so19 apanhar_aereo base repetida, pino mantido */ /* TRIPLO19_MUSHI_2026_12_28 mu19 apanhar_aereo base repetida, pino mantido */ /* TRIPLO19_PIU_2026_12_28 p19 apanhar_aereo base repetida, pino mantido */ /* TRIPLO19_ALEX_2026_12_28 a19 apanhar_aereo base repetida, pino mantido */ /* TRIPLO19_NUSCAS_2026_12_28 n19 apanhar_aereo base repetida, pino mantido */ /* TRIPLO19_BATUTA_2026_12_28 bt19 apanhar_aereo base repetida, pino mantido */ /* TRIPLO19_DARKNESS_2026_12_28 dk19 apanhar_aereo base repetida, pino mantido */ /* TRIPLO18_PV_2026_12_28 pv18 apanhar base repetida, pino mantido */ /* TRIPLO18_JAO_2026_12_28 j18 apanhar base repetida, pino mantido */ /* TRIPLO18_GIL_2026_12_28 gl18 apanhar base repetida, pino mantido */ /* TRIPLO18_RAFAEL_2026_12_28 rf18 apanhar base repetida, pino mantido */ /* TRIPLO18_SOMBRA_2026_12_28 so18 apanhar +1 pose */ /* TRIPLO18_DARKNESS_2026_12_28 dk18 apanhar +1 pose */||tBloq!=16 /* TRIPLO15_PV_2026_12_28 pv15 bloquear base repetida, pino mantido */ /* TRIPLO10_DARKNESS_2026_12_27 dk10 bloquear firme +1 pose */||tTaunt!=42||
        tEspMin<10||tGarraMin<10) ok=0; /* 1.36.0 golpes/pulo */
     /* frame data EXATO de sempre (startup/ativo/total/dano) */
     { static const int FD[14][4]={
@@ -55390,35 +56375,35 @@ static int testeHeadless(void){
     /* snap startup->ativo: alfa 0 nos 4 frames (soco/chute/CD/
        garra/especial); recuperacao funde normal */
     F[0].act=ACT_PUNCH;F[0].crouchAtk=0;
-    for(k=0;k<3;k++){ F[0].actT=4+k; /* ativo 4/3 */
+    for(k=0;k<3;k++){ F[0].actT=5+k; /* startup soco 5 */
       if(alfaInbetween(&F[0],POSE_SOC02,POSE_SOCO,k)!=0) ok=0; }
     F[0].actT=8;
     /* 1.71.0 Darkness: recuperacao funde com o
        teto do ghost do clip dele; generico 64 */
     if(alfaInbetween(&F[0],POSE_SOCO,POSE_SOC02,0)!=
-       (int)(CLIP_SOCO_DARK[9].ghost*255.0f)) ok=0;
+       (int)(CLIP_SOCO_DARK[8].ghost*255.0f)) ok=0; /* quadro do actT 8 */
     /* 1.77.0 Batuta idem com o teto do ghost do
        clip dele; 1.83.0 Nuscas idem; 1.93.0
        Piu idem; 1.98.0 Mushi idem (sem
        generico nos normais: os 6 tem clip) */
     F[0].ch=1;
     if(alfaInbetween(&F[0],POSE_SOCO,POSE_SOC02,0)!=
-       (int)(CLIP_SOCO_BATUTA[9].ghost*255.0f)) ok=0;
+       (int)(CLIP_SOCO_BATUTA[8].ghost*255.0f)) ok=0; /* quadro do actT 8 */
     F[0].ch=2;
     if(alfaInbetween(&F[0],POSE_SOCO,POSE_SOC02,0)!=
-       (int)(CLIP_SOCO_NUSCAS[9].ghost*255.0f)) ok=0;
+       (int)(CLIP_SOCO_NUSCAS[8].ghost*255.0f)) ok=0; /* quadro do actT 8 */
     F[0].ch=3;
     if(alfaInbetween(&F[0],POSE_SOCO,POSE_SOC02,0)!=
-       (int)(CLIP_SOCO_PIU[9].ghost*255.0f)) ok=0;
+       (int)(CLIP_SOCO_PIU[8].ghost*255.0f)) ok=0; /* quadro do actT 8 */
     F[0].ch=4;
     if(alfaInbetween(&F[0],POSE_SOCO,POSE_SOC02,0)!=
-       (int)(CLIP_SOCO_MUSHI[9].ghost*255.0f)) ok=0;
+       (int)(CLIP_SOCO_MUSHI[8].ghost*255.0f)) ok=0; /* quadro do actT 8 */
     F[0].ch=0;
     F[0].act=ACT_KICK;
-    for(k=0;k<4;k++){ F[0].actT=7+k;
+    for(k=0;k<4;k++){ F[0].actT=9+k; /* startup chute 9 */
       if(alfaInbetween(&F[0],POSE_CHUTE2,POSE_CHUTE,k)!=0) ok=0; }
     F[0].empurraoCD=1;
-    for(k=0;k<4;k++){ F[0].actT=10+k;
+    for(k=0;k<4;k++){ F[0].actT=14+k; /* startup CD 14 */
       if(alfaInbetween(&F[0],POSE_CHUTE2,POSE_CHUTE,k)!=0) ok=0; }
     F[0].empurraoCD=0;F[0].act=ACT_GARRA;F[0].garraEtapa=1;
     for(k=0;k<3;k++){ F[0].actT=7+k; /* ativo 7/3 */
@@ -55456,7 +56441,7 @@ static int testeHeadless(void){
     if(F[0].viraT!=0||F[0].viraDe!=1||
        poseBaseB(poseAtual(&F[0]))!=POSE_VIRAR2) ok=0;
     for(k=0;k<3;k++) atualizaFX();
-    if(poseBaseB(poseAtual(&F[0]))!=POSE_VIRAR) ok=0; /* 2.37.0 costas */
+    if(poseBaseB(poseAtual(&F[0]))!=POSE_VIRAR2) ok=0; /* virada fluida 22 ticks: tick 3 ainda no passo */
     for(k=0;k<6;k++) atualizaFX();
     F[0].facing=1; atualizaFX();
     for(k=0;k<10;k++) atualizaFX();
@@ -55540,10 +56525,10 @@ static int testeHeadless(void){
     /* smear: snap seco, ativo com fantasma atras, some depois;
        Alex sumindo nao tem smear */
     F[0].ch=0;F[0].act=ACT_PUNCH;F[0].crouchAtk=0;
-    F[0].actT=4; if(alfaSmear(&F[0])!=0) ok=0;
-    F[0].actT=5; if(alfaSmear(&F[0])!=24||
+    F[0].actT=5; if(alfaSmear(&F[0])!=0) ok=0; /* snap no startup 5 */
+    F[0].actT=6; if(alfaSmear(&F[0])!=24||
                     deslocSmear(&F[0])!=3) ok=0; /* NITIDEZ_GOLPE */
-    F[0].actT=7; if(deslocSmear(&F[0])!=8) ok=0;
+    F[0].actT=8; if(deslocSmear(&F[0])!=8) ok=0;
     F[0].actT=8; if(alfaSmear(&F[0])!=12) ok=0;
     F[0].actT=10; if(alfaSmear(&F[0])!=0) ok=0;
     F[0].ch=5;F[0].act=ACT_SPECIAL;F[0].actT=20;
@@ -55723,11 +56708,11 @@ static int testeHeadless(void){
     if(tSoco!=19||tChute!=30||tCd!=38||tBaixo!=19||tBaixo2!=30) ok=0;
     /* snap seco mesmo vindo do subquadro novo */
     F[0].act=ACT_PUNCH;
-    for(k=0;k<3;k++){ F[0].actT=4+k;
+    for(k=0;k<3;k++){ F[0].actT=5+k; /* startup soco 5 */
       if(alfaInbetween(&F[0],POSE_SOC015,POSE_SOCO,k)!=0) ok=0;
       if(alfaInbetween(&F[0],POSE_SOC02,POSE_SOCO,k)!=0) ok=0; }
     F[0].act=ACT_KICK;
-    for(k=0;k<4;k++){ F[0].actT=7+k;
+    for(k=0;k<4;k++){ F[0].actT=9+k; /* startup chute 9 */
       if(alfaInbetween(&F[0],POSE_CHUTE15,POSE_CHUTE,k)!=0) ok=0; }
     /* especial/garra/super: >=10 tempos, subquadro antes do
        ativo e depois do follow, hitbox so no ativo */
@@ -56479,8 +57464,10 @@ static int testeHeadless(void){
     if(!ok){ printf("FALHA: cenario usina viva 1.25.0\n"); erros++; }
   }
   /* 1.26.0 INTRO E TELAS FINAIS: contas puras da intro (etapas,
-     baloes na ordem Darkness/Batuta/Nuscas/Piu, camera subindo
-     monotona 0->300, logo acendendo), fluxo intro->titulo->menu
+     exclamacoes da turma (oito, escalonadas), camera subindo monotona
+     0->INTRO_CAMERA_MAX sem cortar, logo se formando na lua,
+     3 variantes desenhadas e riff tocando/parando), fluxo
+     intro->titulo->menu
      e VS->luta (sozinho em 150f ou pulando), frases de vitoria/
      final dos 6 cabendo nos paineis e TODAS as telas desenhadas
      no stub sem mutar hp/posicao/fase da luta. */
@@ -56489,23 +57476,128 @@ static int testeHeadless(void){
        introEtapa(INTRO_PREOCUPA_T)!=1||
        introEtapa(INTRO_POW_T)!=2||
        introEtapa(INTRO_TITULO_T)!=3) ok=0;
-    if(introBalao(INTRO_PREOCUPA_T-1)!=-1||
-       introBalao(INTRO_PREOCUPA_T)!=0||
-       introBalao(269)!=0||introBalao(270)!=1||
-       introBalao(INTRO_POW_T)!=2||introBalao(392)!=3||
-       introBalao(INTRO_CAMERA_T)!=-1) ok=0;
-    for(t=0;t<=900;t++){
+    if(INTRO_TITULO_T!=1224||INTRO_POW_T!=666||
+       INTRO_ALEX_ANDAR_T!=450||INTRO_PREOCUPA_T!=630||
+       INTRO_CAMERA_T!=828||INTRO_CAMERA_FIM_T!=1188||
+       INTRO_LOGO_T!=1116||INTRO_DUR_T!=1296)
+      ok=0; /* timeline igualada 21,60s igual Mobile */
+    { /* Alex anda 0->207 suave nas pontas; ciclo de andar
+         com intermediarias; dancas 14-22f, sway continuo */
+      int ch2,dxAnt=-1;
+      if(introAlexDx(450,100)!=0||introAlexDx(630,100)!=207||
+         introAlexDx(666,100)!=207||introAlexDx(630,84)!=173)
+        ok=0;
+      for(t=450;t<=630;t++){ int dx=introAlexDx(t,100);
+        if(dx<dxAnt||dx-dxAnt>2) ok=0; dxAnt=dx; }
+      /* andar: pose a cada 4f, ciclo completo de 16 */
+      if(introAlexAndarPose(450)!=POSE_ANDAR||
+         introAlexAndarPose(453)!=POSE_ANDAR||
+         introAlexAndarPose(454)!=POSE_ANDAR_B||
+         introAlexAndarPose(458)!=POSE_ANDAR15||
+         introAlexAndarPose(466)!=POSE_ANDAR2||
+         introAlexAndarPose(482)!=POSE_ANDAR3||
+         introAlexAndarPose(514)!=POSE_ANDAR) ok=0;
+      /* SEM FANTASMA 23:08 + DESACELERADO 23:19/23:20:
+         TODOS com pose segurada 7-9f (Darkness/Nuscas 9f,
+         Sombra bem lento 12f), ciclo exclusivo longo
+         (44-60 quadros reais), sem pose vizinha repetida,
+         muitas poses distintas e danca viva (troca de pose
+         40-90x ate o soco, nunca acelerada nem congelada) */
+      for(ch2=0;ch2<12;ch2++){ int distintas=0,a,b,trocas=0;
+        const IntroDanca*d=&INTRO_DANCAS[ch2];
+        if(ch2==7) continue; /* Jhonatan fora */
+        /* PARIDADE_DANCA_2026_12_31: pose a cada 4f
+           (Nuscas/Rafael 5, Sombra 8, igual ao Mobile),
+           ciclo 74-97 quadros so de danca coerente,
+           sway/bounce zerados; distintas 27-37 (o teto
+           real das familias idle/andar/agachar e 37;
+           pino antigo de 40 contava taunt/vitoria/pular/
+           virar, removidos por pedido do Guigo) */
+        if(d->passo<4||d->passo>8) ok=0;
+        if(ch2!=2&&ch2!=8&&ch2!=11&&d->passo!=4) ok=0;
+        if((ch2==2||ch2==8)&&d->passo!=5) ok=0;
+        if(ch2==11&&d->passo!=8) ok=0; /* Sombra lento */
+        if(d->sway!=0) ok=0; /* sem sway/bounce senoidal */
+        if(d->n<70||d->n>100) ok=0;
+        if(d->n*d->passo<350) ok=0; /* ciclo bem longo */
+        for(a=0;a<d->n;a++){ int repetida=0;
+          const char*nm=POSE_NAME[d->pose[a]];
+          if(d->pose[a]==d->pose[(a+1)%d->n]) ok=0;
+          if(strncmp(nm,"idle",4)&&strncmp(nm,"andar",5)&&
+             strncmp(nm,"agachar",7)) ok=0; /* so danca
+             coerente: idle/andar no lugar/headbang; fora
+             taunt/vitoria/pular/virar/chute/tonto/etc. */
+          for(b=0;b<a;b++)
+            if(d->pose[b]==d->pose[a]) repetida=1;
+          if(!repetida) distintas++; }
+        if(distintas<27) ok=0; /* danca propria completa */
+        for(t=1;t<INTRO_POW_T;t++)
+          if(introDancaPose(ch2,t)!=introDancaPose(ch2,t-1))
+            trocas++;
+        if(trocas<70||trocas>180) ok=0; } /* ate o soco q666 */
+      /* ESCALA UNIFORME 23:23: dh proporcional ao canvas
+         real (escala altura/440 em toda pose), conferido
+         nos 12 um de cada vez nas poses da danca/reacao */
+      if(alturaCanvasIntro(216,440)!=216||
+         alturaCanvasIntro(216,204)!=100||
+         alturaCanvasIntro(216,360)!=177||
+         alturaCanvasIntro(216,307)!=151||
+         alturaCanvasIntro(170,440)!=170||
+         alturaCanvasIntro(174,204)!=81) ok=0;
+      { static const int POSES_INTRO[12]={POSE_IDLE,
+          POSE_AGACH,POSE_AGACH2,POSE_AGACH25,POSE_TAUNT,
+          POSE_TAUNT2,POSE_VITORIA,POSE_PULAR,POSE_BLOQ,
+          POSE_ANDAR,POSE_VIRAR,POSE_BLOQ15};
+        int ch3,p3;
+        for(ch3=0;ch3<12;ch3++) for(p3=0;p3<12;p3++){
+          int w3=0,h3=0,dh3,conteudo;
+          spriteTex(ch3,POSES_INTRO[p3],&w3,&h3);
+          if(h3<=0||texConteudoH[ch3][POSES_INTRO[p3]]<=0){
+            ok=0; continue; }
+          dh3=alturaExibicao(ch3,POSES_INTRO[p3],
+                             poseRealTex(ch3,POSES_INTRO[p3]),
+                             216);
+          conteudo=texConteudoH[ch3][POSES_INTRO[p3]]*dh3/h3;
+          /* ESCALA_CONTEUDO: conteudo exibido no alvo da
+             familia (tolerancia do clamp/rounding) */
+          if(abs(conteudo-alvoConteudoPose(
+               poseRealTex(ch3,POSES_INTRO[p3])))>14) ok=0; } }
+      if(INTRO_ELENCO[7].x!=167||INTRO_ELENCO[8].x!=453)
+        ok=0; /* Alex/Mushi nos cantos */
+      /* espalhado: beiradas ocupadas, centro do fundo com
+         Sombra, ninguem colado no vizinho da mesma fileira */
+      if(INTRO_ELENCO[4].x>56||INTRO_ELENCO[10].x<584||
+         INTRO_ELENCO[0].x>80||INTRO_ELENCO[3].x<560||
+         INTRO_ELENCO[2].x<380||INTRO_ELENCO[2].x>430) ok=0;
+      { int a,b;
+        for(a=0;a<11;a++) for(b=a+1;b<11;b++)
+          if(INTRO_ELENCO[a].chao==INTRO_ELENCO[b].chao&&
+             abs(INTRO_ELENCO[a].x-INTRO_ELENCO[b].x)<110)
+            ok=0; } }
+    if(introBalao(INTRO_POW_T+4)!=-1||
+       introBalao(INTRO_POW_T+5)!=0||
+       introBalao(INTRO_POW_T+9)!=1||
+       introBalao(INTRO_POW_T+10)!=2||
+       introBalao(INTRO_POW_T+22)!=7||
+       introBalao(INTRO_CAMERA_T+31)!=7||
+       introBalao(INTRO_CAMERA_T+32)!=-1) ok=0; /* ate q860 */
+    if(introExclamaAtraso(5)!=-1|| /* Alex sem balao */
+       introExclamaAtraso(4)!=-1|| /* Mushi sem balao */
+       introExclamaAtraso(11)!=-1) ok=0; /* Sombra idem */
+    for(t=0;t<=INTRO_TITULO_T;t++){
       int cam=introCamera(t),b=introBalao(t);
-      if(cam<camAnt||cam<0||cam>300) ok=0;
+      if(cam<camAnt||cam<0||cam>INTRO_CAMERA_MAX) ok=0;
       camAnt=cam;
       if(b>=0&&b<ultimo) ok=0;
       if(b>ultimo) ultimo=b;
       if(introLogoAlfa(t)<0||introLogoAlfa(t)>255) ok=0;
     }
     if(introCamera(INTRO_CAMERA_T)!=0||
-       introCamera(INTRO_TITULO_T)!=300||ultimo!=3) ok=0;
-    if(introLogoAlfa(INTRO_TITULO_T-46)!=0||
-       introLogoAlfa(INTRO_TITULO_T+25)!=255) ok=0;
+       introCamera(INTRO_CAMERA_FIM_T)!=INTRO_CAMERA_MAX||
+       introCamera(INTRO_TITULO_T)!=INTRO_CAMERA_MAX||
+       ultimo!=7) ok=0;
+    if(introLogoAlfa(INTRO_LOGO_T-1)!=0||
+       introLogoAlfa(INTRO_LOGO_T+72)!=255) ok=0;
     if(vsDeslize(0)!=300||vsDeslize(36)!=0||vsDeslize(150)!=0) ok=0;
     { /* 2.45.0 cursor do preload: alterna o par, cobre as
          poses com arquivo (Darkness 186, os outros 179 --
@@ -56530,6 +57622,16 @@ static int testeHeadless(void){
     if(tela!=TELA_MENU) ok=0;
     tela=TELA_INTRO; introT=0; introPulaMenu();
     if(tela!=TELA_MENU) ok=0;
+    { /* riff da intro: carrega, toca, para ao pular e
+         respeita musica desligada */
+      int salvoMus=musicaLigada;
+      musicaLigada=1; limpaVozes(); tocarRiffIntro();
+      if(!riffIntroPcm||riffIntroLen!=476280) ok=0; /* riff opcao 3 alongado 21,60s mono 22050 */
+      if(!riffIntroTocando()) ok=0;
+      pararRiffIntro(); if(riffIntroTocando()) ok=0;
+      musicaLigada=0; tocarRiffIntro();
+      if(riffIntroTocando()) ok=0;
+      musicaLigada=salvoMus; limpaVozes(); }
     for(t=0;t<INTRO_TITULO_T;t++){ introT=t; introAtualiza(); }
     if(introT!=INTRO_TITULO_T) ok=0;
     /* VS de verdade antes da partida, sem repetir entre rounds */
@@ -56562,9 +57664,18 @@ static int testeHeadless(void){
     preparaTesteEstilo(0,430,560,100);
     { int hp0=F[0].hp,hp1=F[1].hp,fase0=fase;
       float x0=F[0].x,x1=F[1].x;
-      static const int INTRO_TS[8]={0,80,150,200,270,340,410,520};
-      for(t=0;t<8;t++){ introT=INTRO_TS[t]; desenhaIntro(); }
-      introT=640; desenhaIntro();
+      static const int INTRO_TS[8]={0,225,450,630,666,720,900,1116};
+      { int fadesAntes=telaFadeAtivos();
+        for(t=0;t<8;t++){ introT=INTRO_TS[t]; desenhaIntro(); }
+        /* intro sem fantasma: desenhar nao cria crossfade */
+        if(telaFadeAtivos()!=fadesAntes) ok=0; }
+      introT=INTRO_TITULO_T; desenhaIntro();
+      for(t=0;t<3;t++){ introVariante=t; /* as 3 variantes */
+        introT=225; desenhaIntro();  /* dancas observaveis */
+        introT=540; desenhaIntro(); /* Alex andando devagar */
+        introT=720; desenhaIntro(); /* apontando */
+        introT=1116; desenhaIntro(); } /* logo no ceu */
+      introVariante=0;
       modo=MODO_ARCADE; arcadeEtapa=4; arcadeTotal=6;
       for(t=0;t<4;t++){ vsT=t*40; desenhaVS(); }
       modo=MODO_VS2P; vsT=60; desenhaVS();
@@ -57507,7 +58618,7 @@ static int testeHeadless(void){
     F[0].energy=37;
     { int i; for(i=0;i<5;i++){ memset(tin,0,sizeof tin);
         frameCount++; atualizaLuta(tin); } }
-    if(F[0].energy!=100) ok=0;
+    if(F[0].energy!=300) ok=0; /* BARRA_ESPECIAL_2026_12_30 */
     treinoEnergiaCheia=0; F[0].energy=37;
     { int i; for(i=0;i<5;i++){ memset(tin,0,sizeof tin);
         frameCount++; atualizaLuta(tin); } }
@@ -57627,8 +58738,8 @@ static int testeHeadless(void){
              F[1].act<ACT_NONE||F[1].act>ACT_ESQUIVA||
              F[0].guarda<-0.01f||F[0].guarda>100.01f||
              F[1].guarda<-0.01f||F[1].guarda>100.01f||
-             F[0].energy<0||F[0].energy>100||
-             F[1].energy<0||F[1].energy>100) ok=0;
+             F[0].energy<0||F[0].energy>300||
+             F[1].energy<0||F[1].energy>300 /* BARRA_ESPECIAL_2026_12_30 */) ok=0;
         }
       }
       if(framesSoak!=198000) ok=0; /* 10x11x1800 */
@@ -57745,7 +58856,7 @@ static int testeHeadless(void){
         frameCount++; atualizaLuta(in);
         if(F[1].act==ACT_DOWN) caiu=1; }
       danoSuper[i]=hp0-F[1].hp; contSuper[i]=F[0].superContatou;
-      { static const int TOT[NCHAR]={241,263,240,238,262,258,225,254,215,247,241}; /* 2.84.0 DMG canonico */
+      { static const int TOT[NCHAR]={248,249,251,254,240,239,227,230,261,240,237}; /* 2.84.0 DMG canonico */
         if(danoSuper[i]!=TOT[i]|| /* 1.49.0 total exato */
            contSuper[i]!=SUPER_HITS||!caiu||
            F[0].act!=ACT_NONE) ok=0; }
@@ -58297,7 +59408,7 @@ static int testeHeadless(void){
     { int hp0=F[1].hp;
       for(i2=0;i2<20&&F[1].act!=ACT_DOWN;i2++){
         memset(&log,0,sizeof log); atualizaLutador(0,&log); }
-      if(hp0-F[1].hp!=90||F[1].act!=ACT_DOWN) ok=0; }
+      if(hp0-F[1].hp!=92||F[1].act!=ACT_DOWN) ok=0; /* 90 x dmgMul 1.03 */ }
     /* segurar o atalho nao repete o aperto */
     prevLog=log; memset(&prevLog,0,sizeof prevLog);
     prevLog.cd=1; /* frame anterior ja segurava */
@@ -59378,7 +60489,7 @@ static int testeHeadless(void){
     selChar[0]=3; confirmaSelecao();
     selChar[1]=4; confirmaSelecao(); vsPula();
     fase=FASE_LUTA; faseT=0;
-    if(tela!=TELA_LUTA||F[0].ch!=3||F[0].energy!=100) ok=0;
+    if(tela!=TELA_LUTA||F[0].ch!=3||F[0].energy!=300) ok=0; /* BARRA_ESPECIAL_2026_12_30 */
     if(fabsf(F[1].x-F[0].x)>230) ok=0; /* comeca perto */
     if(desafioAtual!=0||desafioPasso!=0) ok=0;
     treinoBoneco=TREINO_CPU; /* nao vaza pros Desafios */
@@ -59567,7 +60678,7 @@ static int testeHeadless(void){
     treinoRecSlot=1; treinoRecModo=TREINO_REC_LOOP;
     configSalvarHabilitado=1;
     treinoComecaGravacao();
-    if(!treinoGravando||pausa||F[1].energy!=100) ok=0;
+    if(!treinoGravando||pausa||F[1].energy!=300) ok=0; /* BARRA_ESPECIAL_2026_12_30 */
     { float x0=F[0].x; int alimentados=0;
       viuGolpe=0;
       for(i=0;i<120;i++){ memset(tin,0,sizeof tin);
@@ -59731,7 +60842,7 @@ static int testeHeadless(void){
       danoSeq=hp0-F[1].hp;
       if(danoSeq!=248||quedas!=5||etapaMax!=5||comboMax!=5||
          F[0].superContatou!=5||F[0].act!=ACT_NONE||
-         F[0].energy!=37||F[1].energy!=35|| /* +7/+5 uma vez */
+         F[0].energy!=30||F[1].energy!=30|| /* BARRA_ESPECIAL_2026_12_30 super 100-70 sem ganho, defensor 0 */
          F[1].tontura!=20) ok=0; /* tontura so no final, teto */
     }
     /* pontos sem farm: 241*10 + primeiro 300 + super 400 */
@@ -59748,7 +60859,7 @@ static int testeHeadless(void){
     for(frames=0;frames<300;frames++){ frameCount++;
       atualizaLuta(zin); }
     pontosSeq=arcadePontos;
-    if(pontosSeq!=3110) ok=0;
+    if(pontosSeq!=3180) ok=0;
     modo=MODO_VS2P; pontosCorridaAtiva=0; arcadePontos=0;
     /* cancel de soco: escala 90% congelada no 1o golpe */
     preparaTesteEstilo(0,430,505,100); F[0].superProntoT=300;
@@ -59760,15 +60871,15 @@ static int testeHeadless(void){
           in[0].special=1; in[0].pspecial=1; soltou=1; }
         frameCount++; atualizaLuta(in);
         if(F[0].combo>comboMax) comboMax=F[0].combo; }
-      danoCancel=hp0-F[1].hp; /* soco 46 + 241*90% = 262 */
-      if(!soltou||danoCancel!=262||comboMax!=6) ok=0; }
-    /* MAX capturado no 1o golpe: total 277 repartido */
+      danoCancel=hp0-F[1].hp; /* soco 47 + super 248 na escala = 270 */
+      if(!soltou||danoCancel!=270||comboMax!=6) ok=0; }
+    /* MAX capturado no 1o golpe: total 285 repartido */
     preparaTesteEstilo(0,430,505,100); F[0].maxT=480;
     { int hp0=F[1].hp; comecaSuper(&F[0]);
       for(frames=0;frames<300;frames++){ frameCount++;
         atualizaLuta(zin); }
       danoMax=hp0-F[1].hp;
-      if(danoMax!=277||F[0].superContatou!=5) ok=0; }
+      if(danoMax!=285||F[0].superContatou!=5) ok=0; /* 248 x MAX 1.15 */ }
     /* chefao (dano x1,16) capturado igual: 279 */
     preparaTesteEstilo(0,430,505,100);
     F[0].shadow=1; F[0].dmgMul=CHEFAO_DMG_MUL;
@@ -59785,9 +60896,9 @@ static int testeHeadless(void){
           aplicaDano(1,0,46,13,8,3.4f,0,0,ALT_MEDIO,
                      F[0].x,300); } }
       danoCorta=hp0-F[1].hp;
-      if(!cortou||danoCorta!=72||F[0].superEtapa!=0) ok=0; }
+      if(!cortou||danoCorta!=74||F[0].superEtapa!=0) ok=0; /* partes 1+2 de 248 */ }
     /* Batuta de longe: onda acerta ja livre, trava na
-       cinematica e reparte os 246 em 5 impactos */
+       cinematica e reparte os 249 em 5 impactos */
     preparaTesteEstilo(1,300,760,100);
     { int hp0=F[1].hp,viuTrava=0; comecaSuper(&F[0]);
       for(frames=0;frames<500;frames++){ frameCount++;
@@ -59795,7 +60906,7 @@ static int testeHeadless(void){
         if(F[0].superEtapa>=1&&F[0].act==ACT_SUPER)
           viuTrava=1; }
       danoLonge=hp0-F[1].hp;
-      if(danoLonge!=263||F[0].superContatou!=5||!viuTrava||
+      if(danoLonge!=249||F[0].superContatou!=5||!viuTrava||
          F[0].act!=ACT_NONE) ok=0; }
     /* Mushi: 5 judos, arremesso longe so no final */
     preparaTesteEstilo(4,430,500,100);
@@ -59804,7 +60915,7 @@ static int testeHeadless(void){
         atualizaLuta(zin);
         if(F[0].superEtapa>=1&&F[0].superEtapa<5&&
            F[1].x<F[0].x-60) cedoAtras=1; }
-      if(hp0-F[1].hp!=262||F[0].superContatou!=5||cedoAtras)
+      if(hp0-F[1].hp!=240||F[0].superContatou!=5||cedoAtras) /* total do super do Mushi */
         ok=0; }
     /* no ar: golpe unico lancando, sem sequencia */
     preparaTesteEstilo(0,430,505,100); F[1].y=-140; F[1].vy=0;
@@ -59831,7 +60942,7 @@ static int testeHeadless(void){
       for(frames=0;frames<200;frames++){ frameCount++;
         atualizaLuta(zin); }
       danoArmadura=hp0-F[1].hp;
-      if(danoArmadura!=60||F[0].superEtapa!=0) ok=0; }
+      if(danoArmadura!=62||F[0].superEtapa!=0) ok=0; /* 1/4 de 248 */ }
     /* escape de agarrao do super do Mushi: sem dano */
     preparaTesteEstilo(4,430,500,100); F[1].escapeT=400;
     { int hp0=F[1].hp; comecaSuper(&F[0]);
@@ -59906,7 +61017,7 @@ static int testeHeadless(void){
     }
     /* intro -> titulo -> menu (e B pula direto) */
     tela=TELA_INTRO; introT=0;
-    for(k=0;k<700&&introT<INTRO_TITULO_T;k++) introAtualiza();
+    for(k=0;k<1300&&introT<INTRO_TITULO_T;k++) introAtualiza();
     if(introT!=INTRO_TITULO_T||introEtapa(introT)!=3) ok=0;
     introConfirma();
     if(tela!=TELA_MENU) ok=0;
@@ -63414,7 +64525,7 @@ static int testeHeadless(void){
       F[0].energy=30; F[0].vx=0; F[0].vy=0;
       for(i2=0;i2<TAUNT_FRAMES;i2++){ frameCount++;
         atualizaLuta(in); }
-      if(F[0].act!=ACT_NONE||F[0].energy!=42) ok=0; }
+      if(F[0].act!=ACT_NONE||F[0].energy!=30 /* BARRA_ESPECIAL_2026_12_30 taunt sem ganho */) ok=0; }
     /* vitoria: ciclo de 72f, poses de sempre,
        P2 defasado meia volta, caixa em pe */
     F[0].act=ACT_NONE; F[0].y=0; F[0].crouch=0;
@@ -63835,13 +64946,13 @@ static int testeHeadless(void){
       F[0].crouchAtk=REG[k][1];
       F[0].empurraoCD=REG[k][2]; F[0].y=0;
       g=golpeLutador(&F[0]);
-      if(g.total!=TAM[REG[k][3]]-(REG[k][0]==ACT_PUNCH?1:REG[k][2]?4:2)) ok=0;
+      if(g.total!=TAM[REG[k][3]]+(REG[k][0]==ACT_PUNCH?3:REG[k][2]?0:2)) ok=0; /* totais 22/32/38, clips 19/30/38 com hold */
       for(i2=0;i2<g.total;i2++){ Caixa hu,pu;
         int poseDark,poseGen;
         F[0].actT=i2;
         poseDark=poseAtual(&F[0]);
-        if(poseBaseB(poseDark)!=poseBaseB(TABS[REG[k][3]][i2].pose)||
-           quadroNormalDark(&F[0])!=&TABS[REG[k][3]][i2]||
+        if(poseBaseB(poseDark)!=poseBaseB(TABS[REG[k][3]][i2<TAM[REG[k][3]]?i2:TAM[REG[k][3]]-1].pose)||
+           quadroNormalDark(&F[0])!=&TABS[REG[k][3]][i2<TAM[REG[k][3]]?i2:TAM[REG[k][3]]-1]||
            !normalDarkNaTela(&F[0])||
            entradaDarkNaTela(&F[0])) ok=0;
         F[0].ch=1; poseGen=poseAtual(&F[0]);
@@ -63890,7 +65001,7 @@ static int testeHeadless(void){
        CLIP_ENTRADA_DARK[59].rot!=0.0f) ok=0;
     /* sinal da inclinacao nos 2 lados */
     F[0].act=ACT_KICK; F[0].crouchAtk=0;
-    F[0].empurraoCD=1; F[0].actT=10; F[0].facing=1;
+    F[0].empurraoCD=1; F[0].actT=14; F[0].facing=1; /* snap do CD no startup 14 */
     if(anguloClip(&F[0],quadroNormalDark(&F[0]))!=4.9f)
       ok=0;
     F[0].facing=-1;
@@ -64634,7 +65745,7 @@ static int testeHeadless(void){
       for(i2=0;i2<TAUNT_DARK_FRAMES;i2++){
         if(reacaoDarkNaTela(&F[0])) viu=1;
         frameCount++; atualizaLuta(in); }
-      if(!viu||F[0].act!=ACT_NONE||F[0].energy!=42)
+      if(!viu||F[0].act!=ACT_NONE||F[0].energy!=30 /* BARRA_ESPECIAL_2026_12_30 taunt sem ganho */)
         ok=0; }
     preparaTesteEstilo(0,430,700,100); cenaFrame=0;
     modo=MODO_VS2P; fase=FASE_LUTA; vencedor=-1;
@@ -65174,7 +66285,7 @@ static int testeHeadless(void){
       for(v=0;v<MAXVOZ;v++)
         if(vozes[v].ativo&&vozes[v].f0==2300) vozImp=1;
       if(!vozAr||!vozImp||!viuTrilha||flash!=2||
-         F[1].maxhp-F[1].hp!=46) ok=0; }
+         F[1].maxhp-F[1].hp!=47) ok=0; } /* 46 x 1.03 */
     /* prioridade: primeiro golpe manda no som */
     preparaTesteEstilo(0,430,505,100); cenaFrame=0;
     modo=MODO_VS2P; fase=FASE_LUTA; vencedor=-1;
@@ -65655,13 +66766,13 @@ static int testeHeadless(void){
       F[0].crouchAtk=REG[k][1];
       F[0].empurraoCD=REG[k][2]; F[0].y=0;
       g=golpeLutador(&F[0]);
-      if(g.total!=TAM[REG[k][3]]-(REG[k][0]==ACT_PUNCH?1:REG[k][2]?4:2)) ok=0;
+      if(g.total!=TAM[REG[k][3]]+(REG[k][0]==ACT_PUNCH?3:REG[k][2]?0:2)) ok=0; /* totais 22/32/38, clips 19/30/38 com hold */
       for(i2=0;i2<g.total;i2++){ Caixa hu,pu;
         int poseBat,poseGen;
         F[0].actT=i2;
         poseBat=poseAtual(&F[0]);
-        if(poseBaseB(poseBat)!=poseBaseB(TABS[REG[k][3]][i2].pose)||
-           quadroNormalBatuta(&F[0])!=&TABS[REG[k][3]][i2]||
+        if(poseBaseB(poseBat)!=poseBaseB(TABS[REG[k][3]][i2<TAM[REG[k][3]]?i2:TAM[REG[k][3]]-1].pose)||
+           quadroNormalBatuta(&F[0])!=&TABS[REG[k][3]][i2<TAM[REG[k][3]]?i2:TAM[REG[k][3]]-1]||
            !normalBatutaNaTela(&F[0])||
            entradaBatutaNaTela(&F[0])) ok=0;
         F[0].ch=2; poseGen=poseAtual(&F[0]);
@@ -65711,7 +66822,7 @@ static int testeHeadless(void){
        CLIP_ENTRADA_BATUTA[59].rot!=0.0f) ok=0;
     /* sinal da inclinacao nos 2 lados */
     F[0].act=ACT_KICK; F[0].crouchAtk=0;
-    F[0].empurraoCD=1; F[0].actT=10; F[0].facing=1;
+    F[0].empurraoCD=1; F[0].actT=14; F[0].facing=1; /* snap do CD no startup 14 */
     if(anguloClip(&F[0],quadroNormalBatuta(&F[0]))!=5.49f)
       ok=0;
     F[0].facing=-1;
@@ -66525,7 +67636,7 @@ static int testeHeadless(void){
       for(i2=0;i2<TAUNT_BATUTA_FRAMES;i2++){
         if(reacaoBatutaNaTela(&F[0])) viu=1;
         frameCount++; atualizaLuta(in); }
-      if(!viu||F[0].act!=ACT_NONE||F[0].energy!=42)
+      if(!viu||F[0].act!=ACT_NONE||F[0].energy!=30 /* BARRA_ESPECIAL_2026_12_30 taunt sem ganho */)
         ok=0; }
     preparaTesteEstilo(1,430,700,100); cenaFrame=0;
     modo=MODO_VS2P; fase=FASE_LUTA; vencedor=-1;
@@ -67124,7 +68235,7 @@ static int testeHeadless(void){
         if(vozes[v].ativo&&vozes[v].f0==150&&
            vozes[v].f1==34) vozImp=1;
       if(!vozAr||!vozImp||!viuTrilha||
-         F[1].maxhp-F[1].hp!=51) ok=0; }
+         F[1].maxhp-F[1].hp!=48) ok=0; }
     /* prioridade: primeiro golpe manda no som */
     preparaTesteEstilo(1,430,505,100); cenaFrame=0;
     modo=MODO_VS2P; fase=FASE_LUTA; vencedor=-1;
@@ -67153,7 +68264,7 @@ static int testeHeadless(void){
         if(vozes[v].ativo&&vozes[v].f0==620&&
            vozes[v].f1==470) vozDef=1;
       if(!vozDef||!viuPlaca||
-         F[1].maxhp-F[1].hp!=5) ok=0; }
+         F[1].maxhp-F[1].hp!=4) ok=0; } /* chip 48 defendido */
     /* armadura dele absorvendo soco do Alex:
        lamina raspando (1.91.0, igual garra/
        folha), placa na tela, 1/4 do dano,
@@ -67194,7 +68305,7 @@ static int testeHeadless(void){
         if(vozes[v].f0==110&&vozes[v].f1==38) vozDisp=1;
         if(vozes[v].f0==210&&vozes[v].f1==34) vozImp=1; }
       if(!vozCarga||!vozDisp||!vozImp||!viuRach||
-         !viuPoeira||F[1].maxhp-F[1].hp!=100) ok=0; }
+         !viuPoeira||F[1].maxhp-F[1].hp!=95) ok=0; } /* onda 90 x 1.06 */
     /* ombrada do CD dele: whiff pesado e
        impacto com riff, nao empurrao generico */
     preparaTesteEstilo(1,430,520,100); cenaFrame=0;
@@ -67402,7 +68513,7 @@ static int testeHeadless(void){
         if(hu.w!=largHuPin(&F[0])||hu.h!=248*escalaQueda(&F[0])||pu.w!=largPuPin(&F[0])||pu.h!=176*escalaQueda(&F[0])||
            !pu.ativa) ok=0;
         if(i2>=g.startup&&i2<g.startup+g.active){
-          if(!hb.ativa||hb.w!=88||hb.h!=110) ok=0;
+          if(!hb.ativa||(fabsf(hb.w-81.77f)>0.01f&&fabsf(hb.w-88.88f)>0.01f&&fabsf(hb.w-85.325f)>0.01f)||hb.h!=110) ok=0; /* largura medida no sprite por tick */
         } else if(hb.ativa) ok=0;
       } }
     /* arcos assinatura: recolhe girando, snap
@@ -67490,7 +68601,7 @@ static int testeHeadless(void){
         if(hu.w!=largHuPin(&F[0])||hu.h!=248*escalaQueda(&F[0])||pu.w!=largPuPin(&F[0])||pu.h!=176*escalaQueda(&F[0]))
           ok=0;
         if(i2>=g.startup&&i2<g.startup+g.active){
-          if(!hb.ativa||hb.w!=98||hb.h!=122) ok=0;
+          if(!hb.ativa||fabsf(hb.w-98.98f)>0.01f||hb.h!=122) ok=0; /* largura medida */
         } else if(hb.ativa) ok=0;
       } }
     if(CLIP_SUPER_NUSCAS[0].rot!=-4.56f||
@@ -67690,13 +68801,13 @@ static int testeHeadless(void){
       F[0].crouchAtk=REG[k][1];
       F[0].empurraoCD=REG[k][2]; F[0].y=0;
       g=golpeLutador(&F[0]);
-      if(g.total!=TAM[REG[k][3]]-(REG[k][0]==ACT_PUNCH?1:REG[k][2]?4:2)) ok=0;
+      if(g.total!=TAM[REG[k][3]]+(REG[k][0]==ACT_PUNCH?3:REG[k][2]?0:2)) ok=0; /* totais 22/32/38, clips 19/30/38 com hold */
       for(i2=0;i2<g.total;i2++){ Caixa hu,pu;
         int poseNus,poseGen;
         F[0].actT=i2;
         poseNus=poseAtual(&F[0]);
-        if(poseBaseB(poseNus)!=poseBaseB(TABS[REG[k][3]][i2].pose)||
-           quadroNormalNuscas(&F[0])!=&TABS[REG[k][3]][i2]||
+        if(poseBaseB(poseNus)!=poseBaseB(TABS[REG[k][3]][i2<TAM[REG[k][3]]?i2:TAM[REG[k][3]]-1].pose)||
+           quadroNormalNuscas(&F[0])!=&TABS[REG[k][3]][i2<TAM[REG[k][3]]?i2:TAM[REG[k][3]]-1]||
            !normalNuscasNaTela(&F[0])||
            entradaNuscasNaTela(&F[0])||
            giroNuscasNaTela(&F[0])) ok=0;
@@ -67749,7 +68860,7 @@ static int testeHeadless(void){
        CLIP_ENTRADA_NUSCAS[59].rot!=0.0f) ok=0;
     /* sinal da inclinacao nos 2 lados */
     F[0].act=ACT_KICK; F[0].crouchAtk=0;
-    F[0].empurraoCD=1; F[0].actT=10; F[0].facing=1;
+    F[0].empurraoCD=1; F[0].actT=14; F[0].facing=1; /* snap do CD no startup 14 */
     if(anguloClip(&F[0],quadroNormalNuscas(&F[0]))!=5.15f)
       ok=0;
     F[0].facing=-1;
@@ -68583,7 +69694,7 @@ static int testeHeadless(void){
       for(i2=0;i2<TAUNT_NUSCAS_FRAMES;i2++){
         if(reacaoNuscasNaTela(&F[0])) viu=1;
         frameCount++; atualizaLuta(in); }
-      if(!viu||F[0].act!=ACT_NONE||F[0].energy!=42)
+      if(!viu||F[0].act!=ACT_NONE||F[0].energy!=30 /* BARRA_ESPECIAL_2026_12_30 taunt sem ganho */)
         ok=0; }
     preparaTesteEstilo(2,430,700,100); cenaFrame=0;
     modo=MODO_VS2P; fase=FASE_LUTA; vencedor=-1;
@@ -69187,7 +70298,7 @@ static int testeHeadless(void){
         if(vozes[v].ativo&&vozes[v].f0==980&&
            vozes[v].f1==240) vozImp=1;
       if(!vozAr||!vozImp||!viuTrilha||
-         F[1].maxhp-F[1].hp!=51) ok=0; }
+         F[1].maxhp-F[1].hp!=53) ok=0; }
     /* prioridade: primeiro golpe manda no som */
     preparaTesteEstilo(2,430,505,100); cenaFrame=0;
     modo=MODO_VS2P; fase=FASE_LUTA; vencedor=-1;
@@ -69256,7 +70367,7 @@ static int testeHeadless(void){
           vozImp=1; }
       if(!vozGiro||!vozRearme||!vozImp||!viuFolha||
          F[0].espAcertos!=2||
-         F[1].maxhp-F[1].hp!=87) ok=0; }
+         F[1].maxhp-F[1].hp!=91) ok=0; } /* giro 42x2 x 1.16 com escala */
     /* empurrao CD dele: whiff leve e impacto
        girando com folha, nao o generico */
     preparaTesteEstilo(2,430,520,100); cenaFrame=0;
@@ -69461,7 +70572,7 @@ static int testeHeadless(void){
         if(i2<13){ if(hu.ativa||pu.ativa) ok=0; }
         else if(!hu.ativa||!pu.ativa) ok=0;
         if(i2>=g.startup&&i2<g.startup+g.active){
-          if(!hb.ativa||hb.w!=82||hb.h!=70) ok=0;
+          if(!hb.ativa||(fabsf(hb.w-69.556f)>0.01f&&fabsf(hb.w-75.604f)>0.01f&&fabsf(hb.w-72.58f)>0.01f)||hb.h!=70) ok=0;
         } else if(hb.ativa) ok=0;
       } }
     /* arcos assinatura: torce antes de sumir,
@@ -69559,7 +70670,7 @@ static int testeHeadless(void){
         if(i2>=2&&i2<14){ if(hu.ativa||pu.ativa) ok=0; }
         else if(!hu.ativa||!pu.ativa) ok=0;
         if(i2>=g.startup&&i2<g.startup+g.active){
-          if(!hb.ativa||hb.w!=90||hb.h!=92) ok=0;
+          if(!hb.ativa||fabsf(hb.w-82.98f)>0.01f||hb.h!=92) ok=0;
         } else if(hb.ativa) ok=0;
       } }
     if(CLIP_SUPER_ALEX[0].rot!=-4.96f||
@@ -69765,13 +70876,13 @@ static int testeHeadless(void){
       F[0].crouchAtk=REG[k][1];
       F[0].empurraoCD=REG[k][2]; F[0].y=0;
       g=golpeLutador(&F[0]);
-      if(g.total!=TAM[REG[k][3]]-(REG[k][0]==ACT_PUNCH?1:REG[k][2]?4:2)) ok=0;
+      if(g.total!=TAM[REG[k][3]]+(REG[k][0]==ACT_PUNCH?3:REG[k][2]?0:2)) ok=0; /* totais 22/32/38, clips 19/30/38 com hold */
       for(i2=0;i2<g.total;i2++){ Caixa hu,pu;
         int poseAlex,poseGen;
         F[0].actT=i2;
         poseAlex=poseAtual(&F[0]);
-        if(poseBaseB(poseAlex)!=poseBaseB(TABS[REG[k][3]][i2].pose)||
-           quadroNormalAlex(&F[0])!=&TABS[REG[k][3]][i2]||
+        if(poseBaseB(poseAlex)!=poseBaseB(TABS[REG[k][3]][i2<TAM[REG[k][3]]?i2:TAM[REG[k][3]]-1].pose)||
+           quadroNormalAlex(&F[0])!=&TABS[REG[k][3]][i2<TAM[REG[k][3]]?i2:TAM[REG[k][3]]-1]||
            !normalAlexNaTela(&F[0])||
            entradaAlexNaTela(&F[0])||
            costasAlexNaTela(&F[0])) ok=0;
@@ -69825,7 +70936,7 @@ static int testeHeadless(void){
        CLIP_ENTRADA_ALEX[59].rot!=0.0f) ok=0;
     /* sinal da inclinacao nos 2 lados */
     F[0].act=ACT_KICK; F[0].crouchAtk=0;
-    F[0].empurraoCD=1; F[0].actT=10; F[0].facing=1;
+    F[0].empurraoCD=1; F[0].actT=14; F[0].facing=1; /* snap do CD no startup 14 */
     if(anguloClip(&F[0],quadroNormalAlex(&F[0]))!=6.20f)
       ok=0;
     F[0].facing=-1;
@@ -70659,7 +71770,7 @@ static int testeHeadless(void){
       for(i2=0;i2<TAUNT_ALEX_FRAMES;i2++){
         if(reacaoAlexNaTela(&F[0])) viu=1;
         frameCount++; atualizaLuta(in); }
-      if(!viu||F[0].act!=ACT_NONE||F[0].energy!=42)
+      if(!viu||F[0].act!=ACT_NONE||F[0].energy!=30 /* BARRA_ESPECIAL_2026_12_30 taunt sem ganho */)
         ok=0; }
     preparaTesteEstilo(5,430,700,100); cenaFrame=0;
     modo=MODO_VS2P; fase=FASE_LUTA; vencedor=-1;
@@ -71279,7 +72390,7 @@ static int testeHeadless(void){
            vozes[v].f1==420) vozImp=1;
       if(!vozAr||!vozImp||!viuTrilha||
          F[1].flashTipo!=3||
-         F[1].maxhp-F[1].hp!=50) ok=0; }
+         F[1].maxhp-F[1].hp!=46) ok=0; } /* 46 x 1.02 */
     /* prioridade: primeiro golpe manda no som */
     preparaTesteEstilo(5,430,505,100); cenaFrame=0;
     modo=MODO_VS2P; fase=FASE_LUTA; vencedor=-1;
@@ -71310,7 +72421,7 @@ static int testeHeadless(void){
         if(vozes[v].ativo&&vozes[v].f0==1800&&
            vozes[v].f1==1200) vozDef=1;
       if(!vozDef||!viuGuarda||
-         F[1].maxhp-F[1].hp!=5) ok=0; }
+         F[1].maxhp-F[1].hp!=4) ok=0; } /* chip 46 defendido */
     /* armadura do Batuta absorvendo o corte:
        lamina raspando, 1/4 do dano, segue */
     preparaTesteEstilo(5,430,505,100); cenaFrame=0;
@@ -71351,7 +72462,7 @@ static int testeHeadless(void){
         if((vozes[v].f0==2350||vozes[v].f0==2600)&&vozes[v].f1==420) /* 2.84.0 dano 88 = forca 2 */
           vozImp=1; }
       if(!vozSome||!vozVolta||!vozImp||!viuCorte||
-         !viuSome||F[1].maxhp-F[1].hp!=88) ok=0; }
+         !viuSome||F[1].maxhp-F[1].hp!=81) ok=0; } /* especial 80 x 1.02 */
     /* sequencia do Corte Pelas Costas: golpe
        final com impacto na forca 2, cortes e
        a parte de sempre do total 235 */
@@ -71404,7 +72515,7 @@ static int testeHeadless(void){
         if(vozes[v].f0==2637) vozCorte=1;
         if(vozes[v].f0==120&&vozes[v].f1==34) vozGen=1; }
       if(!vozAr||!vozEmp||!vozCorte||vozGen||
-         F[1].maxhp-F[1].hp!=99) ok=0; }
+         F[1].maxhp-F[1].hp!=91) ok=0; } /* CD 90 x 1.02 */
     /* outros intactos: Mushi com pano/tatame
        proprios (2.01.0), MAX sem corte,
        nenhuma FX_CORTE (1.96.0: o Piu ganhou
@@ -71598,7 +72709,7 @@ static int testeHeadless(void){
         if(hu.w!=largHuPin(&F[0])||hu.h!=248*escalaQueda(&F[0])||!hu.ativa||
            pu.w!=largPuPin(&F[0])||pu.h!=176*escalaQueda(&F[0])||!pu.ativa) ok=0;
         if(i2>=g.startup&&i2<g.startup+g.active){
-          if(!hb.ativa||hb.w!=84||hb.h!=64) ok=0;
+          if(!hb.ativa||(fabsf(hb.w-71.561f)>0.01f&&fabsf(hb.w-77.784f)>0.01f&&fabsf(hb.w-74.673f)>0.01f)||hb.h!=64) ok=0;
         } else if(hb.ativa) ok=0;
       } }
     /* arcos assinatura: recolhe mole, snap
@@ -71697,7 +72808,7 @@ static int testeHeadless(void){
         if(hu.w!=largHuPin(&F[0])||hu.h!=248*escalaQueda(&F[0])||!hu.ativa||
            pu.w!=largPuPin(&F[0])||pu.h!=176*escalaQueda(&F[0])||!pu.ativa) ok=0;
         if(i2>=g.startup&&i2<g.startup+g.active){
-          if(!hb.ativa||hb.w!=92||hb.h!=84) ok=0;
+          if(!hb.ativa||fabsf(hb.w-85.192f)>0.01f||hb.h!=84) ok=0;
         } else if(hb.ativa) ok=0;
       } }
     if(CLIP_SUPER_PIU[0].rot!=-4.52f||
@@ -71929,13 +73040,13 @@ static int testeHeadless(void){
       F[0].crouchAtk=REG[k][1];
       F[0].empurraoCD=REG[k][2]; F[0].y=0;
       g=golpeLutador(&F[0]);
-      if(g.total!=TAM[REG[k][3]]-(REG[k][0]==ACT_PUNCH?1:REG[k][2]?4:2)) ok=0;
+      if(g.total!=TAM[REG[k][3]]+(REG[k][0]==ACT_PUNCH?3:REG[k][2]?0:2)) ok=0; /* totais 22/32/38, clips 19/30/38 com hold */
       for(i2=0;i2<g.total;i2++){ Caixa hu,pu;
         int posePiu,poseGen,esp;
         F[0].actT=i2;
         posePiu=poseAtual(&F[0]);
-        if(poseBaseB(posePiu)!=poseBaseB(TABS[REG[k][3]][i2].pose)||
-           quadroNormalPiu(&F[0])!=&TABS[REG[k][3]][i2]||
+        if(poseBaseB(posePiu)!=poseBaseB(TABS[REG[k][3]][i2<TAM[REG[k][3]]?i2:TAM[REG[k][3]]-1].pose)||
+           quadroNormalPiu(&F[0])!=&TABS[REG[k][3]][i2<TAM[REG[k][3]]?i2:TAM[REG[k][3]]-1]||
            !normalPiuNaTela(&F[0])||
            entradaPiuNaTela(&F[0])||
            beatPiuNaTela(&F[0])) ok=0;
@@ -71996,7 +73107,7 @@ static int testeHeadless(void){
        CLIP_ENTRADA_PIU[59].rot!=0.0f) ok=0;
     /* sinal da inclinacao nos 2 lados */
     F[0].act=ACT_KICK; F[0].crouchAtk=0;
-    F[0].empurraoCD=1; F[0].actT=10; F[0].facing=1;
+    F[0].empurraoCD=1; F[0].actT=14; F[0].facing=1; /* snap do CD no startup 14 */
     if(anguloClip(&F[0],quadroNormalPiu(&F[0]))!=6.40f)
       ok=0;
     F[0].facing=-1;
@@ -72836,7 +73947,7 @@ static int testeHeadless(void){
       for(i2=0;i2<TAUNT_PIU_FRAMES;i2++){
         if(reacaoPiuNaTela(&F[0])) viu=1;
         frameCount++; atualizaLuta(in); }
-      if(!viu||F[0].act!=ACT_NONE||F[0].energy!=42)
+      if(!viu||F[0].act!=ACT_NONE||F[0].energy!=30 /* BARRA_ESPECIAL_2026_12_30 taunt sem ganho */)
         ok=0; }
     preparaTesteEstilo(3,430,700,100); cenaFrame=0;
     modo=MODO_VS2P; fase=FASE_LUTA; vencedor=-1;
@@ -73627,7 +74738,11 @@ static int testeHeadless(void){
       memset(in,0,sizeof in);
       frameCount++; atualizaLuta(in);
       for(v=0;v<MAXVOZ;v++)
-        if(vozes[v].ativo&&vozes[v].f0==920) quack=1;
+        if(vozes[v].ativo&&
+           ((patoRealPiuPcm&&vozes[v].pcm==
+             patoRealPiuPcm)||
+            (!patoRealPiuPcm&&vozes[v].f0==920)))
+          quack=1; /* FECHAMENTO_2026_12_31: fecho do super unico com pato real */
       if(!quack||F[0].act!=ACT_NONE) ok=0; }
     /* empurrao CD dele: whiff esforcado e
        impacto no beat, nao o generico;
@@ -73699,7 +74814,7 @@ static int testeHeadless(void){
             (!patoRealPiuPcm&&vozes[v].f0==920)))
           quack=1; /* wav no pacote = real;
              ausente no CI = reserva declarada */
-      if(!quack||F[0].energy!=energiaAntes+12) ok=0; }
+      if(!quack||F[0].energy!=energiaAntes /* BARRA_ESPECIAL_2026_12_30 */) ok=0; }
     F[0].act=ACT_NONE; F[0].energy=100; limpaVozes();
     memset(part,0,sizeof part);
     if(!tentaModoMax(0)) ok=0;
@@ -73724,7 +74839,8 @@ static int testeHeadless(void){
         if(vozes[v].ativo&&vozes[v].f0==1900) beat=1;
       if(!beat) ok=0; }
     F[0].shadow=0;
-    /* entrada dele com beat e quack do fecho;
+    /* entrada dele com beat, sem quack sintetizado
+       (FECHAMENTO_2026_12_31: so a frase real);
        sem ele, muda */
     preparaTesteEstilo(3,430,700,100); cenaFrame=0;
     F[1].ch=3; modo=MODO_VS2P; fase=FASE_INTRO;
@@ -73735,7 +74851,7 @@ static int testeHeadless(void){
       for(v=0;v<MAXVOZ;v++){ if(!vozes[v].ativo) continue;
         if(vozes[v].f0==1900) beat=1;
         if(vozes[v].f0==920) quack=1; }
-      if(!beat||!quack) ok=0; }
+      if(!beat||quack) ok=0; }
     preparaTesteEstilo(4,430,700,100); cenaFrame=0;
     F[1].ch=4; modo=MODO_VS2P; fase=FASE_INTRO;
     faseT=0; limpaVozes();
@@ -73916,7 +75032,7 @@ static int testeHeadless(void){
         if(hu.w!=largHuPin(&F[0])||hu.h!=248*escalaQueda(&F[0])||!hu.ativa||
            pu.w!=largPuPin(&F[0])||pu.h!=176*escalaQueda(&F[0])||!pu.ativa) ok=0;
         if(i2>=g.startup&&i2<g.startup+g.active){
-          if(!hb.ativa||hb.w!=82||hb.h!=120) ok=0;
+          if(!hb.ativa||(fabsf(hb.w-72.898f)>0.01f&&fabsf(hb.w-69.982f)>0.01f&&fabsf(hb.w-67.066f)>0.01f)||hb.h!=120) ok=0;
         } else if(hb.ativa) ok=0;
       } }
     /* arcos assinatura: planta/recolhe baixo,
@@ -74006,7 +75122,7 @@ static int testeHeadless(void){
         if(hu.w!=largHuPin(&F[0])||hu.h!=248*escalaQueda(&F[0])||!hu.ativa||
            pu.w!=largPuPin(&F[0])||pu.h!=176*escalaQueda(&F[0])||!pu.ativa) ok=0;
         if(i2>=g.startup&&i2<g.startup+g.active){
-          if(!hb.ativa||hb.w!=88||hb.h!=130) ok=0;
+          if(!hb.ativa||fabsf(hb.w-78.232f)>0.01f||hb.h!=130) ok=0;
         } else if(hb.ativa) ok=0;
       } }
     if(CLIP_SUPER_MUSHI[0].rot!=-4.62f||
@@ -74249,14 +75365,14 @@ static int testeHeadless(void){
       F[0].crouchAtk=REG[k][1];
       F[0].empurraoCD=REG[k][2]; F[0].y=0;
       g=golpeLutador(&F[0]);
-      if(g.total!=TAM[REG[k][3]]-(REG[k][0]==ACT_PUNCH?1:REG[k][2]?4:2)) ok=0;
+      if(g.total!=TAM[REG[k][3]]+(REG[k][0]==ACT_PUNCH?3:REG[k][2]?0:2)) ok=0; /* totais 22/32/38, clips 19/30/38 com hold */
       for(i2=0;i2<g.total;i2++){ Caixa hu,pu;
         int esp;
         F[0].actT=i2;
-        esp=TABS[REG[k][3]][i2].pose;
+        esp=TABS[REG[k][3]][i2<TAM[REG[k][3]]?i2:TAM[REG[k][3]]-1].pose;
         if(poseBaseB(poseAtual(&F[0]))!=poseBaseB(esp)||
            quadroNormalMushi(&F[0])!=
-             &TABS[REG[k][3]][i2]||
+             &TABS[REG[k][3]][i2<TAM[REG[k][3]]?i2:TAM[REG[k][3]]-1]||
            !normalMushiNaTela(&F[0])||
            entradaMushiNaTela(&F[0])||
            agarraoMushiNaTela(&F[0])) ok=0;
@@ -74321,7 +75437,7 @@ static int testeHeadless(void){
     }
     /* sinal da inclinacao nos 2 lados */
     F[0].act=ACT_KICK; F[0].crouchAtk=0;
-    F[0].empurraoCD=1; F[0].actT=10; F[0].facing=1;
+    F[0].empurraoCD=1; F[0].actT=14; F[0].facing=1; /* snap do CD no startup 14 */
     if(anguloClip(&F[0],quadroNormalMushi(&F[0]))!=6.20f)
       ok=0;
     F[0].facing=-1;
@@ -75186,7 +76302,7 @@ static int testeHeadless(void){
       for(i2=0;i2<TAUNT_MUSHI_FRAMES;i2++){
         if(reacaoMushiNaTela(&F[0])) viu=1;
         frameCount++; atualizaLuta(in); }
-      if(!viu||F[0].act!=ACT_NONE||F[0].energy!=42)
+      if(!viu||F[0].act!=ACT_NONE||F[0].energy!=30 /* BARRA_ESPECIAL_2026_12_30 taunt sem ganho */)
         ok=0; }
     preparaTesteEstilo(4,430,700,100); cenaFrame=0;
     modo=MODO_VS2P; fase=FASE_LUTA; vencedor=-1;
@@ -75829,7 +76945,7 @@ static int testeHeadless(void){
            vozes[v].f1==34) vozImp=1;
       if(!vozAr||!vozImp||!viuTrilha||
          F[1].flashTipo!=4||
-         F[1].maxhp-F[1].hp!=49) ok=0; }
+         F[1].maxhp-F[1].hp!=45) ok=0; } /* 46 x 0.98 */
     /* prioridade: primeiro golpe manda no som */
     preparaTesteEstilo(4,430,505,100); cenaFrame=0;
     modo=MODO_VS2P; fase=FASE_LUTA; vencedor=-1;
@@ -75891,7 +77007,7 @@ static int testeHeadless(void){
       for(i2=0;i2<60;i2++){ frameCount++; atualizaLuta(in);
         if(contaFX(FX_TATAME)>0) viuTatame=1; }
       if(!vozPegada||!viuTatame||
-         F[1].maxhp-F[1].hp!=133||F[1].x>400) ok=0; }
+         F[1].maxhp-F[1].hp!=122||F[1].x>400) ok=0; } /* agarrao 125 x 0.98 */
     /* sequencia do Judo Que Joga Longe: golpe
        final com impacto na forca 2, pegadas/
        baque e a parte de sempre do total 245 */
@@ -75944,7 +77060,7 @@ static int testeHeadless(void){
         if(vozes[v].f0==84&&vozes[v].f1==30) vozEmp=1;
         if(vozes[v].f0==120&&vozes[v].f1==34) vozGen=1; }
       if(!vozAr||!vozEmp||vozGen||
-         F[1].maxhp-F[1].hp!=96) ok=0; }
+         F[1].maxhp-F[1].hp!=88) ok=0; } /* CD 90 x 0.98 */
     /* outros intactos: Piu no beat dele, sem
        pegada, nenhuma FX_TATAME */
     preparaTesteEstilo(3,430,505,100); cenaFrame=0;
@@ -75983,7 +77099,7 @@ static int testeHeadless(void){
         if(vozes[v].ativo&&vozes[v].f0==760) pegada=1;
       if(!pegada||contaFX(FX_TATAME)==0) ok=0;
       for(i2=0;i2<45;i2++){ frameCount++; atualizaLuta(in); }
-      if(F[0].energy!=energiaAntes+12) ok=0; }
+      if(F[0].energy!=energiaAntes /* BARRA_ESPECIAL_2026_12_30 */) ok=0; }
     F[0].act=ACT_NONE; F[0].energy=100; limpaVozes();
     memset(part,0,sizeof part);
     if(!tentaModoMax(0)) ok=0;
@@ -76381,7 +77497,7 @@ static int testeHeadless(void){
     F[1].hp=F[1].maxhp/2; F[0].hp=F[0].maxhp; /* CPU atras */
     timerF=900; if(cpuRelogioRegime(&F[1],&F[0])!=-1) ok=0;
     timerF=400; if(cpuRelogioRegime(&F[1],&F[0])!=-2) ok=0;
-    F[1].hp=F[1].maxhp*55/100; F[0].hp=F[0].maxhp/2;
+    F[0].hp=F[0].maxhp/2; F[1].hp=F[0].hp+50; /* margem pequena em hp bruto */
     timerF=900; if(cpuRelogioRegime(&F[1],&F[0])!=0) ok=0;
     timerF=400; if(cpuRelogioRegime(&F[1],&F[0])!=1) ok=0;
     F[1].hp=F[0].hp=F[0].maxhp/2; /* empate em hp bruto
@@ -78369,7 +79485,7 @@ static int testeHeadless(void){
      herdando o chute do copiado, Nuscas o giro D dele. */
   { int ok=1,i,ch;
     Golpe g=golpeDe(ACT_KICK,0,0);
-    if(g.startup!=7||g.active!=4||g.total!=28) ok=0;
+    if(g.startup!=9||g.active!=4||g.total!=32) ok=0; /* chute 9/4/19, clip 30 */
     if(CHUTE_DARK_FRAMES!=30||CD_DARK_FRAMES!=38) ok=0;
     for(ch=0;ch<NCHAR;ch++){
       preparaTesteEstilo(ch,430,700,50);
@@ -78378,7 +79494,7 @@ static int testeHeadless(void){
       if(poseBaseB(poseAtual(&F[0]))!=POSE_CHUTE) ok=0;
       desenhaLuta(); /* chute ativo novo desenha sem crash */
       F[0].actT=12;
-      if(poseBaseB(poseAtual(&F[0]))!=POSE_CHUTE25&&chBaseClip(ch)!=3) ok=0;
+      if(poseBaseB(poseAtual(&F[0]))!=POSE_CHUTE3) ok=0; /* follow-through no ultimo ativo */
       desenhaLuta();
       F[0].act=ACT_NONE; F[0].actT=0; }
     /* Sombra: chute continua silhueta do copiado */
@@ -78737,7 +79853,7 @@ static int testeHeadless(void){
   { int ok=1,i,proprias=0;
     Golpe g=golpeDe(ACT_KICK,0,0);
     if(NPOSE!=5358||TEX_MAX!=6017) ok=0;
-    if(g.startup!=7||g.active!=4||g.total!=28) ok=0;
+    if(g.startup!=9||g.active!=4||g.total!=32) ok=0; /* chute 9/4/19, clip 30 */
     if(strcmp(POSE_NAME[POSE_VIRAR],"virar")||
        strcmp(POSE_NAME[POSE_DASH2],"dash2")||
        strcmp(POSE_NAME[POSE_ESQUIVA2],"esquiva2")||
@@ -78881,7 +79997,7 @@ static int testeHeadless(void){
     if(!comecaGolpe(&F[0],ACT_TAUNT)) ok=0;
     for(frames=0;frames<21;frames++){
       memset(in,0,sizeof in); frameCount++; atualizaLuta(in); }
-    if(F[0].energy!=62) ok=0;
+    if(F[0].energy!=50) ok=0; /* BARRA_ESPECIAL_2026_12_30 taunt sem +12 */
     /* regras de sempre */
     textoComboNarrador(buf,sizeof buf,5);
     if(strcmp(buf,"COMBINAÇÃO DE 5 GOLPES!")) ok=0;
@@ -79347,10 +80463,11 @@ static int testeHeadless(void){
          comboNarradorNivel(7)!=3||comboNarradorNivel(12)!=3)
         ok=0;
     }
-    /* intro: curtindo -> preocupada -> POW -> titulo */
-    if(introEtapa(60)!=0||introEtapa(260)!=1||
-       introEtapa(360)!=2||introEtapa(640)!=3) ok=0;
-    { int tt; for(tt=0;tt<700;tt+=37){ introT=tt; desenhaIntro(); } }
+    /* intro desacelerada: danca/anda -> prepara -> POW */
+    if(introEtapa(225)!=0||introEtapa(540)!=0||
+       introEtapa(650)!=1||introEtapa(720)!=2||
+       introEtapa(1224)!=3) ok=0; /* timeline 21,60s */
+    { int tt; for(tt=0;tt<1300;tt+=37){ introT=tt; desenhaIntro(); } }
     { /* 2.69.0 sem chip de botoes na luta; efeitos seguem
          deterministicos sem consumir rng da luta */
       unsigned rngAntes;
@@ -80651,7 +81768,7 @@ static int testeHeadless(void){
     if(cairLevantarSuave(&F[0],&CLIP_CAIR_CHAO[7],&suave)) ok=0;
     /* intro/menu: smoothstep monotono, passo limitado */
     { int aAnt=-1,cAnt=-1,vAnt=301;
-      for(t2=0;t2<=700;t2++){
+      for(t2=0;t2<=INTRO_TITULO_T;t2++){
         int a=introLogoAlfa(t2),c=introCamera(t2);
         if(a<aAnt||c<cAnt) ok=0;
         if(aAnt>=0&&a-aAnt>6) ok=0;
@@ -80661,14 +81778,14 @@ static int testeHeadless(void){
         if(v>vAnt||vAnt-v>13) ok=0;
         vAnt=v; }
       if(introCamera(INTRO_CAMERA_T)!=0||
-         introCamera(INTRO_TITULO_T)!=300||
+         introCamera(INTRO_TITULO_T)!=INTRO_CAMERA_MAX||
          vsDeslize(0)!=300||vsDeslize(36)!=0) ok=0;
       tela=TELA_MENU;
       for(t2=0;t2<10;t2++){ menuSel=t2;
         frameCount+=3; desenhaMenu(); }
       frameCount+=30; desenhaMenu();
       tela=TELA_INTRO;
-      for(t2=0;t2<700;t2+=37){ introT=t2; desenhaIntro(); }
+      for(t2=0;t2<1250;t2+=37){ introT=t2; desenhaIntro(); }
       tela=TELA_LOGO;
       for(t2=0;t2<=LOGO_FRAMES;t2+=14){ logoT=t2; desenhaLogoTeam(); }
       tela=TELA_MENU; }
@@ -80883,7 +82000,8 @@ static int espelhoMotor(int frames){
 static void preparaCenaCaptura(int cena){
   if(cena==1){ configSalvarHabilitado=0;
     placarSalvarHabilitado=0; replaySalvarHabilitado=0;
-    tela=TELA_INTRO; introT=0; return; }
+    tela=TELA_INTRO; introT=0;
+    introVariante=sorteiaIntroVariante(); return; }
   if(cena==17){ /* 2.83.0 tela VS limpa, sem salvar nada */
     configSalvarHabilitado=0;
     placarSalvarHabilitado=0; replaySalvarHabilitado=0;
@@ -81384,8 +82502,7 @@ int main(int argc,char**argv){
              (LOGO_FRAMES=3,5s, fade/zoom/riff inteiros);
              botao aqui nao pula nem fica travado pra pular
              a intro depois (aperto consumido a cada passo) */
-          if(logoT>=LOGO_FRAMES){
-            tela=TELA_INTRO; introT=0; introIdleT=0; } }
+          if(logoT>=LOGO_FRAMES) iniciaIntro(); }
         else if(tela==TELA_INTRO){ /* 1.26.0 intro da praca -> titulo */
           introAtualiza();
           if(introEtapa(introT)==3&&(fis[0].pstart||fis[0].ppunch||
@@ -81542,7 +82659,7 @@ int main(int argc,char**argv){
       { long passoUs=((tela==TELA_LUTA||tela==TELA_ATTRACT||
                       tela==TELA_REPLAY)&&
                       (fase==FASE_LUTA||fase==FASE_KO))?
-                      27778L:16667L; /* RITMO_NITIDO_060 */
+                      25641L:16667L; /* RITMO_065: sono igual ao passo */
       if(!vsyncAtivo&&accUs<passoUs){
         long faltaMs=(passoUs-accUs)/1000L;
         if(faltaMs>0) SDL_Delay((Uint32)faltaMs); } }

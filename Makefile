@@ -18,12 +18,28 @@ SRC = src/main.c src/lodepng.c src/log_jogo.c
 all: aquela-galera-host
 
 # Intro aprovada + Piu reais via base64 em tools/: decodifica pra gamedata/
+# Walk/run sem tremida (2026-12-31): overlay de 276 PNGs andar/correr
+# (12 lutadores x 23 slots, ancora unica 50%) em zip base64 partido;
+# extrai por cima dos sprites dos zips partidos (make teste/aarch64
+# rodam isto DEPOIS da extracao no CI, entao o overlay vence).
 decodificar-assets:
 	mkdir -p gamedata/narrador
 	base64 -d tools/riff-intro-metal.wav.b64 > gamedata/riff-intro-metal.wav
 	base64 -d tools/piu-pato.wav.b64 > gamedata/piu-pato.wav
 	base64 -d tools/vozes.adpcm.b64 > gamedata/narrador/vozes.adpcm
-	ls -lh gamedata/riff-intro-metal.wav gamedata/piu-pato.wav gamedata/narrador/vozes.adpcm
+	cat tools/walk-sem-tremida-sprites.zip.b64.part00 \
+		tools/walk-sem-tremida-sprites.zip.b64.part01 \
+		tools/walk-sem-tremida-sprites.zip.b64.part02 \
+		tools/walk-sem-tremida-sprites.zip.b64.part03 \
+		tools/walk-sem-tremida-sprites.zip.b64.part04 \
+		tools/walk-sem-tremida-sprites.zip.b64.part05 \
+		tools/walk-sem-tremida-sprites.zip.b64.part06 \
+		tools/walk-sem-tremida-sprites.zip.b64.part07 \
+		tools/walk-sem-tremida-sprites.zip.b64.part08 \
+		tools/walk-sem-tremida-sprites.zip.b64.part09 \
+		| base64 -d > tools/walk-sem-tremida-sprites.zip
+	unzip -o -q tools/walk-sem-tremida-sprites.zip -d .
+	ls -lh gamedata/riff-intro-metal.wav gamedata/piu-pato.wav gamedata/narrador/vozes.adpcm tools/walk-sem-tremida-sprites.zip
 
 aquela-galera-host: $(SRC) src/lodepng.h src/log_jogo.h
 	$(CC) $(CFLAGS) $(shell $(SDL2_CONFIG) --cflags) -o $@ $(SRC) \

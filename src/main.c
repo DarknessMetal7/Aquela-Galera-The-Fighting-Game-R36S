@@ -5558,6 +5558,19 @@ static int larguraCanvasReal(int texW,int texH,int dh){
    nascia 49px pra tras e pulava pra frente ao estender a perna,
    parecendo encolhido/deslocado. 24% poe o corpo no centro. */
 static int ancoraPose(int ch,int pose){
+  /* WALK_SEM_TREMIDA_2026_12_31: slots andar/correr com
+     canvas normalizado 600x440 e centro do tronco em 50%
+     (ancora unica): antes a ancora variava por slot
+     (48 nos _b, 55-69 nos demais, Rafael/Gil divergentes)
+     e o tronco saltava na troca de fase = tremida. */
+  if(pose==POSE_ANDAR||pose==POSE_ANDAR_B||pose==POSE_ANDAR15||
+     pose==POSE_ANDAR15_B||pose==POSE_ANDAR2||pose==POSE_ANDAR2_B||
+     pose==POSE_ANDAR25||pose==POSE_ANDAR25_B||pose==POSE_ANDAR3||
+     pose==POSE_ANDAR3_B||pose==POSE_CORRER||pose==POSE_CORRER_B||
+     pose==POSE_CORRER15||pose==POSE_CORRER15_B||pose==POSE_CORRER2||
+     pose==POSE_CORRER2_B||pose==POSE_CORRER25||pose==POSE_CORRER25_B||
+     pose==POSE_CORRER3||pose==POSE_CORRER3_B||pose==POSE_CORRER_C||
+     pose==POSE_CORRER_D||pose==POSE_CORRER_E) return 50;
   if(ch==6&&ALEXD_ANC[pose]) return ALEXD_ANC[pose];
   if(ch==7&&MUSHIE_ANC[pose]) return MUSHIE_ANC[pose];
   if(ch==8&&NUSD_ANC[pose]) return NUSD_ANC[pose];
@@ -7451,6 +7464,16 @@ static float correcaoConteudo(int ch,int poseToken,int poseGeo){
   int bh,th; float conteudo,c; const char*n;
   if(ch<0||ch>CH_SOMBRA||poseToken<0||poseToken>=NPOSE||
      poseGeo<0||poseGeo>=NPOSE) return 1.0f;
+  /* WALK_RUN_KOF_2026_12_31: os 20 slots andar/correr tem
+     canvas normalizado 600x440 e pes na base; a correcao
+     por bbox fazia o voo da corrida (conteudo mais baixo)
+     desenhar o corpo ~19% maior. Fator fixo = altura de
+     exibicao 215 constante nas 10 fases (escala constante,
+     sem tremida), igual na luta e na intro. */
+  n=POSE_NAME[poseGeo];
+  if((!strncmp(n,"andar",5)&&strlen(n)<=9)||
+     (!strncmp(n,"correr",6)&&strlen(n)<=10))
+    return 215.0f/(float)POSE_ALT[poseGeo];
   bh=texConteudoH[ch][poseToken]; th=texH[ch][poseToken];
   if(bh<=0||th<=0) return 1.0f;
   conteudo=bh*(float)POSE_ALT[poseGeo]/(float)th;
@@ -19855,72 +19878,101 @@ static const QuadroClip CLIP_IDLE_NUSCAS[IDLE_NUSCAS_FRAMES]={
   {POSE_IDLE25,   0.980f,1.002f,0.993f,   0.04f,0.040f,  0.42f},
   {POSE_IDLE2_B,   0.650f,1.002f,0.994f,   0.02f,0.040f,  0.48f},
   {POSE_IDLE15,   0.330f,1.001f,0.995f,   0.01f,0.040f,  0.52f} };
+/* WALK_RUN_KOF_2026_12_31 (Guigo rejeitou o ciclo anterior:
+   contato B com pernas ESPELHADAS, passagem com pernas
+   ESPREMIDAS, tronco congelado e bracos parados): os 10
+   slots andar/correr de cada personagem sao as 10 fases do
+   ciclo -- contato A, descida A, passagem A, subida A,
+   impulso A, contato B oposto, descida B, passagem B,
+   subida B, impulso B -- montadas SO com poses reais
+   existentes do acervo de cada um (extra_* prep/volta,
+   entrada, sair_guarda, pouso, virar_corrida, base
+   original) por tools/gerar_walk_run_kof_2026_12_31.py,
+   sem espelhar/espremer/deformar nada: escala uniforme
+   (bbox 378 andar/358 correr), pes na base, bracos em
+   contra-balanco e tronco variando de pose pra pose.
+   Sem fantasma: um sprite opaco por quadro; escala
+   constante escX=escY=1; dx=0, o avanco vem so da
+   fisica/animFase; ghost=0. Os 32 subquadros seguem a fase
+   pelo deslocamento real (passadaPx), entao recuar roda o
+   ciclo ao contrario de frente pro oponente.
+   Velocidade 0,65x, hitbox/hurtbox e frame data intactos.
+   WALK_SEM_TREMIDA_2026_12_31 (Guigo: melhorando mas
+   tremidos, faltando sprites): ancora unica 50% nos slots
+   (antes variava por slot e o tronco saltava), sequencia de
+   fases re-escolhida por menor salto de silhueta/cabeca
+   entre poses reais existentes (tools/
+   gerar_walk_sem_tremida_2026_12_31.py), correr com 13
+   fases (intermediarios reais correr_c/d/e) e dy/rot
+   procedurais em arco senoidal suave de amplitude pequena
+   (andar dy+-0,35 rot+-0,25; correr dy+-0,9 rot+-0,3 em
+   torno da inclinacao media), sem dente-de-serra. */
 static const QuadroClip CLIP_ANDAR_NUSCAS[LOCO_NUSCAS_QUADROS]={
-  {POSE_ANDAR    ,   1.145f,1.003f,0.993f,   2.53f,0.120f,  1.98f},
-  {POSE_XN26_ANDAR_PREP,   0.266f,1.002f,0.995f,   3.11f,0.070f,  2.23f},
-  {POSE_XN25_ANDAR_FIM_SAIDA,  -0.588f,1.001f,0.996f,   3.62f,0.120f,  2.44f},
-  {POSE_XN24_ANDAR_PREP,  -1.373f,1.001f,0.998f,   3.95f,0.070f,  2.59f},
-  {POSE_XN21_ANDAR_TRAS_VOLTA,  -2.052f,1.000f,1.000f,   4.06f,0.120f,  2.64f},
-  {POSE_XN13_ANDAR_PREP,  -2.616f,0.999f,1.001f,   3.95f,0.070f,  2.59f},
-  {POSE_XN15_ANDAR_VOLTA,  -3.040f,0.999f,1.001f,   3.62f,0.120f,  2.44f},
-  {POSE_XN22_POUSO_ANDAR_VOLTA,  -3.293f,0.999f,1.002f,   3.11f,0.070f,  2.23f},
-  {POSE_XN30_ANDAR_VOLTA,  -3.382f,0.999f,1.002f,   2.53f,0.120f,  1.98f},
-  {POSE_ANDAR3_B   ,  -3.293f,0.999f,1.002f,   1.95f,0.070f,  1.73f},
-  {POSE_XN13_ANDAR_VOLTA,  -3.040f,0.999f,1.001f,   1.44f,0.120f,  1.52f},
-  {POSE_XN23_ANDAR_TRAS_PREP,  -2.616f,0.999f,1.001f,   1.11f,0.070f,  1.38f},
-  {POSE_XN24_ANDAR_VOLTA,  -2.052f,1.000f,1.000f,   0.99f,0.120f,  1.32f},
-  {POSE_ANDAR2_B   ,  -1.373f,1.001f,0.998f,   1.11f,0.070f,  1.38f},
-  {POSE_XN28_ANDAR_VOLTA,  -0.588f,1.001f,0.996f,   1.44f,0.120f,  1.52f},
-  {POSE_XN23_ANDAR_TRAS_VOLTA,   0.266f,1.002f,0.995f,   1.95f,0.070f,  1.73f},
-  {POSE_XN20_ANDAR_PREP,   1.145f,1.003f,0.993f,   2.53f,0.120f,  1.98f},
-  {POSE_ANDAR_B    ,   0.266f,1.002f,0.995f,   3.11f,0.070f,  2.23f},
-  {POSE_ANDAR15  ,  -0.588f,1.001f,0.996f,   3.62f,0.120f,  2.44f},
-  {POSE_XN30_ANDAR_PREP,  -1.373f,1.001f,0.998f,   3.95f,0.070f,  2.59f},
-  {POSE_XN25_ANDAR_TRAS_MEIO,  -2.052f,1.000f,1.000f,   4.06f,0.120f,  2.64f},
-  {POSE_XN20_ANDAR_VOLTA,  -2.616f,0.999f,1.001f,   3.95f,0.070f,  2.59f},
-  {POSE_ANDAR25  ,  -3.040f,0.999f,1.001f,   3.62f,0.120f,  2.44f},
-  {POSE_ANDAR25_B  ,  -3.293f,0.999f,1.002f,   3.11f,0.070f,  2.23f},
-  {POSE_XN25_ANDAR_FIM_MEIO,  -3.382f,0.999f,1.002f,   2.53f,0.120f,  1.98f},
-  {POSE_XN21_ANDAR_TRAS_PREP,  -3.293f,0.999f,1.002f,   1.95f,0.070f,  1.73f},
-  {POSE_XN15_ANDAR_PREP,  -3.040f,0.999f,1.001f,   1.44f,0.120f,  1.52f},
-  {POSE_XN22_POUSO_ANDAR_PREP,  -2.616f,0.999f,1.001f,   1.11f,0.070f,  1.38f},
-  {POSE_ANDAR2   ,  -2.052f,1.000f,1.000f,   0.99f,0.120f,  1.32f},
-  {POSE_XN25_ANDAR_TRAS_SAIDA,  -1.373f,1.001f,0.998f,   1.11f,0.070f,  1.38f},
-  {POSE_XN28_ANDAR_PREP,  -0.588f,1.001f,0.996f,   1.44f,0.120f,  1.52f},
-  {POSE_ANDAR15_B  ,   0.266f,1.002f,0.995f,   1.95f,0.070f,  1.73f} };
+  {POSE_ANDAR,  0.350f,1.000f,1.000f,  1.000f,0.000f,  0.00f},
+  {POSE_ANDAR,  0.323f,1.000f,1.000f,  1.096f,0.000f,  0.00f},
+  {POSE_ANDAR,  0.247f,1.000f,1.000f,  1.177f,0.000f,  0.00f},
+  {POSE_ANDAR,  0.134f,1.000f,1.000f,  1.231f,0.000f,  0.00f},
+  {POSE_ANDAR_B,  0.000f,1.000f,1.000f,  1.250f,0.000f,  0.00f},
+  {POSE_ANDAR_B, -0.134f,1.000f,1.000f,  1.231f,0.000f,  0.00f},
+  {POSE_ANDAR_B, -0.247f,1.000f,1.000f,  1.177f,0.000f,  0.00f},
+  {POSE_ANDAR15, -0.323f,1.000f,1.000f,  1.096f,0.000f,  0.00f},
+  {POSE_ANDAR15, -0.350f,1.000f,1.000f,  1.000f,0.000f,  0.00f},
+  {POSE_ANDAR15, -0.323f,1.000f,1.000f,  0.904f,0.000f,  0.00f},
+  {POSE_ANDAR15_B, -0.247f,1.000f,1.000f,  0.823f,0.000f,  0.00f},
+  {POSE_ANDAR15_B, -0.134f,1.000f,1.000f,  0.769f,0.000f,  0.00f},
+  {POSE_ANDAR15_B, -0.000f,1.000f,1.000f,  0.750f,0.000f,  0.00f},
+  {POSE_ANDAR2,  0.134f,1.000f,1.000f,  0.769f,0.000f,  0.00f},
+  {POSE_ANDAR2,  0.247f,1.000f,1.000f,  0.823f,0.000f,  0.00f},
+  {POSE_ANDAR2,  0.323f,1.000f,1.000f,  0.904f,0.000f,  0.00f},
+  {POSE_ANDAR2_B,  0.350f,1.000f,1.000f,  1.000f,0.000f,  0.00f},
+  {POSE_ANDAR2_B,  0.323f,1.000f,1.000f,  1.096f,0.000f,  0.00f},
+  {POSE_ANDAR2_B,  0.247f,1.000f,1.000f,  1.177f,0.000f,  0.00f},
+  {POSE_ANDAR2_B,  0.134f,1.000f,1.000f,  1.231f,0.000f,  0.00f},
+  {POSE_ANDAR25,  0.000f,1.000f,1.000f,  1.250f,0.000f,  0.00f},
+  {POSE_ANDAR25, -0.134f,1.000f,1.000f,  1.231f,0.000f,  0.00f},
+  {POSE_ANDAR25, -0.247f,1.000f,1.000f,  1.177f,0.000f,  0.00f},
+  {POSE_ANDAR25_B, -0.323f,1.000f,1.000f,  1.096f,0.000f,  0.00f},
+  {POSE_ANDAR25_B, -0.350f,1.000f,1.000f,  1.000f,0.000f,  0.00f},
+  {POSE_ANDAR25_B, -0.323f,1.000f,1.000f,  0.904f,0.000f,  0.00f},
+  {POSE_ANDAR3, -0.247f,1.000f,1.000f,  0.823f,0.000f,  0.00f},
+  {POSE_ANDAR3, -0.134f,1.000f,1.000f,  0.769f,0.000f,  0.00f},
+  {POSE_ANDAR3, -0.000f,1.000f,1.000f,  0.750f,0.000f,  0.00f},
+  {POSE_ANDAR3_B,  0.134f,1.000f,1.000f,  0.769f,0.000f,  0.00f},
+  {POSE_ANDAR3_B,  0.247f,1.000f,1.000f,  0.823f,0.000f,  0.00f},
+  {POSE_ANDAR3_B,  0.323f,1.000f,1.000f,  0.904f,0.000f,  0.00f} };
 static const QuadroClip CLIP_CORRER_NUSCAS[LOCO_NUSCAS_QUADROS]={
-  {POSE_XN20_VIRAR_CORRIDA_VOLTA   ,   1.782f,1.006f,0.988f,   4.26f,0.140f,  2.86f},
-  {POSE_XN20_VIRAR_CORRIDA_PREP   ,   0.273f,1.004f,0.992f,   4.98f,0.090f,  3.20f},
-  {POSE_CORRER15 ,  -1.141f,1.003f,0.994f,   5.59f,0.140f,  3.49f},
-  {POSE_CORRER15_B ,  -2.499f,1.001f,0.998f,   6.00f,0.090f,  3.67f},
-  {POSE_CORRER2  ,  -3.693f,1.001f,1.000f,   6.14f,0.140f,  3.74f},
-  {POSE_CORRER2_B  ,  -4.669f,1.000f,1.002f,   6.00f,0.090f,  3.67f},
-  {POSE_CORRER25 ,  -5.399f,0.999f,1.004f,   5.59f,0.140f,  3.49f},
-  {POSE_XN30_CORRER_VOLTA,  -5.845f,0.999f,1.005f,   4.98f,0.090f,  3.20f},
-  {POSE_XN30_CORRER_PREP,  -5.999f,0.999f,1.005f,   4.26f,0.140f,  2.86f},
-  {POSE_XN26_CORRER_PREP,  -5.845f,0.999f,1.005f,   3.54f,0.090f,  2.52f},
-  {POSE_XN16_CORRER_PREP,  -5.399f,0.999f,1.004f,   2.92f,0.140f,  2.23f},
-  {POSE_XN25_CORRIDA_INICIO_MEIO,  -4.669f,1.000f,1.002f,   2.51f,0.090f,  2.05f},
-  {POSE_XN28_CORRER_PREP,  -3.693f,1.001f,1.000f,   2.37f,0.140f,  1.98f},
-  {POSE_XN24_CORRER_PREP,  -2.499f,1.001f,0.998f,   2.51f,0.090f,  2.05f},
-  {POSE_XN16_CORRER_VOLTA,  -1.141f,1.003f,0.994f,   2.92f,0.140f,  2.23f},
-  {POSE_XN13_CORRER_PREP,   0.342f,1.004f,0.992f,   3.54f,0.090f,  2.52f},
-  {POSE_XN25_VIRAR_CORRIDA_PREP   ,   1.782f,1.006f,0.988f,   4.26f,0.140f,  2.86f},
-  {POSE_CORRER_E   ,   0.273f,1.004f,0.992f,   4.98f,0.090f,  3.20f},
-  {POSE_XN22_POUSO_CORRIDA_PREP,  -1.141f,1.003f,0.994f,   5.59f,0.140f,  3.49f},
-  {POSE_XN25_CORRIDA_INICIO_SAIDA,  -2.499f,1.001f,0.998f,   6.00f,0.090f,  3.67f},
-  {POSE_XN23_CORRIDA_INICIO_PARADO_PREP,  -3.693f,1.001f,1.000f,   6.14f,0.140f,  3.74f},
-  {POSE_XN22_POUSO_CORRIDA_VOLTA,  -4.669f,1.000f,1.002f,   6.00f,0.090f,  3.67f},
-  {POSE_XN24_CORRER_VOLTA,  -5.399f,0.999f,1.004f,   5.59f,0.140f,  3.49f},
-  {POSE_XN28_CORRER_VOLTA,  -5.845f,0.999f,1.005f,   4.98f,0.090f,  3.20f},
-  {POSE_CORRER3  ,  -5.999f,0.999f,1.005f,   4.26f,0.140f,  2.86f},
-  {POSE_CORRER3_B  ,  -5.845f,0.999f,1.005f,   3.54f,0.090f,  2.52f},
-  {POSE_XN23_CORRIDA_INICIO_PARADO_VOLTA,  -5.399f,0.999f,1.004f,   2.92f,0.140f,  2.23f},
-  {POSE_CORRER25_B ,  -4.669f,1.000f,1.002f,   2.51f,0.090f,  2.05f},
-  {POSE_CORRER2  ,  -3.693f,1.001f,1.000f,   2.37f,0.140f,  1.98f},
-  {POSE_CORRER2_B  ,  -2.499f,1.001f,0.998f,   2.51f,0.090f,  2.05f},
-  {POSE_CORRER15 ,  -1.141f,1.003f,0.994f,   2.92f,0.140f,  2.23f},
-  {POSE_CORRER15_B ,   0.342f,1.004f,0.992f,   3.54f,0.090f,  2.52f} };
+  {POSE_CORRER, -0.500f,1.000f,1.000f,  4.400f,0.000f,  0.00f},
+  {POSE_CORRER, -0.569f,1.000f,1.000f,  4.515f,0.000f,  0.00f},
+  {POSE_CORRER, -0.764f,1.000f,1.000f,  4.612f,0.000f,  0.00f},
+  {POSE_CORRER_B, -1.056f,1.000f,1.000f,  4.677f,0.000f,  0.00f},
+  {POSE_CORRER_B, -1.400f,1.000f,1.000f,  4.700f,0.000f,  0.00f},
+  {POSE_CORRER15, -1.744f,1.000f,1.000f,  4.677f,0.000f,  0.00f},
+  {POSE_CORRER15, -2.036f,1.000f,1.000f,  4.612f,0.000f,  0.00f},
+  {POSE_CORRER15, -2.231f,1.000f,1.000f,  4.515f,0.000f,  0.00f},
+  {POSE_CORRER15_B, -2.300f,1.000f,1.000f,  4.400f,0.000f,  0.00f},
+  {POSE_CORRER15_B, -2.231f,1.000f,1.000f,  4.285f,0.000f,  0.00f},
+  {POSE_CORRER2, -2.036f,1.000f,1.000f,  4.188f,0.000f,  0.00f},
+  {POSE_CORRER2, -1.744f,1.000f,1.000f,  4.123f,0.000f,  0.00f},
+  {POSE_CORRER2, -1.400f,1.000f,1.000f,  4.100f,0.000f,  0.00f},
+  {POSE_CORRER2_B, -1.056f,1.000f,1.000f,  4.123f,0.000f,  0.00f},
+  {POSE_CORRER2_B, -0.764f,1.000f,1.000f,  4.188f,0.000f,  0.00f},
+  {POSE_CORRER_C, -0.569f,1.000f,1.000f,  4.285f,0.000f,  0.00f},
+  {POSE_CORRER_C, -0.500f,1.000f,1.000f,  4.400f,0.000f,  0.00f},
+  {POSE_CORRER_C, -0.569f,1.000f,1.000f,  4.515f,0.000f,  0.00f},
+  {POSE_CORRER25, -0.764f,1.000f,1.000f,  4.612f,0.000f,  0.00f},
+  {POSE_CORRER25, -1.056f,1.000f,1.000f,  4.677f,0.000f,  0.00f},
+  {POSE_CORRER25_B, -1.400f,1.000f,1.000f,  4.700f,0.000f,  0.00f},
+  {POSE_CORRER25_B, -1.744f,1.000f,1.000f,  4.677f,0.000f,  0.00f},
+  {POSE_CORRER25_B, -2.036f,1.000f,1.000f,  4.612f,0.000f,  0.00f},
+  {POSE_CORRER3, -2.231f,1.000f,1.000f,  4.515f,0.000f,  0.00f},
+  {POSE_CORRER3, -2.300f,1.000f,1.000f,  4.400f,0.000f,  0.00f},
+  {POSE_CORRER3_B, -2.231f,1.000f,1.000f,  4.285f,0.000f,  0.00f},
+  {POSE_CORRER3_B, -2.036f,1.000f,1.000f,  4.188f,0.000f,  0.00f},
+  {POSE_CORRER3_B, -1.744f,1.000f,1.000f,  4.123f,0.000f,  0.00f},
+  {POSE_CORRER_D, -1.400f,1.000f,1.000f,  4.100f,0.000f,  0.00f},
+  {POSE_CORRER_D, -1.056f,1.000f,1.000f,  4.123f,0.000f,  0.00f},
+  {POSE_CORRER_E, -0.764f,1.000f,1.000f,  4.188f,0.000f,  0.00f},
+  {POSE_CORRER_E, -0.569f,1.000f,1.000f,  4.285f,0.000f,  0.00f} };
 static const QuadroClip CLIP_PULO_NUSCAS[PULO_NUSCAS_QUADROS]={
   {POSE_PULAR    ,  -2.700f,0.993f,1.020f,   4.25f,0.120f,  1.56f},
   {POSE_PULAR_B    ,  -2.866f,0.993f,1.020f,   4.22f,0.090f,  1.46f},
@@ -22511,71 +22563,71 @@ static const QuadroClip CLIP_IDLE_MUSHI[IDLE_MUSHI_FRAMES]={
 {POSE_XSO18_ENTRADA_PREP,   0.669f,0.998f,0.996f,   0.39f,0.040f,  0.14f},
 {POSE_IDLE15_B,   0.668f,0.998f,0.996f,   0.42f,0.040f,  0.14f} };
 static const QuadroClip CLIP_ANDAR_MUSHI[LOCO_MUSHI_QUADROS]={
-{POSE_ANDAR   ,   2.376f,0.994f,0.986f,   2.10f,0.120f,  1.35f},
-{POSE_XMU28_ANDAR_VOLTA,   2.155f,0.994f,0.987f,   2.48f,0.070f,  1.43f},
-{POSE_XMU25_ANDAR_TRAS_MEIO,   1.858f,0.994f,0.988f,   2.85f,0.120f,  1.60f},
-{POSE_XMU24_ANDAR_VOLTA,   1.562f,0.995f,0.989f,   3.10f,0.070f,  1.77f},
-{POSE_XMU21_ANDAR_TRAS_VOLTA,   1.340f,0.995f,0.990f,   3.35f,0.120f,  1.85f},
-{POSE_XMU13_ANDAR_PREP,   1.278f,0.995f,0.990f,   3.20f,0.070f,  1.80f},
-{POSE_XMU15_ANDAR_VOLTA,   0.822f,0.996f,0.992f,   3.05f,0.120f,  1.70f},
-{POSE_XMU22_POUSO_ANDAR_VOLTA,   0.526f,0.996f,0.993f,   2.75f,0.070f,  1.60f},
-{POSE_ANDAR3  ,   0.463f,0.996f,0.993f,   2.45f,0.120f,  1.55f},
-{POSE_ANDAR3_B  ,   0.708f,0.996f,0.992f,   2.15f,0.070f,  1.47f},
-{POSE_XMU13_ANDAR_VOLTA,   1.215f,0.996f,0.990f,   1.85f,0.120f,  1.30f},
-{POSE_XMU23_ANDAR_TRAS_PREP,   1.563f,0.995f,0.989f,   1.65f,0.070f,  1.13f},
-{POSE_ANDAR2  ,   1.808f,0.995f,0.988f,   1.45f,0.120f,  1.05f},
-{POSE_ANDAR2_B  ,   2.006f,0.994f,0.987f,   1.57f,0.070f,  1.09f},
-{POSE_XMU30_ANDAR_VOLTA,   2.078f,0.994f,0.987f,   1.70f,0.120f,  1.18f},
-{POSE_XMU23_ANDAR_TRAS_VOLTA,   2.276f,0.994f,0.986f,   1.92f,0.070f,  1.22f},
-{POSE_XMU20_ANDAR_PREP,   2.376f,0.994f,0.986f,   2.10f,0.120f,  1.35f},
-{POSE_ANDAR_B   ,   2.155f,0.994f,0.987f,   2.48f,0.070f,  1.43f},
-{POSE_ANDAR15 ,   1.858f,0.994f,0.988f,   2.85f,0.120f,  1.60f},
-{POSE_ANDAR15_B ,   1.562f,0.995f,0.989f,   3.10f,0.070f,  1.77f},
-{POSE_XMU20_ANDAR_VOLTA,   1.340f,0.995f,0.990f,   3.35f,0.120f,  1.85f},
-{POSE_XMU17_ANDAR_PREP,   1.278f,0.995f,0.990f,   3.20f,0.070f,  1.80f},
-{POSE_ANDAR25 ,   0.822f,0.996f,0.992f,   3.05f,0.120f,  1.70f},
-{POSE_ANDAR25_B ,   0.526f,0.996f,0.993f,   2.75f,0.070f,  1.60f},
-{POSE_XMU22_POUSO_ANDAR_PREP,   0.463f,0.996f,0.993f,   2.45f,0.120f,  1.55f},
-{POSE_XMU17_ANDAR_VOLTA,   0.708f,0.996f,0.992f,   2.15f,0.070f,  1.47f},
-{POSE_XMU15_ANDAR_PREP,   1.215f,0.996f,0.990f,   1.85f,0.120f,  1.30f},
-{POSE_XMU21_ANDAR_TRAS_PREP,   1.563f,0.995f,0.989f,   1.65f,0.070f,  1.13f},
-{POSE_XMU24_ANDAR_PREP,   1.808f,0.995f,0.988f,   1.45f,0.120f,  1.05f},
-{POSE_XMU28_ANDAR_PREP,   2.006f,0.994f,0.987f,   1.57f,0.070f,  1.09f},
-{POSE_XMU30_ANDAR_PREP,   2.078f,0.994f,0.987f,   1.70f,0.120f,  1.18f},
-{POSE_ANDAR15_B ,   2.276f,0.994f,0.986f,   1.92f,0.070f,  1.22f} };
+  {POSE_ANDAR,  0.250f,1.000f,1.000f,  1.000f,0.000f,  0.00f},
+  {POSE_ANDAR,  0.223f,1.000f,1.000f,  1.096f,0.000f,  0.00f},
+  {POSE_ANDAR,  0.147f,1.000f,1.000f,  1.177f,0.000f,  0.00f},
+  {POSE_ANDAR,  0.034f,1.000f,1.000f,  1.231f,0.000f,  0.00f},
+  {POSE_ANDAR_B, -0.100f,1.000f,1.000f,  1.250f,0.000f,  0.00f},
+  {POSE_ANDAR_B, -0.234f,1.000f,1.000f,  1.231f,0.000f,  0.00f},
+  {POSE_ANDAR_B, -0.347f,1.000f,1.000f,  1.177f,0.000f,  0.00f},
+  {POSE_ANDAR15, -0.423f,1.000f,1.000f,  1.096f,0.000f,  0.00f},
+  {POSE_ANDAR15, -0.450f,1.000f,1.000f,  1.000f,0.000f,  0.00f},
+  {POSE_ANDAR15, -0.423f,1.000f,1.000f,  0.904f,0.000f,  0.00f},
+  {POSE_ANDAR15_B, -0.347f,1.000f,1.000f,  0.823f,0.000f,  0.00f},
+  {POSE_ANDAR15_B, -0.234f,1.000f,1.000f,  0.769f,0.000f,  0.00f},
+  {POSE_ANDAR15_B, -0.100f,1.000f,1.000f,  0.750f,0.000f,  0.00f},
+  {POSE_ANDAR2,  0.034f,1.000f,1.000f,  0.769f,0.000f,  0.00f},
+  {POSE_ANDAR2,  0.147f,1.000f,1.000f,  0.823f,0.000f,  0.00f},
+  {POSE_ANDAR2,  0.223f,1.000f,1.000f,  0.904f,0.000f,  0.00f},
+  {POSE_ANDAR2_B,  0.250f,1.000f,1.000f,  1.000f,0.000f,  0.00f},
+  {POSE_ANDAR2_B,  0.223f,1.000f,1.000f,  1.096f,0.000f,  0.00f},
+  {POSE_ANDAR2_B,  0.147f,1.000f,1.000f,  1.177f,0.000f,  0.00f},
+  {POSE_ANDAR2_B,  0.034f,1.000f,1.000f,  1.231f,0.000f,  0.00f},
+  {POSE_ANDAR25, -0.100f,1.000f,1.000f,  1.250f,0.000f,  0.00f},
+  {POSE_ANDAR25, -0.234f,1.000f,1.000f,  1.231f,0.000f,  0.00f},
+  {POSE_ANDAR25, -0.347f,1.000f,1.000f,  1.177f,0.000f,  0.00f},
+  {POSE_ANDAR25_B, -0.423f,1.000f,1.000f,  1.096f,0.000f,  0.00f},
+  {POSE_ANDAR25_B, -0.450f,1.000f,1.000f,  1.000f,0.000f,  0.00f},
+  {POSE_ANDAR25_B, -0.423f,1.000f,1.000f,  0.904f,0.000f,  0.00f},
+  {POSE_ANDAR3, -0.347f,1.000f,1.000f,  0.823f,0.000f,  0.00f},
+  {POSE_ANDAR3, -0.234f,1.000f,1.000f,  0.769f,0.000f,  0.00f},
+  {POSE_ANDAR3, -0.100f,1.000f,1.000f,  0.750f,0.000f,  0.00f},
+  {POSE_ANDAR3_B,  0.034f,1.000f,1.000f,  0.769f,0.000f,  0.00f},
+  {POSE_ANDAR3_B,  0.147f,1.000f,1.000f,  0.823f,0.000f,  0.00f},
+  {POSE_ANDAR3_B,  0.223f,1.000f,1.000f,  0.904f,0.000f,  0.00f} };
 static const QuadroClip CLIP_CORRER_MUSHI[LOCO_MUSHI_QUADROS]={
-{POSE_XMU20_VIRAR_CORRIDA_VOLTA  ,   3.070f,0.990f,0.980f,   3.20f,0.140f,  2.05f},
-{POSE_XMU20_VIRAR_CORRIDA_PREP  ,   2.797f,0.990f,0.981f,   3.44f,0.090f,  2.16f},
-{POSE_CORRER15,   2.225f,0.991f,0.983f,   3.98f,0.140f,  2.40f},
-{POSE_CORRER15_B,   1.653f,0.991f,0.985f,   4.51f,0.090f,  2.64f},
-{POSE_CORRER2 ,   1.484f,0.992f,0.986f,   4.75f,0.140f,  2.75f},
-{POSE_CORRER2_B ,   1.195f,0.993f,0.987f,   4.62f,0.090f,  2.69f},
-{POSE_CORRER25,   0.747f,0.993f,0.988f,   4.33f,0.140f,  2.55f},
-{POSE_CORRER25_B,   0.143f,0.994f,0.990f,   4.03f,0.090f,  2.41f},
-{POSE_XMU30_CORRER_PREP,  -0.146f,0.994f,0.991f,   3.90f,0.140f,  2.35f},
-{POSE_CORRER3_B ,   0.198f,0.994f,0.990f,   3.69f,0.090f,  2.24f},
-{POSE_XMU16_CORRER_PREP,   0.922f,0.993f,0.988f,   3.22f,0.140f,  2.00f},
-{POSE_XMU24_CORRER_PREP,   1.803f,0.992f,0.985f,   2.76f,0.090f,  1.76f},
-{POSE_XMU28_CORRER_PREP,   2.146f,0.992f,0.984f,   2.55f,0.140f,  1.65f},
-{POSE_XMU24_CORRER_VOLTA,   2.393f,0.991f,0.983f,   2.65f,0.090f,  1.71f},
-{POSE_XMU16_CORRER_VOLTA,   2.731f,0.990f,0.981f,   2.82f,0.140f,  1.82f},
-{POSE_XMU13_CORRER_PREP,   2.970f,0.990f,0.980f,   2.92f,0.090f,  1.88f},
-{POSE_CORRER_D  ,   3.070f,0.990f,0.980f,   3.20f,0.140f,  2.05f},
-{POSE_CORRER_E  ,   2.797f,0.990f,0.981f,   3.44f,0.090f,  2.16f},
-{POSE_XMU22_POUSO_CORRIDA_PREP,   2.225f,0.991f,0.983f,   3.98f,0.140f,  2.40f},
-{POSE_XMU28_CORRER_VOLTA,   1.653f,0.991f,0.985f,   4.51f,0.090f,  2.64f},
-{POSE_XMU23_CORRIDA_INICIO_PARADO_PREP,   1.484f,0.992f,0.986f,   4.75f,0.140f,  2.75f},
-{POSE_XMU22_POUSO_CORRIDA_VOLTA,   1.195f,0.993f,0.987f,   4.62f,0.090f,  2.69f},
-{POSE_XMU30_CORRER_VOLTA,   0.747f,0.993f,0.988f,   4.33f,0.140f,  2.55f},
-{POSE_CORRER25_B,   0.143f,0.994f,0.990f,   4.03f,0.090f,  2.41f},
-{POSE_CORRER3 ,  -0.146f,0.994f,0.991f,   3.90f,0.140f,  2.35f},
-{POSE_XMU25_CORRIDA_INICIO_MEIO,   0.198f,0.994f,0.990f,   3.69f,0.090f,  2.24f},
-{POSE_XMU23_CORRIDA_INICIO_PARADO_VOLTA,   0.922f,0.993f,0.988f,   3.22f,0.140f,  2.00f},
-{POSE_CORRER25_B,   1.803f,0.992f,0.985f,   2.76f,0.090f,  1.76f},
-{POSE_CORRER2 ,   2.146f,0.992f,0.984f,   2.55f,0.140f,  1.65f},
-{POSE_CORRER2_B ,   2.393f,0.991f,0.983f,   2.65f,0.090f,  1.71f},
-{POSE_CORRER15,   2.731f,0.990f,0.981f,   2.82f,0.140f,  1.82f},
-{POSE_CORRER15_B,   2.970f,0.990f,0.980f,   2.92f,0.090f,  1.88f} };
+  {POSE_CORRER, -0.100f,1.000f,1.000f,  4.000f,0.000f,  0.00f},
+  {POSE_CORRER, -0.169f,1.000f,1.000f,  4.115f,0.000f,  0.00f},
+  {POSE_CORRER, -0.364f,1.000f,1.000f,  4.212f,0.000f,  0.00f},
+  {POSE_CORRER_B, -0.656f,1.000f,1.000f,  4.277f,0.000f,  0.00f},
+  {POSE_CORRER_B, -1.000f,1.000f,1.000f,  4.300f,0.000f,  0.00f},
+  {POSE_CORRER15, -1.344f,1.000f,1.000f,  4.277f,0.000f,  0.00f},
+  {POSE_CORRER15, -1.636f,1.000f,1.000f,  4.212f,0.000f,  0.00f},
+  {POSE_CORRER15, -1.831f,1.000f,1.000f,  4.115f,0.000f,  0.00f},
+  {POSE_CORRER15_B, -1.900f,1.000f,1.000f,  4.000f,0.000f,  0.00f},
+  {POSE_CORRER15_B, -1.831f,1.000f,1.000f,  3.885f,0.000f,  0.00f},
+  {POSE_CORRER2, -1.636f,1.000f,1.000f,  3.788f,0.000f,  0.00f},
+  {POSE_CORRER2, -1.344f,1.000f,1.000f,  3.723f,0.000f,  0.00f},
+  {POSE_CORRER2, -1.000f,1.000f,1.000f,  3.700f,0.000f,  0.00f},
+  {POSE_CORRER2_B, -0.656f,1.000f,1.000f,  3.723f,0.000f,  0.00f},
+  {POSE_CORRER2_B, -0.364f,1.000f,1.000f,  3.788f,0.000f,  0.00f},
+  {POSE_CORRER_C, -0.169f,1.000f,1.000f,  3.885f,0.000f,  0.00f},
+  {POSE_CORRER_C, -0.100f,1.000f,1.000f,  4.000f,0.000f,  0.00f},
+  {POSE_CORRER_C, -0.169f,1.000f,1.000f,  4.115f,0.000f,  0.00f},
+  {POSE_CORRER25, -0.364f,1.000f,1.000f,  4.212f,0.000f,  0.00f},
+  {POSE_CORRER25, -0.656f,1.000f,1.000f,  4.277f,0.000f,  0.00f},
+  {POSE_CORRER25_B, -1.000f,1.000f,1.000f,  4.300f,0.000f,  0.00f},
+  {POSE_CORRER25_B, -1.344f,1.000f,1.000f,  4.277f,0.000f,  0.00f},
+  {POSE_CORRER25_B, -1.636f,1.000f,1.000f,  4.212f,0.000f,  0.00f},
+  {POSE_CORRER3, -1.831f,1.000f,1.000f,  4.115f,0.000f,  0.00f},
+  {POSE_CORRER3, -1.900f,1.000f,1.000f,  4.000f,0.000f,  0.00f},
+  {POSE_CORRER3_B, -1.831f,1.000f,1.000f,  3.885f,0.000f,  0.00f},
+  {POSE_CORRER3_B, -1.636f,1.000f,1.000f,  3.788f,0.000f,  0.00f},
+  {POSE_CORRER3_B, -1.344f,1.000f,1.000f,  3.723f,0.000f,  0.00f},
+  {POSE_CORRER_D, -1.000f,1.000f,1.000f,  3.700f,0.000f,  0.00f},
+  {POSE_CORRER_D, -0.656f,1.000f,1.000f,  3.723f,0.000f,  0.00f},
+  {POSE_CORRER_E, -0.364f,1.000f,1.000f,  3.788f,0.000f,  0.00f},
+  {POSE_CORRER_E, -0.169f,1.000f,1.000f,  3.885f,0.000f,  0.00f} };
 static const QuadroClip CLIP_PULO_MUSHI[PULO_MUSHI_QUADROS]={
 {POSE_PULAR   ,  -2.710f,0.994f,1.016f,   3.20f,0.120f,  0.95f},
 {POSE_PULAR_B   ,  -2.706f,0.994f,1.016f,   3.17f,0.090f,  0.94f},
@@ -24302,71 +24354,71 @@ static const QuadroClip CLIP_IDLE_PIU[IDLE_PIU_FRAMES]={
 {POSE_XRF30_AGACHAR_PREP,   3.891f,0.993f,0.981f,   0.16f,0.040f,  0.20f},
 {POSE_XRF30_CAIR_PREP,   3.391f,0.993f,0.983f,   0.08f,0.040f,  0.29f} };
 static const QuadroClip CLIP_ANDAR_PIU[LOCO_PIU_QUADROS]={
-{POSE_ANDAR,   3.460f,0.992f,0.984f,   2.70f,0.120f,  1.85f},
-{POSE_ANDAR_B,   2.588f,0.992f,0.986f,   3.36f,0.070f,  2.09f},
-{POSE_XP28_ANDAR_VOLTA,   1.602f,0.993f,0.988f,   3.92f,0.120f,  2.28f},
-{POSE_XP24_ANDAR_VOLTA,   0.829f,0.993f,0.989f,   4.29f,0.070f,  2.42f},
-{POSE_XP21_ANDAR_TRAS_VOLTA,   0.121f,0.993f,0.992f,   4.42f,0.120f,  2.46f},
-{POSE_XP13_ANDAR_PREP,  -0.263f,0.994f,0.993f,   4.29f,0.070f,  2.42f},
-{POSE_XP15_ANDAR_VOLTA,  -0.470f,0.994f,0.993f,   3.92f,0.120f,  2.28f},
-{POSE_XP22_POUSO_ANDAR_VOLTA,  -0.638f,0.994f,0.995f,   3.36f,0.070f,  2.09f},
-{POSE_ANDAR3,  -0.496f,0.994f,0.995f,   2.70f,0.120f,  1.85f},
-{POSE_ANDAR3_B,  -0.638f,0.994f,0.995f,   2.04f,0.070f,  1.62f},
-{POSE_XP13_ANDAR_VOLTA,  -0.470f,0.994f,0.993f,   1.49f,0.120f,  1.42f},
-{POSE_XP23_ANDAR_TRAS_PREP,  -0.263f,0.994f,0.993f,   1.11f,0.070f,  1.29f},
-{POSE_XP30_ANDAR_VOLTA,   0.121f,0.993f,0.992f,   0.98f,0.120f,  1.23f},
-{POSE_ANDAR2_B,   0.829f,0.993f,0.989f,   1.11f,0.070f,  1.29f},
-{POSE_ANDAR15,   1.602f,0.993f,0.988f,   1.49f,0.120f,  1.42f},
-{POSE_XP23_ANDAR_TRAS_VOLTA,   2.588f,0.992f,0.986f,   2.04f,0.070f,  1.62f},
-{POSE_XP20_ANDAR_PREP,   3.460f,0.992f,0.984f,   2.70f,0.120f,  1.85f},
-{POSE_XP25_ANDAR_TRAS_MEIO,   2.588f,0.992f,0.986f,   3.36f,0.070f,  2.09f},
-{POSE_ANDAR15,   1.602f,0.993f,0.988f,   3.92f,0.120f,  2.28f},
-{POSE_ANDAR15_B,   0.829f,0.993f,0.989f,   4.29f,0.070f,  2.42f},
-{POSE_ANDAR2,   0.121f,0.993f,0.992f,   4.42f,0.120f,  2.46f},
-{POSE_XP20_ANDAR_VOLTA,  -0.263f,0.994f,0.993f,   4.29f,0.070f,  2.42f},
-{POSE_ANDAR25,  -0.470f,0.994f,0.993f,   3.92f,0.120f,  2.28f},
-{POSE_ANDAR25_B,  -0.638f,0.994f,0.995f,   3.36f,0.070f,  2.09f},
-{POSE_XP24_ANDAR_PREP,  -0.496f,0.994f,0.995f,   2.70f,0.120f,  1.85f},
-{POSE_XP21_ANDAR_TRAS_PREP,  -0.638f,0.994f,0.995f,   2.04f,0.070f,  1.62f},
-{POSE_XP15_ANDAR_PREP,  -0.470f,0.994f,0.993f,   1.49f,0.120f,  1.42f},
-{POSE_XP22_POUSO_ANDAR_PREP,  -0.263f,0.994f,0.993f,   1.11f,0.070f,  1.29f},
-{POSE_XP28_ANDAR_PREP,   0.121f,0.993f,0.992f,   0.98f,0.120f,  1.23f},
-{POSE_XP30_ANDAR_PREP,   0.829f,0.993f,0.989f,   1.11f,0.070f,  1.29f},
-{POSE_ANDAR15,   1.602f,0.993f,0.988f,   1.49f,0.120f,  1.42f},
-{POSE_ANDAR15_B,   2.588f,0.992f,0.986f,   2.04f,0.070f,  1.62f} };
+  {POSE_ANDAR,  0.450f,1.000f,1.000f,  1.200f,0.000f,  0.00f},
+  {POSE_ANDAR,  0.423f,1.000f,1.000f,  1.296f,0.000f,  0.00f},
+  {POSE_ANDAR,  0.347f,1.000f,1.000f,  1.377f,0.000f,  0.00f},
+  {POSE_ANDAR,  0.234f,1.000f,1.000f,  1.431f,0.000f,  0.00f},
+  {POSE_ANDAR_B,  0.100f,1.000f,1.000f,  1.450f,0.000f,  0.00f},
+  {POSE_ANDAR_B, -0.034f,1.000f,1.000f,  1.431f,0.000f,  0.00f},
+  {POSE_ANDAR_B, -0.147f,1.000f,1.000f,  1.377f,0.000f,  0.00f},
+  {POSE_ANDAR15, -0.223f,1.000f,1.000f,  1.296f,0.000f,  0.00f},
+  {POSE_ANDAR15, -0.250f,1.000f,1.000f,  1.200f,0.000f,  0.00f},
+  {POSE_ANDAR15, -0.223f,1.000f,1.000f,  1.104f,0.000f,  0.00f},
+  {POSE_ANDAR15_B, -0.147f,1.000f,1.000f,  1.023f,0.000f,  0.00f},
+  {POSE_ANDAR15_B, -0.034f,1.000f,1.000f,  0.969f,0.000f,  0.00f},
+  {POSE_ANDAR15_B,  0.100f,1.000f,1.000f,  0.950f,0.000f,  0.00f},
+  {POSE_ANDAR2,  0.234f,1.000f,1.000f,  0.969f,0.000f,  0.00f},
+  {POSE_ANDAR2,  0.347f,1.000f,1.000f,  1.023f,0.000f,  0.00f},
+  {POSE_ANDAR2,  0.423f,1.000f,1.000f,  1.104f,0.000f,  0.00f},
+  {POSE_ANDAR2_B,  0.450f,1.000f,1.000f,  1.200f,0.000f,  0.00f},
+  {POSE_ANDAR2_B,  0.423f,1.000f,1.000f,  1.296f,0.000f,  0.00f},
+  {POSE_ANDAR2_B,  0.347f,1.000f,1.000f,  1.377f,0.000f,  0.00f},
+  {POSE_ANDAR2_B,  0.234f,1.000f,1.000f,  1.431f,0.000f,  0.00f},
+  {POSE_ANDAR25,  0.100f,1.000f,1.000f,  1.450f,0.000f,  0.00f},
+  {POSE_ANDAR25, -0.034f,1.000f,1.000f,  1.431f,0.000f,  0.00f},
+  {POSE_ANDAR25, -0.147f,1.000f,1.000f,  1.377f,0.000f,  0.00f},
+  {POSE_ANDAR25_B, -0.223f,1.000f,1.000f,  1.296f,0.000f,  0.00f},
+  {POSE_ANDAR25_B, -0.250f,1.000f,1.000f,  1.200f,0.000f,  0.00f},
+  {POSE_ANDAR25_B, -0.223f,1.000f,1.000f,  1.104f,0.000f,  0.00f},
+  {POSE_ANDAR3, -0.147f,1.000f,1.000f,  1.023f,0.000f,  0.00f},
+  {POSE_ANDAR3, -0.034f,1.000f,1.000f,  0.969f,0.000f,  0.00f},
+  {POSE_ANDAR3,  0.100f,1.000f,1.000f,  0.950f,0.000f,  0.00f},
+  {POSE_ANDAR3_B,  0.234f,1.000f,1.000f,  0.969f,0.000f,  0.00f},
+  {POSE_ANDAR3_B,  0.347f,1.000f,1.000f,  1.023f,0.000f,  0.00f},
+  {POSE_ANDAR3_B,  0.423f,1.000f,1.000f,  1.104f,0.000f,  0.00f} };
 static const QuadroClip CLIP_CORRER_PIU[LOCO_PIU_QUADROS]={
-{POSE_XP20_VIRAR_CORRIDA_VOLTA,   3.648f,0.989f,0.980f,   4.18f,0.140f,  2.83f},
-{POSE_XP20_VIRAR_CORRIDA_PREP,   2.122f,0.990f,0.984f,   4.98f,0.090f,  3.17f},
-{POSE_CORRER15,   0.747f,0.990f,0.987f,   5.66f,0.140f,  3.45f},
-{POSE_CORRER15_B,  -0.598f,0.991f,0.991f,   6.12f,0.090f,  3.63f},
-{POSE_CORRER2,  -1.660f,0.991f,0.994f,   6.27f,0.140f,  3.71f},
-{POSE_XP23_CORRIDA_INICIO_PARADO_VOLTA,  -2.391f,0.992f,0.996f,   6.12f,0.090f,  3.63f},
-{POSE_CORRER25,  -2.921f,0.993f,0.997f,   5.66f,0.140f,  3.45f},
-{POSE_CORRER25_B,  -3.297f,0.993f,0.999f,   4.98f,0.090f,  3.17f},
-{POSE_XP30_CORRER_PREP,  -3.262f,0.993f,0.999f,   4.18f,0.140f,  2.83f},
-{POSE_XP25_CORRIDA_INICIO_MEIO,  -3.297f,0.993f,0.999f,   3.37f,0.090f,  2.50f},
-{POSE_XP16_CORRER_PREP,  -2.921f,0.993f,0.997f,   2.68f,0.140f,  2.21f},
-{POSE_XP24_CORRER_PREP,  -2.391f,0.992f,0.996f,   2.22f,0.090f,  2.02f},
-{POSE_XP28_CORRER_PREP,  -1.660f,0.991f,0.994f,   2.07f,0.140f,  1.96f},
-{POSE_XP24_CORRER_VOLTA,  -0.544f,0.991f,0.991f,   2.22f,0.090f,  2.02f},
-{POSE_XP16_CORRER_VOLTA,   0.747f,0.990f,0.987f,   2.68f,0.140f,  2.21f},
-{POSE_XP13_CORRER_PREP,   2.176f,0.990f,0.984f,   3.37f,0.090f,  2.50f},
-{POSE_CORRER_D,   3.648f,0.989f,0.980f,   4.18f,0.140f,  2.83f},
-{POSE_CORRER_E,   2.122f,0.990f,0.984f,   4.98f,0.090f,  3.17f},
-{POSE_XP22_POUSO_CORRIDA_PREP,   0.747f,0.990f,0.987f,   5.66f,0.140f,  3.45f},
-{POSE_XP28_CORRER_VOLTA,  -0.598f,0.991f,0.991f,   6.12f,0.090f,  3.63f},
-{POSE_XP30_CORRER_VOLTA,  -1.660f,0.991f,0.994f,   6.27f,0.140f,  3.71f},
-{POSE_XP22_POUSO_CORRIDA_VOLTA,  -2.391f,0.992f,0.996f,   6.12f,0.090f,  3.63f},
-{POSE_CORRER25,  -2.921f,0.993f,0.997f,   5.66f,0.140f,  3.45f},
-{POSE_CORRER25_B,  -3.297f,0.993f,0.999f,   4.98f,0.090f,  3.17f},
-{POSE_CORRER3,  -3.262f,0.993f,0.999f,   4.18f,0.140f,  2.83f},
-{POSE_CORRER3_B,  -3.297f,0.993f,0.999f,   3.37f,0.090f,  2.50f},
-{POSE_XP23_CORRIDA_INICIO_PARADO_PREP,  -2.921f,0.993f,0.997f,   2.68f,0.140f,  2.21f},
-{POSE_CORRER25_B,  -2.391f,0.992f,0.996f,   2.22f,0.090f,  2.02f},
-{POSE_CORRER2,  -1.660f,0.991f,0.994f,   2.07f,0.140f,  1.96f},
-{POSE_CORRER2_B,  -0.544f,0.991f,0.991f,   2.22f,0.090f,  2.02f},
-{POSE_CORRER15,   0.747f,0.990f,0.987f,   2.68f,0.140f,  2.21f},
-{POSE_CORRER15_B,   2.176f,0.990f,0.984f,   3.37f,0.090f,  2.50f} };
+  {POSE_CORRER, -0.500f,1.000f,1.000f,  4.800f,0.000f,  0.00f},
+  {POSE_CORRER, -0.569f,1.000f,1.000f,  4.915f,0.000f,  0.00f},
+  {POSE_CORRER, -0.764f,1.000f,1.000f,  5.012f,0.000f,  0.00f},
+  {POSE_CORRER_B, -1.056f,1.000f,1.000f,  5.077f,0.000f,  0.00f},
+  {POSE_CORRER_B, -1.400f,1.000f,1.000f,  5.100f,0.000f,  0.00f},
+  {POSE_CORRER15, -1.744f,1.000f,1.000f,  5.077f,0.000f,  0.00f},
+  {POSE_CORRER15, -2.036f,1.000f,1.000f,  5.012f,0.000f,  0.00f},
+  {POSE_CORRER15, -2.231f,1.000f,1.000f,  4.915f,0.000f,  0.00f},
+  {POSE_CORRER15_B, -2.300f,1.000f,1.000f,  4.800f,0.000f,  0.00f},
+  {POSE_CORRER15_B, -2.231f,1.000f,1.000f,  4.685f,0.000f,  0.00f},
+  {POSE_CORRER2, -2.036f,1.000f,1.000f,  4.588f,0.000f,  0.00f},
+  {POSE_CORRER2, -1.744f,1.000f,1.000f,  4.523f,0.000f,  0.00f},
+  {POSE_CORRER2, -1.400f,1.000f,1.000f,  4.500f,0.000f,  0.00f},
+  {POSE_CORRER2_B, -1.056f,1.000f,1.000f,  4.523f,0.000f,  0.00f},
+  {POSE_CORRER2_B, -0.764f,1.000f,1.000f,  4.588f,0.000f,  0.00f},
+  {POSE_CORRER_C, -0.569f,1.000f,1.000f,  4.685f,0.000f,  0.00f},
+  {POSE_CORRER_C, -0.500f,1.000f,1.000f,  4.800f,0.000f,  0.00f},
+  {POSE_CORRER_C, -0.569f,1.000f,1.000f,  4.915f,0.000f,  0.00f},
+  {POSE_CORRER25, -0.764f,1.000f,1.000f,  5.012f,0.000f,  0.00f},
+  {POSE_CORRER25, -1.056f,1.000f,1.000f,  5.077f,0.000f,  0.00f},
+  {POSE_CORRER25_B, -1.400f,1.000f,1.000f,  5.100f,0.000f,  0.00f},
+  {POSE_CORRER25_B, -1.744f,1.000f,1.000f,  5.077f,0.000f,  0.00f},
+  {POSE_CORRER25_B, -2.036f,1.000f,1.000f,  5.012f,0.000f,  0.00f},
+  {POSE_CORRER3, -2.231f,1.000f,1.000f,  4.915f,0.000f,  0.00f},
+  {POSE_CORRER3, -2.300f,1.000f,1.000f,  4.800f,0.000f,  0.00f},
+  {POSE_CORRER3_B, -2.231f,1.000f,1.000f,  4.685f,0.000f,  0.00f},
+  {POSE_CORRER3_B, -2.036f,1.000f,1.000f,  4.588f,0.000f,  0.00f},
+  {POSE_CORRER3_B, -1.744f,1.000f,1.000f,  4.523f,0.000f,  0.00f},
+  {POSE_CORRER_D, -1.400f,1.000f,1.000f,  4.500f,0.000f,  0.00f},
+  {POSE_CORRER_D, -1.056f,1.000f,1.000f,  4.523f,0.000f,  0.00f},
+  {POSE_CORRER_E, -0.764f,1.000f,1.000f,  4.588f,0.000f,  0.00f},
+  {POSE_CORRER_E, -0.569f,1.000f,1.000f,  4.685f,0.000f,  0.00f} };
 static const QuadroClip CLIP_PULO_PIU[PULO_PIU_QUADROS]={
 {POSE_PULAR,  -2.970f,0.995f,1.022f,   4.00f,0.120f,  1.25f},
 {POSE_PULAR_B,  -3.125f,0.995f,1.022f,   3.98f,0.090f,  1.17f},
@@ -26084,72 +26136,72 @@ static const QuadroClip CLIP_IDLE_ALEX[IDLE_ALEX_FRAMES]={
 {POSE_XSO30_CAIR_VOLTA,   2.110f,0.983f,0.990f,   0.06f,0.040f,  0.24f} };
 
 static const QuadroClip CLIP_ANDAR_ALEX[LOCO_ALEX_QUADROS]={
-{POSE_ANDAR,   2.562f,0.980f,0.988f,   2.94f,0.120f,  1.68f},
-{POSE_ANDAR_B,   1.999f,0.981f,0.990f,   3.46f,0.070f,  1.90f},
-{POSE_XA30_ANDAR_VOLTA,   1.490f,0.983f,0.991f,   3.92f,0.120f,  2.07f},
-{POSE_XA28_ANDAR_VOLTA,   0.978f,0.983f,0.992f,   4.21f,0.070f,  2.20f},
-{POSE_XA21_ANDAR_TRAS_VOLTA,   0.525f,0.984f,0.994f,   4.31f,0.120f,  2.24f},
-{POSE_XA13_ANDAR_PREP,   0.175f,0.986f,0.995f,   4.21f,0.070f,  2.20f},
-{POSE_XA15_ANDAR_VOLTA,  -0.058f,0.986f,0.995f,   3.92f,0.120f,  2.07f},
-{POSE_XA22_POUSO_ANDAR_VOLTA,  -0.237f,0.986f,0.996f,   3.46f,0.070f,  1.90f},
-{POSE_ANDAR3,  -0.286f,0.986f,0.996f,   2.94f,0.120f,  1.68f},
-{POSE_ANDAR3_B,  -0.237f,0.986f,0.996f,   2.41f,0.070f,  1.47f},
-{POSE_XA13_ANDAR_VOLTA,  -0.058f,0.986f,0.995f,   1.96f,0.120f,  1.29f},
-{POSE_XA23_ANDAR_TRAS_PREP,   0.175f,0.986f,0.995f,   1.66f,0.070f,  1.17f},
-{POSE_XA26_ANDAR_PREP,   0.525f,0.984f,0.994f,   1.55f,0.120f,  1.12f},
-{POSE_ANDAR2_B,   0.978f,0.983f,0.992f,   1.66f,0.070f,  1.17f},
-{POSE_XA25_ANDAR_TRAS_MEIO,   1.490f,0.983f,0.991f,   1.96f,0.120f,  1.29f},
-{POSE_XA23_ANDAR_TRAS_VOLTA,   1.999f,0.981f,0.990f,   2.41f,0.070f,  1.47f},
-{POSE_XA20_ANDAR_PREP,   2.562f,0.980f,0.988f,   2.94f,0.120f,  1.68f},
-{POSE_XA24_ANDAR_PREP,   1.999f,0.981f,0.990f,   3.46f,0.070f,  1.90f},
-{POSE_ANDAR15,   1.490f,0.983f,0.991f,   3.92f,0.120f,  2.07f},
-{POSE_XA24_ANDAR_VOLTA,   0.978f,0.983f,0.992f,   4.21f,0.070f,  2.20f},
-{POSE_XA24_ANDAR_FIM_PREP,   0.525f,0.984f,0.994f,   4.31f,0.120f,  2.24f},
-{POSE_XA20_ANDAR_VOLTA,   0.175f,0.986f,0.995f,   4.21f,0.070f,  2.20f},
-{POSE_ANDAR25,  -0.058f,0.986f,0.995f,   3.92f,0.120f,  2.07f},
-{POSE_ANDAR25_B,  -0.237f,0.986f,0.996f,   3.46f,0.070f,  1.90f},
-{POSE_XA24_ANDAR_FIM_VOLTA,  -0.286f,0.986f,0.996f,   2.94f,0.120f,  1.68f},
-{POSE_XA21_ANDAR_TRAS_PREP,  -0.237f,0.986f,0.996f,   2.41f,0.070f,  1.47f},
-{POSE_XA15_ANDAR_PREP,  -0.058f,0.986f,0.995f,   1.96f,0.120f,  1.29f},
-{POSE_XA22_POUSO_ANDAR_PREP,   0.175f,0.986f,0.995f,   1.66f,0.070f,  1.17f},
-{POSE_ANDAR2,   0.525f,0.984f,0.994f,   1.55f,0.120f,  1.12f},
-{POSE_XA28_ANDAR_PREP,   0.978f,0.983f,0.992f,   1.66f,0.070f,  1.17f},
-{POSE_XA30_ANDAR_PREP,   1.490f,0.983f,0.991f,   1.96f,0.120f,  1.29f},
-{POSE_ANDAR15_B,   1.999f,0.981f,0.990f,   2.41f,0.070f,  1.47f} };
+  {POSE_ANDAR,  0.250f,1.000f,1.000f,  1.300f,0.000f,  0.00f},
+  {POSE_ANDAR,  0.223f,1.000f,1.000f,  1.396f,0.000f,  0.00f},
+  {POSE_ANDAR,  0.147f,1.000f,1.000f,  1.477f,0.000f,  0.00f},
+  {POSE_ANDAR,  0.034f,1.000f,1.000f,  1.531f,0.000f,  0.00f},
+  {POSE_ANDAR_B, -0.100f,1.000f,1.000f,  1.550f,0.000f,  0.00f},
+  {POSE_ANDAR_B, -0.234f,1.000f,1.000f,  1.531f,0.000f,  0.00f},
+  {POSE_ANDAR_B, -0.347f,1.000f,1.000f,  1.477f,0.000f,  0.00f},
+  {POSE_ANDAR15, -0.423f,1.000f,1.000f,  1.396f,0.000f,  0.00f},
+  {POSE_ANDAR15, -0.450f,1.000f,1.000f,  1.300f,0.000f,  0.00f},
+  {POSE_ANDAR15, -0.423f,1.000f,1.000f,  1.204f,0.000f,  0.00f},
+  {POSE_ANDAR15_B, -0.347f,1.000f,1.000f,  1.123f,0.000f,  0.00f},
+  {POSE_ANDAR15_B, -0.234f,1.000f,1.000f,  1.069f,0.000f,  0.00f},
+  {POSE_ANDAR15_B, -0.100f,1.000f,1.000f,  1.050f,0.000f,  0.00f},
+  {POSE_ANDAR2,  0.034f,1.000f,1.000f,  1.069f,0.000f,  0.00f},
+  {POSE_ANDAR2,  0.147f,1.000f,1.000f,  1.123f,0.000f,  0.00f},
+  {POSE_ANDAR2,  0.223f,1.000f,1.000f,  1.204f,0.000f,  0.00f},
+  {POSE_ANDAR2_B,  0.250f,1.000f,1.000f,  1.300f,0.000f,  0.00f},
+  {POSE_ANDAR2_B,  0.223f,1.000f,1.000f,  1.396f,0.000f,  0.00f},
+  {POSE_ANDAR2_B,  0.147f,1.000f,1.000f,  1.477f,0.000f,  0.00f},
+  {POSE_ANDAR2_B,  0.034f,1.000f,1.000f,  1.531f,0.000f,  0.00f},
+  {POSE_ANDAR25, -0.100f,1.000f,1.000f,  1.550f,0.000f,  0.00f},
+  {POSE_ANDAR25, -0.234f,1.000f,1.000f,  1.531f,0.000f,  0.00f},
+  {POSE_ANDAR25, -0.347f,1.000f,1.000f,  1.477f,0.000f,  0.00f},
+  {POSE_ANDAR25_B, -0.423f,1.000f,1.000f,  1.396f,0.000f,  0.00f},
+  {POSE_ANDAR25_B, -0.450f,1.000f,1.000f,  1.300f,0.000f,  0.00f},
+  {POSE_ANDAR25_B, -0.423f,1.000f,1.000f,  1.204f,0.000f,  0.00f},
+  {POSE_ANDAR3, -0.347f,1.000f,1.000f,  1.123f,0.000f,  0.00f},
+  {POSE_ANDAR3, -0.234f,1.000f,1.000f,  1.069f,0.000f,  0.00f},
+  {POSE_ANDAR3, -0.100f,1.000f,1.000f,  1.050f,0.000f,  0.00f},
+  {POSE_ANDAR3_B,  0.034f,1.000f,1.000f,  1.069f,0.000f,  0.00f},
+  {POSE_ANDAR3_B,  0.147f,1.000f,1.000f,  1.123f,0.000f,  0.00f},
+  {POSE_ANDAR3_B,  0.223f,1.000f,1.000f,  1.204f,0.000f,  0.00f} };
 
 static const QuadroClip CLIP_CORRER_ALEX[LOCO_ALEX_QUADROS]={
-{POSE_XA20_VIRAR_CORRIDA_VOLTA,   2.757f,0.970f,0.985f,   4.40f,0.140f,  2.57f},
-{POSE_XA20_VIRAR_CORRIDA_PREP,   1.703f,0.974f,0.988f,   5.08f,0.090f,  2.88f},
-{POSE_XA30_DASH_FRENTE_VOLTA,   0.781f,0.975f,0.990f,   5.66f,0.140f,  3.14f},
-{POSE_XA30_DASH_FRENTE_PREP,  -0.183f,0.978f,0.993f,   6.05f,0.090f,  3.30f},
-{POSE_XA30_CORRER_VOLTA,  -0.936f,0.978f,0.995f,   6.18f,0.140f,  3.37f},
-{POSE_XA26_DASH_FRENTE_PREP,  -1.599f,0.980f,0.997f,   6.05f,0.090f,  3.30f},
-{POSE_XA28_DASH_FRENTE_PREP,  -2.115f,0.982f,0.998f,   5.66f,0.140f,  3.14f},
-{POSE_XA30_CORRER_PREP,  -2.422f,0.982f,0.999f,   5.08f,0.090f,  2.88f},
-{POSE_XA28_DASH_FRENTE_VOLTA,  -2.514f,0.982f,0.999f,   4.40f,0.140f,  2.57f},
-{POSE_XA28_CORRER_PREP,  -2.422f,0.982f,0.999f,   3.71f,0.090f,  2.27f},
-{POSE_XA16_CORRER_PREP,  -2.115f,0.982f,0.998f,   3.12f,0.140f,  2.01f},
-{POSE_XA25_CORRIDA_INICIO_SAIDA,  -1.599f,0.980f,0.997f,   2.73f,0.090f,  1.84f},
-{POSE_XA28_CORRER_VOLTA,  -0.936f,0.978f,0.995f,   2.60f,0.140f,  1.78f},
-{POSE_XA26_CORRER_PREP,  -0.141f,0.978f,0.993f,   2.73f,0.090f,  1.84f},
-{POSE_XA16_CORRER_VOLTA,   0.781f,0.975f,0.990f,   3.12f,0.140f,  2.01f},
-{POSE_XA13_CORRER_PREP,   1.745f,0.974f,0.988f,   3.71f,0.090f,  2.27f},
-{POSE_XA24_VIRAR_CORRIDA_VOLTA,   2.757f,0.970f,0.985f,   4.40f,0.140f,  2.57f},
-{POSE_XA24_VIRAR_CORRIDA_PREP,   1.703f,0.974f,0.988f,   5.08f,0.090f,  2.88f},
-{POSE_XA22_POUSO_CORRIDA_PREP,   0.781f,0.975f,0.990f,   5.66f,0.140f,  3.14f},
-{POSE_XA26_AVANCO_RAPIDO_PREP,  -0.272f,0.978f,0.993,   6.05f,0.090f,  3.30f},
-{POSE_XA23_CORRIDA_INICIO_PARADO_PREP,  -0.936f,0.978f,0.995f,   6.18f,0.140f,  3.37f},
-{POSE_XA22_POUSO_CORRIDA_VOLTA,  -1.599f,0.980f,0.997f,   6.05f,0.090f,  3.30f},
-{POSE_XA30_DASH_TRAS_VOLTA,  -2.117f,0.982f,0.998,   5.66f,0.140f,  3.14f},
-{POSE_XA28_DASH_TRAS_VOLTA,  -2.416f,0.982f,0.999,   5.08f,0.090f,  2.88f},
-{POSE_CORRER3,  -2.514f,0.982f,0.999f,   4.40f,0.140f,  2.57f},
-{POSE_CORRER3_B,  -2.422f,0.982f,0.999f,   3.71f,0.090f,  2.27f},
-{POSE_XA23_CORRIDA_INICIO_PARADO_VOLTA,  -2.115f,0.982f,0.998f,   3.12f,0.140f,  2.01f},
-{POSE_CORRER25_B,  -1.599f,0.980f,0.997f,   2.73f,0.090f,  1.84f},
-{POSE_CORRER2,  -0.936f,0.978f,0.995f,   2.60f,0.140f,  1.78f},
-{POSE_CORRER2_B,  -0.141f,0.978f,0.993f,   2.73f,0.090f,  1.84f},
-{POSE_CORRER15,   0.781f,0.975f,0.990f,   3.12f,0.140f,  2.01f},
-{POSE_CORRER15_B,   1.745f,0.974f,0.988f,   3.71f,0.090f,  2.27f} };
+  {POSE_CORRER, -0.300f,1.000f,1.000f,  5.000f,0.000f,  0.00f},
+  {POSE_CORRER, -0.369f,1.000f,1.000f,  5.115f,0.000f,  0.00f},
+  {POSE_CORRER, -0.564f,1.000f,1.000f,  5.212f,0.000f,  0.00f},
+  {POSE_CORRER_B, -0.856f,1.000f,1.000f,  5.277f,0.000f,  0.00f},
+  {POSE_CORRER_B, -1.200f,1.000f,1.000f,  5.300f,0.000f,  0.00f},
+  {POSE_CORRER15, -1.544f,1.000f,1.000f,  5.277f,0.000f,  0.00f},
+  {POSE_CORRER15, -1.836f,1.000f,1.000f,  5.212f,0.000f,  0.00f},
+  {POSE_CORRER15, -2.031f,1.000f,1.000f,  5.115f,0.000f,  0.00f},
+  {POSE_CORRER15_B, -2.100f,1.000f,1.000f,  5.000f,0.000f,  0.00f},
+  {POSE_CORRER15_B, -2.031f,1.000f,1.000f,  4.885f,0.000f,  0.00f},
+  {POSE_CORRER2, -1.836f,1.000f,1.000f,  4.788f,0.000f,  0.00f},
+  {POSE_CORRER2, -1.544f,1.000f,1.000f,  4.723f,0.000f,  0.00f},
+  {POSE_CORRER2, -1.200f,1.000f,1.000f,  4.700f,0.000f,  0.00f},
+  {POSE_CORRER2_B, -0.856f,1.000f,1.000f,  4.723f,0.000f,  0.00f},
+  {POSE_CORRER2_B, -0.564f,1.000f,1.000f,  4.788f,0.000f,  0.00f},
+  {POSE_CORRER_C, -0.369f,1.000f,1.000f,  4.885f,0.000f,  0.00f},
+  {POSE_CORRER_C, -0.300f,1.000f,1.000f,  5.000f,0.000f,  0.00f},
+  {POSE_CORRER_C, -0.369f,1.000f,1.000f,  5.115f,0.000f,  0.00f},
+  {POSE_CORRER25, -0.564f,1.000f,1.000f,  5.212f,0.000f,  0.00f},
+  {POSE_CORRER25, -0.856f,1.000f,1.000f,  5.277f,0.000f,  0.00f},
+  {POSE_CORRER25_B, -1.200f,1.000f,1.000f,  5.300f,0.000f,  0.00f},
+  {POSE_CORRER25_B, -1.544f,1.000f,1.000f,  5.277f,0.000f,  0.00f},
+  {POSE_CORRER25_B, -1.836f,1.000f,1.000f,  5.212f,0.000f,  0.00f},
+  {POSE_CORRER3, -2.031f,1.000f,1.000f,  5.115f,0.000f,  0.00f},
+  {POSE_CORRER3, -2.100f,1.000f,1.000f,  5.000f,0.000f,  0.00f},
+  {POSE_CORRER3_B, -2.031f,1.000f,1.000f,  4.885f,0.000f,  0.00f},
+  {POSE_CORRER3_B, -1.836f,1.000f,1.000f,  4.788f,0.000f,  0.00f},
+  {POSE_CORRER3_B, -1.544f,1.000f,1.000f,  4.723f,0.000f,  0.00f},
+  {POSE_CORRER_D, -1.200f,1.000f,1.000f,  4.700f,0.000f,  0.00f},
+  {POSE_CORRER_D, -0.856f,1.000f,1.000f,  4.723f,0.000f,  0.00f},
+  {POSE_CORRER_E, -0.564f,1.000f,1.000f,  4.788f,0.000f,  0.00f},
+  {POSE_CORRER_E, -0.369f,1.000f,1.000f,  4.885f,0.000f,  0.00f} };
 
 static const QuadroClip CLIP_PULO_ALEX[PULO_ALEX_QUADROS]={
 {POSE_PULAR,  -2.430f,0.988f,1.018f,   3.48f,0.120f,  1.25f},
@@ -27838,72 +27890,72 @@ static const QuadroClip CLIP_IDLE_BATUTA[IDLE_BATUTA_FRAMES]={
   {POSE_IDLE25,   0.240f,1.007f,0.998f,  -0.90f,0.040f, -0.25f} };
 
 static const QuadroClip CLIP_ANDAR_BATUTA[LOCO_BATUTA_QUADROS]={
-  {POSE_ANDAR,   2.299f,1.010f,0.989f,   2.65f,0.120f,  1.95f},
-  {POSE_ANDAR_B,   2.219f,1.010f,0.989f,   2.94f,0.070f,  2.08f},
-  {POSE_ANDAR15,   1.673f,1.008f,0.991f,   3.19f,0.120f,  2.18f},
-  {POSE_ANDAR15_B,   1.015f,1.006f,0.993f,   3.36f,0.070f,  2.25f},
-  {POSE_XB28_ANDAR_VOLTA,   0.295f,1.004f,0.995f,   3.42f,0.120f,  2.28f},
-  {POSE_XB13_ANDAR_PREP,  -0.425f,1.002f,0.997f,   3.36f,0.070f,  2.25f},
-  {POSE_XB15_ANDAR_VOLTA,  -1.083f,1.000f,0.999f,   3.19f,0.120f,  2.18f},
-  {POSE_XB30_ANDAR_VOLTA,  -1.629f,0.998f,1.001f,   2.94f,0.070f,  2.08f},
-  {POSE_ANDAR3,  -1.709f,0.998f,1.001f,   2.65f,0.120f,  1.95f},
-  {POSE_XB24_ANDAR_PREP,  -1.629f,0.998f,1.001f,   2.36f,0.070f,  1.82f},
-  {POSE_XB13_ANDAR_VOLTA,  -1.083f,1.000f,0.999f,   2.11f,0.120f,  1.72f},
-  {POSE_XB23_ANDAR_TRAS_PREP,  -0.425f,1.002f,0.997f,   1.94f,0.070f,  1.65f},
-  {POSE_ANDAR2,   0.295f,1.004f,0.995f,   1.88f,0.120f,  1.62f},
-  {POSE_ANDAR2_B,   1.015f,1.006f,0.993f,   1.94f,0.070f,  1.65f},
-  {POSE_ANDAR15,   1.673f,1.008f,0.991f,   2.11f,0.120f,  1.72f},
-  {POSE_XB24_ANDAR_VOLTA,   2.219f,1.010f,0.989f,   2.36f,0.070f,  1.82f},
-  {POSE_XB23_ANDAR_TRAS_VOLTA,   2.299f,1.010f,0.989f,   2.65f,0.120f,  1.95f},
-  {POSE_ANDAR_B,   2.219f,1.010f,0.989f,   2.94f,0.070f,  2.08f},
-  {POSE_ANDAR15,   1.673f,1.008f,0.991f,   3.19f,0.120f,  2.18f},
-  {POSE_ANDAR15_B,   1.015f,1.006f,0.993f,   3.36f,0.070f,  2.25f},
-  {POSE_ANDAR2,   0.295f,1.004f,0.995f,   3.42f,0.120f,  2.28f},
-  {POSE_XB24_ANDAR_FIM_PREP,  -0.425f,1.002f,0.997f,   3.36f,0.070f,  2.25f},
-  {POSE_ANDAR25,  -1.083f,1.000f,0.999f,   3.19f,0.120f,  2.18f},
-  {POSE_ANDAR25_B,  -1.629f,0.998f,1.001f,   2.94f,0.070f,  2.08f},
-  {POSE_XB28_ANDAR_PREP,  -1.709f,0.998f,1.001f,   2.65f,0.120f,  1.95f},
-  {POSE_ANDAR3_B,  -1.629f,0.998f,1.001f,   2.36f,0.070f,  1.82f},
-  {POSE_XB15_ANDAR_PREP,  -1.083f,1.000f,0.999f,   2.11f,0.120f,  1.72f},
-  {POSE_XB24_ANDAR_FIM_VOLTA,  -0.425f,1.002f,0.997f,   1.94f,0.070f,  1.65f},
-  {POSE_XB30_ANDAR_PREP,   0.295f,1.004f,0.995f,   1.88f,0.120f,  1.62f},
-  {POSE_ANDAR2_B,   1.015f,1.006f,0.993f,   1.94f,0.070f,  1.65f},
-  {POSE_ANDAR15,   1.673f,1.008f,0.991f,   2.11f,0.120f,  1.72f},
-  {POSE_ANDAR15_B,   2.219f,1.010f,0.989f,   2.36f,0.070f,  1.82f} };
+  {POSE_ANDAR,  0.250f,1.000f,1.000f,  0.900f,0.000f,  0.00f},
+  {POSE_ANDAR,  0.223f,1.000f,1.000f,  0.996f,0.000f,  0.00f},
+  {POSE_ANDAR,  0.147f,1.000f,1.000f,  1.077f,0.000f,  0.00f},
+  {POSE_ANDAR,  0.034f,1.000f,1.000f,  1.131f,0.000f,  0.00f},
+  {POSE_ANDAR_B, -0.100f,1.000f,1.000f,  1.150f,0.000f,  0.00f},
+  {POSE_ANDAR_B, -0.234f,1.000f,1.000f,  1.131f,0.000f,  0.00f},
+  {POSE_ANDAR_B, -0.347f,1.000f,1.000f,  1.077f,0.000f,  0.00f},
+  {POSE_ANDAR15, -0.423f,1.000f,1.000f,  0.996f,0.000f,  0.00f},
+  {POSE_ANDAR15, -0.450f,1.000f,1.000f,  0.900f,0.000f,  0.00f},
+  {POSE_ANDAR15, -0.423f,1.000f,1.000f,  0.804f,0.000f,  0.00f},
+  {POSE_ANDAR15_B, -0.347f,1.000f,1.000f,  0.723f,0.000f,  0.00f},
+  {POSE_ANDAR15_B, -0.234f,1.000f,1.000f,  0.669f,0.000f,  0.00f},
+  {POSE_ANDAR15_B, -0.100f,1.000f,1.000f,  0.650f,0.000f,  0.00f},
+  {POSE_ANDAR2,  0.034f,1.000f,1.000f,  0.669f,0.000f,  0.00f},
+  {POSE_ANDAR2,  0.147f,1.000f,1.000f,  0.723f,0.000f,  0.00f},
+  {POSE_ANDAR2,  0.223f,1.000f,1.000f,  0.804f,0.000f,  0.00f},
+  {POSE_ANDAR2_B,  0.250f,1.000f,1.000f,  0.900f,0.000f,  0.00f},
+  {POSE_ANDAR2_B,  0.223f,1.000f,1.000f,  0.996f,0.000f,  0.00f},
+  {POSE_ANDAR2_B,  0.147f,1.000f,1.000f,  1.077f,0.000f,  0.00f},
+  {POSE_ANDAR2_B,  0.034f,1.000f,1.000f,  1.131f,0.000f,  0.00f},
+  {POSE_ANDAR25, -0.100f,1.000f,1.000f,  1.150f,0.000f,  0.00f},
+  {POSE_ANDAR25, -0.234f,1.000f,1.000f,  1.131f,0.000f,  0.00f},
+  {POSE_ANDAR25, -0.347f,1.000f,1.000f,  1.077f,0.000f,  0.00f},
+  {POSE_ANDAR25_B, -0.423f,1.000f,1.000f,  0.996f,0.000f,  0.00f},
+  {POSE_ANDAR25_B, -0.450f,1.000f,1.000f,  0.900f,0.000f,  0.00f},
+  {POSE_ANDAR25_B, -0.423f,1.000f,1.000f,  0.804f,0.000f,  0.00f},
+  {POSE_ANDAR3, -0.347f,1.000f,1.000f,  0.723f,0.000f,  0.00f},
+  {POSE_ANDAR3, -0.234f,1.000f,1.000f,  0.669f,0.000f,  0.00f},
+  {POSE_ANDAR3, -0.100f,1.000f,1.000f,  0.650f,0.000f,  0.00f},
+  {POSE_ANDAR3_B,  0.034f,1.000f,1.000f,  0.669f,0.000f,  0.00f},
+  {POSE_ANDAR3_B,  0.147f,1.000f,1.000f,  0.723f,0.000f,  0.00f},
+  {POSE_ANDAR3_B,  0.223f,1.000f,1.000f,  0.804f,0.000f,  0.00f} };
 
 static const QuadroClip CLIP_CORRER_BATUTA[LOCO_BATUTA_QUADROS]={
-  {POSE_XB24_VIRAR_CORRIDA_VOLTA,   3.126f,1.014f,0.984f,   4.35f,0.140f,  2.85f},
-  {POSE_XB24_VIRAR_CORRIDA_PREP,   2.844f,1.013f,0.985f,   4.75f,0.090f,  3.05f},
-  {POSE_CORRER15,   2.168f,1.012f,0.987f,   5.09f,0.140f,  3.22f},
-  {POSE_CORRER15_B,   1.155f,1.009f,0.990f,   5.32f,0.090f,  3.33f},
-  {POSE_CORRER2,   0.092f,1.006f,0.993f,   5.39f,0.140f,  3.37f},
-  {POSE_CORRER2_B,  -1.046f,1.003f,0.996f,   5.32f,0.090f,  3.33f},
-  {POSE_CORRER25,  -2.081f,1.000f,0.999f,   5.09f,0.140f,  3.22f},
-  {POSE_CORRER25_B,  -2.773f,0.999f,1.001f,   4.75f,0.090f,  3.05f},
-  {POSE_CORRER3,  -3.062f,0.998f,1.002f,   4.35f,0.140f,  2.85f},
-  {POSE_XB30_CORRER_PREP,  -2.773f,0.999f,1.001f,   3.95f,0.090f,  2.65f},
-  {POSE_XB16_CORRER_PREP,  -2.081f,1.000f,0.999f,   3.61f,0.140f,  2.48f},
-  {POSE_XB28_CORRER_PREP,  -1.046f,1.003f,0.996f,   3.38f,0.090f,  2.37f},
-  {POSE_CORRER2,   0.092f,1.006f,0.993f,   3.30f,0.140f,  2.33f},
-  {POSE_XB30_CORRER_VOLTA,   1.230f,1.009f,0.990f,   3.38f,0.090f,  2.37f},
-  {POSE_XB16_CORRER_VOLTA,   2.168f,1.012f,0.987f,   3.61f,0.140f,  2.48f},
-  {POSE_XB13_CORRER_PREP,   2.844f,1.013f,0.985f,   3.95f,0.090f,  2.65f},
-  {POSE_CORRER_D,   3.126f,1.014f,0.984f,   4.35f,0.140f,  2.85f},
-  {POSE_CORRER_E,   2.844f,1.013f,0.985f,   4.75f,0.090f,  3.05f},
-  {POSE_XB28_CORRER_VOLTA,   2.168f,1.012f,0.987f,   5.09f,0.140f,  3.22f},
-  {POSE_CORRER15_B,   1.155f,1.009f,0.990f,   5.32f,0.090f,  3.33f},
-  {POSE_CORRER2,   0.092f,1.006f,0.993f,   5.39f,0.140f,  3.37f},
-  {POSE_XB23_CORRIDA_INICIO_PARADO_PREP,  -1.046f,1.003f,0.996f,   5.32f,0.090f,  3.33f},
-  {POSE_CORRER25,  -2.081f,1.000f,0.999f,   5.09f,0.140f,  3.22f},
-  {POSE_CORRER25_B,  -2.773f,0.999f,1.001f,   4.75f,0.090f,  3.05f},
-  {POSE_CORRER3,  -3.062f,0.998f,1.002f,   4.35f,0.140f,  2.85f},
-  {POSE_CORRER3_B,  -2.773f,0.999f,1.001f,   3.95f,0.090f,  2.65f},
-  {POSE_XB23_CORRIDA_INICIO_PARADO_VOLTA,  -2.081f,1.000f,0.999f,   3.61f,0.140f,  2.48f},
-  {POSE_CORRER25_B,  -1.046f,1.003f,0.996f,   3.38f,0.090f,  2.37f},
-  {POSE_CORRER2,   0.092f,1.006f,0.993f,   3.30f,0.140f,  2.33f},
-  {POSE_CORRER2_B,   1.230f,1.009f,0.990f,   3.38f,0.090f,  2.37f},
-  {POSE_CORRER15,   2.168f,1.012f,0.987f,   3.61f,0.140f,  2.48f},
-  {POSE_CORRER15_B,   2.844f,1.013f,0.985f,   3.95f,0.090f,  2.65f} };
+  {POSE_CORRER, -0.300f,1.000f,1.000f,  4.300f,0.000f,  0.00f},
+  {POSE_CORRER, -0.369f,1.000f,1.000f,  4.415f,0.000f,  0.00f},
+  {POSE_CORRER, -0.564f,1.000f,1.000f,  4.512f,0.000f,  0.00f},
+  {POSE_CORRER_B, -0.856f,1.000f,1.000f,  4.577f,0.000f,  0.00f},
+  {POSE_CORRER_B, -1.200f,1.000f,1.000f,  4.600f,0.000f,  0.00f},
+  {POSE_CORRER15, -1.544f,1.000f,1.000f,  4.577f,0.000f,  0.00f},
+  {POSE_CORRER15, -1.836f,1.000f,1.000f,  4.512f,0.000f,  0.00f},
+  {POSE_CORRER15, -2.031f,1.000f,1.000f,  4.415f,0.000f,  0.00f},
+  {POSE_CORRER15_B, -2.100f,1.000f,1.000f,  4.300f,0.000f,  0.00f},
+  {POSE_CORRER15_B, -2.031f,1.000f,1.000f,  4.185f,0.000f,  0.00f},
+  {POSE_CORRER2, -1.836f,1.000f,1.000f,  4.088f,0.000f,  0.00f},
+  {POSE_CORRER2, -1.544f,1.000f,1.000f,  4.023f,0.000f,  0.00f},
+  {POSE_CORRER2, -1.200f,1.000f,1.000f,  4.000f,0.000f,  0.00f},
+  {POSE_CORRER2_B, -0.856f,1.000f,1.000f,  4.023f,0.000f,  0.00f},
+  {POSE_CORRER2_B, -0.564f,1.000f,1.000f,  4.088f,0.000f,  0.00f},
+  {POSE_CORRER_C, -0.369f,1.000f,1.000f,  4.185f,0.000f,  0.00f},
+  {POSE_CORRER_C, -0.300f,1.000f,1.000f,  4.300f,0.000f,  0.00f},
+  {POSE_CORRER_C, -0.369f,1.000f,1.000f,  4.415f,0.000f,  0.00f},
+  {POSE_CORRER25, -0.564f,1.000f,1.000f,  4.512f,0.000f,  0.00f},
+  {POSE_CORRER25, -0.856f,1.000f,1.000f,  4.577f,0.000f,  0.00f},
+  {POSE_CORRER25_B, -1.200f,1.000f,1.000f,  4.600f,0.000f,  0.00f},
+  {POSE_CORRER25_B, -1.544f,1.000f,1.000f,  4.577f,0.000f,  0.00f},
+  {POSE_CORRER25_B, -1.836f,1.000f,1.000f,  4.512f,0.000f,  0.00f},
+  {POSE_CORRER3, -2.031f,1.000f,1.000f,  4.415f,0.000f,  0.00f},
+  {POSE_CORRER3, -2.100f,1.000f,1.000f,  4.300f,0.000f,  0.00f},
+  {POSE_CORRER3_B, -2.031f,1.000f,1.000f,  4.185f,0.000f,  0.00f},
+  {POSE_CORRER3_B, -1.836f,1.000f,1.000f,  4.088f,0.000f,  0.00f},
+  {POSE_CORRER3_B, -1.544f,1.000f,1.000f,  4.023f,0.000f,  0.00f},
+  {POSE_CORRER_D, -1.200f,1.000f,1.000f,  4.000f,0.000f,  0.00f},
+  {POSE_CORRER_D, -0.856f,1.000f,1.000f,  4.023f,0.000f,  0.00f},
+  {POSE_CORRER_E, -0.564f,1.000f,1.000f,  4.088f,0.000f,  0.00f},
+  {POSE_CORRER_E, -0.369f,1.000f,1.000f,  4.185f,0.000f,  0.00f} };
 
 static const QuadroClip CLIP_PULO_BATUTA[PULO_BATUTA_QUADROS]={
   {POSE_PULAR,  -2.335f,0.993f,1.011f,   3.85f,0.120f,  1.35f},
@@ -29635,72 +29687,72 @@ static const QuadroClip CLIP_IDLE_DARK[IDLE_DARK_FRAMES]={
   {POSE_IDLE15_B,   0.800f,1.004f,0.995f,   0.03f,0.040f,  0.31f} };
 
 static const QuadroClip CLIP_ANDAR_DARK[LOCO_DARK_QUADROS]={
-  {POSE_ANDAR,   0.954f,1.004f,0.994f,   2.20f,0.120f,  1.80f},
-  {POSE_XJ13_ANDAR_PREP,   0.238f,1.003f,0.996f,   2.54f,0.070f,  2.03f},
-  {POSE_XGL13_ANDAR_PREP,  -0.451f,1.002f,0.997f,   2.84f,0.120f,  2.22f},
-  {POSE_XRF13_ANDAR_PREP,  -1.086f,1.001f,0.998f,   3.03f,0.070f,  2.35f},
-  {POSE_XD13_ANDAR_PREP_GARRAS,  -1.642f,1.000f,1.000f,   3.10f,0.120f,  2.40f},
-  {POSE_XS_ANDAR_FIM_GUARDA_GARRAS,  -2.099f,0.999f,1.001f,   3.03f,0.070f,  2.35f},
-  {POSE_XD9_ANDAR_PASSO_GARRAS,  -2.438f,0.998f,1.001f,   2.84f,0.120f,  2.22f},
-  {POSE_XSO13_ANDAR_PREP,  -2.647f,0.998f,1.002f,   2.54f,0.070f,  2.03f},
-  {POSE_XRF13_ANDAR_VOLTA,  -2.718f,0.998f,1.002f,   2.20f,0.120f,  1.80f},
-  {POSE_XRF15_ANDAR_VOLTA,  -2.647f,0.998f,1.002f,   1.86f,0.070f,  1.57f},
-  {POSE_XD9_ANDAR_TRAS_GUARDA_GARRAS,  -2.438f,0.998f,1.001f,   1.56f,0.120f,  1.38f},
-  {POSE_XD13_ANDAR_VOLTA_GARRAS,  -2.099f,0.999f,1.001f,   1.37f,0.070f,  1.25f},
-  {POSE_XSO13_ANDAR_VOLTA,  -1.642f,1.000f,1.000f,   1.30f,0.120f,  1.20f},
-  {POSE_XGL13_ANDAR_VOLTA,  -1.086f,1.001f,0.998f,   1.37f,0.070f,  1.25f},
-  {POSE_XJ13_ANDAR_VOLTA,  -0.451f,1.002f,0.997f,   1.56f,0.120f,  1.38f},
-  {POSE_XPV13_ANDAR_PREP,   0.238f,1.003f,0.996f,   1.86f,0.070f,  1.57f},
-  {POSE_XPV13_ANDAR_VOLTA,   0.954f,1.004f,0.994f,   2.20f,0.120f,  1.80f},
-  {POSE_XGL15_ANDAR_VOLTA,   0.238f,1.003f,0.996f,   2.54f,0.070f,  2.03f},
-  {POSE_XD15_ANDAR_VOLTA_GARRAS,  -0.451f,1.002f,0.997f,   2.84f,0.120f,  2.22f},
-  {POSE_XSO15_ANDAR_VOLTA,  -1.086f,1.001f,0.998f,   3.03f,0.070f,  2.35f},
-  {POSE_XSO20_ANDAR_PREP,  -1.642f,1.000f,1.000f,   3.10f,0.120f,  2.40f},
-  {POSE_XSO20_ANDAR_VOLTA,  -2.099f,0.999f,1.001f,   3.03f,0.070f,  2.35f},
-  {POSE_XRF20_ANDAR_PREP,  -2.438f,0.998f,1.001f,   2.84f,0.120f,  2.22f},
-  {POSE_XRF20_ANDAR_VOLTA,  -2.647f,0.998f,1.002f,   2.54f,0.070f,  2.03f},
-  {POSE_ANDAR3,  -2.718f,0.998f,1.002f,   2.20f,0.120f,  1.80f},
-  {POSE_XD10_ANDAR_TRAS_PASSO_GARRAS,  -2.647f,0.998f,1.002f,   1.86f,0.070f,  1.57f},
-  {POSE_XS_ANDAR_INICIO_PASSO_GARRAS,  -2.438f,0.998f,1.001f,   1.56f,0.120f,  1.38f},
-  {POSE_XD15_ANDAR_PREP_GARRAS,  -2.099f,0.999f,1.001f,   1.37f,0.070f,  1.25f},
-  {POSE_XSO15_ANDAR_PREP,  -1.642f,1.000f,1.000f,   1.30f,0.120f,  1.20f},
-  {POSE_XRF15_ANDAR_PREP,  -1.086f,1.001f,0.998f,   1.37f,0.070f,  1.25f},
-  {POSE_XSO21_ANDAR_TRAS_VOLTA,  -0.451f,1.002f,0.997f,   1.56f,0.120f,  1.38f},
-  {POSE_XSO21_ANDAR_TRAS_PREP,   0.238f,1.003f,0.996f,   1.86f,0.070f,  1.57f} };
+  {POSE_ANDAR,  0.250f,1.000f,1.000f,  1.100f,0.000f,  0.00f},
+  {POSE_ANDAR,  0.223f,1.000f,1.000f,  1.196f,0.000f,  0.00f},
+  {POSE_ANDAR,  0.147f,1.000f,1.000f,  1.277f,0.000f,  0.00f},
+  {POSE_ANDAR,  0.034f,1.000f,1.000f,  1.331f,0.000f,  0.00f},
+  {POSE_ANDAR_B, -0.100f,1.000f,1.000f,  1.350f,0.000f,  0.00f},
+  {POSE_ANDAR_B, -0.234f,1.000f,1.000f,  1.331f,0.000f,  0.00f},
+  {POSE_ANDAR_B, -0.347f,1.000f,1.000f,  1.277f,0.000f,  0.00f},
+  {POSE_ANDAR15, -0.423f,1.000f,1.000f,  1.196f,0.000f,  0.00f},
+  {POSE_ANDAR15, -0.450f,1.000f,1.000f,  1.100f,0.000f,  0.00f},
+  {POSE_ANDAR15, -0.423f,1.000f,1.000f,  1.004f,0.000f,  0.00f},
+  {POSE_ANDAR15_B, -0.347f,1.000f,1.000f,  0.923f,0.000f,  0.00f},
+  {POSE_ANDAR15_B, -0.234f,1.000f,1.000f,  0.869f,0.000f,  0.00f},
+  {POSE_ANDAR15_B, -0.100f,1.000f,1.000f,  0.850f,0.000f,  0.00f},
+  {POSE_ANDAR2,  0.034f,1.000f,1.000f,  0.869f,0.000f,  0.00f},
+  {POSE_ANDAR2,  0.147f,1.000f,1.000f,  0.923f,0.000f,  0.00f},
+  {POSE_ANDAR2,  0.223f,1.000f,1.000f,  1.004f,0.000f,  0.00f},
+  {POSE_ANDAR2_B,  0.250f,1.000f,1.000f,  1.100f,0.000f,  0.00f},
+  {POSE_ANDAR2_B,  0.223f,1.000f,1.000f,  1.196f,0.000f,  0.00f},
+  {POSE_ANDAR2_B,  0.147f,1.000f,1.000f,  1.277f,0.000f,  0.00f},
+  {POSE_ANDAR2_B,  0.034f,1.000f,1.000f,  1.331f,0.000f,  0.00f},
+  {POSE_ANDAR25, -0.100f,1.000f,1.000f,  1.350f,0.000f,  0.00f},
+  {POSE_ANDAR25, -0.234f,1.000f,1.000f,  1.331f,0.000f,  0.00f},
+  {POSE_ANDAR25, -0.347f,1.000f,1.000f,  1.277f,0.000f,  0.00f},
+  {POSE_ANDAR25_B, -0.423f,1.000f,1.000f,  1.196f,0.000f,  0.00f},
+  {POSE_ANDAR25_B, -0.450f,1.000f,1.000f,  1.100f,0.000f,  0.00f},
+  {POSE_ANDAR25_B, -0.423f,1.000f,1.000f,  1.004f,0.000f,  0.00f},
+  {POSE_ANDAR3, -0.347f,1.000f,1.000f,  0.923f,0.000f,  0.00f},
+  {POSE_ANDAR3, -0.234f,1.000f,1.000f,  0.869f,0.000f,  0.00f},
+  {POSE_ANDAR3, -0.100f,1.000f,1.000f,  0.850f,0.000f,  0.00f},
+  {POSE_ANDAR3_B,  0.034f,1.000f,1.000f,  0.869f,0.000f,  0.00f},
+  {POSE_ANDAR3_B,  0.147f,1.000f,1.000f,  0.923f,0.000f,  0.00f},
+  {POSE_ANDAR3_B,  0.223f,1.000f,1.000f,  1.004f,0.000f,  0.00f} };
 
 static const QuadroClip CLIP_CORRER_DARK[LOCO_DARK_QUADROS]={
-  {POSE_CORRER,   1.485f,1.008f,0.990f,   3.80f,0.140f,  2.60f},
-  {POSE_XGL16_CORRER_PREP,   0.260f,1.006f,0.993f,   4.22f,0.090f,  2.91f},
-  {POSE_XD16_CORRER_VOLTA_GARRAS,  -0.883f,1.004f,0.995f,   4.58f,0.140f,  3.17f},
-  {POSE_XPV13_DASH_FRENTE_PREP,  -1.987f,1.002f,0.998f,   4.82f,0.090f,  3.34f},
-  {POSE_XGL13_DASH_FRENTE_PREP,  -2.954f,1.001f,1.000f,   4.90f,0.140f,  3.40f},
-  {POSE_XSO13_DASH_FRENTE_PREP,  -3.748f,1.000f,1.002f,   4.82f,0.090f,  3.34f},
-  {POSE_XRF13_DASH_FRENTE_PREP,  -4.338f,0.999f,1.003f,   4.58f,0.140f,  3.17f},
-  {POSE_XJ13_DASH_FRENTE_PREP,  -4.701f,0.998f,1.004f,   4.22f,0.090f,  2.91f},
-  {POSE_XRF16_CORRER_PREP,  -4.824f,0.998f,1.004f,   3.80f,0.140f,  2.60f},
-  {POSE_XSO16_CORRER_PREP,  -4.701f,0.998f,1.004f,   3.38f,0.090f,  2.29f},
-  {POSE_XD16_CORRER_PREP_GARRAS,  -4.338f,0.999f,1.003f,   3.02f,0.140f,  2.03f},
-  {POSE_XPV13_CORRER_PREP,  -3.748f,1.000f,1.002f,   2.78f,0.090f,  1.86f},
-  {POSE_XJ13_CORRER_PREP,  -2.954f,1.001f,1.000f,   2.70f,0.140f,  1.80f},
-  {POSE_XRF13_CORRER_PREP,  -1.987f,1.002f,0.998f,   2.78f,0.090f,  1.86f},
-  {POSE_XD13_CORRER_PREP_GARRAS,  -0.883f,1.004f,0.995f,   3.02f,0.140f,  2.03f},
-  {POSE_XD9_CORRER_PASSADA_GARRAS,   0.315f,1.006f,0.993f,   3.38f,0.090f,  2.29f},
-  {POSE_XSO16_CORRER_VOLTA,   1.485f,1.008f,0.990f,   3.80f,0.140f,  2.60f},
-  {POSE_XRF16_CORRER_VOLTA,   0.260f,1.006f,0.993f,   4.22f,0.090f,  2.91f},
-  {POSE_XSO13_CORRER_PREP,  -0.883f,1.004f,0.995f,   4.58f,0.140f,  3.17f},
-  {POSE_XGL13_CORRER_PREP,  -1.987f,1.002f,0.998f,   4.82f,0.090f,  3.34f},
-  {POSE_XSO13_CORRER_VOLTA,  -2.954f,1.001f,1.000f,   4.90f,0.140f,  3.40f},
-  {POSE_XS_CORRIDA_INICIO_LANCO_GARRAS,  -3.748f,1.000f,1.002f,   4.82f,0.090f,  3.34f},
-  {POSE_XRF13_CORRER_VOLTA,  -4.338f,0.999f,1.003f,   4.58f,0.140f,  3.17f},
-  {POSE_XGL13_CORRER_VOLTA,  -4.701f,0.998f,1.004f,   4.22f,0.090f,  2.91f},
-  {POSE_XJ13_CORRER_VOLTA,  -4.824f,0.998f,1.004f,   3.80f,0.140f,  2.60f},
-  {POSE_XPV13_CORRER_VOLTA,  -4.701f,0.998f,1.004f,   3.38f,0.090f,  2.29f},
-  {POSE_XGL16_CORRER_VOLTA,  -4.338f,0.999f,1.003f,   3.02f,0.140f,  2.03f},
-  {POSE_XJ16_CORRER_PREP,  -3.748f,1.000f,1.002f,   2.78f,0.090f,  1.86f},
-  {POSE_XSO20_POUSO_CORRIDA_PREP,  -2.954f,1.001f,1.000,   2.70f,0.140f,  1.80f},
-  {POSE_XSO20_POUSO_CORRIDA_VOLTA,  -2.042f,1.002f,0.998,   2.78f,0.090f,  1.86f},
-  {POSE_XSO21_ESQUIVA_PREP,  -1.007f,1.004f,0.995,   3.02f,0.140f,  2.03f},
-  {POSE_XSO21_ESQUIVA_VOLTA,   0.331f,1.006f,0.993,   3.38f,0.090f,  2.29f} };
+  {POSE_CORRER, -0.300f,1.000f,1.000f,  4.200f,0.000f,  0.00f},
+  {POSE_CORRER, -0.369f,1.000f,1.000f,  4.315f,0.000f,  0.00f},
+  {POSE_CORRER, -0.564f,1.000f,1.000f,  4.412f,0.000f,  0.00f},
+  {POSE_CORRER_B, -0.856f,1.000f,1.000f,  4.477f,0.000f,  0.00f},
+  {POSE_CORRER_B, -1.200f,1.000f,1.000f,  4.500f,0.000f,  0.00f},
+  {POSE_CORRER15, -1.544f,1.000f,1.000f,  4.477f,0.000f,  0.00f},
+  {POSE_CORRER15, -1.836f,1.000f,1.000f,  4.412f,0.000f,  0.00f},
+  {POSE_CORRER15, -2.031f,1.000f,1.000f,  4.315f,0.000f,  0.00f},
+  {POSE_CORRER15_B, -2.100f,1.000f,1.000f,  4.200f,0.000f,  0.00f},
+  {POSE_CORRER15_B, -2.031f,1.000f,1.000f,  4.085f,0.000f,  0.00f},
+  {POSE_CORRER2, -1.836f,1.000f,1.000f,  3.988f,0.000f,  0.00f},
+  {POSE_CORRER2, -1.544f,1.000f,1.000f,  3.923f,0.000f,  0.00f},
+  {POSE_CORRER2, -1.200f,1.000f,1.000f,  3.900f,0.000f,  0.00f},
+  {POSE_CORRER2_B, -0.856f,1.000f,1.000f,  3.923f,0.000f,  0.00f},
+  {POSE_CORRER2_B, -0.564f,1.000f,1.000f,  3.988f,0.000f,  0.00f},
+  {POSE_CORRER_C, -0.369f,1.000f,1.000f,  4.085f,0.000f,  0.00f},
+  {POSE_CORRER_C, -0.300f,1.000f,1.000f,  4.200f,0.000f,  0.00f},
+  {POSE_CORRER_C, -0.369f,1.000f,1.000f,  4.315f,0.000f,  0.00f},
+  {POSE_CORRER25, -0.564f,1.000f,1.000f,  4.412f,0.000f,  0.00f},
+  {POSE_CORRER25, -0.856f,1.000f,1.000f,  4.477f,0.000f,  0.00f},
+  {POSE_CORRER25_B, -1.200f,1.000f,1.000f,  4.500f,0.000f,  0.00f},
+  {POSE_CORRER25_B, -1.544f,1.000f,1.000f,  4.477f,0.000f,  0.00f},
+  {POSE_CORRER25_B, -1.836f,1.000f,1.000f,  4.412f,0.000f,  0.00f},
+  {POSE_CORRER3, -2.031f,1.000f,1.000f,  4.315f,0.000f,  0.00f},
+  {POSE_CORRER3, -2.100f,1.000f,1.000f,  4.200f,0.000f,  0.00f},
+  {POSE_CORRER3_B, -2.031f,1.000f,1.000f,  4.085f,0.000f,  0.00f},
+  {POSE_CORRER3_B, -1.836f,1.000f,1.000f,  3.988f,0.000f,  0.00f},
+  {POSE_CORRER3_B, -1.544f,1.000f,1.000f,  3.923f,0.000f,  0.00f},
+  {POSE_CORRER_D, -1.200f,1.000f,1.000f,  3.900f,0.000f,  0.00f},
+  {POSE_CORRER_D, -0.856f,1.000f,1.000f,  3.923f,0.000f,  0.00f},
+  {POSE_CORRER_E, -0.564f,1.000f,1.000f,  3.988f,0.000f,  0.00f},
+  {POSE_CORRER_E, -0.369f,1.000f,1.000f,  4.085f,0.000f,  0.00f} };
 
 static const QuadroClip CLIP_PULO_DARK[PULO_DARK_QUADROS]={
   {POSE_XJ16_PULAR_PREP,  -2.160f,0.990f,1.016f,   3.40f,0.120f,  1.20f},
@@ -29832,6 +29884,9 @@ static int locoSuave(Fighter*f,QuadroClip*out){
     CLIP_PULO_BATUTA,CLIP_PULO_NUSCAS,CLIP_PULO_PIU,
     CLIP_PULO_MUSHI,CLIP_PULO_ALEX};
   int ci=chBaseClip(f->ch); /* 2.50.0 novos: clip do base */
+  if(ci<0||ci>5) ci=0; /* WALK_CYCLE_2026_12_31: Sombra
+     propria usa a transformacao do Darkness (sprite dela);
+     antes ci=11 lia ANDAR[11]/CORRER[11] fora da tabela */
   if(f->y<0){
     static const float LO[11]={-16.0f,-12.0f,-9.0f,-6.0f,
       -3.5f,-1.5f,1.5f,4.0f,6.5f,9.0f,11.5f};
@@ -32219,14 +32274,15 @@ static int poseBaseAtual(Fighter*f){
        contato->15->passagem->25->voo->25->passagem->15, pros
        dois pes. Mesma passada/fase pelo deslocamento real:
        o pe de apoio continua sem deslizar. */
-    static const int SEQ_A[16]={POSE_ANDAR,POSE_ANDAR15,POSE_ANDAR2,
-      POSE_ANDAR25,POSE_ANDAR3,POSE_ANDAR25,POSE_ANDAR2,POSE_ANDAR15,
-      POSE_ANDAR,POSE_ANDAR15,POSE_ANDAR2,POSE_ANDAR25,POSE_ANDAR3,
-      POSE_ANDAR25,POSE_ANDAR2,POSE_ANDAR15};
-    static const int SEQ_C[16]={POSE_CORRER,POSE_CORRER15,POSE_CORRER2,
-      POSE_CORRER25,POSE_CORRER3,POSE_CORRER25,POSE_CORRER2,POSE_CORRER15,
-      POSE_CORRER,POSE_CORRER15,POSE_CORRER2,POSE_CORRER25,POSE_CORRER3,
-      POSE_CORRER25,POSE_CORRER2,POSE_CORRER15};
+    /* WALK_CYCLE_2026_12_31: generico (Sombra propria) nas
+       10 fases reais contato->descida->passagem->subida->
+       impulso->contato espelhado, sem ping-pong. */
+    static const int SEQ_A[10]={POSE_ANDAR,POSE_ANDAR_B,
+      POSE_ANDAR15,POSE_ANDAR15_B,POSE_ANDAR2,POSE_ANDAR2_B,
+      POSE_ANDAR25,POSE_ANDAR25_B,POSE_ANDAR3,POSE_ANDAR3_B};
+    static const int SEQ_C[10]={POSE_CORRER,POSE_CORRER_B,
+      POSE_CORRER15,POSE_CORRER15_B,POSE_CORRER2,POSE_CORRER2_B,
+      POSE_CORRER25,POSE_CORRER25_B,POSE_CORRER3,POSE_CORRER3_B};
     /* 2.48.0 tempos uniformes tambem no generico (16 tempos) */
     /* 2.37.0 arranque do dash pra frente com quadro
        distinto (dash impulso -> dash2 voo) nos mesmos
@@ -32246,9 +32302,9 @@ static int poseBaseAtual(Fighter*f){
     if(chBaseClip(f->ch)==3) return quadroLocoPiu(f)->pose;
     if(chBaseClip(f->ch)==4) return quadroLocoMushi(f)->pose;
     float frac=f->animFase-(float)floor((double)f->animFase);
-    int passo=(int)(frac*16.0f);
+    int passo=(int)(frac*10.0f);
     if(passo<0) passo=0;
-    if(passo>15) passo=15;
+    if(passo>9) passo=9;
     return f->running?SEQ_C[passo]:SEQ_A[passo];
   }
   /* 1.34.0 pouso em 4 tempos (so livre e parado, antes 2):
@@ -37317,6 +37373,12 @@ static int poseAtual(Fighter*f){
  if(!variantesPosesAtivas) return pose;
  int base=poseBaseB(pose);
  int estado=estadoVariante(f);
+ /* WALK_CYCLE_2026_12_31: andando/correndo a pose e a fase
+    do ciclo (contato/passagem/contato espelhado pela
+    animFase); a substituicao por variante extra_* a cada
+    3 ticks recolocava a mesma perna na frente e quebrava
+    a alternancia. Outros estados seguem com variantes. */
+ if(estado==1||estado==2) return pose;
  int sombra=f->shadow?1:0;
  int quem=sombra?0:f->ch;
  int nVar=0,nRefit=0;
@@ -42689,20 +42751,23 @@ static int introAlexDx(int t,int fatorX){
              (float)(INTRO_PREOCUPA_T-INTRO_ALEX_ANDAR_T))*
              fatorX/100.0f+0.5f);
 }
-/* ciclo de andar completo e SEGURADO, sem fantasma:
-   cadeia real andar/_b/_15/_15_b/2/_2_b/_25/_25_b/3/_3_b
-   e volta (16 quadros, pose segurada 8f, ciclo de 128f;
-   nos 180f da travessia devagar e mais de um ciclo
-   completo ate o Mushi). Um sprite opaco por quadro. */
+/* WALK_CYCLE_2026_12_31: a pose da travessia vem do
+   DESLOCAMENTO real (introAlexDx), nao do tempo: o dx e
+   smoothstep (devagar nas pontas, rapido no meio) e a fase
+   acompanha o chao sem deslizar. Passada do Alex na luta
+   ~217px/ciclo (CHAR_SPD[5]*66) na altura 216; na intro
+   (altura 174) ~175px por ciclo de dois passos. A
+   travessia de 207px da ~1,18 ciclo (2,36 passos, com o
+   contato oposto no meio). Um sprite opaco por quadro,
+   sem fantasma; timeline/posicao final intactas. */
 static int introAlexAndarPose(int t){
-  static const int CICLO[16]={POSE_ANDAR,POSE_ANDAR_B,
+  static const int CICLO[10]={POSE_ANDAR,POSE_ANDAR_B,
     POSE_ANDAR15,POSE_ANDAR15_B,POSE_ANDAR2,POSE_ANDAR2_B,
-    POSE_ANDAR25,POSE_ANDAR25_B,POSE_ANDAR3,POSE_ANDAR3_B,
-    POSE_ANDAR25,POSE_ANDAR25_B,POSE_ANDAR2,POSE_ANDAR2_B,
-    POSE_ANDAR15,POSE_ANDAR15_B};
-  int q=(t-INTRO_ALEX_ANDAR_T)/4; /* DENSIDADE: pose a cada 4f */
+    POSE_ANDAR25,POSE_ANDAR25_B,POSE_ANDAR3,POSE_ANDAR3_B};
+  int dx=introAlexDx(t,100);
+  int q=(int)(dx/175.0f*10.0f);
   if(q<0) q=0;
-  return CICLO[q%16];
+  return CICLO[q%10];
 }
 /* sorteio da variante a cada abertura, sem consumir o RNG
    da luta; AG_INTRO_VARIANTE=0..2 fixa (captura/teste) */
@@ -49540,11 +49605,14 @@ static const IntroElenco INTRO_ELENCO[11]={
   POSE_IDLE25_B,POSE_IDLE3,POSE_IDLE3_B,POSE_IDLE25, \
   POSE_IDLE25_B,POSE_IDLE2,POSE_IDLE2_B,POSE_IDLE15, \
   POSE_IDLE15_B
+/* WALK_CYCLE_2026_12_31: andar no lugar segue o ciclo
+   verdadeiro de 10 fases e continua (16 entradas, mesmo
+   comprimento de cadeia); _R e o ciclo ao contrario. */
 #define INTRO_CAD_ANDAR POSE_ANDAR,POSE_ANDAR_B,POSE_ANDAR15, \
   POSE_ANDAR15_B,POSE_ANDAR2,POSE_ANDAR2_B,POSE_ANDAR25, \
-  POSE_ANDAR25_B,POSE_ANDAR3,POSE_ANDAR3_B,POSE_ANDAR25, \
-  POSE_ANDAR25_B,POSE_ANDAR2,POSE_ANDAR2_B,POSE_ANDAR15, \
-  POSE_ANDAR15_B
+  POSE_ANDAR25_B,POSE_ANDAR3,POSE_ANDAR3_B,POSE_ANDAR, \
+  POSE_ANDAR_B,POSE_ANDAR15,POSE_ANDAR15_B,POSE_ANDAR2, \
+  POSE_ANDAR2_B
 #define INTRO_CAD_AGACH POSE_AGACH,POSE_AGACH_B,POSE_AGACH15, \
   POSE_AGACH15_B,POSE_AGACH2,POSE_AGACH2_B,POSE_AGACH25, \
   POSE_AGACH25_B,POSE_AGACH25,POSE_AGACH2_B,POSE_AGACH2, \
@@ -49613,11 +49681,11 @@ static const IntroElenco INTRO_ELENCO[11]={
   POSE_IDLE3_B,POSE_IDLE3,POSE_IDLE25,POSE_IDLE25_B, \
   POSE_IDLE2,POSE_IDLE2_B,POSE_IDLE15,POSE_IDLE15_B, \
   POSE_IDLE_B,POSE_IDLE
-#define INTRO_CAD_ANDAR_R POSE_ANDAR15_B,POSE_ANDAR15, \
-  POSE_ANDAR2_B,POSE_ANDAR2,POSE_ANDAR25_B,POSE_ANDAR25, \
-  POSE_ANDAR3_B,POSE_ANDAR3,POSE_ANDAR25,POSE_ANDAR25_B, \
-  POSE_ANDAR2,POSE_ANDAR2_B,POSE_ANDAR15,POSE_ANDAR15_B, \
-  POSE_ANDAR_B,POSE_ANDAR
+#define INTRO_CAD_ANDAR_R POSE_ANDAR3_B,POSE_ANDAR3, \
+  POSE_ANDAR25_B,POSE_ANDAR25,POSE_ANDAR2_B,POSE_ANDAR2, \
+  POSE_ANDAR15_B,POSE_ANDAR15,POSE_ANDAR_B,POSE_ANDAR, \
+  POSE_ANDAR3_B,POSE_ANDAR3,POSE_ANDAR25_B,POSE_ANDAR25, \
+  POSE_ANDAR2_B,POSE_ANDAR2
 #define INTRO_CAD_HEADBANG POSE_AGACH_B,POSE_AGACH15, \
   POSE_AGACH2,POSE_AGACH25,POSE_AGACH25_B,POSE_AGACH2_B, \
   POSE_AGACH15_B
@@ -51318,6 +51386,9 @@ static void desenhaCreditos(void){
                  pontosUltimaPosicao==3?"3O LUGAR":"ENTROU");
       else snprintf(buf,sizeof buf,"FORA DO TOP 10 DESTA VEZ");
       textoCSombra(432,388,1,buf,74,222,128); }
+    /* PARIDADE_OBRIGADO_2026_12_31: epilogo igual Mobile/3DS,
+       que ja mostravam o agradecimento; aqui faltava */
+    textoCSombra(432,412,2,"OBRIGADO POR JOGAR!",250,204,21);
   } else {
     painelDiagonal(196,22,248,52,1,1);
     textoCSombra(320,32,4,"CRÉDITOS",250,204,21);
@@ -53735,7 +53806,7 @@ static int testeHeadless(void){
        larguraPose(0,POSE_CAIR,56)!=137||
        larguraPose(0,POSE_CAIR2,154)!=145||
        larguraPose(0,POSE_LEVANTAR,120)!=144||
-       ancoraPose(0,POSE_ANDAR)!=52||
+       ancoraPose(0,POSE_ANDAR)!=50||
        ancoraPose(0,POSE_CAIR)!=45||
        larguraPose(1,POSE_ANDAR,212)!=106||
        larguraPose(1,POSE_PULAR,180)!=68||
@@ -53743,7 +53814,7 @@ static int testeHeadless(void){
        larguraPose(1,POSE_CAIR,56)!=118||
        larguraPose(1,POSE_CAIR2,154)!=131||
        larguraPose(1,POSE_LEVANTAR,120)!=117||
-       ancoraPose(1,POSE_ANDAR)!=54||
+       ancoraPose(1,POSE_ANDAR)!=50||
        ancoraPose(1,POSE_CAIR)!=44||
        larguraPose(2,POSE_ANDAR,212)!=110||
        larguraPose(2,POSE_PULAR,180)!=90||
@@ -53751,7 +53822,7 @@ static int testeHeadless(void){
        larguraPose(2,POSE_CAIR,56)!=146||
        larguraPose(2,POSE_CAIR2,154)!=147||
        larguraPose(2,POSE_LEVANTAR,120)!=113||
-       ancoraPose(2,POSE_ANDAR)!=51||
+       ancoraPose(2,POSE_ANDAR)!=50||
        ancoraPose(2,POSE_CAIR)!=49||
        larguraPose(5,POSE_ANDAR,212)!=104||
        larguraPose(5,POSE_PULAR,180)!=81||
@@ -53767,7 +53838,7 @@ static int testeHeadless(void){
        larguraPose(3,POSE_CAIR,56)!=146||
        larguraPose(3,POSE_CAIR2,154)!=126||
        larguraPose(3,POSE_LEVANTAR,120)!=113||
-       ancoraPose(3,POSE_ANDAR)!=45||
+       ancoraPose(3,POSE_ANDAR)!=50||
        ancoraPose(3,POSE_CAIR)!=50||
        larguraPose(4,POSE_ANDAR,212)!=91||
        larguraPose(4,POSE_PULAR,180)!=83||
@@ -53775,7 +53846,7 @@ static int testeHeadless(void){
        larguraPose(4,POSE_CAIR,56)!=140||
        larguraPose(4,POSE_CAIR2,154)!=132||
        larguraPose(4,POSE_LEVANTAR,120)!=102||
-       ancoraPose(4,POSE_ANDAR)!=53||
+       ancoraPose(4,POSE_ANDAR)!=50||
        ancoraPose(4,POSE_CAIR)!=50) ok=0;
     for(c=0;c<NCHAR;c++)
       if(alturaPose(c,POSE_ANDAR,216)!=212||
@@ -53804,27 +53875,27 @@ static int testeHeadless(void){
     if(larguraPose(0,POSE_CORRER3,208)!=181||
        larguraPose(0,POSE_AGACH2,142)!=128||
        larguraPose(0,POSE_BLOQ,200)!=135||
-       ancoraPose(0,POSE_CORRER)!=56||
+       ancoraPose(0,POSE_CORRER)!=50||
        larguraPose(1,POSE_CORRER3,208)!=141||
        larguraPose(1,POSE_AGACH2,142)!=86||
        larguraPose(1,POSE_BLOQ,200)!=98||
-       ancoraPose(1,POSE_CORRER)!=64||
+       ancoraPose(1,POSE_CORRER)!=50||
        larguraPose(2,POSE_CORRER3,208)!=195||
        larguraPose(2,POSE_AGACH2,142)!=105||
        larguraPose(2,POSE_BLOQ,200)!=123||
-       ancoraPose(2,POSE_CORRER)!=66||
+       ancoraPose(2,POSE_CORRER)!=50||
        larguraPose(5,POSE_CORRER3,208)!=184||
        larguraPose(5,POSE_AGACH2,142)!=90||
        larguraPose(5,POSE_BLOQ,200)!=108||
-       ancoraPose(5,POSE_CORRER)!=65||
+       ancoraPose(5,POSE_CORRER)!=50||
        larguraPose(3,POSE_CORRER3,208)!=189||
        larguraPose(3,POSE_AGACH2,142)!=95||
        larguraPose(3,POSE_BLOQ,200)!=98||
-       ancoraPose(3,POSE_CORRER)!=60||
+       ancoraPose(3,POSE_CORRER)!=50||
        larguraPose(4,POSE_CORRER3,208)!=172||
        larguraPose(4,POSE_AGACH2,142)!=97||
        larguraPose(4,POSE_BLOQ,200)!=130||
-       ancoraPose(4,POSE_CORRER)!=64) ok=0;
+       ancoraPose(4,POSE_CORRER)!=50) ok=0;
     for(c=0;c<NCHAR;c++)
       if(alturaPose(c,POSE_CORRER,216)!=198||
          alturaPose(c,POSE_CORRER3,216)!=208||
@@ -56252,7 +56323,7 @@ static int testeHeadless(void){
         if(ps!=ant){ tVit++; ant=ps; } }
       if(tVit!=72) ok=0; /* 2026-12-22 variantes */ }
     fase=FASE_LUTA; vencedor=-1;
-    if(tIdle!=72||tAndar!=32||tCorrer!=32||tPulo!=31||tSoco!=19||
+    if(tIdle!=72||tAndar!=10||tCorrer!=13 /* WALK_SEM_TREMIDA_2026_12_31: 13 fases reais (c/d/e) */||tPulo!=31||tSoco!=19||
        tChute!=30||tCd!=38|| /* clips 19/30/38, totais 22/32/38 com hold */tHit!=20 /* TRIPLO22_DARKNESS_2026_12_29 dk22 impacto guarda agachado base repetida, pino mantido */ /* TRIPLO21_PV_2026_12_29 pv21 impacto guarda base repetida, pino mantido */ /* TRIPLO21_JAO_2026_12_29 j21 impacto guarda base repetida, pino mantido */ /* TRIPLO21_GIL_2026_12_29 gl21 impacto guarda base repetida, pino mantido */ /* TRIPLO21_RAFAEL_2026_12_29 rf21 impacto guarda base repetida, pino mantido */ /* TRIPLO21_SOMBRA_2026_12_29 so21 impacto guarda base repetida, pino mantido */ /* TRIPLO21_MUSHI_2026_12_29 mu21 impacto guarda base repetida, pino mantido */ /* TRIPLO20_SOMBRA_2026_12_28 so20 bloquear base repetida, pino mantido */ /* TRIPLO20_MUSHI_2026_12_28 mu20 bloquear base repetida, pino mantido */ /* TRIPLO20_PIU_2026_12_28 p20 bloquear base repetida, pino mantido */ /* TRIPLO20_ALEX_2026_12_28 a20 bloquear base repetida, pino mantido */ /* TRIPLO20_NUSCAS_2026_12_28 n20 bloquear base repetida, pino mantido */ /* TRIPLO20_BATUTA_2026_12_28 bt20 bloquear base repetida, pino mantido */ /* TRIPLO20_DARKNESS_2026_12_28 dk20 bloquear base repetida, pino mantido */ /* TRIPLO19_PV_2026_12_28 pv19 apanhar_aereo base repetida, pino mantido */ /* TRIPLO19_JAO_2026_12_28 j19 apanhar_aereo base repetida, pino mantido */ /* TRIPLO19_GIL_2026_12_28 gl19 apanhar_aereo base repetida, pino mantido */ /* TRIPLO19_RAFAEL_2026_12_28 rf19 apanhar_aereo base repetida, pino mantido */ /* TRIPLO19_SOMBRA_2026_12_28 so19 apanhar_aereo base repetida, pino mantido */ /* TRIPLO19_MUSHI_2026_12_28 mu19 apanhar_aereo base repetida, pino mantido */ /* TRIPLO19_PIU_2026_12_28 p19 apanhar_aereo base repetida, pino mantido */ /* TRIPLO19_ALEX_2026_12_28 a19 apanhar_aereo base repetida, pino mantido */ /* TRIPLO19_NUSCAS_2026_12_28 n19 apanhar_aereo base repetida, pino mantido */ /* TRIPLO19_BATUTA_2026_12_28 bt19 apanhar_aereo base repetida, pino mantido */ /* TRIPLO19_DARKNESS_2026_12_28 dk19 apanhar_aereo base repetida, pino mantido */ /* TRIPLO18_PV_2026_12_28 pv18 apanhar base repetida, pino mantido */ /* TRIPLO18_JAO_2026_12_28 j18 apanhar base repetida, pino mantido */ /* TRIPLO18_GIL_2026_12_28 gl18 apanhar base repetida, pino mantido */ /* TRIPLO18_RAFAEL_2026_12_28 rf18 apanhar base repetida, pino mantido */ /* TRIPLO18_SOMBRA_2026_12_28 so18 apanhar +1 pose */ /* TRIPLO18_DARKNESS_2026_12_28 dk18 apanhar +1 pose */||tBloq!=16 /* TRIPLO15_PV_2026_12_28 pv15 bloquear base repetida, pino mantido */ /* TRIPLO10_DARKNESS_2026_12_27 dk10 bloquear firme +1 pose */||tTaunt!=42||
        tEspMin<10||tGarraMin<10) ok=0; /* 1.36.0 golpes/pulo */
     /* frame data EXATO de sempre (startup/ativo/total/dano) */
@@ -56632,7 +56703,7 @@ static int testeHeadless(void){
     for(k=0;k<28;k++){ cenaFrame=k; /* 1.37.0 ciclo 28f */
       int ps=poseAtual(&F[0]); if(ps!=ant){ tGuarda++; ant=ps; } }
     F[0].blocking=0;F[1].x=700;
-    if(tIdle!=72||tAndar!=32||tCorrer!=32||tAgach!=48||
+    if(tIdle!=72||tAndar!=10||tCorrer!=13 /* WALK_SEM_TREMIDA_2026_12_31: 13 fases reais (c/d/e) */||tAgach!=48||
        tGuarda!=28) ok=0; /* 2.43.0 variantes D3 */
     /* pouso 6 tempos e levantar 5, sem achatar */
     { static const int POUSO[7]={POSE_AGACH2,POSE_AGACH25,
@@ -57490,13 +57561,20 @@ static int testeHeadless(void){
       for(t=450;t<=630;t++){ int dx=introAlexDx(t,100);
         if(dx<dxAnt||dx-dxAnt>2) ok=0; dxAnt=dx; }
       /* andar: pose a cada 4f, ciclo completo de 16 */
+      /* WALK_CYCLE_2026_12_31: pose pelo dx (sem deslizar):
+         contato segurado enquanto o smoothstep arranca,
+         contato oposto no meio (540), volta no fim */
       if(introAlexAndarPose(450)!=POSE_ANDAR||
          introAlexAndarPose(453)!=POSE_ANDAR||
-         introAlexAndarPose(454)!=POSE_ANDAR_B||
-         introAlexAndarPose(458)!=POSE_ANDAR15||
-         introAlexAndarPose(466)!=POSE_ANDAR2||
-         introAlexAndarPose(482)!=POSE_ANDAR3||
-         introAlexAndarPose(514)!=POSE_ANDAR) ok=0;
+         introAlexAndarPose(454)!=POSE_ANDAR||
+         introAlexAndarPose(458)!=POSE_ANDAR||
+         introAlexAndarPose(466)!=POSE_ANDAR||
+         introAlexAndarPose(482)!=POSE_ANDAR||
+         introAlexAndarPose(514)!=POSE_ANDAR15_B||
+         introAlexAndarPose(540)!=POSE_ANDAR2_B||
+         introAlexAndarPose(576)!=POSE_ANDAR3_B||
+         introAlexAndarPose(600)!=POSE_ANDAR||
+         introAlexAndarPose(630)!=POSE_ANDAR_B) ok=0;
       /* SEM FANTASMA 23:08 + DESACELERADO 23:19/23:20:
          TODOS com pose segurada 7-9f (Darkness/Nuscas 9f,
          Sombra bem lento 12f), ciclo exclusivo longo
@@ -65242,7 +65320,7 @@ static int testeHeadless(void){
     if(quadroLocoDark(&F[0])!=&CLIP_ANDAR_DARK[3])
       ok=0;
     F[0].running=1; F[0].animFase=0.25f;
-    if(poseBaseB(quadroLocoDark(&F[0])->pose)!=POSE_CORRER3)
+    if(poseBaseB(quadroLocoDark(&F[0])->pose)!=POSE_CORRER15) /* WALK_CYCLE: impulso A */
       ok=0;
     /* pulo: todo o vy com a pose generica das 11
        faixas de antes, caixa de sempre no ar */
@@ -65277,13 +65355,13 @@ static int testeHeadless(void){
     if(poseBaseB(CLIP_IDLE_DARK[22].pose)!=POSE_IDLE3||
        CLIP_IDLE_DARK[22].rot!=-1.92f||
        CLIP_IDLE_DARK[22].escY!=1.009f||
-       CLIP_ANDAR_DARK[0].rot!=2.2f||
-       CLIP_ANDAR_DARK[0].escY!=0.994f||
-       poseBaseB(CLIP_ANDAR_DARK[8].pose)!=POSE_ANDAR3||
-       CLIP_ANDAR_DARK[8].dy!=-2.718f||
-       CLIP_CORRER_DARK[0].escY!=0.990f||
-       poseBaseB(CLIP_CORRER_DARK[8].pose)!=POSE_CORRER3||
-       CLIP_CORRER_DARK[8].dy!=-4.824f||
+       CLIP_ANDAR_DARK[0].rot!=1.100f||
+       CLIP_ANDAR_DARK[0].escY!=1.000f||
+       poseBaseB(CLIP_ANDAR_DARK[8].pose)!=POSE_ANDAR15||
+       CLIP_ANDAR_DARK[8].dy!=-0.450f||
+       CLIP_CORRER_DARK[0].escY!=1.000f||
+       poseBaseB(CLIP_CORRER_DARK[8].pose)!=POSE_CORRER15||
+       CLIP_CORRER_DARK[8].dy!=-2.100f||
        CLIP_PULO_DARK[0].rot!=3.4f||
        CLIP_PULO_DARK[0].escY!=1.016f||
        poseBaseB(CLIP_PULO_DARK[16].pose)!=POSE_PULAR15||
@@ -65293,16 +65371,16 @@ static int testeHeadless(void){
     /* sinal da inclinacao: frente/tras x lados */
     F[0].walkAnim=1; F[0].running=0; F[0].animFase=0;
     F[0].facing=1; F[0].movDir=1;
-    if(anguloClip(&F[0],quadroLocoDark(&F[0]))!=2.2f)
+    if(anguloClip(&F[0],quadroLocoDark(&F[0]))!=1.100f)
       ok=0;
     F[0].movDir=-1;
-    if(anguloClip(&F[0],quadroLocoDark(&F[0]))!=-2.2f)
+    if(anguloClip(&F[0],quadroLocoDark(&F[0]))!=-1.100f)
       ok=0;
     F[0].facing=-1;
-    if(anguloClip(&F[0],quadroLocoDark(&F[0]))!=2.2f)
+    if(anguloClip(&F[0],quadroLocoDark(&F[0]))!=1.100f)
       ok=0;
     F[0].movDir=1;
-    if(anguloClip(&F[0],quadroLocoDark(&F[0]))!=-2.2f)
+    if(anguloClip(&F[0],quadroLocoDark(&F[0]))!=-1.100f)
       ok=0;
     F[0].facing=1; F[0].walkAnim=0;
     /* teto do ghost nos 3 regimes; generico 64 */
@@ -67077,7 +67155,7 @@ static int testeHeadless(void){
     if(quadroLocoBatuta(&F[0])!=&CLIP_ANDAR_BATUTA[3])
       ok=0;
     F[0].running=1; F[0].animFase=0.25f;
-    if(poseBaseB(quadroLocoBatuta(&F[0])->pose)!=POSE_CORRER3)
+    if(poseBaseB(quadroLocoBatuta(&F[0])->pose)!=POSE_CORRER15) /* WALK_CYCLE: impulso A */
       ok=0;
     /* pulo: todo o vy com a pose generica das 11
        faixas de antes, caixa de sempre no ar */
@@ -67133,14 +67211,14 @@ static int testeHeadless(void){
        CLIP_IDLE_BATUTA[22].rot!=-1.96f||
        CLIP_IDLE_BATUTA[22].escY!=1.006f||
        CLIP_IDLE_BATUTA[49].rot!=0.25f||
-       CLIP_ANDAR_BATUTA[0].rot!=2.65f||
-       CLIP_ANDAR_BATUTA[0].escY!=0.989f||
-       poseBaseB(CLIP_ANDAR_BATUTA[8].pose)!=POSE_ANDAR3||
-       CLIP_ANDAR_BATUTA[8].dy!=-1.709f||
-       CLIP_CORRER_BATUTA[0].escY!=0.984f||
-       CLIP_CORRER_BATUTA[0].escX!=1.014f||
-       poseBaseB(CLIP_CORRER_BATUTA[8].pose)!=POSE_CORRER3||
-       CLIP_CORRER_BATUTA[8].dy!=-3.062f||
+       CLIP_ANDAR_BATUTA[0].rot!=0.900f||
+       CLIP_ANDAR_BATUTA[0].escY!=1.000f||
+       poseBaseB(CLIP_ANDAR_BATUTA[8].pose)!=POSE_ANDAR15||
+       CLIP_ANDAR_BATUTA[8].dy!=-0.450f||
+       CLIP_CORRER_BATUTA[0].escY!=1.000f||
+       CLIP_CORRER_BATUTA[0].escX!=1.000f||
+       poseBaseB(CLIP_CORRER_BATUTA[8].pose)!=POSE_CORRER15||
+       CLIP_CORRER_BATUTA[8].dy!=-2.100f||
        CLIP_PULO_BATUTA[0].rot!=3.85f||
        CLIP_PULO_BATUTA[0].escY!=1.011f||
        poseBaseB(CLIP_PULO_BATUTA[16].pose)!=POSE_PULAR15||
@@ -67159,16 +67237,16 @@ static int testeHeadless(void){
     /* sinal da inclinacao: frente/tras x lados */
     F[0].walkAnim=1; F[0].running=0; F[0].animFase=0;
     F[0].facing=1; F[0].movDir=1;
-    if(anguloClip(&F[0],quadroLocoBatuta(&F[0]))!=2.65f)
+    if(anguloClip(&F[0],quadroLocoBatuta(&F[0]))!=0.900f)
       ok=0;
     F[0].movDir=-1;
-    if(anguloClip(&F[0],quadroLocoBatuta(&F[0]))!=-2.65f)
+    if(anguloClip(&F[0],quadroLocoBatuta(&F[0]))!=-0.900f)
       ok=0;
     F[0].facing=-1;
-    if(anguloClip(&F[0],quadroLocoBatuta(&F[0]))!=2.65f)
+    if(anguloClip(&F[0],quadroLocoBatuta(&F[0]))!=0.900f)
       ok=0;
     F[0].movDir=1;
-    if(anguloClip(&F[0],quadroLocoBatuta(&F[0]))!=-2.65f)
+    if(anguloClip(&F[0],quadroLocoBatuta(&F[0]))!=-0.900f)
       ok=0;
     F[0].facing=1; F[0].walkAnim=0;
     /* teto do ghost nos 4 regimes; generico 64 */
@@ -69119,7 +69197,7 @@ static int testeHeadless(void){
     if(quadroLocoNuscas(&F[0])!=&CLIP_ANDAR_NUSCAS[3])
       ok=0;
     F[0].running=1; F[0].animFase=0.25f;
-    if(poseBaseB(quadroLocoNuscas(&F[0])->pose)!=POSE_CORRER3)
+    if(poseBaseB(quadroLocoNuscas(&F[0])->pose)!=POSE_CORRER15) /* WALK_CYCLE: impulso A */
       ok=0;
     /* pulo: todo o vy com a pose generica das 11
        faixas de antes, caixa de sempre no ar */
@@ -69176,14 +69254,14 @@ static int testeHeadless(void){
        CLIP_IDLE_NUSCAS[22].rot!=-2.59f||
        CLIP_IDLE_NUSCAS[22].escY!=1.012f||
        CLIP_IDLE_NUSCAS[49].rot!=2.59f||
-       CLIP_ANDAR_NUSCAS[0].rot!=2.53f||
-       CLIP_ANDAR_NUSCAS[0].escY!=0.993f||
-       poseBaseB(CLIP_ANDAR_NUSCAS[8].pose)!=POSE_ANDAR3||
-       CLIP_ANDAR_NUSCAS[8].dy!=-3.382f||
-       CLIP_CORRER_NUSCAS[0].escY!=0.988f||
-       CLIP_CORRER_NUSCAS[0].escX!=1.006f||
-       poseBaseB(CLIP_CORRER_NUSCAS[8].pose)!=POSE_CORRER3||
-       CLIP_CORRER_NUSCAS[8].dy!=-5.999f||
+       CLIP_ANDAR_NUSCAS[0].rot!=1.000f||
+       CLIP_ANDAR_NUSCAS[0].escY!=1.000f||
+       poseBaseB(CLIP_ANDAR_NUSCAS[8].pose)!=POSE_ANDAR15||
+       CLIP_ANDAR_NUSCAS[8].dy!=-0.350f||
+       CLIP_CORRER_NUSCAS[0].escY!=1.000f||
+       CLIP_CORRER_NUSCAS[0].escX!=1.000f||
+       poseBaseB(CLIP_CORRER_NUSCAS[8].pose)!=POSE_CORRER15||
+       CLIP_CORRER_NUSCAS[8].dy!=-2.300f||
        CLIP_PULO_NUSCAS[0].rot!=4.25f||
        CLIP_PULO_NUSCAS[0].escY!=1.020f||
        poseBaseB(CLIP_PULO_NUSCAS[16].pose)!=POSE_PULAR15||
@@ -69202,16 +69280,16 @@ static int testeHeadless(void){
     /* sinal da inclinacao: frente/tras x lados */
     F[0].walkAnim=1; F[0].running=0; F[0].animFase=0;
     F[0].facing=1; F[0].movDir=1;
-    if(anguloClip(&F[0],quadroLocoNuscas(&F[0]))!=2.53f)
+    if(anguloClip(&F[0],quadroLocoNuscas(&F[0]))!=1.000f)
       ok=0;
     F[0].movDir=-1;
-    if(anguloClip(&F[0],quadroLocoNuscas(&F[0]))!=-2.53f)
+    if(anguloClip(&F[0],quadroLocoNuscas(&F[0]))!=-1.000f)
       ok=0;
     F[0].facing=-1;
-    if(anguloClip(&F[0],quadroLocoNuscas(&F[0]))!=2.53f)
+    if(anguloClip(&F[0],quadroLocoNuscas(&F[0]))!=1.000f)
       ok=0;
     F[0].movDir=1;
-    if(anguloClip(&F[0],quadroLocoNuscas(&F[0]))!=-2.53f)
+    if(anguloClip(&F[0],quadroLocoNuscas(&F[0]))!=-1.000f)
       ok=0;
     F[0].facing=1; F[0].walkAnim=0;
     /* teto do ghost nos 4 regimes; generico 64 */
@@ -71196,7 +71274,7 @@ static int testeHeadless(void){
     if(quadroLocoAlex(&F[0])!=&CLIP_ANDAR_ALEX[3])
       ok=0;
     F[0].running=1; F[0].animFase=0.25f;
-    if(poseBaseB(quadroLocoAlex(&F[0])->pose)!=POSE_CORRER3)
+    if(poseBaseB(quadroLocoAlex(&F[0])->pose)!=POSE_CORRER15) /* WALK_CYCLE: impulso A */
       ok=0;
     /* pulo: todo o vy com a pose generica das 11
        faixas de antes, caixa de sempre no ar */
@@ -71253,14 +71331,14 @@ static int testeHeadless(void){
        CLIP_IDLE_ALEX[22].rot!=-1.86f||
        CLIP_IDLE_ALEX[22].escY!=1.004f||
        CLIP_IDLE_ALEX[49].rot!=1.86f||
-       CLIP_ANDAR_ALEX[0].rot!=2.94f||
-       CLIP_ANDAR_ALEX[0].escY!=0.988f||
-       poseBaseB(CLIP_ANDAR_ALEX[8].pose)!=POSE_ANDAR3||
-       CLIP_ANDAR_ALEX[8].dy!=-0.286f||
-       CLIP_CORRER_ALEX[0].escY!=0.985f||
-       CLIP_CORRER_ALEX[0].escX!=0.970f||
-       poseBaseB(CLIP_CORRER_ALEX[8].pose)!=POSE_CORRER3||
-       CLIP_CORRER_ALEX[8].dy!=-2.514f||
+       CLIP_ANDAR_ALEX[0].rot!=1.300f||
+       CLIP_ANDAR_ALEX[0].escY!=1.000f||
+       poseBaseB(CLIP_ANDAR_ALEX[8].pose)!=POSE_ANDAR15||
+       CLIP_ANDAR_ALEX[8].dy!=-0.450f||
+       CLIP_CORRER_ALEX[0].escY!=1.000f||
+       CLIP_CORRER_ALEX[0].escX!=1.000f||
+       poseBaseB(CLIP_CORRER_ALEX[8].pose)!=POSE_CORRER15||
+       CLIP_CORRER_ALEX[8].dy!=-2.100f||
        CLIP_PULO_ALEX[0].rot!=3.48f||
        CLIP_PULO_ALEX[0].escY!=1.018f||
        poseBaseB(CLIP_PULO_ALEX[16].pose)!=POSE_PULAR15||
@@ -71279,16 +71357,16 @@ static int testeHeadless(void){
     /* sinal da inclinacao: frente/tras x lados */
     F[0].walkAnim=1; F[0].running=0; F[0].animFase=0;
     F[0].facing=1; F[0].movDir=1;
-    if(anguloClip(&F[0],quadroLocoAlex(&F[0]))!=2.94f)
+    if(anguloClip(&F[0],quadroLocoAlex(&F[0]))!=1.300f)
       ok=0;
     F[0].movDir=-1;
-    if(anguloClip(&F[0],quadroLocoAlex(&F[0]))!=-2.94f)
+    if(anguloClip(&F[0],quadroLocoAlex(&F[0]))!=-1.300f)
       ok=0;
     F[0].facing=-1;
-    if(anguloClip(&F[0],quadroLocoAlex(&F[0]))!=2.94f)
+    if(anguloClip(&F[0],quadroLocoAlex(&F[0]))!=1.300f)
       ok=0;
     F[0].movDir=1;
-    if(anguloClip(&F[0],quadroLocoAlex(&F[0]))!=-2.94f)
+    if(anguloClip(&F[0],quadroLocoAlex(&F[0]))!=-1.300f)
       ok=0;
     F[0].facing=1; F[0].walkAnim=0;
     /* teto do ghost nos 4 regimes; generico 64 */
@@ -73369,7 +73447,7 @@ static int testeHeadless(void){
     if(quadroLocoPiu(&F[0])!=&CLIP_ANDAR_PIU[3])
       ok=0;
     F[0].running=1; F[0].animFase=0.25f;
-    if(poseBaseB(quadroLocoPiu(&F[0])->pose)!=POSE_CORRER3)
+    if(poseBaseB(quadroLocoPiu(&F[0])->pose)!=POSE_CORRER15) /* WALK_CYCLE: impulso A */
       ok=0;
     /* pulo: todo o vy com a pose generica das 11
        faixas de antes, caixa de sempre no ar */
@@ -73426,14 +73504,14 @@ static int testeHeadless(void){
        CLIP_IDLE_PIU[22].rot!=-2.42f||
        CLIP_IDLE_PIU[22].escY!=1.010f||
        CLIP_IDLE_PIU[49].rot!=2.42f||
-       CLIP_ANDAR_PIU[0].rot!=2.70f||
-       CLIP_ANDAR_PIU[0].escY!=0.984f||
-       poseBaseB(CLIP_ANDAR_PIU[8].pose)!=POSE_ANDAR3||
-       CLIP_ANDAR_PIU[8].dy!=-0.496f||
-       CLIP_CORRER_PIU[0].escY!=0.980f||
-       CLIP_CORRER_PIU[0].escX!=0.989f||
-       poseBaseB(CLIP_CORRER_PIU[8].pose)!=POSE_CORRER3||
-       CLIP_CORRER_PIU[8].dy!=-3.262f||
+       CLIP_ANDAR_PIU[0].rot!=1.200f||
+       CLIP_ANDAR_PIU[0].escY!=1.000f||
+       poseBaseB(CLIP_ANDAR_PIU[8].pose)!=POSE_ANDAR15||
+       CLIP_ANDAR_PIU[8].dy!=-0.250f||
+       CLIP_CORRER_PIU[0].escY!=1.000f||
+       CLIP_CORRER_PIU[0].escX!=1.000f||
+       poseBaseB(CLIP_CORRER_PIU[8].pose)!=POSE_CORRER15||
+       CLIP_CORRER_PIU[8].dy!=-2.300f||
        CLIP_PULO_PIU[0].rot!=4.00f||
        CLIP_PULO_PIU[0].escY!=1.022f||
        poseBaseB(CLIP_PULO_PIU[16].pose)!=POSE_PULAR15||
@@ -73452,16 +73530,16 @@ static int testeHeadless(void){
     /* sinal da inclinacao: frente/tras x lados */
     F[0].walkAnim=1; F[0].running=0; F[0].animFase=0;
     F[0].facing=1; F[0].movDir=1;
-    if(anguloClip(&F[0],quadroLocoPiu(&F[0]))!=2.70f)
+    if(anguloClip(&F[0],quadroLocoPiu(&F[0]))!=1.200f)
       ok=0;
     F[0].movDir=-1;
-    if(anguloClip(&F[0],quadroLocoPiu(&F[0]))!=-2.70f)
+    if(anguloClip(&F[0],quadroLocoPiu(&F[0]))!=-1.200f)
       ok=0;
     F[0].facing=-1;
-    if(anguloClip(&F[0],quadroLocoPiu(&F[0]))!=2.70f)
+    if(anguloClip(&F[0],quadroLocoPiu(&F[0]))!=1.200f)
       ok=0;
     F[0].movDir=1;
-    if(anguloClip(&F[0],quadroLocoPiu(&F[0]))!=-2.70f)
+    if(anguloClip(&F[0],quadroLocoPiu(&F[0]))!=-1.200f)
       ok=0;
     F[0].facing=1; F[0].walkAnim=0;
     /* teto do ghost nos 4 regimes; generico 64 */
@@ -75643,7 +75721,7 @@ static int testeHeadless(void){
           const QuadroClip*q=&TABS[t][i2];
           float extra=q->dy-
             0.75f*POSE_ALT[q->pose]*(1.0f-q->escY);
-          if(extra<-1.56f||extra>0.36f||
+          if(extra<-1.91f||extra>0.36f|| /* WALK_SEM_TREMIDA: dy correr senoidal -0,10..-1,90 */
              q->escY<0.957f||q->escY>1.017f||
              q->escX<0.987f||q->escX>1.000f||
              q->rot<-3.21f||q->rot>4.76f||
@@ -75703,7 +75781,7 @@ static int testeHeadless(void){
     if(quadroLocoMushi(&F[0])!=&CLIP_ANDAR_MUSHI[3])
       ok=0;
     F[0].running=1; F[0].animFase=0.25f;
-    if(poseBaseB(quadroLocoMushi(&F[0])->pose)!=POSE_CORRER3)
+    if(poseBaseB(quadroLocoMushi(&F[0])->pose)!=POSE_CORRER15) /* WALK_CYCLE: impulso A */
       ok=0;
     /* pulo: todo o vy com a pose generica das 11
        faixas de antes, caixa de sempre no ar */
@@ -75762,14 +75840,14 @@ static int testeHeadless(void){
        CLIP_IDLE_MUSHI[22].rot!=-1.55f||
        CLIP_IDLE_MUSHI[22].escY!=1.004f||
        CLIP_IDLE_MUSHI[49].rot!=1.05f||
-       CLIP_ANDAR_MUSHI[0].rot!=2.10f||
-       CLIP_ANDAR_MUSHI[0].escY!=0.986f||
-       poseBaseB(CLIP_ANDAR_MUSHI[8].pose)!=POSE_ANDAR3||
-       CLIP_ANDAR_MUSHI[8].dy!=0.463f||
-       CLIP_CORRER_MUSHI[0].escY!=0.980f||
-       CLIP_CORRER_MUSHI[0].escX!=0.990f||
-       poseBaseB(CLIP_CORRER_MUSHI[8].pose)!=POSE_CORRER3||
-       CLIP_CORRER_MUSHI[8].dy!=-0.146f||
+       CLIP_ANDAR_MUSHI[0].rot!=1.000f||
+       CLIP_ANDAR_MUSHI[0].escY!=1.000f||
+       poseBaseB(CLIP_ANDAR_MUSHI[8].pose)!=POSE_ANDAR15||
+       CLIP_ANDAR_MUSHI[8].dy!=-0.450f||
+       CLIP_CORRER_MUSHI[0].escY!=1.000f||
+       CLIP_CORRER_MUSHI[0].escX!=1.000f||
+       poseBaseB(CLIP_CORRER_MUSHI[8].pose)!=POSE_CORRER15||
+       CLIP_CORRER_MUSHI[8].dy!=-1.900f||
        CLIP_PULO_MUSHI[0].rot!=3.20f||
        CLIP_PULO_MUSHI[0].escY!=1.016f||
        poseBaseB(CLIP_PULO_MUSHI[16].pose)!=POSE_PULAR15||
@@ -75792,16 +75870,16 @@ static int testeHeadless(void){
     /* sinal da inclinacao: frente/tras x lados */
     F[0].walkAnim=1; F[0].running=0; F[0].animFase=0;
     F[0].facing=1; F[0].movDir=1;
-    if(anguloClip(&F[0],quadroLocoMushi(&F[0]))!=2.10f)
+    if(anguloClip(&F[0],quadroLocoMushi(&F[0]))!=1.000f)
       ok=0;
     F[0].movDir=-1;
-    if(anguloClip(&F[0],quadroLocoMushi(&F[0]))!=-2.10f)
+    if(anguloClip(&F[0],quadroLocoMushi(&F[0]))!=-1.000f)
       ok=0;
     F[0].facing=-1;
-    if(anguloClip(&F[0],quadroLocoMushi(&F[0]))!=2.10f)
+    if(anguloClip(&F[0],quadroLocoMushi(&F[0]))!=1.000f)
       ok=0;
     F[0].movDir=1;
-    if(anguloClip(&F[0],quadroLocoMushi(&F[0]))!=-2.10f)
+    if(anguloClip(&F[0],quadroLocoMushi(&F[0]))!=-1.000f)
       ok=0;
     F[0].facing=1; F[0].walkAnim=0;
     /* teto do ghost nos 4 regimes; Piu segue no dele */
@@ -80234,7 +80312,7 @@ static int testeHeadless(void){
     if(NPOSE!=5358||TEX_MAX!=6017||strcmp(VERSAO,"2.480.0")) ok=0;
     for(i=0;i<4;i++){
       if(larguraPose(0,novos[i],216)!=larguraPose(0,bases[i],216)) ok=0;
-      if(ancoraPose(0,novos[i])!=ancoraPose(0,bases[i])) ok=0;
+      if(familiaPose(bases[i])!=1&&familiaPose(bases[i])!=2&&ancoraPose(0,novos[i])!=ancoraPose(0,bases[i])) ok=0; /* WALK_SEM_TREMIDA: base loco ancora unica 50 */
       if(POSE_ALT[novos[i]]!=POSE_ALT[bases[i]]) ok=0;
     }
     if(strcmp(POSE_NAME[POSE_ESP25_B],"especial25_b")||
@@ -80282,7 +80360,7 @@ static int testeHeadless(void){
       if(base<0||base>=71) ok=0;
       if(familiaPose(i)!=familiaPose(base)) ok=0;
       /* 2.122.0 pose larga: exibicao da base x permille */
-      if(!poseRefit(i)){ if(abs(larguraPose(0,i,216)*1000/permillePoseLarga(0,i)-larguraPose(0,base,216)*1000/permillePoseLarga(0,base))>1) ok=0; if(ancoraPose(0,i)!=ancoraPose(0,base)) ok=0; if(POSE_ALT[i]!=POSE_ALT[base]) ok=0; } /* 2.471.0 refit geometria natural */
+      if(!poseRefit(i)){ if(abs(larguraPose(0,i,216)*1000/permillePoseLarga(0,i)-larguraPose(0,base,216)*1000/permillePoseLarga(0,base))>1) ok=0; if(familiaPose(base)!=1&&familiaPose(base)!=2&&ancoraPose(0,i)!=ancoraPose(0,base)) ok=0; if(POSE_ALT[i]!=POSE_ALT[base]) ok=0; } /* 2.471.0 refit geometria natural */
       if(posePropriaSombra(i)) ok=0; /* Sombra veste o copiado */
     }
     if(strcmp(POSE_NAME[POSE_IDLE_B],"idle_b")||
@@ -80338,7 +80416,7 @@ static int testeHeadless(void){
       if(base<0||base>=71) ok=0;
       if(familiaPose(i)!=familiaPose(base)) ok=0;
       /* 2.122.0 pose larga: exibicao da base x permille */
-      if(!poseRefit(i)){ if(abs(larguraPose(0,i,216)*1000/permillePoseLarga(0,i)-larguraPose(0,base,216)*1000/permillePoseLarga(0,base))>1) ok=0; if(ancoraPose(0,i)!=ancoraPose(0,base)) ok=0; if(POSE_ALT[i]!=POSE_ALT[base]) ok=0; } /* 2.471.0 refit geometria natural */
+      if(!poseRefit(i)){ if(abs(larguraPose(0,i,216)*1000/permillePoseLarga(0,i)-larguraPose(0,base,216)*1000/permillePoseLarga(0,base))>1) ok=0; if(familiaPose(base)!=1&&familiaPose(base)!=2&&ancoraPose(0,i)!=ancoraPose(0,base)) ok=0; if(POSE_ALT[i]!=POSE_ALT[base]) ok=0; } /* 2.471.0 refit geometria natural */
       if(posePropriaSombra(i)) ok=0; /* Sombra veste o copiado */
     }
     if(strcmp(POSE_NAME[POSE_AGACH_D],"agachar_d")||
@@ -80481,6 +80559,55 @@ static int testeHeadless(void){
       fxParticula(FX_SPEED,400,370,-5.5f,0,8,30,2,0,0,1);
       if(contaFX(FX_SPEED)!=1||rngState!=rngAntes) ok=0;
       memset(part,0,sizeof part);
+    }
+    /* WALK_CYCLE_2026_12_31: ordem das fases, sem fantasma,
+       escala constante, dx=0, correcao fixa, variante nao
+       rouba andar/correr e Sombra interpola sem ler fora */
+    { static const int ESP_A[10]={POSE_ANDAR,POSE_ANDAR_B,
+        POSE_ANDAR15,POSE_ANDAR15_B,POSE_ANDAR2,POSE_ANDAR2_B,
+        POSE_ANDAR25,POSE_ANDAR25_B,POSE_ANDAR3,POSE_ANDAR3_B};
+      static const int ESP_C[13]={POSE_CORRER,POSE_CORRER_B,
+        POSE_CORRER15,POSE_CORRER15_B,POSE_CORRER2,
+        POSE_CORRER2_B,POSE_CORRER_C,POSE_CORRER25,
+        POSE_CORRER25_B,POSE_CORRER3,POSE_CORRER3_B,
+        POSE_CORRER_D,POSE_CORRER_E};
+      static const int SUB[10]={0,4,7,10,13,16,20,23,26,29};
+      static const int SUB_C[13]={0,3,5,8,10,13,15,18,20,23,25,28,30};
+      int i2;
+      for(i2=0;i2<10;i2++){
+        if(CLIP_ANDAR_DARK[SUB[i2]].pose!=ESP_A[i2]) ok=0;
+        if(CLIP_ANDAR_ALEX[SUB[i2]].pose!=ESP_A[i2]) ok=0; }
+      for(i2=0;i2<13;i2++){
+        if(CLIP_CORRER_DARK[SUB_C[i2]].pose!=ESP_C[i2]) ok=0;
+        if(CLIP_CORRER_ALEX[SUB_C[i2]].pose!=ESP_C[i2]) ok=0; }
+      for(i2=0;i2<32;i2++){
+        if(CLIP_ANDAR_DARK[i2].ghost!=0.0f||
+           CLIP_ANDAR_DARK[i2].escX!=1.0f||
+           CLIP_ANDAR_DARK[i2].escY!=1.0f||
+           CLIP_ANDAR_DARK[i2].dx!=0.0f||
+           CLIP_CORRER_ALEX[i2].ghost!=0.0f||
+           CLIP_CORRER_ALEX[i2].escX!=1.0f||
+           CLIP_CORRER_ALEX[i2].escY!=1.0f||
+           CLIP_CORRER_ALEX[i2].dx!=0.0f) ok=0; }
+      if(fabsf(correcaoConteudo(0,POSE_ANDAR,POSE_ANDAR)-
+               215.0f/212.0f)>0.001f) ok=0;
+      if(fabsf(correcaoConteudo(0,POSE_CORRER,POSE_CORRER)-
+               215.0f/198.0f)>0.001f) ok=0;
+      if(fabsf(correcaoConteudo(0,POSE_CORRER3,POSE_CORRER3)-
+               215.0f/208.0f)>0.001f) ok=0;
+      F[0].ch=0; F[0].act=ACT_NONE; F[0].y=0; F[0].crouch=0;
+      F[0].blocking=0; F[0].running=0; F[0].walkAnim=1;
+      F[0].animFase=0.5f; F[0].shadow=0;
+      variantesPosesAtivas=1;
+      if(poseAtual(&F[0])!=POSE_ANDAR2_B) ok=0;
+      F[0].running=1;
+      if(poseAtual(&F[0])!=POSE_CORRER_C) ok=0; /* 13 fases */
+      variantesPosesAtivas=0;
+      F[0].ch=CH_SOMBRA; F[0].running=0; F[0].walkAnim=1;
+      F[0].animFase=0.5f;
+      if(poseAtual(&F[0])!=POSE_ANDAR2_B) ok=0;
+      if(!locoSuave(&F[0],&suave)) ok=0;
+      F[0].ch=0; F[0].running=0; F[0].walkAnim=0;
     }
     printf("locomocao/intro 2.48.0: passada Darkness %.0f/%.0fpx "
            "Batuta %.0f/%.0fpx (ciclo 66f/42f), tempos uniformes, "

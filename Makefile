@@ -18,8 +18,10 @@ SRC = src/main.c src/lodepng.c src/log_jogo.c
 all: aquela-galera-host
 
 # Intro aprovada + Piu reais via base64 em tools/: decodifica pra gamedata/
-# Walk/run sem tremida (2026-12-31): overlay de 276 PNGs andar/correr
-# (12 lutadores x 23 slots, ancora unica 50%) em zip base64 partido;
+# Walk/run continuo (2027-01-01, trajetoria dos pes; antes sem
+# tremida + melhorado 2026-12-31): overlay de 276 PNGs
+# andar/correr (12 lutadores x 23 slots, ancora unica 50%, correr com
+# 2 contatos/ciclo, spacing monotonico, contra-balanco) em zip b64;
 # extrai por cima dos sprites dos zips partidos (make teste/aarch64
 # rodam isto DEPOIS da extracao no CI, entao o overlay vence).
 decodificar-assets:
@@ -39,6 +41,11 @@ decodificar-assets:
 		tools/walk-sem-tremida-sprites.zip.b64.part09 \
 		| base64 -d > tools/walk-sem-tremida-sprites.zip
 	unzip -o -q tools/walk-sem-tremida-sprites.zip -d .
+	# Bandana Alex extra_a12_soco_* (2026-12-31): parte2.zip e binario
+	# e nao sobe pelo push-files UTF-8; overlay b64 pequeno extraido
+	# DEPOIS dos zips partidos do CI, entao vence o parte2 antigo.
+	base64 -d tools/alex-bandana-soco-2026-12-31.zip.b64 > tools/alex-bandana-soco-2026-12-31.zip
+	unzip -o -q tools/alex-bandana-soco-2026-12-31.zip -d .
 	ls -lh gamedata/riff-intro-metal.wav gamedata/piu-pato.wav gamedata/narrador/vozes.adpcm tools/walk-sem-tremida-sprites.zip
 
 aquela-galera-host: $(SRC) src/lodepng.h src/log_jogo.h

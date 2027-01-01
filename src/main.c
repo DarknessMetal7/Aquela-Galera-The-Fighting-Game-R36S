@@ -80792,7 +80792,7 @@ static int testeHeadless(void){
     static const int bases[4]={POSE_ESP25,POSE_SOCO,POSE_SOC02,POSE_SOC015};
     static const int novos[4]={POSE_ESP25_B,POSE_SOCO_B,POSE_SOC02_B,
                                POSE_SOC015_B};
-    if(NPOSE!=5358||TEX_MAX!=6017||strcmp(VERSAO,"2.483.0")) ok=0;
+    if(NPOSE!=5358||TEX_MAX!=6017||strcmp(VERSAO,"2.484.0")) ok=0;
     for(i=0;i<4;i++){
       if(larguraPose(0,novos[i],216)!=larguraPose(0,bases[i],216)) ok=0;
       if(familiaPose(bases[i])!=1&&familiaPose(bases[i])!=2&&ancoraPose(0,novos[i])!=ancoraPose(0,bases[i])) ok=0; /* WALK_SEM_TREMIDA: base loco ancora unica 50 */
@@ -80838,7 +80838,7 @@ static int testeHeadless(void){
       {CLIP_GARRA_DARK2,GARRA_DARK2_FRAMES,12},
       {CLIP_SUPER_DARK,SUPER_DARK_FRAMES,15}};
     if(NPOSE!=5358||TEX_MAX!=6017||NPOSE+659!=TEX_MAX||
-       strcmp(VERSAO,"2.483.0")) ok=0;
+       strcmp(VERSAO,"2.484.0")) ok=0;
     for(i=99;i<NPOSE;i++){ int base=poseBaseB(i);
       if(base<0||base>=71) ok=0;
       if(familiaPose(i)!=familiaPose(base)) ok=0;
@@ -80894,7 +80894,7 @@ static int testeHeadless(void){
       {CLIP_CHUTE_BAIXO_DARK,CHUTE_DARK_FRAMES,11},
       {CLIP_APANHAR_BAIXO_DARK,APANHAR_DARK_QUADROS,11}};
     if(NPOSE!=5358||TEX_MAX!=6017||NPOSE+659!=TEX_MAX||
-       strcmp(VERSAO,"2.483.0")) ok=0;
+       strcmp(VERSAO,"2.484.0")) ok=0;
     for(i=144;i<NPOSE;i++){ int base=poseBaseB(i);
       if(base<0||base>=71) ok=0;
       if(familiaPose(i)!=familiaPose(base)) ok=0;

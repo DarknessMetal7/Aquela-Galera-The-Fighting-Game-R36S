@@ -8709,10 +8709,12 @@ static int dificuldadeOpcao=1; /* padrao Normal */
      CEN_TERROR=3 no fim do enum: IDs 0/1/2, config e
      replay/snapshot antigos intactos.
    - Arcade conta do FIM pra tras: chefao (ultima etapa)
-     sempre TERROR, penultimo (Darkness) sempre PRACA,
-     antes gira os 3 comuns sem repetir vizinho (total 6:
-     Pratica Praca Usina Pratica Praca Terror; total 7:
-     Usina Pratica Praca Usina Pratica Praca Terror).
+     sempre TERROR; adversario com palco aprovado usa o
+     dele (Darkness penultimo = Usina); sem palco proprio
+     (Nuscas/Alex/Piu/PV) gira os comuns igual Mobile/3DS
+     (total 6: noite Garage Amarelinho manha tarde
+     Terror; total 7: Usina noite Garage Amarelinho
+     manha tarde Terror).
    - Sobrevivencia gira os 3 comuns por onda (1 Praca,
      2 Usina, 3 Pratica, 4 Praca...), mas a onda do
      Sombra (chefao) e sempre no Terror. */
@@ -8734,7 +8736,12 @@ static int cenarioArcade(int etapa,int total){
   etapa=clampi(etapa,0,total-1);
   doFim=total-1-etapa; /* 0 chefao, 1 penultimo, 2 antepenultimo */
   if(doFim==0) return CEN_TERROR; /* 2.37.3 chefao no Terror */
-  { static const int G[6]={CEN_PRACA,CEN_PRATICA,CEN_USINA,
+  { /* 2027-01-02 paridade Mobile/3DS: G[doFim%6] =
+       Usina/tarde/manha/Amarelinho/Garage/noite (era
+       tarde/manha/Usina/...: Nuscas/Alex/Piu/PV, sem
+       cenario proprio aprovado, caiam em palco
+       diferente das irmas no Arcade aleatorio) */
+    static const int G[6]={CEN_USINA,CEN_PRACA,CEN_PRATICA,
       CEN_AMARELINHO,CEN_GARAGE,CEN_PRACA_NOITE};
     return G[doFim%6]; }
 }
@@ -9836,6 +9843,19 @@ static int apresentacaoLutemT(void){
 /* vencedor (-1 nenhum, 0/1) declarado junto do placar, acima */
 static void anuncia(const char*t,int frames){
   snprintf(anuncio,sizeof anuncio,"%s",t); anuncioT=frames; }
+/* APRESENTACAO_ROUND_DEPOIS_2027_01_02: no round 1
+   sequenciado o texto ROUND/especial NAO fica por cima
+   das frases (era anuncioIntroT inteiro; o especial de
+   80f ainda expirava antes do LUTEM): fica pendente e
+   entra so nos 31 ticks depois da frase do P2, antes do
+   LUTEM, igual Mobile/3DS. Rounds 2+ imediato, como era. */
+static char anuncioIntroPendente[64];
+static void anunciaIntro(const char*t,int frames){
+  if(apresentacaoRound1()){
+    snprintf(anuncioIntroPendente,
+             sizeof anuncioIntroPendente,"%s",t);
+    anuncio[0]=0; anuncioT=0; }
+  else anuncia(t,frames); }
 /* 2.83.0 um aviso central por vez: com anuncio grande na
    tela (LUTEM!/K.O./desbloqueio), aviso de golpe, nome do
    super e DESAFIO COMPLETO esperam, sem empilhar texto */
@@ -10408,6 +10428,7 @@ static void iniciaRound(void){
      Sobrevivencia reaplicam depois do iniciaRound */
   F[0].energy=0; F[1].energy=0;
   fase=FASE_INTRO; faseT=0; timerF=tempoRoundFrames(modo);
+  anuncioIntroPendente[0]=0;
   /* SEIS_POR_CENTO texto ROUND dura a apresentacao inteira
      (sequenciada no round 1, curta nos rounds 2+) */
   anuncioIntroT=apresentacaoLutemT()-1;
@@ -10431,13 +10452,13 @@ static void iniciaRound(void){
     snprintf(buf,sizeof buf,ehChefao()?
              "ONDA %d: A SOMBRA!":"ONDA %d!",
              sobrevivenciaOnda);
-    anuncia(buf,anuncioIntroT);
+    anunciaIntro(buf,anuncioIntroT);
   } else if(ehChefao()||
           (arcadeEhTime()&&arcadeTotal>0&&
            arcadeEtapa==arcadeTotal-2)||
           (modo==MODO_ARCADE&&arcadeTotal>0&&
            arcadeEtapa==arcadeTotal-2&&c1==0))
-    anuncia(ehChefao()?"A SOMBRA APARECEU!":
+    anunciaIntro(ehChefao()?"A SOMBRA APARECEU!":
           (arcadeEhTime()&&arcadeTotal>0&&
            arcadeEtapa==arcadeTotal-2)?
           "DARKNESS ANTES DO CHEFÃO!":
@@ -10453,7 +10474,7 @@ static void iniciaRound(void){
     char buf[64];
     snprintf(buf,sizeof buf,"ROUND %d!",
              F[0].wins+F[1].wins+1);
-    anuncia(buf,anuncioIntroT); }
+    anunciaIntro(buf,anuncioIntroT); }
 }
 /* 2.31.0 TROCA DE ESTILO DA SOMBRA (paridade exata
    Mobile atualizarAssombrado / 3DS atualizarAssombrados):
@@ -15670,8 +15691,13 @@ static void atualizaLuta(Input in[2]){
       if(audioDev) SDL_LockAudioDevice(audioDev);
       limpaVozes();
       if(audioDev) SDL_UnlockAudioDevice(audioDev);
+      anuncioIntroPendente[0]=0;
       faseT=apresentacaoLutemT(); }
     { int lutemT=apresentacaoLutemT();
+      if(anuncioIntroPendente[0]&&faseT>=lutemT-31&&
+         faseT<lutemT){
+        anuncia(anuncioIntroPendente,31);
+        anuncioIntroPendente[0]=0; }
       if(faseT==lutemT-17) somRound();
       if(faseT>=lutemT){ fase=FASE_LUTA; faseT=0;
       anuncia("LUTEM!",35); somLutem(); } } separaCorpos(); atualizaFX();
@@ -41477,7 +41503,11 @@ static void cenarioDecidePartida(void){
   /* CENARIOS_POR_PERSONAGEM_2026_12_29: Darkness=Usina,
      Mushi=Praca manha (slot ex-Pratica), Rafael=Praca
      tarde, Sombra=Chatuba, Jao=Amarelinho, Batuta=Garage,
-     Gil Kurtinho=Praca noite (CEN_PRACA_NOITE, ID novo). */
+     Gil Kurtinho=Praca noite (CEN_PRACA_NOITE, ID novo).
+     Nuscas/Alex/Piu/PV SEM cenario proprio aprovado
+     (2027-01-02): nao inventar -- caem no fallback
+     existente (opcao fixa; padrao Usina) ou, no
+     Aleatorio, no giro comum das irmas. */
   if(modo==MODO_ARCADE&&arcadeEtapa>=0&&
      arcadeEtapa<arcadeTotal-1){
     int op=arcadeOrdem[arcadeEtapa];
@@ -48747,6 +48777,7 @@ static void estadoRestaura(AttractRetrato*r){
   memcpy(equipeChar,r->equipeChar,sizeof equipeChar);
   equipeIdx[0]=r->equipeIdx[0]; equipeIdx[1]=r->equipeIdx[1];
   anuncioT=r->anuncioT; memcpy(anuncio,r->anuncio,sizeof anuncio);
+  anuncioIntroPendente[0]=0;
   shakeAmp=r->shakeAmp; shakeT=r->shakeT; flashTela=r->flashTela;
   flashTelaTipo=r->flashTelaTipo; speedT=r->speedT;
   speedDir=r->speedDir; plateiaAnim=r->plateiaAnim;
@@ -49040,6 +49071,7 @@ static void replayAplica(int idx){
   superCongelaT=s->superCongelaT; superTimer=s->superTimer;
   superLado=s->superLado;
   anuncioT=s->anuncioT; memcpy(anuncio,s->anuncio,sizeof anuncio);
+  anuncioIntroPendente[0]=0;
   anuncio[sizeof anuncio-1]=0;
   for(i=0;i<29;i++) *replayTimersPtr(i)=s->timers[i];
   arcadeEtapa=s->arcadeEtapa; arcadeTotal=s->arcadeTotal;
@@ -62025,15 +62057,15 @@ static int testeHeadless(void){
      cameras/escuro + luta/VS/opcoes sem quebrar. */
   { int ok=1,k; Input in; char salvoBase[512];
     /* 1.54.0 giro dos 3: Pratica/Praca/Usina sem repetir */
-    static const int SEQ6[6]={CEN_PRACA_NOITE,CEN_GARAGE,CEN_AMARELINHO,CEN_USINA,CEN_PRATICA,CEN_TERROR};
-    static const int SEQ7[7]={CEN_PRACA,CEN_PRACA_NOITE,CEN_GARAGE,CEN_AMARELINHO,CEN_USINA,CEN_PRATICA,CEN_TERROR};
+    static const int SEQ6[6]={CEN_PRACA_NOITE,CEN_GARAGE,CEN_AMARELINHO,CEN_PRATICA,CEN_PRACA,CEN_TERROR};
+    static const int SEQ7[7]={CEN_USINA,CEN_PRACA_NOITE,CEN_GARAGE,CEN_AMARELINHO,CEN_PRATICA,CEN_PRACA,CEN_TERROR};
     int salvoOpcao=cenarioOpcao,salvoAtual=cenarioAtual;
     int salvoUltimo=attractUltimoCenario;
     snprintf(salvoBase,sizeof salvoBase,"%s",baseDir);
     for(k=0;k<6;k++) if(cenarioArcade(k,6)!=SEQ6[k]) ok=0;
     for(k=0;k<7;k++) if(cenarioArcade(k,7)!=SEQ7[k]) ok=0;
     if(cenarioArcade(99,6)!=CEN_TERROR) ok=0; /* clamp chefao */
-    if(cenarioArcade(-3,7)!=CEN_PRACA) ok=0; /* clamp inicio */
+    if(cenarioArcade(-3,7)!=CEN_USINA) ok=0; /* clamp inicio */
     { static const int GIRO[6]={CEN_PRACA,CEN_USINA,CEN_PRATICA,CEN_AMARELINHO,CEN_GARAGE,CEN_PRACA_NOITE};
       for(k=1;k<=18;k++)
         if(cenarioSobrevivencia(k)!=
@@ -62054,7 +62086,7 @@ static int testeHeadless(void){
        Aleatorio, por isso opcao 0 nestes casos) */
     cenarioOpcao=0; for(k=0;k<NCHAR;k++) arcadeOrdem[k]=2; /* NCHAR=11: k<12 estourava o array */
     modo=MODO_ARCADE; arcadeTotal=6; arcadeEtapa=4;
-    cenarioDecidePartida(); if(cenarioAtual!=CEN_PRATICA) ok=0;
+    cenarioDecidePartida(); if(cenarioAtual!=CEN_PRACA) ok=0; /* Nuscas sem palco proprio: giro Mobile/3DS */
     arcadeEtapa=5; cenarioDecidePartida();
     if(cenarioAtual!=CEN_TERROR) ok=0; /* 2.37.3 chefao no Terror */
     modo=MODO_SOBREVIVENCIA; sobrevivenciaOnda=5;
@@ -62088,7 +62120,7 @@ static int testeHeadless(void){
     if(cenarioAtual!=CEN_TERROR) ok=0; /* onda do Sombra vence */
     cenarioOpcao=0; modo=MODO_ARCADE; arcadeEtapa=4;
     cenarioDecidePartida();
-    if(cenarioAtual!=CEN_PRATICA) ok=0; /* aleatorio: rotacao nova */
+    if(cenarioAtual!=CEN_PRACA) ok=0; /* aleatorio: rotacao paridade Mobile/3DS */
     modo=MODO_SOBREVIVENCIA; sobrevivenciaOnda=4;
     cenarioDecidePartida();
     if(cenarioAtual!=CEN_AMARELINHO) ok=0; /* aleatorio: giro novo */
@@ -75517,6 +75549,24 @@ static int testeHeadless(void){
     memset(in,0,sizeof in); in[0].ppunch=1;
     faseT=20; frameCount++; atualizaLuta(in);
     if(fase!=FASE_LUTA) ok=0;
+    /* APRESENTACAO_ROUND_DEPOIS: texto ROUND nao fica
+       por cima das frases; entra nos 31t antes do LUTEM */
+    F[0].wins=F[1].wins=0; iniciaRound();
+    if(anuncioT!=0||strcmp(anuncioIntroPendente,
+       "ROUND 1!")) ok=0;
+    memset(in,0,sizeof in);
+    { int guarda=0;
+      while(fase==FASE_INTRO&&
+            faseT<apresentacaoLutemT()-31&&guarda++<700){
+        frameCount++; atualizaLuta(in);
+        if(faseT<apresentacaoLutemT()-31&&anuncioT>0)
+          ok=0; }
+      if(strncmp(anuncio,"ROUND",5)||anuncioT<=0) ok=0;
+      guarda=0;
+      while(fase==FASE_INTRO&&guarda++<700){
+        frameCount++; atualizaLuta(in); }
+      if(fase!=FASE_LUTA||strcmp(anuncio,"LUTEM!"))
+        ok=0; }
     /* round 2: curto, sem sequencia */
     F[0].wins=1; fase=FASE_INTRO; faseT=0;
     if(apresentacaoRound1()||apresentacaoLutemT()!=61)
